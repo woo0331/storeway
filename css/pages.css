@@ -9569,3 +9569,172 @@ html.ivh #view > section.bsq{ background:#FDFBF6; }   /* 이웃(#F5F1E9)과 ΔE 
   .bsq-go{ top:14px; transform:none; }
   .bsq-t{ width:100%; }
 }
+/* ══ 2026-11-28 카테고리 네 화면 머리 (CatTop · 대표 시안 02) ══════════════
+   사진 띠 → 제목 + 큰 아이콘 → 한 줄 → 주요 행동 둘 → 줄 · 칸.
+   폰은 위아래로, 900px 위는 사진 왼쪽 · 글 오른쪽. 색은 기존 월넛 · 아이보리 토큰만 씁니다. */
+.ctop{ background:var(--hm-bg); color:var(--hm-ink); padding:0 0 28px; }
+.ctop-ph{ height:clamp(168px, 46vw, 240px); overflow:hidden; }
+.ctop-ph .ph{ width:100%; height:100%; object-fit:cover; display:block; }
+.ctop-in{ padding-top:22px; }
+.ctop-hd{ display:flex; align-items:flex-start; justify-content:space-between; gap:14px; }
+.ctop-hd h1{ font-size:clamp(28px, 7.4vw, 40px); line-height:1.2; font-weight:800; letter-spacing:-.02em; margin:0; color:var(--hm-ink); }
+.ctop-s{ margin:6px 0 0; font-size:var(--t-base); color:var(--hm-ink2); line-height:1.5; }
+.ctop-go{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:20px 0 18px; }
+.cg-b{ display:flex; align-items:center; gap:8px; min-height:58px; padding:10px 12px; border-radius:14px;
+  font-weight:800; font-size:16px; line-height:1.25; text-decoration:none; border:1.5px solid var(--hm-btn); }
+.cg-b[hidden]{ display:none; }
+.cg-b .cg-bt{ flex:1; min-width:0; }
+.cg-b .ic{ flex:none; }
+.cg-b1{ background:var(--hm-btn); color:#fff; }
+.cg-b1:hover{ background:var(--hm-btn-h); }
+.cg-b2{ background:var(--hm-card); color:var(--hm-ink); border-color:#CDBBA3; }
+.cg-b2:hover{ border-color:var(--hm-btn); }
+.cg-bi{ display:grid; place-items:center; }
+.cg-l{ list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+.cg-r{ display:flex; align-items:center; gap:14px; min-height:64px; padding:8px 14px 8px 8px; border-radius:14px;
+  background:var(--hm-card); border:1px solid var(--hm-line); color:var(--hm-ink); text-decoration:none; box-shadow:var(--hm-shadow); }
+.cg-r:not(.cg-r-ph){ padding-left:14px; }
+.cg-r:hover{ border-color:#CDBBA3; }
+.cg-rp{ flex:none; width:88px; height:56px; border-radius:10px; overflow:hidden; }
+.cg-rp .ph{ width:100%; height:100%; object-fit:cover; display:block; }
+.cg-ri{ flex:none; width:44px; height:44px; display:grid; place-items:center; color:var(--hm-pt-ink); --ia-1:var(--hm-pt-ink); --ia-2:#E8D9C4; }
+.cg-rt{ flex:1; min-width:0; display:flex; flex-direction:column; }
+.cg-rt b{ font-size:17px; font-weight:800; }
+.cg-rt i{ font-style:normal; font-size:var(--t-cap); color:var(--hm-ink2); margin-top:2px; }
+.cg-r > .ic:last-child{ flex:none; color:var(--hm-ink2); }
+/* 양도양수 — 매물 조건 (지역 · 업종 · 예산) */
+.cg-ff{ background:var(--hm-card); border:1px solid var(--hm-line); border-radius:14px; padding:14px; margin-bottom:12px; }
+.cg-fg{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
+.cg-f{ display:flex; flex-direction:column; gap:4px; min-width:0; }
+.cg-f label{ font-size:var(--t-cap); font-weight:700; color:var(--hm-ink2); }
+.cg-f .sel{ width:100%; min-height:44px; }
+.cg-fgo{ width:100%; margin-top:10px; min-height:48px; background:var(--hm-btn); color:#fff; border-radius:12px; font-weight:800; display:flex; align-items:center; justify-content:center; gap:6px; }
+/* 폐업 — 고르는 칸 셋 (견적에 담기) */
+.cg-pk{ margin-bottom:12px; scroll-margin-top:84px; }
+.cg-pk-h{ margin:0 0 8px; font-size:var(--t-sm); font-weight:700; color:var(--hm-ink2); }
+.cg-tg{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
+.cg-t{ position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; min-height:118px; padding:14px 6px 10px;
+  border-radius:14px; background:var(--hm-card); border:1.5px solid var(--hm-line); cursor:pointer; text-align:center; box-shadow:var(--hm-shadow); }
+.cg-t b{ font-size:16px; font-weight:800; color:var(--hm-ink); }
+.cg-ti{ width:52px; height:52px; display:grid; place-items:center; color:var(--hm-pt-ink); --ia-1:var(--hm-pt-ink); --ia-2:#E8D9C4; }
+.cg-tc{ position:absolute; top:8px; left:8px; width:20px; height:20px; accent-color:var(--hm-btn); margin:0; }
+.cg-tk{ font-style:normal; font-size:var(--t-cap); font-weight:700; color:var(--hm-pt-ink); }
+.cg-tk-on{ display:none; }
+.cg-t:has(.cg-tc:checked){ border-color:var(--hm-btn); background:#F3EADC; }
+.cg-t:has(.cg-tc:checked) .cg-tk-on{ display:inline; }
+.cg-t:has(.cg-tc:checked) .cg-tk-off{ display:none; }
+.cg-t:has(.cg-tc:focus-visible){ outline:3px solid var(--hm-btn); outline-offset:2px; }
+.cg-pk-go{ display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px; margin-top:10px; }
+.cg-pk-go[hidden]{ display:none; }
+.cg-pk-go .btn{ min-height:48px; }
+.cg-pk-more, .cg-pk-more-l a{ color:var(--hm-pt-ink); font-weight:700; font-size:var(--t-sm); display:inline-flex; align-items:center; gap:4px; min-height:44px; }
+.cg-pk-more-l{ margin:2px 0 0; }
+/* 360px 처럼 좁으면 두 단추를 한 줄씩 */
+@media (max-width:359px){ .ctop-go{ grid-template-columns:1fr; } .cg-fg{ grid-template-columns:1fr; } }
+@media (max-width:380px){ .cg-b{ font-size:15px; gap:6px; padding:10px; } }
+/* 넓은 화면 — 사진 왼쪽 · 글 오른쪽 (한 기둥 안) */
+@media (min-width:900px){
+  .ctop{ padding:40px 0 44px; }
+  .ctop-g-ph{ max-width:var(--w); margin:0 auto; padding:0 var(--pad); display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:44px; align-items:start; }
+  .ctop-g-ph .ctop-ph{ height:auto; aspect-ratio:4 / 3.2; border-radius:20px; position:sticky; top:96px; box-shadow:var(--hm-shadow); }
+  .ctop-g-ph .ctop-in{ padding:0; max-width:none; width:auto; margin:0; }
+  .ctop-hd h1{ font-size:44px; }
+}
+
+/* ══ 2026-11-28 사진형 최종 시안 — 카테고리 넷 머리 · 서비스 카드 ══════════
+   사진 위 제목(짙은 막) → 월넛 단추 + 테두리 단추 → 왼쪽 사진 · 오른쪽 이름 · 한 줄 · 꺾쇠.
+   고르는 카드(cg-t)는 오른쪽이 체크 동그라미 — 이동 카드(cg-r)와 생김새로 갈립니다. */
+.ctop-ph{ position:relative; height:clamp(200px, 56vw, 300px); }
+.ctop-ph > .ph-p, .ctop-ph > .ph{ position:absolute; inset:0; }
+.ctop-ph::after{ content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(180deg, rgba(30,20,14,.05) 20%, rgba(30,20,14,.55) 55%, rgba(30,20,14,.84) 100%); }
+.ctop-ov{ position:absolute; left:0; right:0; bottom:0; z-index:1; padding-bottom:18px; }
+.ctop-ov h1{ color:#fff !important; text-shadow:0 1px 8px rgba(0,0,0,.25); }
+.ctop-ov .ctop-s{ color:#F5ECE2; }
+.ctop-in{ padding-top:16px; }
+.ctop-go{ margin:0 0 16px; }
+.cg-b{ justify-content:center; min-height:52px; border-radius:12px; box-shadow:0 2px 8px rgba(44,33,28,.08); }
+.cg-b .cg-bi{ display:none; }
+.cg-b .cg-bt{ flex:none; }
+/* 이동 카드 — 왼쪽 사진 4:3 */
+.cg-r{ padding:8px 14px 8px 8px; min-height:92px; border-radius:16px; }
+.cg-rp{ width:112px; height:84px; border-radius:12px; }
+.cg-rt b{ font-size:18px; }
+.cg-rt i{ font-size:13.5px; line-height:1.4; }
+/* 고르는 카드 — 한 줄씩 */
+.cg-tg{ grid-template-columns:1fr; gap:10px; }
+.cg-t{ flex-direction:row; align-items:center; gap:14px; min-height:92px; padding:8px 14px 8px 8px; text-align:left; border-radius:16px; cursor:pointer; }
+.cg-t:not(.cg-t-ph){ padding-left:14px; }
+.cg-tp{ flex:none; width:112px; height:84px; border-radius:12px; overflow:hidden; }
+.cg-tp .ph{ width:100%; height:100%; object-fit:cover; display:block; }
+.cg-tt{ flex:1; min-width:0; display:flex; flex-direction:column; }
+.cg-tt b{ font-size:18px; }
+.cg-td{ font-style:normal; font-size:13.5px; line-height:1.4; color:var(--hm-ink2); margin-top:2px; }
+/* 체크 동그라미 — 진짜 체크칸은 그대로 두고(읽어 주는 프로그램 · 키보드) 그 자리에 그립니다 */
+.cg-tc{ position:static; flex:none; order:3; width:26px; height:26px; margin:0; accent-color:var(--hm-btn); }
+.cg-tk{ order:2; flex:none; font-size:12.5px; }
+.cg-t:has(.cg-tc:checked){ background:#F3EADC; border-color:var(--hm-btn); box-shadow:0 0 0 1px var(--hm-btn) inset; }
+.cg-sub{ margin:12px 0 0; }
+.cg-sub a{ display:flex; align-items:center; gap:8px; min-height:48px; padding:6px 4px; color:var(--hm-pt-ink); font-weight:800; text-decoration:none; }
+.cg-sub a span{ flex:1; min-width:0; }
+@media (max-width:380px){
+  .cg-rp, .cg-tp{ width:92px; height:69px; }
+  .cg-rt b, .cg-tt b{ font-size:16.5px; }
+  .cg-tk{ display:none; }
+}
+@media (min-width:900px){
+  .ctop-g-ph .ctop-ph{ position:relative; top:auto; overflow:hidden; }
+  .ctop-ov{ padding:0 28px 26px; width:auto; max-width:none; }
+}
+/* 고르는 카드의 체크 — 동그라미 (진짜 체크칸 그대로) */
+.cg-tc{ appearance:none; -webkit-appearance:none; border-radius:50%; border:2px solid #BFAE98; background:#fff; display:grid; place-items:center; cursor:pointer; }
+.cg-tc:checked{ background:var(--hm-btn) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/16px no-repeat; border-color:var(--hm-btn); }
+.cg-tc:focus-visible{ outline:3px solid var(--hm-btn); outline-offset:2px; }
+/* 폐업비 계산 — 제목 옆 작은 사진 */
+.tlh{ background:var(--hm-bg, #F7F3EC); padding:18px 0 16px; border-bottom:1px solid var(--line); }
+.tlh-g{ display:flex; align-items:center; gap:14px; margin-top:6px; }
+.tlh-t{ flex:1; min-width:0; }
+.tlh-t h1{ display:flex; align-items:center; gap:8px; margin:0 0 6px; font-size:clamp(24px, 6.6vw, 34px); font-weight:800; color:var(--hm-ink, #2C211C); }
+.tlh-t h1 .ic{ flex:none; color:var(--hm-pt-ink, #7A512F); }
+.tlh-t p{ margin:0; color:var(--hm-ink2, #5B4A3F); font-size:var(--t-sm); line-height:1.5; }
+.tlh-ph{ flex:none; width:clamp(96px, 28vw, 140px); aspect-ratio:4 / 3; border-radius:12px; overflow:hidden; }
+.tlh-ph .ph{ width:100%; height:100%; object-fit:cover; display:block; }
+/* 폐업비 계산 머리의 빵부스러기 — 누름 44px (PgHero 밖이라 따로) */
+.tlh .crumb a{ display:inline-flex; align-items:center; min-height:44px; }
+
+/* ══ 2026-11-28 홈 '서비스 바로 찾기' 사진형 (대표 지시) ══════════════
+   세 묶음(준비 · 운영 · 정리) 나란히 → 폰은 세로. 줄 = 왼쪽 작은 사진 · 이름 · 설명 · 꺾쇠, 줄 전체가 링크.
+   ⚠️ 이 구역 안(.bsq3)만 고칩니다 — 홈의 다른 구간 · 다른 화면과 함께 쓰는 규칙은 건드리지 않습니다.
+   ⚠️ 사진 크기 · 줄 높이를 세 묶음에서 같게 — 정리 묶음은 두 줄 높이 그대로 (빈 칸을 채우지 않습니다). */
+.bsq3{ display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important; grid-auto-rows:auto !important; gap:18px !important; align-items:start; }
+.bsq3 .bsq-gc{ min-width:0; background:#FFFDF9; border:1px solid var(--hm-line, #E7DDD0); border-radius:18px; overflow:hidden; box-shadow:0 4px 14px rgba(44,33,28,.05); }
+.bsq3 .bsq-gh{ margin:0; padding:16px 20px; background:#F1E9DE; font-size:clamp(17px,1.5vw,20px); font-weight:800; color:var(--hm-ink, #2C211C); }
+.bsq3 .bsq-l{ list-style:none; margin:0; padding:6px 14px; }
+.bsq3 .bsq-l > li + li{ border-top:1px solid #EFE6DA; }
+.bsq3 .bsq-r{ position:relative; display:flex; align-items:center; gap:14px; min-height:96px; padding:10px 30px 10px 0; color:var(--hm-ink, #2C211C); text-decoration:none; }
+.bsq3 .bsq-p{ flex:none; width:118px; aspect-ratio:4 / 3; border-radius:10px; overflow:hidden; background:#EFE6DA; display:grid; place-items:center; color:#7A5633; }
+.bsq3 .bsq-p .ph{ width:100%; height:100%; object-fit:cover; display:block; }
+.bsq3 .bsq-p .ph-p{ display:contents; }
+.bsq3 .bsq-r:hover .bsq-t b{ text-decoration:underline; }
+.bsq3 .bsq-r:focus-visible{ outline:3px solid var(--hm-btn, #4A3025); outline-offset:2px; border-radius:12px; }
+.bsq3 .bsq-go{ right:0; }
+@media (max-width:1180px) and (min-width:901px){ .bsq3 .bsq-p{ width:92px; } .bsq3 .bsq-t b{ font-size:16px; } }
+@media (max-width:900px){
+  .bsq3{ grid-template-columns:1fr !important; gap:14px !important; }
+  .bsq3 .bsq-r{ min-height:84px; }
+  .bsq3 .bsq-p{ width:104px; }
+}
+@media (max-width:380px){ .bsq3 .bsq-p{ width:88px; } .bsq3 .bsq-l{ padding:4px 12px; } }
+/* 사진 칸을 사진 비율과 상관없이 꽉 채웁니다 (가로로 긴 사진이 위아래에 빈 띠를 남겼습니다 — 찍어 보고 알았습니다) */
+.bsq3 .bsq-p{ position:relative; }
+.bsq3 .bsq-p .ph{ position:absolute; inset:0; width:100% !important; height:100% !important; }
+
+/* 2026-11-28 대표 지시 — 메인 검색은 검색창 + 단추 한 줄 (분야 선택칸을 뺐습니다).
+   ⚠️ 위쪽 여러 블록이 .wp-find 를 "선택칸 + 입력" 두 칸 격자로 잡고 있어 한 칸으로 다시 눌러 둡니다. */
+html.ivh #view .wp-find.wp-find-1{ grid-template-columns:minmax(0,1fr) !important; }
+/* 2026-11-28 — 서비스 바로 찾기가 검색창 바로 아래로 올라와서, 그 사이 여백을 줄입니다 (폰 64→32 · PC 96→56) */
+html.ivh #view .bhero + .bdir{ padding-top:32px; }
+@media (min-width:901px){ html.ivh #view .bhero + .bdir{ padding-top:56px; } }
+/* 2026-11-28 — 서비스 바로 찾기가 위로 올라가면서 매장 운영(iops) 과 이용 방법(bstep) 이 같은 바탕으로 붙었습니다 (ΔE 0).
+   번갈아 칠하도록 이용 방법만 짙은 베이지로 (메인에서는 paintTones 가 안 돕니다 — 손으로 번갈아 칠합니다) */
+html.ivh #view > section.iops + section.bstep{ background:#EDE4D6; }

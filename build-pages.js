@@ -1587,6 +1587,14 @@ function checkColorScheme(html, where){
     throw new Error(where + ' 에 color-scheme 메타가 없습니다 — 안드로이드 '
       + '브라우저가 바탕을 검정으로, 폐업 주황을 빨강으로 뒤집습니다');
 }
+/* 2026-11-28 검수 — 열린 양식의 '접수 중단 · 안내 보기' 를 가리는 줄이 합치기에서 한 번 빠졌습니다
+   (e6a28bc). 화면 검사는 접수를 닫힌 채로 돌아서 못 잡습니다 — 여기서 글자로 봅니다. */
+function checkGoOffCss(){
+  const css = fs.readFileSync(path.join(ROOT, "css/app.css"), "utf8").replace(/\s+/g, " ");
+  const bad = ["quote","close","sell","join"].filter(f => css.indexOf('html.iq-' + f + ' [data-go-off="' + f + '"]') < 0);
+  if(bad.length) throw new Error("css/app.css 에 열린 양식의 닫힘 안내를 가리는 줄이 없습니다 — " + bad.join(", ") +
+    " (접수가 열려 있어도 '접수 중단 · 안내 보기' 가 같이 보입니다)");
+}
 function checkColorSchemeCss(){
   const css = fs.readFileSync(path.join(ROOT, "css/tokens.css"), "utf8");
   if(!/color-scheme:\s*only light/.test(css))
@@ -3352,8 +3360,17 @@ function checkRpcArgs(){
   /* SQL 쪽 — 마이그레이션 전부에서 함수 정의를 모읍니다 */
   const dir = path.join(ROOT, "db", "migrations");
   if(!fs.existsSync(dir)) return;
-  const sql = fs.readdirSync(dir).filter(f => /\.sql$/.test(f) && !/_down\./.test(f))
+  let sql = fs.readdirSync(dir).filter(f => /\.sql$/.test(f) && !/_down\./.test(f))
     .sort().map(f => fs.readFileSync(path.join(dir, f), "utf8")).join("\n");
+  /* 2026-11-28 — **시험 DB 에만 적용한 초안**(docs/DRAFT-*.sql)의 함수도 셉니다.
+     ⚠️ 운영에 올리기 전에 그 초안을 db/migrations 로 옮겨야 합니다 — 안 옮기면 운영에서 그 문이 없다고
+     거절당합니다 (화면은 '처리하지 못했습니다'). 그래서 여기서 이름을 적어 알립니다. */
+  const dd = path.join(ROOT, "docs");
+  const drafts = fs.existsSync(dd) ? fs.readdirSync(dd).filter(f => /^DRAFT-.*\.sql$/.test(f)).sort() : [];
+  if(drafts.length){
+    sql += "\n" + drafts.map(f => fs.readFileSync(path.join(dd, f), "utf8")).join("\n");
+    console.log("   ⚠️ 초안 SQL 도 함께 봅니다 (운영 전 db/migrations 로 옮길 것) — " + drafts.join(" · "));
+  }
 
   const want = {};
   fns.forEach(function(f){
@@ -3716,6 +3733,7 @@ function checkIndGroups(W){
 /* ── 실행 ─────────────────────────────────────────────────────── */
 checkCssVars();
 checkColorSchemeCss();
+checkGoOffCss();
 checkVercel();
 const W = loadApp();
 checkIndGroups(W);

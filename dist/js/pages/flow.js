@@ -8,7 +8,7 @@ function PageStartup(){
   var top = amPickTop("startup", ind), rest = amPickRest("startup", ind);
 
   var stPicked = ["new","take"].indexOf(nowQS("how")) >= 0;
-  return StartIntro(ind) + StartSit(ind) + StartKpSvc(ind) + StartKpRoad(ind) + (stPicked ? "" : StartKpCalc(ind)) + StartKpInd() +
+  return StartTop(ind) + StartSit(ind) + StartKpSvc(ind) + StartKpRoad(ind) + (stPicked ? "" : StartKpCalc(ind)) + StartKpInd() +
 
     HallPickFold({ side:"start", path:(nowQS("p") === "pick" ? "pick" : ""),
       body:StartPickBody(top, rest, ind), packKeys:["open", "build"] }) +
@@ -19,9 +19,7 @@ function PageStartup(){
     KpCta({ title:"창업 준비, 어디서부터 시작할지 고민되세요?",
       lead:"업종 · 지역 · 예산을 알려 주시면 필요한 서비스를 함께 정리해 드립니다.",
       second:{ href:"/faq", t:"자주 묻는 질문" }, quote:quoteTo({ side:"start", industry:ind || "" }), goName:"무료 상담 신청하기" }) +
-    JourneyBand({ current:"startup", tone:"sec-white",
-      title:"다른 것도 준비하고 계신가요?",
-      lead:"창업 · 운영 · 인수 · 양도 · 폐업 — 어느 자리든 이어서 보실 수 있습니다." }) +
+
     PickBar();
 }
 
@@ -659,7 +657,7 @@ function PageClosure(){
   var sel   = ClosurePickFold(path);
 
   var clPicked = ["pass","money","fast","lost"].indexOf(nowQS("w")) >= 0;
-  return ClosureIntro(path) + CloseSit() + CloseKpSvc() + CloseKpRoad() + (clPicked ? "" : CloseKpCalc()) +
+  return CloseTop() + CloseSit() + CloseKpSvc() + CloseKpRoad() + (clPicked ? "" : CloseKpCalc()) +
     ClosureFlow(path, true) + ClosureDemoBand() +
     sel+
     ClosureMoreBand()+
@@ -670,9 +668,7 @@ function PageClosure(){
     KpCta({ title:"매장 정리, 어디서부터 시작할지 고민되세요?",
       lead:"상황만 적어 주시면 넘길 수 있는 것부터 철거 · 원상복구까지 함께 정리해 드립니다.",
       second:{ href:"/faq", t:"자주 묻는 질문" }, quote:"/quote?mode=close&from=closure-cta", ctaForm:"close", goName:"매장 정리 상담 신청하기" }) +
-    JourneyBand({ current:"closing",
-      title:"다른 것도 준비하고 계신가요?",
-      lead:"창업 · 운영 · 인수 · 양도 · 폐업 — 어느 자리든 이어서 보실 수 있습니다." })+
+
     PickBar("close");
 }
 

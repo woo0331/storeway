@@ -582,7 +582,7 @@ function PageOperation(){
   var ind = (typeof amIndustry === "function") ? amIndustry(nowQS("i")) : null;
 
   var opPicked = ["cost","mkt","fix","hr"].indexOf(nowQS("need")) >= 0;
-  return OpsIntro(ind) + OpsSit(ind) + OpsKpSvc(ind) + OpsKpRoad() + (opPicked ? "" : OpsKpDiag()) +
+  return OpsTop(ind) + OpsSit(ind) + OpsKpSvc(ind) + OpsKpRoad() + (opPicked ? "" : OpsKpDiag()) +
 
     HallPickFold({ side:"ops", path:(nowQS("p") === "pick" ? "pick" : ""),
       body:PickGroupBody("operation", "ops", { noAside:true }), packKeys:["run"] }) +
@@ -593,9 +593,7 @@ function PageOperation(){
     KpCta({ title:"운영 고민, 맞는 업체를 찾아 드립니다",
       lead:"필요한 서비스를 고르거나 상황만 적어 주시면 그 일을 하는 업체를 찾아 드립니다.",
       second:{ href:"/providers", t:"업체 둘러보기" }, quote:quoteTo({ side:"ops", industry:(ind && ind.key) || "" }), goName:"운영 상담 신청하기" }) +
-    JourneyBand({ current:"operation", tone:"sec-white",
-      title:"다른 것도 준비하고 계신가요?",
-      lead:"창업 · 운영 · 인수 · 양도 · 폐업 — 어느 자리든 이어서 보실 수 있습니다." }) +
+
     PickBar("ops");
 }
 
@@ -903,7 +901,7 @@ function PageAcquisition(){
   var mkt = AcqMarket(t, ind, iq);
 
   var aqPicked = ["in","out"].indexOf(nowQS("t")) >= 0;
-  return AcqIntro(ind, iq, nowQS("t")) + AcqSit(ind) + AcqKpSvc(ind, iq) + AcqKpRoad(t) + (aqPicked ? "" : AcqKpCalc(t)) +
+  return AcqTop(ind) + AcqSit(ind) + AcqKpSvc(ind, iq) + AcqKpRoad(t) + (aqPicked ? "" : AcqKpCalc(t)) +
     (aqPicked ? "" : AcqWhich(t, ind, iq, true)) +
     (t === "in" ? (aqPicked ? "" : AcqSearch(ind) + mkt) + sel : AcqPrep(ind) + sel + (aqPicked ? "" : mkt)) +
     AcqProcess(t, ind) + AcqKpPros(ind) +
@@ -915,9 +913,7 @@ function PageAcquisition(){
                        : "권리금 · 임대 조건 · 시설 상태를 따져 보고, 계약 전 필요한 전문가를 찾아 드립니다.",
       second:t === "out" ? { href:"/sell", t:"매물 등록 안내" } : { href:"/stores", t:"매물 보러 가기" },
       quote:quoteTo({ side:"transfer", cat:"transfer" }), goName:"양도양수 상담 신청하기" }) +
-    JourneyBand({ current:"acquisition", tone:"sec-white",
-      title:"다른 것도 준비하고 계신가요?",
-      lead:"창업 · 운영 · 인수 · 양도 · 폐업 — 어느 자리든 이어서 보실 수 있습니다." }) +
+
     PickBar("transfer");
 }
 
