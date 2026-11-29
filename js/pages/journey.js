@@ -824,9 +824,8 @@ function PageOperation(){
     KpCta({ title:"운영 고민, 맞는 업체를 찾아 드립니다",
       lead:"필요한 서비스를 고르거나 상황만 적어 주시면 그 일을 하는 업체를 찾아 드립니다.",
       second:{ href:"/providers", t:"업체 둘러보기" }, quote:quoteTo({ side:"ops", industry:(ind && ind.key) || "" }), goName:"운영 상담 신청하기" }) +
-    JourneyBand({ current:"operation", tone:"sec-white",
-      title:"다른 것도 준비하고 계신가요?",
-      lead:"창업 · 운영 · 인수 · 양도 · 폐업 — 어느 자리든 이어서 보실 수 있습니다." }) +
+    /* 2026-11-29 대표 지시 — 하단 '다른 것도 준비하고 계신가요?'(JourneyBand · WHAT DO YOU NEED) 구역을 이 카테고리에서 뺐습니다.
+       카테고리 이동은 상단 메뉴가 받습니다. 대체 링크는 넣지 않습니다. 함수(JourneyBand)는 남겨 둡니다. */
     PickBar("ops");
 }
 
@@ -1241,9 +1240,8 @@ function PageAcquisition(){
                        : "권리금 · 임대 조건 · 시설 상태를 따져 보고, 계약 전 필요한 전문가를 찾아 드립니다.",
       second:t === "out" ? { href:"/sell", t:"매물 등록 안내" } : { href:"/stores", t:"매물 보러 가기" },
       quote:quoteTo({ side:"transfer", cat:"transfer" }), goName:"양도양수 상담 신청하기" }) +
-    JourneyBand({ current:"acquisition", tone:"sec-white",
-      title:"다른 것도 준비하고 계신가요?",
-      lead:"창업 · 운영 · 인수 · 양도 · 폐업 — 어느 자리든 이어서 보실 수 있습니다." }) +
+    /* 2026-11-29 대표 지시 — 하단 '다른 것도 준비하고 계신가요?'(JourneyBand · WHAT DO YOU NEED) 구역을 이 카테고리에서 뺐습니다.
+       카테고리 이동은 상단 메뉴가 받습니다. 대체 링크는 넣지 않습니다. 함수(JourneyBand)는 남겨 둡니다. */
     PickBar("transfer");
 }
 
