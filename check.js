@@ -3006,7 +3006,10 @@ const AUDIT = `(() => {
     const cal = document.querySelectorAll(".sec-calc a[href^='/tools/'], .hsg-calc a[href^='/tools/']");
     if(!cal.length) return "계산도구 구간이 없습니다";
     /* ⑧ 다른 전문관 */
-    if(!document.querySelector(".jyb")) return "다른 전문관으로 가는 줄이 없습니다";
+    /* 2026-11-29 대표 지시 — 하단 '다른 것도 준비하고 계신가요?' 구역을 뺐습니다. 다른 카테고리는 상단 메뉴로 갑니다 */
+    if(document.querySelector("#view .jyb")) return "하단 '다른 것도 준비하고 계신가요?' 구역이 남아 있습니다";
+    if(["/startup","/operation","/transfer","/closure"].some(function(u){ return !document.querySelector('.hd a[href="' + u + '"]'); }))
+      return "상단 메뉴에 네 카테고리로 가는 길이 없습니다";
     return true;`);
 
   await f("전문관 공통 여덟 — /operation", "/operation", `
@@ -3049,7 +3052,10 @@ const AUDIT = `(() => {
     const cal = document.querySelectorAll(".sec-calc a[href^='/tools/'], .hsg-calc a[href^='/tools/']");
     if(!cal.length) return "계산도구 구간이 없습니다";
     /* ⑧ 다른 전문관 */
-    if(!document.querySelector(".jyb")) return "다른 전문관으로 가는 줄이 없습니다";
+    /* 2026-11-29 대표 지시 — 하단 '다른 것도 준비하고 계신가요?' 구역을 뺐습니다. 다른 카테고리는 상단 메뉴로 갑니다 */
+    if(document.querySelector("#view .jyb")) return "하단 '다른 것도 준비하고 계신가요?' 구역이 남아 있습니다";
+    if(["/startup","/operation","/transfer","/closure"].some(function(u){ return !document.querySelector('.hd a[href="' + u + '"]'); }))
+      return "상단 메뉴에 네 카테고리로 가는 길이 없습니다";
     return true;`);
 
   await f("전문관 공통 여덟 — /transfer", "/transfer", `
@@ -3092,7 +3098,10 @@ const AUDIT = `(() => {
     const cal = document.querySelectorAll(".sec-calc a[href^='/tools/'], .hsg-calc a[href^='/tools/']");
     if(!cal.length) return "계산도구 구간이 없습니다";
     /* ⑧ 다른 전문관 */
-    if(!document.querySelector(".jyb")) return "다른 전문관으로 가는 줄이 없습니다";
+    /* 2026-11-29 대표 지시 — 하단 '다른 것도 준비하고 계신가요?' 구역을 뺐습니다. 다른 카테고리는 상단 메뉴로 갑니다 */
+    if(document.querySelector("#view .jyb")) return "하단 '다른 것도 준비하고 계신가요?' 구역이 남아 있습니다";
+    if(["/startup","/operation","/transfer","/closure"].some(function(u){ return !document.querySelector('.hd a[href="' + u + '"]'); }))
+      return "상단 메뉴에 네 카테고리로 가는 길이 없습니다";
     return true;`);
 
   await f("전문관 공통 여덟 — /closure", "/closure", `
@@ -3135,7 +3144,10 @@ const AUDIT = `(() => {
     const cal = document.querySelectorAll(".sec-calc a[href^='/tools/'], .hsg-calc a[href^='/tools/']");
     if(!cal.length) return "계산도구 구간이 없습니다";
     /* ⑧ 다른 전문관 */
-    if(!document.querySelector(".jyb")) return "다른 전문관으로 가는 줄이 없습니다";
+    /* 2026-11-29 대표 지시 — 하단 '다른 것도 준비하고 계신가요?' 구역을 뺐습니다. 다른 카테고리는 상단 메뉴로 갑니다 */
+    if(document.querySelector("#view .jyb")) return "하단 '다른 것도 준비하고 계신가요?' 구역이 남아 있습니다";
+    if(["/startup","/operation","/transfer","/closure"].some(function(u){ return !document.querySelector('.hd a[href="' + u + '"]'); }))
+      return "상단 메뉴에 네 카테고리로 가는 길이 없습니다";
     return true;`);
 
   await f("서비스를 여러 개 고르면 한 신청으로 간다", "/startup", `
@@ -3259,7 +3271,9 @@ const AUDIT = `(() => {
     const kx = document.querySelectorAll("#view > section.kp").length;
     if(kx !== 5) return "시안 구간이 다섯이 아닙니다 — " + kx;
     /* 2026-11-24 — 고르개 · 바구니 둘이 '여러 서비스 함께 고르기' 하나로 합쳐져 옛 구간은 일곱입니다 */
-    if(secs.length - kx !== 7) return "구간이 일곱이 아닙니다 — " + (secs.length - kx);
+    /* 2026-11-29 대표 지시 — 하단 '다른 것도 준비하고 계신가요?'(.jyb) 구역이 빠져 옛 구간은 여섯입니다 */
+    if(document.querySelector("#view .jyb")) return "하단 '다른 것도 준비하고 계신가요?' 구역이 남아 있습니다";
+    if(secs.length - kx !== 6) return "구간이 여섯이 아닙니다 — " + (secs.length - kx);
     /* 고르는 자리는 **하나**입니다 (§2) */
     const sel = document.querySelectorAll(".pkb-sel");
     if(sel.length !== 1) return "서비스를 고르는 구간이 " + sel.length + "개입니다";
@@ -4129,8 +4143,13 @@ const AUDIT = `(() => {
       const n = used.filter(function(x){ return x === st.key; }).length;
       if(n !== 1) return "단계 " + st.key + " 가 여정 " + n + "곳에 들어 있습니다";
     }
-    /* ② 화면이 데이터와 같은가 */
+    /* ② 화면이 데이터와 같은가 — 2026-11-29 대표 지시로 여정 카드 구역(.jyb)이 카테고리 네 곳에서 빠졌습니다.
+       카드가 없으면 상단 메뉴가 여정 네 곳으로 가는지만 보고, 카드가 되살아나면 아래 규칙을 그대로 봅니다 */
     const cards = [].slice.call(document.querySelectorAll(".jy-g > li > a"));
+    if(!cards.length){
+      for(const j of J) if(!document.querySelector('.hd .gnb-a[href="' + j.to + '"]')) return "상단 메뉴에 이 여정이 없습니다 — " + j.name;
+      return true;
+    }
     if(cards.length !== 4) return "화면의 여정 카드가 " + cards.length + "장입니다";
     const seen = [];
     for(let i = 0; i < 4; i++){
@@ -4173,7 +4192,12 @@ const AUDIT = `(() => {
   await f("여정 카드가 실제로 그 여정 화면으로 간다", "/operation", `
     /* ⚠️ 위와 같은 까닭으로 화면을 옮겼습니다 (2026-10-17 §2). */
     const J = window.AM_JOURNEYS || [];
+    /* 2026-11-29 대표 지시 — 여정 카드 구역이 빠졌습니다. 그 자리는 상단 메뉴가 받으니 메뉴가 실제로 그 화면으로 가는지 봅니다 */
+    const menu = [].slice.call(document.querySelectorAll(".hd .gnb-a"));
+    for(const j of J) if(!menu.some(function(a){ return a.getAttribute("href") === j.to; }))
+      return "상단 메뉴에 이 여정이 없습니다 — " + j.name;
     const cards = [].slice.call(document.querySelectorAll(".jy-g > li > a"));
+    if(!cards.length) return true;
     if(cards.length !== J.length)
       return "카드가 " + cards.length + "장입니다 (" + J.length + ")";
     for(let i = 0; i < J.length; i++){

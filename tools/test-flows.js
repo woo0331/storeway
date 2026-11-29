@@ -354,7 +354,8 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
  /* 2026-11-23 사진형 시안 — 시안 다섯(.kp) + 옛 여덟(이용 순서는 사진 절차와 같은 말이라 내렸습니다) */
  const okx=await pg.evaluate(()=>document.querySelectorAll("#view > section.kp").length);
  /* 2026-11-24 — 옛 여덟 중 고르개 · 바구니 둘이 '여러 서비스 함께 고르기' 하나로 합쳐져 옛 일곱 */
- say(osec===12 && osec-okx===7,"운영 ① 열둘 영역이다 (옛 일곱 + 사진형 다섯)","지금 "+osec+" · 시안 "+okx);
+ /* 2026-11-29 대표 지시 — 하단 '다른 것도 준비하고 계신가요?'(.jyb) 구역이 빠져 옛 일곱이 옛 여섯이 됐습니다 */
+ say(osec===11 && osec-okx===6 && !(await pg.evaluate(()=>!!document.querySelector('#view .jyb'))),"운영 ① 열하나 영역이다 (옛 여섯 + 사진형 다섯 · 하단 여정 구역 없음)","지금 "+osec+" · 시안 "+okx);
  const ogr=await pg.evaluate(()=>document.querySelectorAll(".opg-c").length);
  say(ogr===8,"운영 ② 대표 여덟이 나온다 (§4-2)","지금 "+ogr);
  await click(".opg-h");

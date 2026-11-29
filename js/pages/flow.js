@@ -83,9 +83,8 @@ function PageStartup(){
     KpCta({ title:"창업 준비, 어디서부터 시작할지 고민되세요?",
       lead:"업종 · 지역 · 예산을 알려 주시면 필요한 서비스를 함께 정리해 드립니다.",
       second:{ href:"/faq", t:"자주 묻는 질문" }, quote:quoteTo({ side:"start", industry:ind || "" }), goName:"무료 상담 신청하기" }) +
-    JourneyBand({ current:"startup", tone:"sec-white",
-      title:"다른 것도 준비하고 계신가요?",
-      lead:"창업 · 운영 · 인수 · 양도 · 폐업 — 어느 자리든 이어서 보실 수 있습니다." }) +
+    /* 2026-11-29 대표 지시 — 하단 '다른 것도 준비하고 계신가요?'(JourneyBand · WHAT DO YOU NEED) 구역을 이 카테고리에서 뺐습니다.
+       카테고리 이동은 상단 메뉴가 받습니다. 대체 링크는 넣지 않습니다. 함수(JourneyBand)는 남겨 둡니다. */
     PickBar();
 }
 
@@ -973,9 +972,8 @@ function PageClosure(){
     KpCta({ title:"매장 정리, 어디서부터 시작할지 고민되세요?",
       lead:"상황만 적어 주시면 넘길 수 있는 것부터 철거 · 원상복구까지 함께 정리해 드립니다.",
       second:{ href:"/faq", t:"자주 묻는 질문" }, quote:"/quote?mode=close&from=closure-cta", ctaForm:"close", goName:"매장 정리 상담 신청하기" }) +
-    JourneyBand({ current:"closing",
-      title:"다른 것도 준비하고 계신가요?",
-      lead:"창업 · 운영 · 인수 · 양도 · 폐업 — 어느 자리든 이어서 보실 수 있습니다." })+
+    /* 2026-11-29 대표 지시 — 하단 '다른 것도 준비하고 계신가요?'(JourneyBand · WHAT DO YOU NEED) 구역을 이 카테고리에서 뺐습니다.
+       카테고리 이동은 상단 메뉴가 받습니다. 대체 링크는 넣지 않습니다. 함수(JourneyBand)는 남겨 둡니다. */
     PickBar("close");
 }
 

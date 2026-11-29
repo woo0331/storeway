@@ -153,6 +153,10 @@ const CASES = [
     if(c && c.parentNode) c.parentNode.removeChild(c);`],
   /* ⚠️⚠️ **쪽(side)이 틀리면 엉뚱한 업체를 찾습니다** — 이 저장소가
      ops 와 transfer 로 두 번 겪은 자리라 따로 재 봅니다. */
+  /* 2026-11-29 — 하단 '다른 것도 준비하고 계신가요?' 구역이 되살아나면 걸려야 합니다 */
+  ["전문관 공통 여덟 — /startup",
+   `var x = document.createElement("section"); x.className = "sec jyb";
+    document.getElementById("view").appendChild(x);`],
   ["전문관 공통 여덟 — /closure",
    `var b = document.getElementById("pk-bar-go");
     if(b) b.setAttribute("href", "/quote?side=start");`],
@@ -286,8 +290,9 @@ const CASES = [
      여정 네 화면에서 "눌러도 아무 데도 안 가는 카드" 가 됩니다.
      ⚠️ 되돌리기는 **그려진 뒤에** 돕니다. DOM 을 직접 건드립니다. */
   ["여정 카드가 실제로 그 여정 화면으로 간다",
-   `[].slice.call(document.querySelectorAll(".jy-g > li > a")).forEach(function(a){
-      a.setAttribute("data-keep", "");
+   /* 2026-11-29 — 여정 카드가 빠져 상단 메뉴를 봅니다. 운영 메뉴를 엉뚱한 주소로 바꿔 봅니다 */
+   `[].slice.call(document.querySelectorAll(".hd .gnb-a")).forEach(function(a){
+      if(a.getAttribute("href") === "/operation") a.setAttribute("href", "/operationx");
     });`],
   /* 구간이 자기 톤을 숨기면 걸려야 합니다 — `.mjy` 가 꼭 그랬습니다
      (클래스로는 아무 말도 안 하고 CSS 로만 회색) */
