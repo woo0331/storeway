@@ -153,6 +153,10 @@ const CASES = [
     if(c && c.parentNode) c.parentNode.removeChild(c);`],
   /* ⚠️⚠️ **쪽(side)이 틀리면 엉뚱한 업체를 찾습니다** — 이 저장소가
      ops 와 transfer 로 두 번 겪은 자리라 따로 재 봅니다. */
+  /* 2026-11-29 — 하단 '다른 것도 준비하고 계신가요?' 구역이 되살아나면 걸려야 합니다 */
+  ["전문관 공통 여덟 — /startup",
+   `var x = document.createElement("section"); x.className = "sec jyb";
+    document.getElementById("view").appendChild(x);`],
   ["전문관 공통 여덟 — /closure",
    `var b = document.getElementById("pk-bar-go");
     if(b) b.setAttribute("href", "/quote?side=start");`],
@@ -163,7 +167,7 @@ const CASES = [
    `window.aspPaint = function(){};`],
   /* 2026-11-24 — 폰 머리의 '내 업종 준비 보기' 를 지워 봅니다 */
   ["창업 머리에서 업종 고르기로 가는 길이 폰에도 있다",
-   `var a = document.querySelector(".hh-cta a.hh-mo"); if(a) a.remove();`],
+   `var a = document.querySelector(".ctop .cg-b2"); if(a) a.remove();`],
   /* 2026-11-24 — 점검표 항목 하나를 지워 봅니다 (고민 카드 단추가 없는 곳을 가리키게) */
   ["운영 고민 카드마다 계산 · 점검 단추가 실제 목적지로 간다",
    `var r = document.getElementById("ock-row-labor"); if(r) r.remove();`],
@@ -286,8 +290,9 @@ const CASES = [
      여정 네 화면에서 "눌러도 아무 데도 안 가는 카드" 가 됩니다.
      ⚠️ 되돌리기는 **그려진 뒤에** 돕니다. DOM 을 직접 건드립니다. */
   ["여정 카드가 실제로 그 여정 화면으로 간다",
-   `[].slice.call(document.querySelectorAll(".jy-g > li > a")).forEach(function(a){
-      a.setAttribute("data-keep", "");
+   /* 2026-11-29 — 여정 카드가 빠져 상단 메뉴를 봅니다. 운영 메뉴를 엉뚱한 주소로 바꿔 봅니다 */
+   `[].slice.call(document.querySelectorAll(".hd .gnb-a")).forEach(function(a){
+      if(a.getAttribute("href") === "/operation") a.setAttribute("href", "/operationx");
     });`],
   /* 구간이 자기 톤을 숨기면 걸려야 합니다 — `.mjy` 가 꼭 그랬습니다
      (클래스로는 아무 말도 안 하고 CSS 로만 회색) */
@@ -419,7 +424,8 @@ const CASES = [
    `document.querySelectorAll(".emg-n").forEach(function(e){ e.textContent = ""; });`],
   /* 시간 제한을 걷어내면 걸려야 합니다 — 멈추면 영원히 "보내는 중…". */
   ["접수가 멈추면 끊고 적은 글을 돌려준다",
-   `window.amSend = function(failId, body){
+   `window.amSendNow = null;
+    window.amSend = function(failId, body){
       const btn = document.querySelector("form button[type=submit]");
       if(btn){ btn.disabled = true; btn.textContent = "보내는 중…"; }
       fetch("/api/quote", { method:"POST",
@@ -512,8 +518,10 @@ const CASES = [
    `window.CLOSE_ASK.pop(); window.rerender(true);`],
   /* 하지 않는 저장을 한다고 적어 두면 걸려야 합니다 (절대 규칙 5). */
   ["견적: 요청을 저장한다는 말과 실제가 같다",
-   `document.querySelector("#q-f .note-mid").textContent =
-      "보내고 나면 이 브라우저에 요청 내용이 남아, 아래에서 비교하실 수 있습니다.";`],
+   `/* 2026-11-27 — 단추 아래 안내 줄을 걷어서, 거짓말 줄을 새로 끼워 넣습니다 */
+    var p = document.createElement("p"); p.className = "note note-mid";
+    p.textContent = "보내고 나면 이 브라우저에 요청 내용이 남아, 아래에서 비교하실 수 있습니다.";
+    document.querySelector("#q-f").appendChild(p);`],
   /* ⚠️ 되돌리기가 **없는 요소**를 집으면 터지고, 그러면 "검사가 안
      잡는다" 가 아니라 **되돌리기가 틀린** 것입니다 (이 저장소에서
      아홉 번째). 2026-10-09 시안으로 히어로 카드의 `.hpk-d` 가 체크
@@ -1117,7 +1125,8 @@ async function proveAudit(pg){
     const before = (await pg.evaluate(AUDIT)).dark;
     await pg.evaluate(() => {
       /* ⚠️ 구간이 없는 화면도 있어서 #view 자신을 받침으로 둡니다 */
-      const s = [...document.querySelectorAll("#view > section")];
+      /* 2026-11-28 — 간소화한 /my 는 보이는 구간이 제목 띠 하나뿐이라 구간 하나로는 15% 를 못 넘습니다. 본문(#view) 전체를 칠합니다 */
+      const s = [];
       const t = s.length ? s[s.length-1] : document.getElementById("view");
       if(t) t.style.background = "#241B15";
     });
@@ -1356,7 +1365,8 @@ async function proveAudit(pg){
       const e = document.querySelector("#view .ic-t svg, #view .stg-i svg," +
         " #view .ia-t svg, #view .mhall-i svg, #view .mstp-i svg," +
         " #view .bent-i svg, #view .bwhy-i svg, #view .bban-i svg," +
-        " #view .bstep-i svg, #view .bcal-i svg, #view .wp-ci svg, #view .iind-i svg, #view .ipil-i svg");
+        " #view .bstep-i svg, #view .bcal-i svg, #view .wp-ci svg, #view .iind-i svg, #view .ipil-i svg," +
+        " #view .cg-ri svg");
       if(e) e.remove();
     });
     await pg.waitForTimeout(60);

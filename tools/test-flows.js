@@ -265,11 +265,15 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
  /* 통합 검색 — 빈 칸 · 기호 · 분야만 */
  await pg.goto(B+"/",{waitUntil:"networkidle"});
  await click('.wp-find-b');
- say(/적어 주시거나/.test(await pg.textContent('#wp-msg')),"빈 검색 — 그 자리에서 안내한다");
+ say(/적어 주세요/.test(await pg.textContent('#wp-msg')),"빈 검색 — 그 자리에서 안내한다");
  await pg.fill('#sw-q','@@@'); await click('.wp-find-b');
  say(/글자나 숫자/.test(await pg.textContent('#wp-msg')),"기호만 — 그 자리에서 안내한다");
- await pg.fill('#sw-q',''); await pg.selectOption('#wp-t','transfer'); await click('.wp-find-b');
- say((await url())==="/transfer","빈 검색 + 분야 → 그 전문관",await url());
+ /* 2026-11-28 — 분야 선택칸이 빠지고 검색창 한 줄 · Enter 로도 갑니다 · 결과에서 분야를 고릅니다 */
+ say(await pg.evaluate(()=>!document.querySelector('#view #wp-t, #view .wp-jump, #view .wp-sug, #view .bdir-pk')),
+     "메인 검색 — 분야 선택칸 · 보조 카드 · 예시 칩 · 고른 서비스 박스가 없다");
+ await pg.fill('#sw-q','철거'); await pg.press('#sw-q','Enter'); await pg.waitForTimeout(500);
+ say(/^\/search\?q=/.test(await url()),"Enter → 전체 검색 결과",await url());
+ say(await pg.evaluate(()=>document.querySelectorAll('#view a.chip[href^="#sr-"]').length>0),"검색 결과에서 분야를 고를 수 있다");
 
 
  /* ══════════════════════════════════════════════════════════════
@@ -350,7 +354,8 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
  /* 2026-11-23 사진형 시안 — 시안 다섯(.kp) + 옛 여덟(이용 순서는 사진 절차와 같은 말이라 내렸습니다) */
  const okx=await pg.evaluate(()=>document.querySelectorAll("#view > section.kp").length);
  /* 2026-11-24 — 옛 여덟 중 고르개 · 바구니 둘이 '여러 서비스 함께 고르기' 하나로 합쳐져 옛 일곱 */
- say(osec===12 && osec-okx===7,"운영 ① 열둘 영역이다 (옛 일곱 + 사진형 다섯)","지금 "+osec+" · 시안 "+okx);
+ /* 2026-11-29 대표 지시 — 하단 '다른 것도 준비하고 계신가요?'(.jyb) 구역이 빠져 옛 일곱이 옛 여섯이 됐습니다 */
+ say(osec===11 && osec-okx===6 && !(await pg.evaluate(()=>!!document.querySelector('#view .jyb'))),"운영 ① 열하나 영역이다 (옛 여섯 + 사진형 다섯 · 하단 여정 구역 없음)","지금 "+osec+" · 시안 "+okx);
  const ogr=await pg.evaluate(()=>document.querySelectorAll(".opg-c").length);
  say(ogr===8,"운영 ② 대표 여덟이 나온다 (§4-2)","지금 "+ogr);
  await click(".opg-h");
@@ -444,7 +449,7 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
      "A③ 고른 하나가 그대로 적혀 있다");
  await pg.selectOption("#q-reg","gyeonggi");
  await pg.fill("#q-name","홍길동"); await pg.fill("#q-tel","010-1234-5678");
- await pg.fill("#q-q","20평 카페 인테리어입니다");
+ await pg.evaluate(()=>document.querySelectorAll("details.q-more").forEach(d=>d.open=true)); /* 2026-11-27 — 추가 정보(선택)가 접혀 있습니다 */ await pg.fill("#q-q","20평 카페 인테리어입니다");
  await pg.check("#q-ag");
  /* ⚠️ 실제로 보내지는 않습니다 — 접수처가 꺼져 있고, 켜져 있어도
     운영자에게 시험 접수를 보내면 안 됩니다. **보낼 몸통**을 재 봅니다. */
@@ -529,7 +534,7 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
      "B④ 서비스마다 다른 질문만 따로 열린다");
  await pg.selectOption("#q-reg","gyeonggi");
  await pg.fill("#q-name","홍길동"); await pg.fill("#q-tel","010-1234-5678");
- await pg.fill("#q-q","카페 하나 엽니다"); await pg.check("#q-ag");
+ await pg.evaluate(()=>document.querySelectorAll("details.q-more").forEach(d=>d.open=true)); /* 2026-11-27 — 추가 정보(선택)가 접혀 있습니다 */ await pg.fill("#q-q","카페 하나 엽니다"); await pg.check("#q-ag");
  const bodyB = await pg.evaluate(()=>{
    let got=null; const real=window.amSend;
    window.amSend=(id,b)=>{ got=b; return false; };
@@ -543,7 +548,7 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
      bodyB && bodyB.items.map(x=>x.id).join(","));
 
  /* ── C. 임시저장 → 이동 → 복구 → 수정 ────────────────────────── */
- await pg.fill("#q-gu","안양시"); await pg.fill("#q-py","20");
+ await pg.evaluate(()=>document.querySelectorAll("details.q-more").forEach(d=>d.open=true)); /* 2026-11-27 — 추가 정보(선택)가 접혀 있습니다 */ await pg.fill("#q-gu","안양시"); await pg.fill("#q-py","20");
  await pg.evaluate(()=>window.quoteDraftSave());
  say(await pg.evaluate(()=>!!localStorage.getItem("am.draft.v1")),"C① 조건이 저장된다");
  /* ⚠️⚠️ **성함 · 연락처 · 자세한 내용은 안 담깁니다** (§4-1) */
@@ -576,7 +581,7 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
  /* ⚠️ 잘못된 연락처 (§8) */
  await pg.selectOption("#q-reg","gyeonggi");
  await pg.fill("#q-name","홍"); await pg.fill("#q-tel","123");
- await pg.fill("#q-q","내용"); await pg.check("#q-ag");
+ await pg.evaluate(()=>document.querySelectorAll("details.q-more").forEach(d=>d.open=true)); /* 2026-11-27 — 추가 정보(선택)가 접혀 있습니다 */ await pg.fill("#q-q","내용"); await pg.check("#q-ag");
  const badTel = await pg.evaluate(()=>{
    let sent=false; const real=window.amSend;
    window.amSend=()=>{ sent=true; return false; };
@@ -675,7 +680,7 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
      say(/^\/quote/.test(await url()), no+"④ 신청 화면으로 간다", await url());
      const cn = await pg.evaluate(()=>document.querySelectorAll('input[name="cq-s"]:checked').length);
      say(cn === want, no+"⑤⑥ 매장 정리 상담 양식에 고른 "+want+"개가 체크되어 있다", String(cn));
-     await pg.selectOption("#cq-gu","안양시"); await pg.selectOption("#cq-ind","restaurant");
+     await pg.evaluate(()=>document.querySelectorAll("details.q-more").forEach(d=>d.open=true)); /* 2026-11-27 — 추가 정보(선택)가 접혀 있습니다 */ await pg.selectOption("#cq-gu","안양시"); await pg.selectOption("#cq-ind","restaurant");
      await pg.fill("#cq-when","2026-12-30");
      await pg.fill("#cq-name","홍길동"); await pg.fill("#cq-tel","010-1234-5678");
      await pg.check("#cq-ag");
@@ -702,7 +707,7 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
       갑니다). 항목이 하나로 묶여 가는지와 상황 칸이 맞는지를 봅니다. */
    await pg.selectOption("#q-reg","gyeonggi");
    await pg.fill("#q-name","홍길동"); await pg.fill("#q-tel","010-1234-5678");
-   await pg.fill("#q-q","검사용 내용입니다");
+   await pg.evaluate(()=>document.querySelectorAll("details.q-more").forEach(d=>d.open=true)); /* 2026-11-27 — 추가 정보(선택)가 접혀 있습니다 */ await pg.fill("#q-q","검사용 내용입니다");
    await pg.check("#q-ag");
    const body = await pg.evaluate(()=>{
      let got=null; const real=window.amSend;
@@ -819,9 +824,10 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
  /* 2026-11-19 — 두 경로 카드(.clp-c)는 첫 화면 세 갈래와 같은 선택의 반복이라 내렸습니다.
     지키는 것: 첫 화면 세 갈래가 있고, 상황 넷은 "모르겠어요" 안에 접혀 있다. */
  /* 2026-11-25 디자인 개편 §5 — 상황 넷은 사진 카드로 **펼쳐 둡니다** (전에는 '모르겠어요' 안에 접혀 있었습니다). */
- const cp = await pg.evaluate(()=>({q:[...document.querySelectorAll(".pgh .hh-qa")].filter(a=>a.getClientRects().length).length, clp:document.querySelectorAll(".clp-c").length,
+ /* 2026-11-28 대표 시안 02 — 머리가 CatTop: 주요 행동 둘(.cg-b · 열림/닫힘 짝이라 보이는 것만) + 작업 셋(.cg-t) */
+ const cp = await pg.evaluate(()=>({q:[...document.querySelectorAll(".ctop .cg-b")].filter(a=>a.getClientRects().length).length, t:document.querySelectorAll(".ctop .cg-t").length, clp:document.querySelectorAll(".clp-c").length,
    want:[...document.querySelectorAll("#sit .sitf-o")].filter(a=>a.getClientRects().length && a.querySelector(".sitf-ph img, .sitf-ph svg")).length}));  /* 2026-11-26 — 상황 넷은 맨 위 첫 구간 */
- say(cp.q === 3 && cp.clp === 0 && cp.want === 4, "3 폐업 — 첫 화면 세 갈래 · 상황 넷이 사진 카드로 보임", JSON.stringify(cp));
+ say(cp.q === 2 && cp.t === 3 && cp.clp === 0 && cp.want === 4, "3 폐업 — 첫 화면 주요 행동 둘 · 작업 셋 · 상황 넷이 사진 카드로 보임", JSON.stringify(cp));
  const c1 = await pg.$$(".pkq .pk-ck");
  if(c1.length > 1){ await c1[0].check(); await c1[1].check(); }
  await pg.waitForTimeout(350);
@@ -1113,8 +1119,10 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
    const a = r.querySelector("[data-pick-go]");
    return { n:(r.querySelector("[data-pick-n]")||{}).textContent||"",
             go:a?a.getAttribute("href"):"" }; });
- say(pk2 && pk2.n === "2" && /sv=/.test(pk2.go||""),
-     "메인 — 고른 것을 그 자리에서 내고 신청까지 들고 간다", JSON.stringify(pk2));
+ /* 2026-11-28 대표 지시 — 메인에서는 요약 박스를 안 냅니다. 담은 것은 남아 신청 화면이 받습니다 */
+ say(pk2 === null, "메인 — 고른 것이 있어도 요약 박스를 안 낸다", JSON.stringify(pk2));
+ const kept = await pg.evaluate(()=> typeof amPickCount === "function" ? amPickCount() : -1);
+ say(kept === 2, "메인을 거쳐도 담은 서비스 둘이 그대로 남는다", kept);
 
  /* ══ 【13】 2026-10-26 — `/sell` 이 중복 방지를 들고 가는가 ══
     ⚠️⚠️ **보고서 §2-A 가 찾은 자리입니다.** `/sell` 두 탭이 `idem` 도
@@ -1131,7 +1139,7 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
    return pg.evaluate(()=>{
      const f=document.getElementById("sl-f"); if(!f) return null;
      f.querySelectorAll("input,textarea").forEach(function(i){
-       if(i.type==="checkbox"||i.type==="radio") return;
+       if(i.type==="checkbox"||i.type==="radio"||i.type==="file") return;   /* 2026-11-27 — 사진 고르개(파일 칸)는 값을 넣을 수 없습니다 */
        i.value = i.type==="number" ? "20" : "테스트";
        if(/tel/.test(i.type+i.id)) i.value="010-1234-5678"; });
      f.querySelectorAll("select").forEach(function(x){

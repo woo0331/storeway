@@ -985,7 +985,8 @@ const AUDIT = `(() => {
   document.querySelectorAll("#view .ic-t, #view .stg-i, #view .ia-t," +
                             " #view .mhall-i, #view .mstp-i," +
                             " #view .bent-i, #view .bwhy-i, #view .bban-i," +
-                            " #view .bstep-i, #view .bcal-i, #view .wp-ci, #view .wp-sn, #view .iind-i, #view .ipil-i").forEach(e => {
+                            " #view .bstep-i, #view .bcal-i, #view .wp-ci, #view .wp-sn, #view .iind-i, #view .ipil-i," +
+                            " #view .cg-ri, #view .cg-ti").forEach(e => {
     if(e.querySelector("svg")) return;
     const own = (e.parentElement || e);
     out.ico.push((own.textContent || "").trim().slice(0, 14) || "(이름 없음)");
@@ -1430,7 +1431,7 @@ const AUDIT = `(() => {
       return "도구가 '도구' 묶음이 아니라 다른 묶음에 들어갑니다";
     return true;`);
 
-  await f("저장한 업체가 MY 로 이어진다", "/my", `
+  await f("저장한 업체가 MY 로 이어진다", "/my?v=records", `
     /* 지시서 §13 — CTA 넷 가운데 "관심 업체 저장".
        ⚠️⚠️ 이 화면의 **설명이 이미 "저장한 업체" 를 약속**하고 있었는데
        기능이 없었습니다 (절대 규칙 5).
@@ -1524,6 +1525,8 @@ const AUDIT = `(() => {
   await f("서비스마다 다르게 묻는다", "/quote?c=interior", `
     /* 지시서 6절 — 서비스 특성에 따라 질문을 다르게 표시한다.
        ⚠️ 면적 · 업종 · 지역 · 예산은 공통 칸이라 또 묻지 않습니다. */
+    /* 2026-11-27 — 서비스별 질문은 '추가 정보(선택)' 안에 접혀 있습니다. 펴고 봅니다 */
+    document.querySelectorAll("details.q-more").forEach(function(d){ d.open = true; });
     const box = document.querySelector(".rqf");
     if(!box) return "인테리어인데 서비스별 질문이 없습니다";
     const txt = box.innerText;
@@ -1559,7 +1562,8 @@ const AUDIT = `(() => {
   `);
 
   await f("접수가 멈추면 끊고 적은 글을 돌려준다", "/quote", `
-    const src = String(window.amSend);
+    /* 2026-11-28 — 보내기 앞에 로그인 확인이 붙어서 실제로 보내는 몸통은 amSendNow 입니다 (둘 다 봅니다) */
+    const src = String(window.amSend) + String(window.amSendNow || "");
     if(src.indexOf("AbortController") < 0)
       return "보내기에 시간 제한이 없습니다 — 멈추면 영원히 '보내는 중…' 입니다";
     if(src.indexOf("setTimeout") < 0) return "끊을 시계가 없습니다";
@@ -1868,7 +1872,7 @@ const AUDIT = `(() => {
     return true;`);
 
   /* ⑤ MY — ⚠️ 성함 · 연락처를 이 브라우저에 담지 않습니다 */
-  await f("MY: 고른 것이 남는다", "/my", `
+  await f("MY: 고른 것이 남는다", "/my?v=records", `
     try{ localStorage.clear(); }catch(e){}
     document.getElementById("my-side").value = "start";
     document.getElementById("my-ind").value = "cafe";
@@ -1951,7 +1955,8 @@ const AUDIT = `(() => {
      말과 행동이 어긋날 때만 걸립니다. */
   await f("견적: 요청을 저장한다는 말과 실제가 같다", "/quote", `
     try{ localStorage.removeItem("am.quotes.v1"); }catch(e){}
-    const noteEl = document.querySelector("#q-f .note-mid");
+    /* 2026-11-27 — 단추 아래 안내 줄을 걷었습니다. 그래서 폼 안의 안내 글(.note · .note-box) 전부를 봅니다 */
+    const noteEl = document.querySelector("#q-f");
     const note = noteEl ? (noteEl.textContent || "") : "";
     const claims = note.indexOf("보내고 나면") >= 0 || note.indexOf("요청 내용이 남") >= 0;
     const real = window.fetch;
@@ -2172,8 +2177,9 @@ const AUDIT = `(() => {
     /* 2026-11-21 Warm Premium 사진 중심 리디자인 — 히어로 다음이 '지금 어떤 도움'(ihelp · 창업 준비 / 폐업·철거 두 사진 카드) */
     /* 2026-11-22 대표 확정 시안 — 창업 · 폐업 두 사진 카드가 히어로 안(한 줄 세 칸)으로 올라와서 다음은 업종별 탐색입니다 */
     /* 2026-11-22 대표 지시서(메인 사진 넷) — 히어로 다음은 네 기둥(ipil) 탐색 */
-    if(!(secs[1] && secs[1].classList.contains("ipil")))
-      return "히어로 다음이 네 기둥 서비스 탐색이 아닙니다 — " + ((secs[1] || {}).className || "").split(" ")[0];
+    /* 2026-11-28 대표 지시 — 히어로(카드 + 검색창 한 줄) 다음이 사진형 서비스 바로 찾기(bdir) */
+    if(!(secs[1] && secs[1].classList.contains("bdir")))
+      return "히어로 다음이 서비스 바로 찾기가 아닙니다 — " + ((secs[1] || {}).className || "").split(" ")[0];
     if(!(H0ok())) return "창업 · 폐업 사진 카드가 히어로 안에 없습니다";
     function H0ok(){ return document.querySelectorAll(".bhero .wp-hc").length === 2; }
     const h1s = document.querySelectorAll("#view h1");
@@ -2854,17 +2860,16 @@ const AUDIT = `(() => {
      손님은 같은 것을 두 번 적고 거기서 닫습니다.
      ⚠️ 주석에 백틱을 쓰지 마세요. */
   await f("창업 머리에서 업종 고르기로 가는 길이 폰에도 있다", "/startup", `
-    /* 2026-11-24 — 폰은 바로 가기 카드를 접어 두어서, 단추 줄 안의 '내 업종 준비 보기'(.hh-mo)가 그 길입니다.
-       그 링크가 있고 · 가는 곳(업종 고르기 구간)이 있고 · 폰 폭 규칙에서만 보이는지 봅니다. 이 주석에 백틱 금지. */
-    const a = document.querySelector(".hh-cta a.hh-mo");
-    if(!a) return "단추 줄에 '내 업종 준비 보기' 가 없습니다";
+    /* 2026-11-28 대표 시안 02 — 머리(CatTop)의 둘째 행동 '업종별 준비' 가 업종 고르기 구간(#st-ig)으로 갑니다.
+       폰에서도 숨지 않아야 합니다 (보이는가 · 가는 곳이 있는가). 이 주석에 백틱 금지. */
+    const a = document.querySelector(".ctop .cg-b2");
+    if(!a) return "머리에 '업종별 준비' 가 없습니다";
     if(a.getAttribute("href") !== "#st-ig") return "가는 곳이 업종 고르기 구간이 아닙니다 — " + a.getAttribute("href");
     if(!document.getElementById("st-ig")) return "업종 고르기 구간이 없습니다";
-    let mob = false;
+    if(!a.getClientRects().length || getComputedStyle(a).display === "none") return "'업종별 준비' 가 안 보입니다";
     for (const sh of document.styleSheets){ let rs; try{ rs = sh.cssRules; }catch(e){ continue; }
-      for (const r of rs){ if(r.media && r.media.mediaText.indexOf("max-width: 900px") >= 0)
-        for (const x of r.cssRules) if(x.selectorText && x.selectorText.indexOf(".hh-mo") >= 0 && x.style.display && x.style.display !== "none") mob = true; } }
-    if(!mob) return "폰 폭에서 보이게 하는 규칙이 없습니다";
+      for (const r of rs){ if(r.media && r.media.mediaText.indexOf("max-width") >= 0)
+        for (const x of r.cssRules) if(x.selectorText && /\.cg-b2|\.ctop-go/.test(x.selectorText) && x.style.display === "none") return "폰 폭에서 숨기는 규칙이 있습니다"; } }
     return true;`);
   await f("운영 고민 카드마다 계산 · 점검 단추가 실제 목적지로 간다", "/operation", `
     /* 2026-11-26 모바일 사용성 개편 — 고민 넷이 맨 위 첫 구간(#sit)으로 올라왔습니다. 고민마다 계산 · 점검 · 업체 중
@@ -2930,7 +2935,7 @@ const AUDIT = `(() => {
        한 구역(clpf)으로 합쳐졌습니다. 그 구역이 하나 있고 · 절차(stD)가 있고 · 고르는 칸 · 개수 · 신청 길이
        그 안에 있는지 봅니다. */
     const got = [].slice.call(document.querySelectorAll("#view > section")).map(function(s){
-      return s.classList.contains("clpf") ? "clpf" : (s.classList.contains("stD") ? "stD" : (s.className.indexOf("pgh") >= 0 ? "pgh" : "?")); });
+      return s.classList.contains("clpf") ? "clpf" : (s.classList.contains("stD") ? "stD" : ((s.className.indexOf("pgh") >= 0 || s.classList.contains("ctop")) ? "pgh" : "?")); });
     for(const w of ["pgh", "clpf", "stD"])
       if(got.indexOf(w) < 0) return "구간이 빠졌습니다 — " + w + " · 지금 " + got.join(" ");
     if(got.filter(function(x){ return x === "clpf"; }).length !== 1) return "고르는 구역이 하나가 아닙니다";
@@ -2964,7 +2969,7 @@ const AUDIT = `(() => {
   await f("전문관 공통 여덟 — /startup", "/startup", `
     const WANT_SIDE = "start";
     /* ① 소개 */
-    if(!document.querySelector(".pgh")) return "소개(머리)가 없습니다";
+    if(!document.querySelector(".pgh, .ctop")) return "소개(머리)가 없습니다";
     /* ② 서비스 선택 — 고를 수 있는 칸이 실제로 있어야 합니다 */
     const cks = document.querySelectorAll("#view [data-pick]");
     if(!cks.length) return "고르는 체크칸이 0개입니다";
@@ -2973,7 +2978,8 @@ const AUDIT = `(() => {
     const secs = {};
     [].slice.call(cks).forEach(function(c){
       const s = c.closest("section");
-      if(s) secs[s.className] = 1;
+      /* 2026-11-28 — 머리(CatTop)의 '견적에 담기' 칸은 같은 바구니의 빠른 선택이라 따로 세지 않습니다 */
+      if(s && !s.classList.contains("ctop")) secs[s.className] = 1;
     });
     if(Object.keys(secs).length > 1)
       return "고르는 자리가 " + Object.keys(secs).length + "곳입니다 — " + Object.keys(secs).join(" / ");
@@ -3000,13 +3006,16 @@ const AUDIT = `(() => {
     const cal = document.querySelectorAll(".sec-calc a[href^='/tools/'], .hsg-calc a[href^='/tools/']");
     if(!cal.length) return "계산도구 구간이 없습니다";
     /* ⑧ 다른 전문관 */
-    if(!document.querySelector(".jyb")) return "다른 전문관으로 가는 줄이 없습니다";
+    /* 2026-11-29 대표 지시 — 하단 '다른 것도 준비하고 계신가요?' 구역을 뺐습니다. 다른 카테고리는 상단 메뉴로 갑니다 */
+    if(document.querySelector("#view .jyb")) return "하단 '다른 것도 준비하고 계신가요?' 구역이 남아 있습니다";
+    if(["/startup","/operation","/transfer","/closure"].some(function(u){ return !document.querySelector('.hd a[href="' + u + '"]'); }))
+      return "상단 메뉴에 네 카테고리로 가는 길이 없습니다";
     return true;`);
 
   await f("전문관 공통 여덟 — /operation", "/operation", `
     const WANT_SIDE = "ops";
     /* ① 소개 */
-    if(!document.querySelector(".pgh")) return "소개(머리)가 없습니다";
+    if(!document.querySelector(".pgh, .ctop")) return "소개(머리)가 없습니다";
     /* ② 서비스 선택 — 고를 수 있는 칸이 실제로 있어야 합니다 */
     const cks = document.querySelectorAll("#view [data-pick]");
     if(!cks.length) return "고르는 체크칸이 0개입니다";
@@ -3015,7 +3024,8 @@ const AUDIT = `(() => {
     const secs = {};
     [].slice.call(cks).forEach(function(c){
       const s = c.closest("section");
-      if(s) secs[s.className] = 1;
+      /* 2026-11-28 — 머리(CatTop)의 '견적에 담기' 칸은 같은 바구니의 빠른 선택이라 따로 세지 않습니다 */
+      if(s && !s.classList.contains("ctop")) secs[s.className] = 1;
     });
     if(Object.keys(secs).length > 1)
       return "고르는 자리가 " + Object.keys(secs).length + "곳입니다 — " + Object.keys(secs).join(" / ");
@@ -3042,13 +3052,16 @@ const AUDIT = `(() => {
     const cal = document.querySelectorAll(".sec-calc a[href^='/tools/'], .hsg-calc a[href^='/tools/']");
     if(!cal.length) return "계산도구 구간이 없습니다";
     /* ⑧ 다른 전문관 */
-    if(!document.querySelector(".jyb")) return "다른 전문관으로 가는 줄이 없습니다";
+    /* 2026-11-29 대표 지시 — 하단 '다른 것도 준비하고 계신가요?' 구역을 뺐습니다. 다른 카테고리는 상단 메뉴로 갑니다 */
+    if(document.querySelector("#view .jyb")) return "하단 '다른 것도 준비하고 계신가요?' 구역이 남아 있습니다";
+    if(["/startup","/operation","/transfer","/closure"].some(function(u){ return !document.querySelector('.hd a[href="' + u + '"]'); }))
+      return "상단 메뉴에 네 카테고리로 가는 길이 없습니다";
     return true;`);
 
   await f("전문관 공통 여덟 — /transfer", "/transfer", `
     const WANT_SIDE = "transfer";
     /* ① 소개 */
-    if(!document.querySelector(".pgh")) return "소개(머리)가 없습니다";
+    if(!document.querySelector(".pgh, .ctop")) return "소개(머리)가 없습니다";
     /* ② 서비스 선택 — 고를 수 있는 칸이 실제로 있어야 합니다 */
     const cks = document.querySelectorAll("#view [data-pick]");
     if(!cks.length) return "고르는 체크칸이 0개입니다";
@@ -3057,7 +3070,8 @@ const AUDIT = `(() => {
     const secs = {};
     [].slice.call(cks).forEach(function(c){
       const s = c.closest("section");
-      if(s) secs[s.className] = 1;
+      /* 2026-11-28 — 머리(CatTop)의 '견적에 담기' 칸은 같은 바구니의 빠른 선택이라 따로 세지 않습니다 */
+      if(s && !s.classList.contains("ctop")) secs[s.className] = 1;
     });
     if(Object.keys(secs).length > 1)
       return "고르는 자리가 " + Object.keys(secs).length + "곳입니다 — " + Object.keys(secs).join(" / ");
@@ -3084,13 +3098,16 @@ const AUDIT = `(() => {
     const cal = document.querySelectorAll(".sec-calc a[href^='/tools/'], .hsg-calc a[href^='/tools/']");
     if(!cal.length) return "계산도구 구간이 없습니다";
     /* ⑧ 다른 전문관 */
-    if(!document.querySelector(".jyb")) return "다른 전문관으로 가는 줄이 없습니다";
+    /* 2026-11-29 대표 지시 — 하단 '다른 것도 준비하고 계신가요?' 구역을 뺐습니다. 다른 카테고리는 상단 메뉴로 갑니다 */
+    if(document.querySelector("#view .jyb")) return "하단 '다른 것도 준비하고 계신가요?' 구역이 남아 있습니다";
+    if(["/startup","/operation","/transfer","/closure"].some(function(u){ return !document.querySelector('.hd a[href="' + u + '"]'); }))
+      return "상단 메뉴에 네 카테고리로 가는 길이 없습니다";
     return true;`);
 
   await f("전문관 공통 여덟 — /closure", "/closure", `
     const WANT_SIDE = "close";
     /* ① 소개 */
-    if(!document.querySelector(".pgh")) return "소개(머리)가 없습니다";
+    if(!document.querySelector(".pgh, .ctop")) return "소개(머리)가 없습니다";
     /* ② 서비스 선택 — 고를 수 있는 칸이 실제로 있어야 합니다 */
     const cks = document.querySelectorAll("#view [data-pick]");
     if(!cks.length) return "고르는 체크칸이 0개입니다";
@@ -3099,7 +3116,8 @@ const AUDIT = `(() => {
     const secs = {};
     [].slice.call(cks).forEach(function(c){
       const s = c.closest("section");
-      if(s) secs[s.className] = 1;
+      /* 2026-11-28 — 머리(CatTop)의 '견적에 담기' 칸은 같은 바구니의 빠른 선택이라 따로 세지 않습니다 */
+      if(s && !s.classList.contains("ctop")) secs[s.className] = 1;
     });
     if(Object.keys(secs).length > 1)
       return "고르는 자리가 " + Object.keys(secs).length + "곳입니다 — " + Object.keys(secs).join(" / ");
@@ -3126,7 +3144,10 @@ const AUDIT = `(() => {
     const cal = document.querySelectorAll(".sec-calc a[href^='/tools/'], .hsg-calc a[href^='/tools/']");
     if(!cal.length) return "계산도구 구간이 없습니다";
     /* ⑧ 다른 전문관 */
-    if(!document.querySelector(".jyb")) return "다른 전문관으로 가는 줄이 없습니다";
+    /* 2026-11-29 대표 지시 — 하단 '다른 것도 준비하고 계신가요?' 구역을 뺐습니다. 다른 카테고리는 상단 메뉴로 갑니다 */
+    if(document.querySelector("#view .jyb")) return "하단 '다른 것도 준비하고 계신가요?' 구역이 남아 있습니다";
+    if(["/startup","/operation","/transfer","/closure"].some(function(u){ return !document.querySelector('.hd a[href="' + u + '"]'); }))
+      return "상단 메뉴에 네 카테고리로 가는 길이 없습니다";
     return true;`);
 
   await f("서비스를 여러 개 고르면 한 신청으로 간다", "/startup", `
@@ -3250,7 +3271,9 @@ const AUDIT = `(() => {
     const kx = document.querySelectorAll("#view > section.kp").length;
     if(kx !== 5) return "시안 구간이 다섯이 아닙니다 — " + kx;
     /* 2026-11-24 — 고르개 · 바구니 둘이 '여러 서비스 함께 고르기' 하나로 합쳐져 옛 구간은 일곱입니다 */
-    if(secs.length - kx !== 7) return "구간이 일곱이 아닙니다 — " + (secs.length - kx);
+    /* 2026-11-29 대표 지시 — 하단 '다른 것도 준비하고 계신가요?'(.jyb) 구역이 빠져 옛 구간은 여섯입니다 */
+    if(document.querySelector("#view .jyb")) return "하단 '다른 것도 준비하고 계신가요?' 구역이 남아 있습니다";
+    if(secs.length - kx !== 6) return "구간이 여섯이 아닙니다 — " + (secs.length - kx);
     /* 고르는 자리는 **하나**입니다 (§2) */
     const sel = document.querySelectorAll(".pkb-sel");
     if(sel.length !== 1) return "서비스를 고르는 구간이 " + sel.length + "개입니다";
@@ -3802,7 +3825,7 @@ const AUDIT = `(() => {
        go() 로 넘기면 같은 문맥에서 이어집니다.
        주의: 이 글은 백틱 문자열 안이라 주석에 백틱을 쓰면 문자열이
        거기서 끝나고 SyntaxError 가 납니다. */
-    window.go("/my");
+    window.go("/my?v=records");
     await new Promise(r => setTimeout(r, 500));
     const t = document.getElementById("view").textContent;
     if(t.indexOf("인건비율") < 0) return "MY 에 안 보입니다";
@@ -3865,7 +3888,7 @@ const AUDIT = `(() => {
     /* 2026-11-19 Warm Premium 대표 확정 시안 */
     /* 2026-11-21 Warm Premium 사진 중심 리디자인 */
     const need = [[".ih-in .wp-find", "히어로 통합 검색"],
-                  [".wp-sug",  "검색 예시"],
+                  /* 2026-11-28 — 검색 예시 칩(.wp-sug)은 대표 지시로 메인에서 내려갔습니다 (검색창 한 줄) */
                   [".ih3-g", "히어로 세 칸 (문구 · 창업 · 폐업)"],
                   [".ipil-g",  "네 기둥 서비스 탐색"],
                   [".iind-g",  "업종별 서비스 탐색"],
@@ -4120,8 +4143,13 @@ const AUDIT = `(() => {
       const n = used.filter(function(x){ return x === st.key; }).length;
       if(n !== 1) return "단계 " + st.key + " 가 여정 " + n + "곳에 들어 있습니다";
     }
-    /* ② 화면이 데이터와 같은가 */
+    /* ② 화면이 데이터와 같은가 — 2026-11-29 대표 지시로 여정 카드 구역(.jyb)이 카테고리 네 곳에서 빠졌습니다.
+       카드가 없으면 상단 메뉴가 여정 네 곳으로 가는지만 보고, 카드가 되살아나면 아래 규칙을 그대로 봅니다 */
     const cards = [].slice.call(document.querySelectorAll(".jy-g > li > a"));
+    if(!cards.length){
+      for(const j of J) if(!document.querySelector('.hd .gnb-a[href="' + j.to + '"]')) return "상단 메뉴에 이 여정이 없습니다 — " + j.name;
+      return true;
+    }
     if(cards.length !== 4) return "화면의 여정 카드가 " + cards.length + "장입니다";
     const seen = [];
     for(let i = 0; i < 4; i++){
@@ -4164,7 +4192,12 @@ const AUDIT = `(() => {
   await f("여정 카드가 실제로 그 여정 화면으로 간다", "/operation", `
     /* ⚠️ 위와 같은 까닭으로 화면을 옮겼습니다 (2026-10-17 §2). */
     const J = window.AM_JOURNEYS || [];
+    /* 2026-11-29 대표 지시 — 여정 카드 구역이 빠졌습니다. 그 자리는 상단 메뉴가 받으니 메뉴가 실제로 그 화면으로 가는지 봅니다 */
+    const menu = [].slice.call(document.querySelectorAll(".hd .gnb-a"));
+    for(const j of J) if(!menu.some(function(a){ return a.getAttribute("href") === j.to; }))
+      return "상단 메뉴에 이 여정이 없습니다 — " + j.name;
     const cards = [].slice.call(document.querySelectorAll(".jy-g > li > a"));
+    if(!cards.length) return true;
     if(cards.length !== J.length)
       return "카드가 " + cards.length + "장입니다 (" + J.length + ")";
     for(let i = 0; i < J.length; i++){
@@ -4456,7 +4489,8 @@ const AUDIT = `(() => {
     /* 2026-11-21 Warm Premium 사진 중심 리디자인 — 히어로 · 도움 · 업종 · 운영 · 양도양수 · 폐업 · 이용 방법 */
     /* 2026-11-22 대표 확정 시안 — 창업 · 폐업 카드가 히어로 안으로 올라와 '지금 어떤 도움' 구간이 내려왔습니다 */
     /* 2026-11-22 대표 지시서(메인 사진 넷) — 히어로 · 네 기둥 · 업종 · 양도양수 · 매장 운영 · 세부 서비스 · 이용 방법 */
-    const want = ["bhero","ipil","iind","bpass","iops","bdir","bstep"];
+    /* 2026-11-28 대표 지시 — 서비스 바로 찾기가 검색창 바로 아래로 */
+    const want = ["bhero","bdir","ipil","iind","bpass","iops","bstep"];
     const S = [].slice.call(document.querySelectorAll("#view > section"));
     if(S.length !== want.length)
       return "구간이 " + S.length + "개입니다 (" + want.length + "이어야 합니다)";
@@ -5258,6 +5292,7 @@ const AUDIT = `(() => {
     const sel = ".cat,.ind,.pv,.fr,.fc,.mk,.help,.sp,.empty," +
                 ".bent-c > a,.bwhy-c,.bstep-c,.bban-c > a,.sw2-ec > a,.wp-hc,.wp-cc,.wp-sg > li,.wp-pb," +
                 ".bcal-c > a,.bgd-c > a,.bqc," +
+                ".cg-r,.cg-t,.cg-ff," +
                 ".mhall-c,.mcal-g > li,.mstp-g > li," +
                 ".mti-c,.hsv-box,.mlast-h > li > a,.swt-c," +
                 ".ms-g a,.mv-g a,.mh-fc > li,.hb-g a,.hb-b";
