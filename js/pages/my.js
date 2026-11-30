@@ -207,7 +207,7 @@ function MyMeCard(d){
 function MyReqRows(L, d, hit){
   return '<ul class="my-rows">'+L.map(function(r){
     var nq = myqOf(d, r.id).length;
-    var cv = amCustView(r.state, nq);
+    var cv = amCustView(r.state, nq, myqPicked(d, r.id));
     var its = r.request_item || [];
     var svc = its.length ? its.map(function(i){ return myqSvcName(i.service_id); }).join(" · ")
             : (r.cat && typeof amCat === "function" && amCat(r.cat) ? amCat(r.cat).name : "상담 후 정하기");
@@ -767,7 +767,7 @@ function MyReqList(L, d){
     /* 2026-11-26 모바일 시안 §12 — 실제로 받은 견적이 있을 때만 '견적 보기' (없으면 단추째 없음) */
     var nq = d ? myqOf(d, r.id).length : 0;
     /* 2026-11-28 — 고객 말 여섯 갈래 (amCustView · deal.js) — 상세와 같은 이름 */
-    var cv = amCustView(r.state, nq);
+    var cv = amCustView(r.state, nq, d ? myqPicked(d, r.id) : false);
     return '<li class="myq"><div class="myq-h">'+
         '<a class="myq-no" href="/my?no='+encodeURIComponent(r.no || "")+'">'+esc(r.no || "")+'</a>'+
         '<span class="myq-st myq-'+esc(cv.tone)+'">'+esc(cv.name)+'</span>'+
@@ -899,7 +899,7 @@ function myqCard(q, r, d){
    ⚠️ 신청 전체로 진행된 건은 서비스마다 따로 답한 것처럼 그리지 않습니다 — 항목에 제 기록이 있을 때만 서비스별 상태. */
 function MyReqDetail(r, d){
   var L = myqOf(d, r.id);
-  var cv = amCustView(r.state, L.length);
+  var cv = amCustView(r.state, L.length, myqPicked(d, r.id));
   var its = r.request_item || [];
   var svc = its.length ? its.map(function(i){ return myqSvcName(i.service_id); }).join(" · ")
           : (r.cat && typeof amCat === "function" && amCat(r.cat) ? amCat(r.cat).name : "잘 모르겠어요 — 상담 후 정하기");
@@ -910,7 +910,7 @@ function MyReqDetail(r, d){
     var v = amReqItemsView(r.state, its);
     if(v.some(function(x){ return x.rec; }))
       per = '<ul class="myrd-per">'+v.map(function(x){
-        var c2 = amCustView(x.state, L.length);
+        var c2 = amCustView(x.state, L.length, myqPicked(d, r.id));
         return '<li><span>'+esc(myqSvcName(x.service_id))+'</span><em class="myq-st myq-'+esc(c2.tone)+'">'+esc(c2.name)+'</em></li>'; }).join("")+'</ul>';
   }
   return '<section class="myrd" id="myrd" aria-labelledby="myrd-h">'+
@@ -1071,6 +1071,10 @@ function MyQuoteCompare(d, r){
   '</div>';
 }
 
+/* 고객이 이 신청의 견적 하나를 골랐는가 (상태 줄을 '견적 선택함' 으로 · amCustView) */
+function myqPicked(d, rid){
+  return myqOf(d, rid).some(function(q){ return q.state === "chosen"; });
+}
 window.myqPick = function(rid, pv){
   if(MYQ.busy) return;
   MYQ.busy = true; myDbPaint();

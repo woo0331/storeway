@@ -127,7 +127,7 @@ function MyMeCard(d){
 function MyReqRows(L, d, hit){
   return '<ul class="my-rows">'+L.map(function(r){
     var nq = myqOf(d, r.id).length;
-    var cv = amCustView(r.state, nq);
+    var cv = amCustView(r.state, nq, myqPicked(d, r.id));
     var its = r.request_item || [];
     var svc = its.length ? its.map(function(i){ return myqSvcName(i.service_id); }).join(" · ")
             : (r.cat && typeof amCat === "function" && amCat(r.cat) ? amCat(r.cat).name : "상담 후 정하기");
@@ -594,7 +594,7 @@ function MyReqList(L, d){
 
     var nq = d ? myqOf(d, r.id).length : 0;
 
-    var cv = amCustView(r.state, nq);
+    var cv = amCustView(r.state, nq, d ? myqPicked(d, r.id) : false);
     return '<li class="myq"><div class="myq-h">'+
         '<a class="myq-no" href="/my?no='+encodeURIComponent(r.no || "")+'">'+esc(r.no || "")+'</a>'+
         '<span class="myq-st myq-'+esc(cv.tone)+'">'+esc(cv.name)+'</span>'+
@@ -683,7 +683,7 @@ function myqCard(q, r, d){
 
 function MyReqDetail(r, d){
   var L = myqOf(d, r.id);
-  var cv = amCustView(r.state, L.length);
+  var cv = amCustView(r.state, L.length, myqPicked(d, r.id));
   var its = r.request_item || [];
   var svc = its.length ? its.map(function(i){ return myqSvcName(i.service_id); }).join(" · ")
           : (r.cat && typeof amCat === "function" && amCat(r.cat) ? amCat(r.cat).name : "잘 모르겠어요 — 상담 후 정하기");
@@ -694,7 +694,7 @@ function MyReqDetail(r, d){
     var v = amReqItemsView(r.state, its);
     if(v.some(function(x){ return x.rec; }))
       per = '<ul class="myrd-per">'+v.map(function(x){
-        var c2 = amCustView(x.state, L.length);
+        var c2 = amCustView(x.state, L.length, myqPicked(d, r.id));
         return '<li><span>'+esc(myqSvcName(x.service_id))+'</span><em class="myq-st myq-'+esc(c2.tone)+'">'+esc(c2.name)+'</em></li>'; }).join("")+'</ul>';
   }
   return '<section class="myrd" id="myrd" aria-labelledby="myrd-h">'+
@@ -846,6 +846,9 @@ function MyQuoteCompare(d, r){
   '</div>';
 }
 
+function myqPicked(d, rid){
+  return myqOf(d, rid).some(function(q){ return q.state === "chosen"; });
+}
 window.myqPick = function(rid, pv){
   if(MYQ.busy) return;
   MYQ.busy = true; myDbPaint();

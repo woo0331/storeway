@@ -116,6 +116,11 @@ async function navCovers(pg, sel){
       ok(d && /4,800,000원 → 5,300,000원/.test(d.t) && /현장 실측/.test(d.t), W + " " + kind + " 금액 변경 이력 (이전 금액 · 사유 · 날짜)");
       ok(d && /집기 매입[\s\S]*1,200,000원/.test(d.cards[1]) && /부가세 포함/.test(d.cards[1]) && /부가세 별도/.test(d.cards[0]), W + " " + kind + " 집기 매입 따로 · 부가세 저장값 그대로");
       ok(d && !d.contact, W + " " + kind + " 상세에 이름 · 연락처 없음");
+      /* 2026-11-30 — '이 견적으로 하겠습니다' 뒤에는 상태 줄이 '견적 도착 · 고르실 수 있습니다' 로 남지 않습니다 (견적 선택함) */
+      const pk = await pg.evaluate(() => { const a = amCustView("quoted", 1, true), b = amCustView("quoted", 1, false), c = amCustView("quoted", 0, true), e = amCustView("signed", 1, true);
+        return { a:a.name, an:a.next, b:b.name, c:c.name, e:e.name }; });
+      ok(pk.a === "견적 선택함" && !/고르실 수/.test(pk.an) && !/계약/.test(pk.a) && pk.b === "견적 도착" && pk.c === "업체 답변 대기" && pk.e === "계약 완료",
+        W + " " + kind + " 견적을 고른 뒤 상태는 '견적 선택함' (계약이라 하지 않음 · 고르기 전 · 견적 0건 · 계약 뒤는 그대로)", pk);
       ok(d && d.top >= -5 && d.top < 400, W + " " + kind + " 상세가 맨 위에 바로 보임", d && d.top);
       ok((await noOverflow(pg)) <= 0, W + " " + kind + " /my 가로 넘침 없음");
       if (OUT && W === 390 && kind === "close") {
