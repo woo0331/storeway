@@ -113,7 +113,7 @@ input::placeholder, textarea::placeholder{ color:var(--ink3); opacity:1; }
 .hd-sep{ flex:0 0 auto; width:1px; height:22px; background:var(--line); }
 @media (max-width:900px){ .hd-sep{ display:none; } }
 
-@media (max-width:1100px){ .gnb{ display:none; } }
+@media (max-width:1264px){ .gnb{ display:none; } }
 @media (max-width:900px){
   .hd-txt{ display:none; }
   .hd-in{ justify-content:space-between; gap:var(--s3); }
@@ -424,7 +424,7 @@ input:focus,textarea:focus,.sel:focus{ outline:0; border-color:var(--blue);
 .hd-mb{ display:none; border:0; background:none; cursor:pointer; }
 .hd-dw{ display:none; }
 
-@media (max-width:1100px){
+@media (max-width:1264px){
 
   .hd-mb{ display:inline-flex; }
   .hd-dw{ display:block; position:absolute; left:0; right:0; top:100%;
@@ -491,7 +491,7 @@ input:focus,textarea:focus,.sel:focus{ outline:0; border-color:var(--blue);
 .hd-cta:hover{ background:#DAB69C; border-color:#DAB69C; color:#241A13; }
 
 .hd-mb{ color:var(--on-dk2); }
-@media (max-width:1100px){
+@media (max-width:1264px){
   .hd-dw{ background:var(--dk-chrome); border-bottom:1px solid var(--dk-line); }
   .hd-dw-g a{ color:var(--on-dk2); border-bottom-color:var(--dk-line); }
   .hd-dw-g a svg{ color:rgba(236,218,204,.72); }
@@ -580,7 +580,7 @@ html.iq-sell  [data-go-off="sell"],  html.iq-join  [data-go-off="join"]{ display
 
 .gnb-m::before{ content:""; position:absolute; left:0; right:0; top:-10px; height:10px; }
 
-@media (max-width:1100px){
+@media (max-width:1264px){
   .hd-dw{ background:#fff; border-bottom:1px solid var(--line); box-shadow:0 18px 30px -20px rgba(48,35,25,.35);
     max-height:calc(100vh - var(--hdr-h)); overflow-y:auto; }
   .hd-dw-g{ grid-template-columns:1fr; }
@@ -740,3 +740,14 @@ input:focus-visible,textarea:focus-visible,.sel:focus-visible,select:focus-visib
   .hd-lgn{ padding:0 8px; }
   .hd-lgn-t{ white-space:normal; width:4.6em; text-align:center; line-height:1.2; word-break:keep-all; }
 }
+
+.hd .w-wide.hd-in{ max-width:1680px; }
+.hd .hd-lg{ flex:none; }
+.hd .gnb{ padding:0 4px; }
+.hd.hd-nosub .hd-lg-t i{ display:none; }
+@media (min-width:1500px){ .hd:not(.hd-nosub) .hd-lg-t i{ display:block; } }
+
+.hd.hd-sicon .hd-s{ display:none; }
+.hd.hd-sicon .hd-ic-s{ display:inline-flex; }
+
+@media (max-width:1264px){ .hd .hd-r{ margin-left:auto; } }
