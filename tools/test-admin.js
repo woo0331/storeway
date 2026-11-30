@@ -706,10 +706,10 @@ function ok(name, cond, extra) {
 
     const stg = await pg.locator("#rq .rq-stg .chip").allTextContents();
     ok("운영 단계 여섯이 차례대로 · 센 값",
-       stg.join("|") === "미배정 1|연락 대기 1|업체 응답 대기 1|견적 도착 1|계약 1|종료 1", stg.join("|"));
+       stg.join("|") === "미배정 1|연락 대기 1|업체 응답 대기 1|견적 · 협의 1|계약 1|종료 1", stg.join("|"));
     ok("매장 정리 상담 접수라고 목록에 보인다",
        (await pg.locator("#rq .rq-s-rq .rq-m").first().textContent()).includes("매장 정리 상담"));
-    await pg.locator("#rq .rq-stg .chip", { hasText:"견적 도착" }).click();
+    await pg.locator("#rq .rq-stg .chip", { hasText:"견적 · 협의" }).click();
     await pg.waitForTimeout(200);
     ok("단계로 거르면 그 단계 건만", (await pg.locator("#rq .rq-s-rq .rq-r").count()) === 1);
     await pg.locator("#rq .rq-s-rq .rq-r .rq-hd").first().click();

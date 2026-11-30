@@ -1843,10 +1843,19 @@ function rqStaffQuote(r){
   if(okSt.indexOf(r.state) < 0) return "";
   var pv = (r.assignment || []).map(function(a){ return a.provider_id; }).filter(Boolean);
   if(!pv.length) return "";
+
+  var got = (RQ.quotes || []).filter(function(q){ return q.request_id === r.id && q.state === "chosen"; })
+    .map(function(q){ return q.provider_id; });
+  pv = pv.filter(function(id){ return got.indexOf(id) < 0; });
+  if(!pv.length)
+    return '<div class="rq-s rq-sq"><h4>받은 견적 적기</h4>'+
+      '<p class="rq-note">고객이 고른 견적은 고칠 수 없습니다. 조건이 바뀌었으면 협의 내용을 메모에 남기고, 계약으로 넘길 때 금액을 적습니다.</p></div>';
   var c = RQ.qctx || (RQ.qctx = {});
-  if(!c.provider) c.provider = pv[0];
+  if(!c.provider || pv.indexOf(c.provider) < 0) c.provider = pv[0];
+  var before = ["assigned","accepted","consult"].indexOf(r.state) >= 0;
   return '<div class="rq-s rq-sq"><h4>받은 견적 적기</h4>'+
-    '<p class="rq-note">업체가 전화 · 문자로 보낸 견적을 같은 칸에 옮겨 적습니다. 적으면 "견적 도착" 으로 넘어가고 기록이 남습니다.</p>'+
+    '<p class="rq-note">업체가 전화 · 문자로 보낸 견적을 같은 칸에 옮겨 적습니다. '+
+      (before ? '적으면 "견적 도착" 으로 넘어가고 기록이 남습니다.' : '적으면 그 업체의 견적이 바뀌고 기록이 남습니다 (상태는 그대로).')+'</p>'+
     '<div class="rq-sq-g">'+
       '<label class="rq-f"><span>업체</span><select class="sel" onchange="rqQctx(\'provider\', this.value)">'+
         pv.map(function(id){ return '<option value="'+esc(id)+'"'+(c.provider === id ? " selected" : "")+'>'+esc(rqPvName(id) || id)+'</option>'; }).join("")+

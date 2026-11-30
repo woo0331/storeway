@@ -186,7 +186,8 @@ window.AM_DEAL_STAGE = [
   { key:"unassigned", name:"미배정" },
   { key:"contact",    name:"연락 대기" },
   { key:"vendor",     name:"업체 응답 대기" },
-  { key:"quoted",     name:"견적 도착" },
+
+  { key:"quoted",     name:"견적 · 협의" },
   { key:"signed",     name:"계약" },
   { key:"closed",     name:"종료" }
 ];

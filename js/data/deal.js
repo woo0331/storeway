@@ -295,7 +295,7 @@ window.amDealTone = function(key){
      미배정       new · check 인데 담당자 없음
      연락 대기     new · check 인데 담당자 있음 · 보류(다시 연락할 건)
      업체 응답 대기 assigned · accepted · consult (업체를 연결했고 견적 전)
-     견적 도착     quoted · nego
+     견적 · 협의   quoted · nego
      계약          signed · done · fee_wait · fee_done
      종료          lost
    ⚠️ 차례를 바꾸면 접수함 칩 차례가 바뀝니다 (검사가 여섯을 셉니다). */
@@ -303,7 +303,9 @@ window.AM_DEAL_STAGE = [
   { key:"unassigned", name:"미배정" },
   { key:"contact",    name:"연락 대기" },
   { key:"vendor",     name:"업체 응답 대기" },
-  { key:"quoted",     name:"견적 도착" },
+  /* 2026-11-30 — 이 묶음에는 협의(nego)도 들어갑니다. '견적 도착' 이라고만 적어 두면 협의 중인 건이
+     '견적 도착' 칩 아래에 보여 "상태가 잘못 나온다" 로 읽혔습니다 (시험판 실검수). key 는 그대로입니다. */
+  { key:"quoted",     name:"견적 · 협의" },
   { key:"signed",     name:"계약" },
   { key:"closed",     name:"종료" }
 ];
