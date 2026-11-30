@@ -107,7 +107,7 @@ function Header(){
       '<form class="hd-s" role="search" onsubmit="return hdSearch(event)">'+
         '<span class="hd-s-i" aria-hidden="true">'+icon("search",18)+'</span>'+
         '<input type="search" id="hdQ" name="q" autocomplete="off" '+
-          'aria-label="통합 검색" placeholder="원하는 서비스나 업체를 검색하세요.">'+
+          'aria-label="통합 검색" placeholder="서비스 · 매장 · 정보 검색">'+
       '</form>'+
       '<a class="hd-ic hd-ic-s" href="/search" aria-label="검색">'+icon("search",20)+'</a>'+
 
