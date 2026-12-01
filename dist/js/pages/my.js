@@ -1153,15 +1153,19 @@ var LK_PHASE = { open:"진행 중", hold:"보류", done:"완료", lost:"종료",
 function MyLookupBand(){
   return '<section class="sec sec-white my-lk" id="my-lk-sec" aria-labelledby="my-lk-h" hidden><div class="w">'+
     '<div class="my-area-hd"><h2 id="my-lk-h">본인 확인 후 조회하는 신청 내역</h2>'+
-      '<p id="my-lk-lead">접수번호와 전화번호를 적으시면 그 번호로 인증번호를 보내 드리고, 인증번호까지 맞으면 '+
+      '<p id="my-lk-lead" hidden>접수번호와 전화번호를 적으시면 그 번호로 인증번호를 보내 드리고, 인증번호까지 맞으면 '+
       '진행 상태를 보여 드립니다. 접수번호와 전화번호만으로는 열리지 않습니다.</p></div>'+
     '<div id="my-lk">'+ myLkBody(false) +'</div>'+
   '</div></section>';
 }
 function myLkBody(open){
 
-  if(!open) return '<p class="note-box" data-lk="off">지금은 열려 있지 않습니다. '+
-    '로그인하시면 내 신청을 바로 보실 수 있습니다.</p>';
+  if(!open){
+
+    var au = window.amAuthNow ? amAuthNow() : null;
+    return '<p class="note-box" data-lk="off">지금은 열려 있지 않습니다.'+
+      (au && au.asked && au.on ? ' 로그인하시면 내 신청을 바로 보실 수 있습니다.' : '')+'</p>';
+  }
   if(LKS.data) return myLkView(LKS.data);
   var err = LKS.err ? '<p class="notice-bad" role="alert">'+esc(LKS.err)+'</p>' : '';
   if(LKS.step === "code"){
@@ -1280,7 +1284,7 @@ window.myLkInit = function(){
 
     var sec = document.getElementById("my-lk-sec");
 
-    if(!a || a.signedIn){ if(sec) sec.hidden = true; myLkDraw(); return; }
+    if(!a || a.signedIn || (!a.lookup && !a.on)){ if(sec) sec.hidden = true; myLkDraw(); return; }
     var lead = document.getElementById("my-lk-lead"), hh = document.getElementById("my-lk-h");
     if(sec) sec.hidden = false;
     if(lead) lead.hidden = !a.lookup;

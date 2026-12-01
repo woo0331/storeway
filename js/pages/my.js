@@ -1440,15 +1440,19 @@ var LK_PHASE = { open:"진행 중", hold:"보류", done:"완료", lost:"종료",
 function MyLookupBand(){
   return '<section class="sec sec-white my-lk" id="my-lk-sec" aria-labelledby="my-lk-h" hidden><div class="w">'+
     '<div class="my-area-hd"><h2 id="my-lk-h">본인 확인 후 조회하는 신청 내역</h2>'+
-      '<p id="my-lk-lead">접수번호와 전화번호를 적으시면 그 번호로 인증번호를 보내 드리고, 인증번호까지 맞으면 '+
+      '<p id="my-lk-lead" hidden>접수번호와 전화번호를 적으시면 그 번호로 인증번호를 보내 드리고, 인증번호까지 맞으면 '+
       '진행 상태를 보여 드립니다. 접수번호와 전화번호만으로는 열리지 않습니다.</p></div>'+
     '<div id="my-lk">'+ myLkBody(false) +'</div>'+
   '</div></section>';
 }
 function myLkBody(open){
   /* 2026-12-01 — 닫혀 있으면 **지금 상태만 짧게** (설명 문단은 숨깁니다 · myLkInit) */
-  if(!open) return '<p class="note-box" data-lk="off">지금은 열려 있지 않습니다. '+
-    '로그인하시면 내 신청을 바로 보실 수 있습니다.</p>';
+  if(!open){
+    /* ⚠️ "로그인하시면" 은 로그인이 **실제로 켜져 있을 때만** (꺼져 있으면 없는 기능을 가리키는 말입니다) */
+    var au = window.amAuthNow ? amAuthNow() : null;
+    return '<p class="note-box" data-lk="off">지금은 열려 있지 않습니다.'+
+      (au && au.asked && au.on ? ' 로그인하시면 내 신청을 바로 보실 수 있습니다.' : '')+'</p>';
+  }
   if(LKS.data) return myLkView(LKS.data);
   var err = LKS.err ? '<p class="notice-bad" role="alert">'+esc(LKS.err)+'</p>' : '';
   if(LKS.step === "code"){
@@ -1577,10 +1581,12 @@ window.myLkInit = function(){
     var sec = document.getElementById("my-lk-sec");
     /* 2026-12-01 대표 지시 — 닫혀 있어도 로그인 전 손님께는 **현재 상태만 짧게** 보여 드립니다
        (전에는 구역째 숨겨서 "본인 확인 조회" 가 있는지조차 안 보였습니다). 로그인한 고객은 숨깁니다. */
-    if(!a || a.signedIn){ if(sec) sec.hidden = true; myLkDraw(); return; }
+    /* ⚠️ 로그인 자체가 꺼져 있고(auth:false) 조회도 닫혀 있으면 내놓을 길이 없어 구역째 숨깁니다
+       ("로그인하시면" 이라고 적으면 없는 기능을 가리키는 말이 됩니다 — tools/test-my.js ①). */
+    if(!a || a.signedIn || (!a.lookup && !a.on)){ if(sec) sec.hidden = true; myLkDraw(); return; }
     var lead = document.getElementById("my-lk-lead"), hh = document.getElementById("my-lk-h");
     if(sec) sec.hidden = false;
-    if(lead) lead.hidden = !a.lookup;
+    if(lead) lead.hidden = !a.lookup;   /* 처음에는 숨겨 두고 열려 있을 때만 폅니다 */
     if(hh) hh.textContent = a.lookup ? "본인 확인 후 조회하는 신청 내역" : "본인 확인 조회";
     if(!a.lookup){ myLkDraw(); return; }
     var saved = null;
