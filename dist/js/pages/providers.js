@@ -590,14 +590,16 @@ function PageJoin(){
 
   return PgHero({
     kicker:"업체 · 전문가 · 프랜차이즈 본사",
-    h1raw:"창업과 폐업을 준비하는<br class=\"br-m\"> 사장님이 직접 찾아옵니다.",
-    lead:"하시는 일과 지역만 등록해 두시면, 조건이 맞는 요청만 보내 드립니다. 기본 입점은 무료입니다.",
+
+    h1raw: ctaPair("join", "창업과 폐업을 준비하는 사장님이 직접 찾아옵니다.", "지금은 업체 입점 신청을 받지 않습니다."),
+    lead: ctaPair("join", "하시는 일과 지역만 등록해 두시면, 조건이 맞는 요청만 보내 드립니다. 기본 입점은 무료입니다.",
+                  "다시 받기 시작하면 이 화면에서 바로 신청하실 수 있습니다. 아래에서 조건과 진행 방식을 미리 보실 수 있습니다."),
+    leadRaw:true,
 
     cta:'<a class="btn btn-b btn-lg" href="#join-form" data-go-form="join">입점 신청하기'+icon("arrow",18)+'</a>'+
         '<a class="btn btn-o btn-lg" href="#join-fields">어떤 분야를 찾나요</a>'+
 
-        '<p class="join-cn" data-cta="off" data-cta-form="join">'+icon("info",15)+
-          '<span>지금은 입점 신청을 받지 않고 있습니다. 아래에서 조건과 진행 방식을 미리 보실 수 있습니다.</span></p>'
+''
   })+
   JoinNow(subs)+
 

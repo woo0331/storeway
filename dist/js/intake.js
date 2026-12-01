@@ -614,7 +614,9 @@ function rqItemRow(it, r){
   var keys = Object.keys(d);
   return '<li class="rq-it-i'+(open ? " on" : "")+'">'+
     '<button class="rq-it-b" type="button" onclick="rqItemOpen(\''+esc(it.id)+'\')">'+
-      '<span class="rq-it-n">'+esc(rqSvcName(it.service_id))+'</span>'+
+      '<span class="rq-it-n">'+esc(rqSvcName(it.service_id))+
+
+        (keys.length ? ' <i class="rq-it-a">· 이 작업에 적은 답 '+esc(keys.length)+'개</i>' : '')+'</span>'+
       '<i class="myq-st myq-'+esc(window.amDealTone ? amDealTone(it.state) : "gray")+
         '">'+esc(st ? st.name : it.state)+'</i>'+
     '</button>'+
@@ -655,7 +657,7 @@ function rqItemForm(it, keys, d, r){
   var P = RQ.provs || [];
   return '<div class="rq-it-f">'+
     (keys.length
-      ? '<dl class="rq-it-d">'+keys.map(function(k){
+      ? '<p class="rq-it-dh">'+esc(rqSvcName(it.service_id))+'에 대해 적어 주신 것</p><dl class="rq-it-d">'+keys.map(function(k){
           return '<dt>'+esc(k)+'</dt><dd>'+esc(d[k])+'</dd>'; }).join("")+'</dl>'
       : '')+
     (P.length

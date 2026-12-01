@@ -1603,7 +1603,11 @@ console.log("\n── W03 /api/auth — 브라우저 대신 Supabase 로 전함 
   const OD = { origin:"https://storeway-abc123-team.vercel.app", host:"storeway-abc123-team.vercel.app" };
   calls = []; r = res(); await Hauth(req({ method:"POST", headers:OD, body:{ op:"oauth", provider:"kakao", path:"/my?no=SW-AB12-CD34" } }), r);
   ok("시험 — 배포별 주소면 브랜치 주소로 옮긴다 (카카오 안 감 · 쿠키 없음)", r.code === 200 && r.body.move === true &&
-     r.body.url === "https://storeway-git-claude-preview-intake-test-team.vercel.app/my?no=SW-AB12-CD34&kk=1" && !ckOf(r, "sw_kk") && calls.length === 0, r.body);
+     r.body.url === "https://storeway-git-claude-preview-intake-test-team.vercel.app/my?no=SW-AB12-CD34&kk=1" && !ckOf(r, "sw_kk") && calls.filter(function(c){ return String(c.url).indexOf("/auth/v1/health?sw_trace=") < 0; }).length === 0, r.body);
+  /* 2026-12-01 — 시험 전용 단계 표시: preview 에서만 · 단계 이름과 임의 번호만 (토큰 · 쿠키 · 코드 없음) */
+  { const tr = calls.filter(function(c){ return String(c.url).indexOf("/auth/v1/health?sw_trace=") >= 0; });
+    ok("시험 — 단계 표시는 이름과 번호만 싣는다", tr.length === 1 && /sw_trace=start_move&sw_id=[A-Za-z0-9]{1,12}$/.test(tr[0].url) &&
+       !/authorization/i.test(JSON.stringify(tr[0].h)), tr.map(function(c){ return c.url.replace(/^https?:\/\/[^/]+/, ""); })); }
   const OB = { origin:"https://storeway-git-claude-preview-intake-test-team.vercel.app", host:"storeway-git-claude-preview-intake-test-team.vercel.app" };
   r = res(); await Hauth(req({ method:"POST", headers:OB, body:{ op:"oauth", provider:"kakao", path:"/my" } }), r);
   ok("시험 — 브랜치 주소면 그대로 카카오 (콜백도 브랜치 주소)", r.code === 200 && !r.body.move &&

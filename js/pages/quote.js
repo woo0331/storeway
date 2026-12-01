@@ -41,10 +41,16 @@ var QKEY = "am.quotes.v1";
    입력한다" 고 적은 그 자리이고, `/quote` 가 없애려는 헷갈림입니다.
    ⚠️ 머리말에는 그 분류에서 고르신 것을 **전부** 적습니다 — 안 적으면
    "에어컨 수리 질문인가 냉장고 질문인가" 가 안 보입니다. */
-function askGroups(list){
+/* 2026-12-01 — 폐업 견적도 같은 틀을 씁니다(mode "close" · reqforms.js 의 AM_REQ_FORMS_CLOSE).
+   ⚠️ 칸이 없는 분류는 묶음째 빠집니다 (빈 머리말을 안 그립니다). */
+function askList(cat, mode){
+  return (typeof amReqAsk === "function") ? amReqAsk(cat, mode)
+       : ((typeof amReqForm === "function") ? amReqForm(cat) : []);
+}
+function askGroups(list, mode){
   var seen = {}, out = [];
   list.forEach(function(s){
-    if(!s.ask) return;
+    if(!s || !s.cat || !askList(s.cat, mode).length) return;
     if(seen[s.cat]){ seen[s.cat].push(s); return; }
     seen[s.cat] = [s];
     out.push(s.cat);
@@ -52,21 +58,79 @@ function askGroups(list){
   return out.map(function(cat){ return { cat:cat, svs:seen[cat] }; });
 }
 
-function SvcAskBand(list){
-  var G = askGroups(list);
+/* ⚠️⚠️ **다른 분류에서 같은 질문(같은 딱지)이 나오면 한 번만** 그립니다 (2026-12-01).
+   뒤 분류의 그 칸은 앞 칸의 열쇠를 가리키고(Q_ASK_SAME), 답은 두 항목에 같이 담깁니다. */
+var Q_ASK_SAME = {};
+function SvcAskBand(list, mode){
+  var G = askGroups(list, mode), seenK = {};
+  Q_ASK_SAME = {};
   if(!G.length) return "";
-  return '<div class="rqf-all">'+G.map(ReqFormBand).join("")+'</div>';
+  return '<div class="rqf-all">'+G.map(function(g){ return ReqFormBand(g, mode, seenK); }).join("")+'</div>';
 }
 
-function ReqFormBand(g){
-  var L = (typeof amReqForm === "function") ? amReqForm(g.cat) : [];
+function ReqFormBand(g, mode, seenK){
+  var L = askList(g.cat, mode);
   if(!L.length) return "";
+  seenK = seenK || {};
   var names = g.svs.map(amPickLabel).join(" · ");
+  var rows = L.map(function(f, i){
+    var key = g.cat + ":" + i;
+    if(seenK[f.k]){ Q_ASK_SAME[key] = seenK[f.k]; return ""; }
+    seenK[f.k] = key;
+    return ReqFormRow(g.cat, f, i);
+  }).join("");
+  if(!rows) return "";
   return '<div class="rqf" data-svc="'+esc(g.cat)+'">'+
     '<p class="rqf-h">'+esc(names)+
-      ' <i>— 이것만 더 알려 주시면 견적이 훨씬 정확해집니다</i></p>'+
-    L.map(function(f, i){ return ReqFormRow(g.cat, f, i); }).join("")+
+      ' <i>— 이것만 더 알려 주시면 견적이 훨씬 정확해집니다</i></p>'+rows+
   '</div>';
+}
+
+/* 고르신 작업이 바뀌면 질문 칸만 다시 그립니다 (2026-12-01).
+   ⚠️ 적어 두신 답은 **화면 안에서만** 기억합니다 — 해제했다 다시 고르셔도 남아 있지만,
+   해제된 서비스의 답은 DOM 에서 빠져 **보내지 않습니다** (quoteItems · closeSend 가 DOM 을 읽습니다). */
+var Q_ASK_MEMO = {};
+function askMemo(){
+  [].slice.call(document.querySelectorAll("[data-rq]")).forEach(function(el){
+    var k = el.getAttribute("data-rq");
+    if(el.type === "checkbox"){ var m = Q_ASK_MEMO[k] || {}; m[el.value] = el.checked; Q_ASK_MEMO[k] = m; }
+    else Q_ASK_MEMO[k] = el.value;
+  });
+}
+function askRestore(box){
+  [].slice.call(box.querySelectorAll("[data-rq]")).forEach(function(el){
+    var v = Q_ASK_MEMO[el.getAttribute("data-rq")];
+    if(v === undefined) return;
+    if(el.type === "checkbox") el.checked = !!(v && v[el.value]);
+    else el.value = v;
+  });
+}
+window.quoteAskPaint = function(){
+  var close = !!document.getElementById("cq-f");
+  var box = document.getElementById(close ? "cq-ask" : "q-ask"); if(!box) return;
+  var wrap = document.getElementById(close ? "qs-cq-ask" : "qs-q-ask");
+  var list;
+  if(close) list = qPicked("cq-s").ids.map(amPickOne).filter(Boolean);
+  else { list = quoteServices(); if(!list.length) list = qPicked("q-s").ids.map(amPickOne).filter(Boolean); }
+  askMemo();
+  var html = SvcAskBand(list, close ? "close" : "");
+  box.innerHTML = html;
+  askRestore(box);
+  if(wrap){ if(html) wrap.removeAttribute("hidden"); else wrap.setAttribute("hidden", ""); }
+};
+if(!window.__qAskWired){ window.__qAskWired = true;
+  document.addEventListener("change", function(e){
+    var n = e.target && e.target.getAttribute && e.target.getAttribute("name");
+    if(n === "q-s" || n === "cq-s") window.quoteAskPaint();
+  });
+}
+/* 질문 칸의 자리 — 서비스 단계 바로 아래 · '추가 정보' 밖 (2026-12-01 대표 지시:
+   "분류별 질문을 별도 '추가 정보' 안에서 찾아야 하는 구조를 개선") */
+function QAskStep(pfx, list, mode){
+  var html = SvcAskBand(list || [], mode);
+  return '<div class="qs qs-ask" id="qs-'+pfx+'-ask"'+(html ? '' : ' hidden')+'>'+
+    QStepHd("", "고르신 작업에 대해", "아는 만큼만 적어 주세요. 비워 두셔도 신청할 수 있습니다.")+
+    '<div id="'+pfx+'-ask">'+html+'</div></div>';
 }
 
 function ReqFormRow(svId, f, i){
@@ -96,13 +160,14 @@ function ReqFormRow(svId, f, i){
 
 /* 그 서비스에 적으신 것 — ⚠️ **빈 칸은 안 담습니다** (절대 규칙 2 ·
    받아 보는 사람이 빈 줄을 읽지 않게). */
-function reqFormValues(sv){
-  var L = (typeof amReqForm === "function") ? amReqForm(sv.cat) : [], out = {};
+function reqFormValues(sv, mode){
+  var L = askList(sv.cat, mode), out = {};
   L.forEach(function(f, i){
     /* ⚠️ 칸 이름이 **분류**로 묶여 있습니다 (`askGroups()`) — 여기서
        `sv.id` 로 찾으면 하위를 고르신 분의 답을 **한 글자도 못
        읽습니다** (에러도 안 나고 접수는 성공합니다). */
     var key = sv.cat + ":" + i, v = "";
+    if(Q_ASK_SAME[key]) key = Q_ASK_SAME[key];   /* 앞 분류에서 같은 질문을 받았으면 그 답 */
     var els = document.querySelectorAll('[data-rq="'+key+'"]');
     if(f.t === "chk"){
       var on = [];
@@ -120,9 +185,9 @@ function reqFormValues(sv){
    ⚠️⚠️ 서비스 id 는 `catalog.js` 의 분류 key 입니다 — 이름이 아닙니다.
    관리자가 분류 이름을 바꿔도 지난 신청이 따라옵니다 (§6 "서비스명을
    문자열로만 저장하여 이름 변경 시 데이터 관계가 깨지는 설계는 피한다"). */
-function quoteItems(list){
+function quoteItems(list, mode){
   return list.map(function(sv){
-    var d = sv.ask ? reqFormValues(sv) : {};
+    var d = askList(sv.cat, mode).length ? reqFormValues(sv, mode) : {};
     return { id: sv.id, detail: d };
   });
 }
@@ -274,7 +339,7 @@ window.quoteSvcDel = function(id){
 };
 
 function QStepHd(no, t, lead){
-  return '<div class="qs-h"><span class="qs-no">'+esc(no)+'</span>'+
+  return '<div class="qs-h">'+(no ? '<span class="qs-no">'+esc(no)+'</span>' : '')+
     '<div><b>'+esc(t)+'</b>'+(lead ? '<i>'+esc(lead)+'</i>' : "")+'</div></div>';
 }
 
@@ -397,6 +462,12 @@ function QuoteDraftBox(){
    (표시 · 광고의 공정화에 관한 법률 제3조 · 금지 문구 표).
    ⚠️ 회신 시점을 약속하지 않습니다 (약관 제8조). */
 function QuoteStage(){
+  /* 2026-12-01 — ⚠️⚠️ **접수가 열렸을 때만** 냅니다 (data-cta="on"). 닫혀 있을 때 "접수는 실제로 저희에게
+     옵니다" 를 보여 드리면 위의 "지금은 접수하지 못합니다" 와 정면으로 어긋납니다. 열림 · 닫힘은
+     서버의 접수 게이트(/api/session 의 intake)가 정하고 hdCtaPaint 가 이 표시를 켭니다. */
+  return '<div data-cta="on" data-cta-form="quote" hidden>'+QuoteStageIn()+'</div>';
+}
+function QuoteStageIn(){
   var n = (window.AM_PROVIDERS || []).length;
   if(n > 0)
     return '<p class="note-box qt-stage">지금 제휴업체 <b>'+n+'곳</b>이 '+
@@ -493,6 +564,7 @@ function PageQuote(){
           : QChoiceGrid("q-s", opts, null))+
       '</div>'+
 
+      QAskStep("q", list, "")+
       '<div class="qs" id="qs-where">'+QStepHd("2", "매장 지역", "")+
         '<div class="f-2">'+
           '<div class="f-r"><label for="q-reg">시 · 도 <b>*</b></label>'+
@@ -527,7 +599,6 @@ function PageQuote(){
         '</div>'+
         '<div class="f-r"><label for="q-q">추가 요청</label>'+
           '<textarea id="q-q" rows="4" placeholder="지금 상황이나 꼭 전하실 것이 있으면 적어 주세요."></textarea></div>'+
-        SvcAskBand(list)+
         QuoteDraftBox())+
 
       AgreeBox("q-ag","이름 · 휴대폰 · 지역 · 고르신 서비스 · 적어 주신 추가 정보(선택)",
@@ -1227,6 +1298,13 @@ function PageQuoteClose(){
   var ids = MAIN.slice();
   Object.keys(pre).forEach(function(k){ if(ids.indexOf(k) < 0 && CLOSE_OPTS.indexOf(k) >= 0) ids.push(k); });
   var opts = ids.map(function(id){ return amPickOne(id); }).filter(Boolean);
+  /* 2026-12-01 — 분야로만 오셨는데(?sv=restore) 그 분야의 버튼이 **하나뿐**이면 그것을 바로 고릅니다.
+     둘 이상이면(철거 → 전체 · 부분) 아래 cqHint 가 고르시게 안내합니다 — 찍어서 고르지 않습니다. */
+  Object.keys(pre).forEach(function(k){
+    if(k.indexOf("/") >= 0) return;
+    var under = opts.filter(function(sv){ return sv.id.split("/")[0] === k; });
+    if(under.length === 1){ pre[under[0].id] = 1; delete pre[k]; }
+  });
   if(opts[3] && opts[3].id === "asset") opts[3] = Object.assign({}, opts[3], { easy:"집기 처분" });
   var ind = nowQS("i");
   var today = new Date(); var iso = today.toISOString().slice(0, 10);
@@ -1261,6 +1339,7 @@ function PageQuoteClose(){
           }).join("")+
           '<label class="cq-k cq-k-un" for="cq-s-un"><input type="checkbox" id="cq-s-un" name="cq-s" value="unsure"><span>잘 모르겠어요</span></label>'+
         '</div></div>'+
+      QAskStep("cq", got, "close")+
       '<div class="qs" id="qs-where">'+QStepHd("2", "매장 지역", "")+
         '<div class="f-r"><label for="cq-gu">시 · 군 <b>*</b></label>'+
           '<select class="sel" id="cq-gu" onchange="closeAreaPaint()"><option value="">골라 주세요</option>'+
@@ -1337,7 +1416,8 @@ window.closeSend = function(ev){
     unsure: pk.unsure === true,
     serviceName:names.join(" · "),
     q:$("cq-q").value.trim(), wantAt:$("cq-when").value,
-    items:list.map(function(sv){ return { id:sv.id, detail:{} }; }),
+    /* 2026-12-01 — 고르신 작업마다 적어 주신 답을 **그 항목에** 담습니다 (전에는 늘 빈 칸이었습니다) */
+    items:quoteItems(list, "close"),
     idem:amIdem("close"),
     detail:amDropEmpty({ "상황":"폐업·철거", "업종":ind ? amIndustryName(ind) : "",
                          "시군구":gu, "정리 희망일":$("cq-when").value,

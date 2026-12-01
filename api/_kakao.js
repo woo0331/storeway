@@ -91,8 +91,25 @@ function safePath(p){
   return p.split("#")[0].slice(0, 200);
 }
 
+/* 2026-12-01 시험 전용 단계 표시 — Vercel 함수 로그를 이쪽에서 볼 수 없어서, 시험 Supabase 의
+   접근 로그(edge_logs 의 request.search)에 **단계 이름과 임의 번호만** 남깁니다.
+   ⚠️⚠️ VERCEL_ENV=preview 일 때만 돕니다 — 운영(production)에서는 아무 일도 안 합니다.
+   ⚠️⚠️ 토큰 · 쿠키 · 카카오 코드 · 이름 · 연락처를 싣지 않습니다 (글자를 [a-z0-9_-] 로 깎습니다).
+   ⚠️ 실패해도 로그인 흐름을 막지 않습니다 (1.5초에 끊고 에러를 삼킵니다). */
+function traceId(){ return b64u(crypto.randomBytes(5)).replace(/[^A-Za-z0-9]/g, "").slice(0, 6) || "x"; }
+async function trace(step, id){
+  if(env("VERCEL_ENV") !== "preview") return;
+  const base = env("SUPABASE_URL").replace(/\/+$/, ""), key = env("SUPABASE_ANON_KEY");
+  if(!base || !key) return;
+  const q = "sw_trace=" + String(step || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 40) +
+            "&sw_id=" + String(id || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 12);
+  const ctl = new AbortController(); const t = setTimeout(function(){ ctl.abort(); }, 1500);
+  try{ await fetch(base + "/auth/v1/health?" + q, { headers:{ apikey:key }, signal:ctl.signal }); }
+  catch(e){} finally{ clearTimeout(t); }
+}
+
 /* ① 인가 주소 + state 쿠키 */
-function startAuth(origin, path){
+function startAuth(origin, path, tid0){
   const k = kakaoKeys();
   const state = b64u(crypto.randomBytes(24));
   const nonce = b64u(crypto.randomBytes(24));          /* 원문은 Supabase 에, 해시는 카카오에 */
@@ -103,10 +120,11 @@ function startAuth(origin, path){
     "&scope=" + encodeURIComponent(SCOPE) +
     "&state=" + encodeURIComponent(state) +
     "&nonce=" + encodeURIComponent(sha256hex(nonce));
-  const box = seal({ s:state, n:nonce, r:redirect, o:origin, p:safePath(path), x:Date.now() + STATE_TTL });
-  return { url:url, cookie: setCookie(C_STATE, box, { path:CB_PATH, age:Math.floor(STATE_TTL/1000), http:true }) };
+  const tid = /^[A-Za-z0-9]{4,12}$/.test(String(tid0 || "")) ? String(tid0) : traceId();
+  const box = seal({ s:state, n:nonce, r:redirect, o:origin, p:safePath(path), x:Date.now() + STATE_TTL, t:tid });
+  return { url:url, tid:tid, cookie: setCookie(C_STATE, box, { path:CB_PATH, age:Math.floor(STATE_TTL/1000), http:true }) };
 }
 
 module.exports = { SCOPE, KAUTH, CB_PATH, C_STATE, C_SESS, C_FLAG, STATE_TTL, TAKE_TTL,
   env, kakaoKeys, oidcReady, seal, open, cookies, setCookie, clearCookie, same, sha256hex,
-  jwtPayload, safePath, startAuth };
+  jwtPayload, safePath, startAuth, trace, traceId };

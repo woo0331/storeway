@@ -1011,3 +1011,7 @@ body.sl-locked{ overflow:hidden; }
 /* 2026-11-19 — 업체 대신 넘긴 기록 표시 (업체 직접 응답과 가릅니다) */
 .rq-hist .rq-proxy{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;
   background:var(--warn-bg);color:var(--warn-dark);font-size:var(--t-cap,13px);font-weight:700}
+
+/* 2026-12-01 — 작업별 답 (폐업 · 일반 견적 items[].detail) */
+.rq-it-a{ font-style:normal; font-weight:500; font-size:var(--t-cap); color:var(--ink2); }
+.rq-it-dh{ margin:0 0 6px; font-size:var(--t-cap); font-weight:700; color:var(--ink2); }

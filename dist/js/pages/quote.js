@@ -2,10 +2,14 @@
 
 var QKEY = "am.quotes.v1";
 
-function askGroups(list){
+function askList(cat, mode){
+  return (typeof amReqAsk === "function") ? amReqAsk(cat, mode)
+       : ((typeof amReqForm === "function") ? amReqForm(cat) : []);
+}
+function askGroups(list, mode){
   var seen = {}, out = [];
   list.forEach(function(s){
-    if(!s.ask) return;
+    if(!s || !s.cat || !askList(s.cat, mode).length) return;
     if(seen[s.cat]){ seen[s.cat].push(s); return; }
     seen[s.cat] = [s];
     out.push(s.cat);
@@ -13,21 +17,73 @@ function askGroups(list){
   return out.map(function(cat){ return { cat:cat, svs:seen[cat] }; });
 }
 
-function SvcAskBand(list){
-  var G = askGroups(list);
+var Q_ASK_SAME = {};
+function SvcAskBand(list, mode){
+  var G = askGroups(list, mode), seenK = {};
+  Q_ASK_SAME = {};
   if(!G.length) return "";
-  return '<div class="rqf-all">'+G.map(ReqFormBand).join("")+'</div>';
+  return '<div class="rqf-all">'+G.map(function(g){ return ReqFormBand(g, mode, seenK); }).join("")+'</div>';
 }
 
-function ReqFormBand(g){
-  var L = (typeof amReqForm === "function") ? amReqForm(g.cat) : [];
+function ReqFormBand(g, mode, seenK){
+  var L = askList(g.cat, mode);
   if(!L.length) return "";
+  seenK = seenK || {};
   var names = g.svs.map(amPickLabel).join(" · ");
+  var rows = L.map(function(f, i){
+    var key = g.cat + ":" + i;
+    if(seenK[f.k]){ Q_ASK_SAME[key] = seenK[f.k]; return ""; }
+    seenK[f.k] = key;
+    return ReqFormRow(g.cat, f, i);
+  }).join("");
+  if(!rows) return "";
   return '<div class="rqf" data-svc="'+esc(g.cat)+'">'+
     '<p class="rqf-h">'+esc(names)+
-      ' <i>— 이것만 더 알려 주시면 견적이 훨씬 정확해집니다</i></p>'+
-    L.map(function(f, i){ return ReqFormRow(g.cat, f, i); }).join("")+
+      ' <i>— 이것만 더 알려 주시면 견적이 훨씬 정확해집니다</i></p>'+rows+
   '</div>';
+}
+
+var Q_ASK_MEMO = {};
+function askMemo(){
+  [].slice.call(document.querySelectorAll("[data-rq]")).forEach(function(el){
+    var k = el.getAttribute("data-rq");
+    if(el.type === "checkbox"){ var m = Q_ASK_MEMO[k] || {}; m[el.value] = el.checked; Q_ASK_MEMO[k] = m; }
+    else Q_ASK_MEMO[k] = el.value;
+  });
+}
+function askRestore(box){
+  [].slice.call(box.querySelectorAll("[data-rq]")).forEach(function(el){
+    var v = Q_ASK_MEMO[el.getAttribute("data-rq")];
+    if(v === undefined) return;
+    if(el.type === "checkbox") el.checked = !!(v && v[el.value]);
+    else el.value = v;
+  });
+}
+window.quoteAskPaint = function(){
+  var close = !!document.getElementById("cq-f");
+  var box = document.getElementById(close ? "cq-ask" : "q-ask"); if(!box) return;
+  var wrap = document.getElementById(close ? "qs-cq-ask" : "qs-q-ask");
+  var list;
+  if(close) list = qPicked("cq-s").ids.map(amPickOne).filter(Boolean);
+  else { list = quoteServices(); if(!list.length) list = qPicked("q-s").ids.map(amPickOne).filter(Boolean); }
+  askMemo();
+  var html = SvcAskBand(list, close ? "close" : "");
+  box.innerHTML = html;
+  askRestore(box);
+  if(wrap){ if(html) wrap.removeAttribute("hidden"); else wrap.setAttribute("hidden", ""); }
+};
+if(!window.__qAskWired){ window.__qAskWired = true;
+  document.addEventListener("change", function(e){
+    var n = e.target && e.target.getAttribute && e.target.getAttribute("name");
+    if(n === "q-s" || n === "cq-s") window.quoteAskPaint();
+  });
+}
+
+function QAskStep(pfx, list, mode){
+  var html = SvcAskBand(list || [], mode);
+  return '<div class="qs qs-ask" id="qs-'+pfx+'-ask"'+(html ? '' : ' hidden')+'>'+
+    QStepHd("", "고르신 작업에 대해", "아는 만큼만 적어 주세요. 비워 두셔도 신청할 수 있습니다.")+
+    '<div id="'+pfx+'-ask">'+html+'</div></div>';
 }
 
 function ReqFormRow(svId, f, i){
@@ -54,11 +110,12 @@ function ReqFormRow(svId, f, i){
       (f.ph ? ' placeholder="'+esc(f.ph)+'"' : "")+'></div>';
 }
 
-function reqFormValues(sv){
-  var L = (typeof amReqForm === "function") ? amReqForm(sv.cat) : [], out = {};
+function reqFormValues(sv, mode){
+  var L = askList(sv.cat, mode), out = {};
   L.forEach(function(f, i){
 
     var key = sv.cat + ":" + i, v = "";
+    if(Q_ASK_SAME[key]) key = Q_ASK_SAME[key];
     var els = document.querySelectorAll('[data-rq="'+key+'"]');
     if(f.t === "chk"){
       var on = [];
@@ -72,9 +129,9 @@ function reqFormValues(sv){
   return out;
 }
 
-function quoteItems(list){
+function quoteItems(list, mode){
   return list.map(function(sv){
-    var d = sv.ask ? reqFormValues(sv) : {};
+    var d = askList(sv.cat, mode).length ? reqFormValues(sv, mode) : {};
     return { id: sv.id, detail: d };
   });
 }
@@ -181,7 +238,7 @@ window.quoteSvcDel = function(id){
 };
 
 function QStepHd(no, t, lead){
-  return '<div class="qs-h"><span class="qs-no">'+esc(no)+'</span>'+
+  return '<div class="qs-h">'+(no ? '<span class="qs-no">'+esc(no)+'</span>' : '')+
     '<div><b>'+esc(t)+'</b>'+(lead ? '<i>'+esc(lead)+'</i>' : "")+'</div></div>';
 }
 
@@ -267,6 +324,10 @@ function QuoteDraftBox(){
 }
 
 function QuoteStage(){
+
+  return '<div data-cta="on" data-cta-form="quote" hidden>'+QuoteStageIn()+'</div>';
+}
+function QuoteStageIn(){
   var n = (window.AM_PROVIDERS || []).length;
   if(n > 0)
     return '<p class="note-box qt-stage">지금 제휴업체 <b>'+n+'곳</b>이 '+
@@ -349,6 +410,7 @@ function PageQuote(){
           : QChoiceGrid("q-s", opts, null))+
       '</div>'+
 
+      QAskStep("q", list, "")+
       '<div class="qs" id="qs-where">'+QStepHd("2", "매장 지역", "")+
         '<div class="f-2">'+
           '<div class="f-r"><label for="q-reg">시 · 도 <b>*</b></label>'+
@@ -383,7 +445,6 @@ function PageQuote(){
         '</div>'+
         '<div class="f-r"><label for="q-q">추가 요청</label>'+
           '<textarea id="q-q" rows="4" placeholder="지금 상황이나 꼭 전하실 것이 있으면 적어 주세요."></textarea></div>'+
-        SvcAskBand(list)+
         QuoteDraftBox())+
 
       AgreeBox("q-ag","이름 · 휴대폰 · 지역 · 고르신 서비스 · 적어 주신 추가 정보(선택)",
@@ -964,6 +1025,7 @@ function PageQuoteClose(){
           }).join("")+
           '<label class="cq-k cq-k-un" for="cq-s-un"><input type="checkbox" id="cq-s-un" name="cq-s" value="unsure"><span>잘 모르겠어요</span></label>'+
         '</div></div>'+
+      QAskStep("cq", got, "close")+
       '<div class="qs" id="qs-where">'+QStepHd("2", "매장 지역", "")+
         '<div class="f-r"><label for="cq-gu">시 · 군 <b>*</b></label>'+
           '<select class="sel" id="cq-gu" onchange="closeAreaPaint()"><option value="">골라 주세요</option>'+
@@ -1039,7 +1101,8 @@ window.closeSend = function(ev){
     unsure: pk.unsure === true,
     serviceName:names.join(" · "),
     q:$("cq-q").value.trim(), wantAt:$("cq-when").value,
-    items:list.map(function(sv){ return { id:sv.id, detail:{} }; }),
+
+    items:quoteItems(list, "close"),
     idem:amIdem("close"),
     detail:amDropEmpty({ "상황":"폐업·철거", "업종":ind ? amIndustryName(ind) : "",
                          "시군구":gu, "정리 희망일":$("cq-when").value,

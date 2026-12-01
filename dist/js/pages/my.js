@@ -106,12 +106,13 @@ function MyCustBand(d){
   var nk = function(x){ return String(x || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); };
   var want = nk(nowQS("no"));
   var hit = want ? L.filter(function(r){ return nk(r.no) === want; })[0] : null;
-  return MyMeCard(d)+
-    (hit ? MyReqDetail(hit, d)
+
+  return (hit ? MyReqDetail(hit, d)
          : want ? '<div class="notice-bad" id="my-nohit"><b>이 계정에서 그 접수번호를 찾지 못했어요.</b>'+
              '<p>로그인하기 전에 넣으신 신청이면 아래 \'이전 신청 가져오기\' 로 가져오실 수 있습니다.</p></div>' : '')+
 
     (L.length ? '<div class="my-reqs"><h2 class="my-sh">내 신청</h2>'+MyReqRows(L, d, hit)+'</div>' : '')+
+    MyMeCard(d)+
     MyClaimBand();
 }
 
@@ -1024,8 +1025,23 @@ function PageMy(){
   if(nowQS("v") === "records") return PgHero({ kicker:"MY", h1raw:"이 브라우저의 기록", tight:true })+MyBrowserRecords();
   return PgHero({ kicker:"MY", h1raw:"내 계정", tight:true })+
     MyDbBand()+
+    MyLocalBand()+
 
     MyLookupBand();
+}
+
+function MyLocalBand(){
+  var p = amGet(MKEY, {}), qs = amGet("am.quotes.v1", []), sv = amGet(window.AM_SAVE_KEY || "am.saved.v1", []);
+  var n = 0;
+  if(p && (p.side || p.industry || p.region || p.pyeong)) n++;
+  if(qs && qs.length) n++;
+  if(sv && sv.length) n++;
+  if(!n) return "";
+  return '<section class="sec sec-white my-local"><div class="w">'+
+    '<div class="my-area-hd"><h2>이 브라우저에만 저장된 준비 기록</h2>'+
+      '<p>계정이나 저희 서버에 저장되지 않은 기록입니다. 신청이 아니며, 다른 기기에서는 보이지 않습니다.</p></div>'+
+    '<p class="row-cta"><a class="btn btn-o" href="/my?v=records">준비 기록 보기</a></p>'+
+  '</div></section>';
 }
 
 function MyBrowserRecords(){
@@ -1137,14 +1153,15 @@ var LK_PHASE = { open:"진행 중", hold:"보류", done:"완료", lost:"종료",
 function MyLookupBand(){
   return '<section class="sec sec-white my-lk" id="my-lk-sec" aria-labelledby="my-lk-h" hidden><div class="w">'+
     '<div class="my-area-hd"><h2 id="my-lk-h">본인 확인 후 조회하는 신청 내역</h2>'+
-      '<p>접수번호와 전화번호를 적으시면 그 번호로 인증번호를 보내 드리고, 인증번호까지 맞으면 '+
+      '<p id="my-lk-lead">접수번호와 전화번호를 적으시면 그 번호로 인증번호를 보내 드리고, 인증번호까지 맞으면 '+
       '진행 상태를 보여 드립니다. 접수번호와 전화번호만으로는 열리지 않습니다.</p></div>'+
     '<div id="my-lk">'+ myLkBody(false) +'</div>'+
   '</div></section>';
 }
 function myLkBody(open){
-  if(!open) return '<p class="note-box" data-lk="off">본인 확인 조회는 아직 열리지 않았습니다 — '+
-    '인증번호를 보낼 수단이 정해지면 이 자리에서 바로 쓰실 수 있습니다.</p>';
+
+  if(!open) return '<p class="note-box" data-lk="off">지금은 열려 있지 않습니다. '+
+    '로그인하시면 내 신청을 바로 보실 수 있습니다.</p>';
   if(LKS.data) return myLkView(LKS.data);
   var err = LKS.err ? '<p class="notice-bad" role="alert">'+esc(LKS.err)+'</p>' : '';
   if(LKS.step === "code"){
@@ -1262,8 +1279,13 @@ window.myLkInit = function(){
   window.amAuthAsk().then(function(a){
 
     var sec = document.getElementById("my-lk-sec");
-    if(!a || !a.lookup || a.signedIn){ if(sec) sec.hidden = true; myLkDraw(); return; }
+
+    if(!a || a.signedIn){ if(sec) sec.hidden = true; myLkDraw(); return; }
+    var lead = document.getElementById("my-lk-lead"), hh = document.getElementById("my-lk-h");
     if(sec) sec.hidden = false;
+    if(lead) lead.hidden = !a.lookup;
+    if(hh) hh.textContent = a.lookup ? "본인 확인 후 조회하는 신청 내역" : "본인 확인 조회";
+    if(!a.lookup){ myLkDraw(); return; }
     var saved = null;
     try{ saved = JSON.parse(sessionStorage.getItem(LK_TOK) || "null"); }catch(_){}
     if(saved && saved.t && saved.until > Date.now()){ myLkDraw(); myLkRead(saved.t); }

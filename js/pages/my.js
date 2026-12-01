@@ -184,12 +184,13 @@ function MyCustBand(d){
   var nk = function(x){ return String(x || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); };
   var want = nk(nowQS("no"));
   var hit = want ? L.filter(function(r){ return nk(r.no) === want; })[0] : null;
-  return MyMeCard(d)+
-    (hit ? MyReqDetail(hit, d)
+  /* 2026-12-01 대표 지시 — 로그인 뒤에는 **내 신청이 먼저**입니다 (내 정보는 그 아래) */
+  return (hit ? MyReqDetail(hit, d)
          : want ? '<div class="notice-bad" id="my-nohit"><b>이 계정에서 그 접수번호를 찾지 못했어요.</b>'+
              '<p>로그인하기 전에 넣으신 신청이면 아래 \'이전 신청 가져오기\' 로 가져오실 수 있습니다.</p></div>' : '')+
     /* ⚠️⚠️ 신청이 0건이면 '내 신청' 구역째 없습니다 — 빈 카드 · 신청 권유를 깔지 않습니다 */
     (L.length ? '<div class="my-reqs"><h2 class="my-sh">내 신청</h2>'+MyReqRows(L, d, hit)+'</div>' : '')+
+    MyMeCard(d)+
     MyClaimBand();
 }
 /* 내 정보 — 계정에 저장된 표시 이름(카카오 닉네임)만. 없는 칸을 빈칸으로 만들지 않습니다.
@@ -1281,10 +1282,27 @@ function PageMy(){
   if(nowQS("v") === "records") return PgHero({ kicker:"MY", h1raw:"이 브라우저의 기록", tight:true })+MyBrowserRecords();
   return PgHero({ kicker:"MY", h1raw:"내 계정", tight:true })+
     MyDbBand()+
+    MyLocalBand()+
     /* 비회원 본인 확인 조회 — **열려 있을 때만** 섭니다 (닫힘 안내를 기본 화면에 깔지 않습니다) */
     MyLookupBand();
 }
-/* 예전 기본 화면의 '이 브라우저에 저장한 준비 기록' — 지금은 부르지 않습니다(위). 데이터는 그대로 남습니다. */
+/* 2026-12-01 대표 지시 — **브라우저에만 저장되는 준비 기록은 따로** 표시합니다.
+   ⚠️ 계정 · 서버의 '내 신청' 과 섞지 않습니다 — 여기 것은 이 기기 · 이 브라우저에만 있고 신청이 아닙니다.
+   ⚠️ 남은 것이 없으면 구역째 안 그립니다 (절대 규칙 2). */
+function MyLocalBand(){
+  var p = amGet(MKEY, {}), qs = amGet("am.quotes.v1", []), sv = amGet(window.AM_SAVE_KEY || "am.saved.v1", []);
+  var n = 0;
+  if(p && (p.side || p.industry || p.region || p.pyeong)) n++;
+  if(qs && qs.length) n++;
+  if(sv && sv.length) n++;
+  if(!n) return "";
+  return '<section class="sec sec-white my-local"><div class="w">'+
+    '<div class="my-area-hd"><h2>이 브라우저에만 저장된 준비 기록</h2>'+
+      '<p>계정이나 저희 서버에 저장되지 않은 기록입니다. 신청이 아니며, 다른 기기에서는 보이지 않습니다.</p></div>'+
+    '<p class="row-cta"><a class="btn btn-o" href="/my?v=records">준비 기록 보기</a></p>'+
+  '</div></section>';
+}
+/* 예전 기본 화면의 '이 브라우저에 저장한 준비 기록' — 위 MyLocalBand 의 '준비 기록 보기' 로 엽니다. 데이터는 그대로 남습니다. */
 function MyBrowserRecords(){
   var p = amGet(MKEY, { side:"", industry:"", region:"", gu:"", pyeong:"", dday:"" });
   var qs = amGet("am.quotes.v1", []);
@@ -1422,14 +1440,15 @@ var LK_PHASE = { open:"진행 중", hold:"보류", done:"완료", lost:"종료",
 function MyLookupBand(){
   return '<section class="sec sec-white my-lk" id="my-lk-sec" aria-labelledby="my-lk-h" hidden><div class="w">'+
     '<div class="my-area-hd"><h2 id="my-lk-h">본인 확인 후 조회하는 신청 내역</h2>'+
-      '<p>접수번호와 전화번호를 적으시면 그 번호로 인증번호를 보내 드리고, 인증번호까지 맞으면 '+
+      '<p id="my-lk-lead">접수번호와 전화번호를 적으시면 그 번호로 인증번호를 보내 드리고, 인증번호까지 맞으면 '+
       '진행 상태를 보여 드립니다. 접수번호와 전화번호만으로는 열리지 않습니다.</p></div>'+
     '<div id="my-lk">'+ myLkBody(false) +'</div>'+
   '</div></section>';
 }
 function myLkBody(open){
-  if(!open) return '<p class="note-box" data-lk="off">본인 확인 조회는 아직 열리지 않았습니다 — '+
-    '인증번호를 보낼 수단이 정해지면 이 자리에서 바로 쓰실 수 있습니다.</p>';
+  /* 2026-12-01 — 닫혀 있으면 **지금 상태만 짧게** (설명 문단은 숨깁니다 · myLkInit) */
+  if(!open) return '<p class="note-box" data-lk="off">지금은 열려 있지 않습니다. '+
+    '로그인하시면 내 신청을 바로 보실 수 있습니다.</p>';
   if(LKS.data) return myLkView(LKS.data);
   var err = LKS.err ? '<p class="notice-bad" role="alert">'+esc(LKS.err)+'</p>' : '';
   if(LKS.step === "code"){
@@ -1556,8 +1575,14 @@ window.myLkInit = function(){
   window.amAuthAsk().then(function(a){
     /* 2026-11-28 — 열리지 않았거나 로그인한 고객이면 구역째 숨깁니다 (닫힘 안내를 기본 화면에 깔지 않습니다) */
     var sec = document.getElementById("my-lk-sec");
-    if(!a || !a.lookup || a.signedIn){ if(sec) sec.hidden = true; myLkDraw(); return; }
+    /* 2026-12-01 대표 지시 — 닫혀 있어도 로그인 전 손님께는 **현재 상태만 짧게** 보여 드립니다
+       (전에는 구역째 숨겨서 "본인 확인 조회" 가 있는지조차 안 보였습니다). 로그인한 고객은 숨깁니다. */
+    if(!a || a.signedIn){ if(sec) sec.hidden = true; myLkDraw(); return; }
+    var lead = document.getElementById("my-lk-lead"), hh = document.getElementById("my-lk-h");
     if(sec) sec.hidden = false;
+    if(lead) lead.hidden = !a.lookup;
+    if(hh) hh.textContent = a.lookup ? "본인 확인 후 조회하는 신청 내역" : "본인 확인 조회";
+    if(!a.lookup){ myLkDraw(); return; }
     var saved = null;
     try{ saved = JSON.parse(sessionStorage.getItem(LK_TOK) || "null"); }catch(_){}
     if(saved && saved.t && saved.until > Date.now()){ myLkDraw(); myLkRead(saved.t); }

@@ -59,14 +59,18 @@ const realHandler = async function handler(req, res){
   /* 토큰이 없으면 "설정은 됐고 아직 로그인 안 했다" 입니다.
      ⚠️ 이것은 에러가 아닙니다 — 401 로 돌려주면 화면이 깨진 것처럼
      보이고, 손님은 아무 잘못도 하지 않았습니다. */
-  if(!bearer(req))
+  if(!bearer(req)){
+    /* 2026-12-01 시험 전용 단계 표시 (api/_kakao.js trace · preview 에서만) — 로그인 안 된 채로 왔다 */
+    await require("./_kakao.js").trace("sess_anon", "");
     return res.status(200).json({ auth:true, signedIn:false, conf:conf, intake:intakeState(), lookup:lookupReady(), kakao:kakaoOn() });
+  }
 
   const s = await session(req);
   if(!s.ok){
     /* 토큰이 만료되었거나 로그아웃된 것입니다. 까닭은 운영자용이라
        손님에게는 "로그인 안 됨" 까지만 (절대 규칙 3). */
     if(s.why && s.why !== "no token") console.warn("[session] " + s.why);
+    await require("./_kakao.js").trace("sess_bad", "");
     return res.status(200).json({ auth:true, signedIn:false, conf:conf, intake:intakeState(), lookup:lookupReady(), kakao:kakaoOn() });
   }
 

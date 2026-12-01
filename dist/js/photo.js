@@ -5,6 +5,11 @@ var AM_PH_MAX  = 8388608;
 var AM_PH_N    = 5;
 var AM_PH = { asked:false, up:false };
 
+function amPhTr(step){ try{ if(typeof window.amTrace === "function") window.amTrace(step); }catch(e){} }
+
+var AM_PH_KEEP = {};
+function amPhKeepKey(w){ return String(w.getAttribute("data-ph") || "") + "|" + window.location.pathname; }
+
 function amPhLog(e){
   try{ console.warn("[photo] " + e); }catch(_){}
 }
@@ -63,7 +68,14 @@ window.amPhotoWire = function(root){
   });
 };
 function amPhState(w){
-  if(!w.__ph) w.__ph = { no:"", tel:"", items:[], busy:false };
+  if(!w.__ph){
+    var k = amPhKeepKey(w), kept = AM_PH_KEEP[k];
+    if(kept && !kept.no && !kept.busy && kept.items.length && Date.now() - (kept.at || 0) < 1800000
+       && !w.closest(".phup-done") && !w.classList.contains("phup-after")){
+      w.__ph = kept; amPhTr("ph_keep_" + kept.items.length);
+    } else w.__ph = { no:"", tel:"", items:[], busy:false, at:0 };
+    if(!w.classList.contains("phup-after")) AM_PH_KEEP[k] = w.__ph;
+  }
   return w.__ph;
 }
 
@@ -119,6 +131,7 @@ function amPhRecount(st){
 
 function amPhStage(w, f){
   var st = amPhState(w), kind = amPhKind(f);
+  st.at = Date.now();
   var it = { name:String(f.name || "사진"), size:f.size, bad:"", ok:false, f:f, mime:kind, url:"" };
   st.items.push(it);
   if(amPhLive(st) > AM_PH_N){ it.bad = "다섯 장까지입니다"; return Promise.resolve(); }
@@ -132,6 +145,9 @@ function amPhStage(w, f){
     if(w.getAttribute("data-ph-img") && it.mime === "application/pdf"){ it.bad = "상품 사진은 이미지만 올리실 수 있습니다"; return; }
     if(it.size > AM_PH_MAX){ it.bad = "8MB 를 넘습니다"; return; }
     if(it.mime !== "application/pdf"){ try{ it.url = URL.createObjectURL(it.f); }catch(e){} }
+  }).then(function(){
+    amPhTr("ph_pick_" + (!it.bad ? "ok" : it.heic ? "heic" : /형식/.test(it.bad) ? "type" : /8MB/.test(it.bad) ? "big" : /다섯/.test(it.bad) ? "max" : "bad") +
+           "_" + (f.type ? "t" : "notype") + (it.url ? "_pv" : ""));
   });
 }
 
@@ -171,17 +187,22 @@ function amPhPaint(w){
       : (okN && !pend) ? "사진 " + okN + "장이 저장됐어요."
       : (okN && pend) ? "사진 " + okN + "장이 저장됐어요. " + pend + "장은 다시 올릴 수 있어요."
       : pend ? "사진을 저장하지 못했어요. " + pend + "장을 다시 올릴 수 있어요. 신청은 접수됐습니다."
+      : st.items.length ? "고르신 파일은 올릴 수 없는 형식이나 크기라 저장하지 않았어요. 신청은 접수됐습니다 — 내 신청에서 다시 첨부하실 수 있어요."
       : "";
-    sum.className = "phup-sum" + ((!st.busy && pend) ? " is-fail" : "");
+    sum.className = "phup-sum" + ((!st.busy && (pend || (!okN && st.items.length))) ? " is-fail" : "");
   }
 }
 
 window.amPhotoSubmit = function(form, box, no, tel){
   var w = form && form.querySelector(".phup-form");
-  if(!w || !w.__ph) return false;
+  if(!w){ amPhTr("ph_submit_nowidget"); return false; }
+  if(!w.__ph){ amPhTr("ph_submit_none"); return false; }
   var st = w.__ph;
   var has = st.items.some(function(o){ return !o.bad; });
-  if(!has) return false;
+  amPhTr("ph_submit_" + (no ? "no" : "nono") + "_" + st.items.filter(function(o){ return !o.bad; }).length +
+         "_" + st.items.filter(function(o){ return o.bad; }).length);
+
+  if(!has && !st.items.length) return false;
 
   w.classList.add("phup-done");
   var h = w.querySelector(".phup-h");
@@ -256,7 +277,8 @@ window.amPhotoGo = function(w){
         method:"POST",
         headers:{ "content-type":"application/json" },
         body: JSON.stringify({ no:st.no, tel:st.tel, mime:it.mime, bytes:it.size })
-      })).then(function(r){ return r.json().then(function(j){ return { ok:r.ok, j:j }; }); });
+      })).then(function(r){ amPhTr("ph_slot_" + r.status); return r.json().then(function(j){ return { ok:r.ok, j:j }; }); },
+               function(e){ amPhTr("ph_slot_net"); throw e; });
       return slotP
         .then(function(x){
           if(!x.ok || !x.j || !x.j.url)
@@ -267,8 +289,8 @@ window.amPhotoGo = function(w){
           var ctl = (typeof AbortController === "function") ? new AbortController() : null;
           var tm = ctl ? setTimeout(function(){ ctl.abort(); }, ms) : null;
           return fetch(x.j.url, { method:"PUT", headers:{ "content-type":it.mime }, body:it.f, signal: ctl ? ctl.signal : undefined })
-            .then(function(r){ if(tm) clearTimeout(tm); return r; },
-                  function(e){ if(tm) clearTimeout(tm);
+            .then(function(r){ if(tm) clearTimeout(tm); amPhTr("ph_put_" + r.status); return r; },
+                  function(e){ if(tm) clearTimeout(tm); amPhTr(e && e.name === "AbortError" ? "ph_put_abort" : "ph_put_net");
                     if(e && e.name === "AbortError") throw new Error("시간이 오래 걸려 멈췄습니다. 다시 올려 주세요");
                     throw new Error("연결이 끊겼습니다. 다시 올려 주세요"); });
         })

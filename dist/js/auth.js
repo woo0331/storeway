@@ -46,6 +46,25 @@ function amAuthKkResume(){
   try{ window.history.replaceState({}, "", p); }catch(e){}
   if(AM_AUTH.kakao && !AM_AUTH.signedIn) window.amAuthKakao(p);
 }
+
+window.amTraceId = function(){
+  var id = "";
+  try{ id = sessionStorage.getItem("am.tr") || ""; }catch(e){}
+  if(!/^[A-Za-z0-9]{6}$/.test(id)){
+    id = Math.random().toString(36).replace(/[^a-z0-9]/g, "").slice(2, 8);
+    while(id.length < 6) id += "0";
+    try{ sessionStorage.setItem("am.tr", id); }catch(e){}
+  }
+  return id;
+};
+window.amTrace = function(step){
+  try{
+    if(!/\.vercel\.app$/.test(window.location.hostname)) return;
+    fetch("/api/auth", { method:"POST", keepalive:true, headers:{ "content-type":"application/json" },
+      body: JSON.stringify({ op:"trace", s:String(step || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 36), id:window.amTraceId() }) })
+      .catch(function(){});
+  }catch(e){}
+};
 function amAuthTakeError(){
   var src = "";
   try{ src = String(window.location.hash || "").replace(/^#/, "") + "&" +
@@ -60,6 +79,7 @@ function amAuthTakeError(){
   AM_AUTH_ERR = (q.error === "access_denied") ? "cancel" : "fail";
 
   AM_AUTH_WHY = /^[a-z0-9]{2,16}$/.test(q.kk_why || "") ? q.kk_why : "";
+  window.amTrace("ret_err_" + (AM_AUTH_WHY || AM_AUTH_ERR));
   try{
     var keep = String(window.location.search || "").replace(/^\?/, "").split("&").filter(function(kv){
       return kv && !/^(error|error_code|error_description|kk_why)=/.test(kv); }).join("&");
@@ -85,8 +105,9 @@ window.amAuthNext = function(){
 window.amAuthKakao = function(path){
 
   var p = path || window.amAuthNext() || (window.location.pathname + window.location.search);
+  window.amTrace("k_click");
   return fetch("/api/auth", { method:"POST", headers:{ "content-type":"application/json" },
-    body: JSON.stringify({ op:"oauth", provider:"kakao", path:p }) })
+    body: JSON.stringify({ op:"oauth", provider:"kakao", path:p, tid:window.amTraceId() }) })
     .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { ok:r.ok, d:d }; }); })
     .then(function(x){
       if(x.ok && x.d && x.d.url){ window.location.assign(x.d.url);
@@ -180,6 +201,7 @@ function amAuthTakeCookie(){
     body: JSON.stringify({ op:"take" }) })
     .then(function(r){ return r.ok ? r.json() : null; })
     .then(function(d){
+      window.amTrace(d && d.access_token ? "take_ok" : "take_fail");
       if(!d || !d.access_token) return false;
       amAuthSave({ access_token:d.access_token, refresh_token:d.refresh_token || "",
         at: Date.now() + (parseInt(d.expires_in, 10) || 3600) * 1000 });
@@ -219,6 +241,7 @@ window.amAuthAsk = function(force){
     AM_AUTH.on       = !!d.auth;
     AM_AUTH.kakao    = !!(d.auth && d.kakao === true);
     AM_AUTH.signedIn = !!d.signedIn;
+    window.amTrace("sess_" + (d.signedIn ? "in" : "out") + "_" + (amAuthLoad() ? "tok" : "notok"));
     AM_AUTH.role     = d.role || "";
     AM_AUTH.name     = d.name || "";
     AM_AUTH.provider = d.provider || null;

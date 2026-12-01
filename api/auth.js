@@ -16,7 +16,7 @@ const { authReady } = require("./_auth.js");
 const { fromOurPages } = require("./_send.js");
 const { accountsOpen, closed } = require("./_open.js");
 
-const OPS = { otp:1, refresh:1, logout:1, oauth:1, take:1 };
+const OPS = { otp:1, refresh:1, logout:1, oauth:1, take:1, trace:1 };
 const K = require("./_kakao.js");
 /* 2026-11-18 카카오 간편 로그인 — Supabase Auth 의 kakao 공급자를 그대로 씁니다.
    ⚠️ 켜는 것은 둘 다 필요합니다: STOREWAY_ACCOUNTS_OPEN=1(계정 스위치 · 재사용) +
@@ -62,6 +62,13 @@ module.exports = async function handler(req, res){
   if(!OPS[op]) return res.status(400).json({ error:"허용되지 않은 요청입니다" });
   const key = env("SUPABASE_ANON_KEY");
 
+  /* 2026-12-01 시험 전용 — 화면 쪽 단계 표시를 받아 시험 Supabase 접근 로그에 넘깁니다 (api/_kakao.js trace).
+     ⚠️ preview 가 아니면 trace 가 아무 일도 안 합니다. ⚠️ 단계 이름 · 번호만 (글자를 깎습니다). */
+  if(op === "trace"){
+    await K.trace("c_" + String(b.s || ""), b.id);
+    return res.status(200).json({ ok:true });
+  }
+
   if(op === "otp"){
     const to = String(b.email || "").trim();
     if(!/^[^@\s]{1,64}@[^@\s.]+(\.[^@\s]+)+$/.test(to) || to.length > 200)
@@ -93,10 +100,12 @@ module.exports = async function handler(req, res){
       let h = ""; try{ h = new URL(req.headers.origin || "").host.toLowerCase(); }catch(e){}
       if(h && h !== br){
         const p = K.safePath(b.path);
+        await K.trace("start_move", K.traceId());
         return res.status(200).json({ move:true, url:"https://" + br + p + (p.indexOf("?") >= 0 ? "&" : "?") + "kk=1" });
       }
     }
-    const st = K.startAuth(req.headers.origin || "", b.path);
+    const st = K.startAuth(req.headers.origin || "", b.path, b.tid);
+    await K.trace("start", st.tid);
     res.setHeader("Set-Cookie", st.cookie);
     return res.status(200).json({ url: st.url });
   }
@@ -106,7 +115,11 @@ module.exports = async function handler(req, res){
        ⚠️ 받든 못 받든 쿠키를 지웁니다 (두 번째는 빈손). */
     const box = K.open(K.cookies(req)[K.C_SESS]);
     res.setHeader("Set-Cookie", [K.clearCookie(K.C_SESS, "/api/auth", true), K.clearCookie(K.C_FLAG, "/", false)]);
-    if(!box || !(box.x > Date.now()) || !box.a) return res.status(401).json({ error:"다시 로그인해 주세요" });
+    if(!box || !(box.x > Date.now()) || !box.a){
+      await K.trace(!box ? "take_nobox" : !(box.x > Date.now()) ? "take_expired" : "take_empty", box && box.t);
+      return res.status(401).json({ error:"다시 로그인해 주세요" });
+    }
+    await K.trace("take_ok", box.t);
     return res.status(200).json({ access_token:box.a, refresh_token:box.r || "", expires_in:box.e || 3600 });
   }
 
