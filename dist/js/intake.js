@@ -614,9 +614,9 @@ function rqItemRow(it, r){
   var keys = Object.keys(d);
   return '<li class="rq-it-i'+(open ? " on" : "")+'">'+
     '<button class="rq-it-b" type="button" onclick="rqItemOpen(\''+esc(it.id)+'\')">'+
-      '<span class="rq-it-n">'+esc(rqSvcName(it.service_id))+
+      '<span class="rq-it-n">'+esc(rqSvcName(it.service_id))+'</span>'+
 
-        (keys.length ? ' <i class="rq-it-a">· 이 작업에 적은 답 '+esc(keys.length)+'개</i>' : '')+'</span>'+
+        (keys.length ? '<i class="rq-it-a">이 작업에 적은 답 '+esc(keys.length)+'개</i>' : '')+
       '<i class="myq-st myq-'+esc(window.amDealTone ? amDealTone(it.state) : "gray")+
         '">'+esc(st ? st.name : it.state)+'</i>'+
     '</button>'+
