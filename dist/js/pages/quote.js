@@ -991,6 +991,12 @@ function PageQuoteClose(){
   var ids = MAIN.slice();
   Object.keys(pre).forEach(function(k){ if(ids.indexOf(k) < 0 && CLOSE_OPTS.indexOf(k) >= 0) ids.push(k); });
   var opts = ids.map(function(id){ return amPickOne(id); }).filter(Boolean);
+
+  Object.keys(pre).forEach(function(k){
+    if(k.indexOf("/") >= 0) return;
+    var under = opts.filter(function(sv){ return sv.id.split("/")[0] === k; });
+    if(under.length === 1){ pre[under[0].id] = 1; delete pre[k]; }
+  });
   if(opts[3] && opts[3].id === "asset") opts[3] = Object.assign({}, opts[3], { easy:"집기 처분" });
   var ind = nowQS("i");
   var today = new Date(); var iso = today.toISOString().slice(0, 10);

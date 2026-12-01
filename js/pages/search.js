@@ -164,8 +164,12 @@ window.amSearch = function(q){
     /* ⚠️ 여정 넷과 **이름이 겹칩니다** (매장 운영 · 매장 양도 양수) —
        같은 이름 두 줄이 나란히 뜨면 검색이 고장난 것처럼 보입니다.
        단계 쪽에 "단계" 를 붙여 갈라 둡니다. */
+    /* ⚠️⚠️ 2026-12-01 — **곱하기는 이름이 맞을 때만**입니다 (세 배). 전에는 이름 · 설명 · 대표 서비스(sub)를
+       묶어 두 배를 줘서, 'POS' · '인테리어' 를 치면 대표 서비스에 그 낱말을 들고 있는 '매장 만들기 단계' 가
+       이름이 바로 맞는 'POS' · '인테리어 · 시공' 보다 **위**에 섰습니다 (대표 보고로 재현). 단계 이름을
+       치시면(매장 운영 · 양도) 그대로 맨 위입니다. */
     push("cat", st.name + " 단계", st.lead, "/g/" + st.key,
-      amScore(st.name + " " + st.lead + " " + st.sub, words) * 2);
+      amScore(st.name, words) * 3 + amScore(st.lead + " " + st.sub, words) * 0.5);
   });
   /* ⚠️⚠️ **여정 넷도 검색감입니다** (2026-10-05 V2 §1 · §22).
      손님은 "운영" · "인수" · "양도" 라고 치는데, 그건 분류 이름도
@@ -173,7 +177,7 @@ window.amSearch = function(q){
      갈 수 있는 화면이 됩니다. */
   (window.AM_JOURNEYS || []).forEach(function(j){
     push("cat", j.name, j.q, j.to,
-      amScore(j.name + " " + j.q + " " + j.lead + " " + j.sub, words) * 2);
+      amScore(j.name, words) * 3 + amScore(j.q + " " + j.lead + " " + j.sub, words) * 0.5);   /* 위와 같은 까닭 */
   });
   /* ⚠️⚠️ **도구도 검색감입니다** (§22 — "검색 결과는 업체 · 정보 ·
      서비스 · 매물 · 도구로 구분한다"). "손익분기" · "창업비" · "폐업

@@ -117,12 +117,12 @@ window.amSearch = function(q){
   (window.AM_STAGES || []).forEach(function(st){
 
     push("cat", st.name + " 단계", st.lead, "/g/" + st.key,
-      amScore(st.name + " " + st.lead + " " + st.sub, words) * 2);
+      amScore(st.name, words) * 3 + amScore(st.lead + " " + st.sub, words) * 0.5);
   });
 
   (window.AM_JOURNEYS || []).forEach(function(j){
     push("cat", j.name, j.q, j.to,
-      amScore(j.name + " " + j.q + " " + j.lead + " " + j.sub, words) * 2);
+      amScore(j.name, words) * 3 + amScore(j.q + " " + j.lead + " " + j.sub, words) * 0.5);
   });
 
   (window.AM_TOOLS || []).forEach(function(t){
