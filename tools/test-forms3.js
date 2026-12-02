@@ -47,7 +47,7 @@ const res = []; const ok = (c, m, x) => { res.push((c ? "✅ " : "❌ ") + m + (
     }
     // 1 견적 (일반 · 바구니 없음)
     await check("/quote", "quote");
-    await pg.check("#q-s-interior"); await pg.check("#q-s-demolish");
+    await pg.check("#q-s-interior"); await pg.check("#q-s-demolish");   /* 라디오 — 나중 것 하나만 남습니다 (2026-12-02) */
     await pg.selectOption("#q-reg", { index:1 }); await pg.fill("#q-name", "시험"); await pg.fill("#q-tel", "010-1234-5678");
     await pg.setInputFiles("#pp-q-a", [img, img]); await pg.waitForTimeout(300);
     await pg.click("#pp-q-x0, [data-ph-x]").catch(()=>{});
@@ -56,7 +56,7 @@ const res = []; const ok = (c, m, x) => { res.push((c ? "✅ " : "❌ ") + m + (
     await pg.check("#q-ag"); sent.length = 0;
     await pg.click("#q-f button[type=submit]"); await pg.waitForTimeout(800);
     const qb = (sent.find(x => x.u === "quote") || {}).j || {};
-    ok(qb.items && qb.items.length === 2 && qb.region && qb.name === "시험", W + " quote 보낸 몸통 (서비스 2 · 지역 · 이름)", qb);
+    ok(qb.items && qb.items.length === 1 && qb.items[0].id === "demolish" && qb.region && qb.name === "시험", W + " quote 보낸 몸통 (서비스 하나 · 지역 · 이름)", qb);
     ok(/SW-TEST-0001/.test(await pg.textContent("#q-fail")), W + " quote 접수번호 표시");
     ok(/저장됨/.test(await pg.textContent("#q-fail")), W + " quote 사진 저장됨 표시");
     ok(await pg.evaluate(() => { const f = document.getElementById("q-f"), b = document.getElementById("q-fail");
@@ -71,11 +71,14 @@ const res = []; const ok = (c, m, x) => { res.push((c ? "✅ " : "❌ ") + m + (
     await pg.selectOption("#cq-gu", { index:1 }); await pg.fill("#cq-name", "시험"); await pg.fill("#cq-tel", "010-1234-5678"); await pg.check("#cq-ag"); sent.length = 0;
     await pg.click("#cq-go"); await pg.waitForTimeout(800);
     const cb = (sent.find(x => x.u === "quote") || {}).j || {};
-    ok(cb.form === "close" && cb.items.map(i=>i.id).join() === "demolish/full,asset", W + " close 몸통", cb);
+    ok(cb.form === "close" && cb.items.map(i=>i.id).join() === "asset", W + " close 몸통 (서비스 하나)", cb);
     await check("/quote?mode=close&sv=demolish/full,restore/shop-restore", "close-pre");
-    ok(await pg.evaluate(() => document.querySelectorAll(".cq-got-l li").length === 2 && document.getElementById("cq-svc").hidden), W + " close 앞에서 고른 것은 다시 안 물음");
+    ok(await pg.evaluate(() => document.querySelectorAll(".cq-got-l li").length === 1 && !document.getElementById("cq-svc").hidden &&
+        document.querySelectorAll('input[name="cq-s"]:checked').length === 1 && !!document.getElementById("cq-more")), W + " close 앞에서 둘을 고르고 오면 첫째만 골라 두고 하나를 고르게 함");
+    await check("/quote?mode=close&sv=restore/shop-restore", "close-one");
+    ok(await pg.evaluate(() => document.querySelectorAll(".cq-got-l li").length === 1 && document.getElementById("cq-svc").hidden), W + " close 서비스 하나로 오면 골라진 채로 · 다시 안 물음");
     // unsure only
-    await pg.click(".cq-got-x"); await pg.uncheck("#cq-s-demolish-full"); await pg.uncheck("#cq-s-restore-shop-restore"); await pg.check("#cq-s-un");
+    await pg.click(".cq-got-x"); await pg.check("#cq-s-un");
     await pg.selectOption("#cq-gu", { index:1 }); await pg.fill("#cq-name", "시험"); await pg.fill("#cq-tel", "010-1234-5678"); await pg.check("#cq-ag"); sent.length = 0;
     await pg.click("#cq-go"); await pg.waitForTimeout(600);
     const ub = (sent.find(x => x.u === "quote") || {}).j || {};

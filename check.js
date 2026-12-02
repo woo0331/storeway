@@ -1585,7 +1585,7 @@ const AUDIT = `(() => {
         });
       });
     };
-    document.getElementById("q-what").value = "카페 인테리어";
+    (document.getElementById("q-s-interior") || {}).checked = true;   /* 서비스 하나 — 라디오 (2026-12-02) */
     document.getElementById("q-q").value    = "오래 적은 소중한 내용입니다";
     document.getElementById("q-name").value = "홍길동";
     document.getElementById("q-tel").value  = "010-1234-5678";
@@ -1785,7 +1785,7 @@ const AUDIT = `(() => {
   await f("견적: 동의 없이는 보내지 않는다", "/quote", `
     let sent = false;
     const o = window.fetch; window.fetch = function(){ sent = true; return o.apply(this, arguments); };
-    document.getElementById("q-what").value = "카페 인테리어";
+    (document.getElementById("q-s-interior") || {}).checked = true;   /* 서비스 하나 — 라디오 (2026-12-02) */
     document.getElementById("q-q").value = "30평 신규 오픈입니다";
     document.getElementById("q-name").value = "홍길동";
     document.getElementById("q-tel").value = "010-1234-5678";
@@ -1799,7 +1799,7 @@ const AUDIT = `(() => {
     const o = window.fetch;
     window.fetch = function(u, i){ try{ body = JSON.parse(i.body); }catch(e){}
       return Promise.resolve({ ok:true, json:function(){ return Promise.resolve({}); } }); };
-    document.getElementById("q-what").value = "카페 인테리어";
+    (document.getElementById("q-s-interior") || {}).checked = true;   /* 서비스 하나 — 라디오 (2026-12-02) */
     document.getElementById("q-q").value = "30평 신규 오픈입니다";
     document.getElementById("q-name").value = "홍길동";
     document.getElementById("q-tel").value = "010-1234-5678";
@@ -1973,7 +1973,8 @@ const AUDIT = `(() => {
       sent = true;
       return Promise.resolve({ ok:true, json: function(){ return Promise.resolve({ ok:true }); } });
     };
-    document.getElementById("q-what").value = "카페 인테리어";
+    /* 2026-12-02 — 서비스는 라디오로 하나 고릅니다 (숨은 칸에 글을 넣는 길은 없어졌습니다) */
+    const r0 = document.getElementById("q-s-interior"); if(r0) r0.checked = true;
     document.getElementById("q-q").value    = "25평입니다";
     document.getElementById("q-name").value = "홍길동";
     document.getElementById("q-tel").value  = "010-1234-5678";
@@ -3158,7 +3159,7 @@ const AUDIT = `(() => {
       return "상단 메뉴에 네 카테고리로 가는 길이 없습니다";
     return true;`);
 
-  await f("서비스를 여러 개 고르면 한 신청으로 간다", "/startup", `
+  await f("담아 둔 서비스는 남고 신청은 서비스 하나씩 간다", "/startup", `
     try{ localStorage.removeItem("am.pick.v1"); }catch(e){}
     const cards = document.querySelectorAll("#pick [data-pick]");
     if(cards.length < 6) return "대표 서비스가 여섯이 아닙니다 — " + cards.length;
@@ -3197,31 +3198,36 @@ const AUDIT = `(() => {
     const n2 = document.querySelector("[data-pick-n]");
     if(!n2 || n2.textContent !== "3")
       return "화면을 옮겼다 오니 선택이 사라졌습니다 — " + (n2 && n2.textContent);
-    /* ⑥ 신청 화면이 **그대로 되읽습니다** — 끊기면 두 번 적게 됩니다 */
+    /* ⑥ 신청 화면이 담아 둔 셋을 **고르개**로 되읽고, 첫째가 골라진 채로 섭니다
+       (2026-12-02 — 한 신청에 서비스 하나 · 라디오) */
     const href = document.getElementById("pk-bar-go").getAttribute("href");
     await go(href);
     await new Promise(function(r){ setTimeout(r, 250); });
-    if(document.querySelectorAll("#q-svl > li").length !== 3)
-      return "신청 화면이 고른 셋을 안 읽었습니다";
+    const rad = [].slice.call(document.querySelectorAll('#qs-svc input[name="q-s"]'));
+    if(!rad.length || rad.some(function(e){ return e.type !== "radio"; }))
+      return "서비스 고르개가 하나만 고르는 칸이 아닙니다";
+    for(const id of ids)
+      if(!rad.some(function(e){ return e.value === id; })) return "담아 둔 서비스가 고르개에 없습니다 — " + id;
+    const on = rad.filter(function(e){ return e.checked; });
+    if(on.length !== 1 || on[0].value !== ids[0]) return "첫 서비스가 골라진 채로 시작하지 않습니다 — " + on.map(function(e){ return e.value; }).join(",");
+    if(!document.getElementById("q-more") || document.getElementById("q-more").textContent.indexOf("하나") < 0)
+      return "나머지는 이어서 신청한다는 안내가 없습니다";
     const what = document.getElementById("q-what");
     if(!what || !what.value) return "필요한 일 칸이 비었습니다";
-    /* ⑦ 서비스마다 다른 질문이 **따로** 열립니다 (§5-3) */
-    const asks = [].slice.call(document.querySelectorAll(".rqf"))
-      .map(function(e){ return e.getAttribute("data-svc"); });
-    for(const id of ids)
-      if(asks.indexOf(id) < 0) return "서비스별 질문이 빠졌습니다 — " + id;
-    /* ⑧ 칸 이름이 서비스마다 갈려 있어야 합니다 — 겹치면 뒤엣것이
-       앞엣것의 값을 덮어씁니다 (에러도 안 나고 화면도 멀쩡합니다) */
+    /* ⑦ 고른 **그 서비스의** 질문만 나옵니다 */
+    const asks = function(){ return [].slice.call(document.querySelectorAll(".rqf")).map(function(e){ return e.getAttribute("data-svc"); }); };
+    if(asks().join(",") !== ids[0]) return "고른 서비스의 질문만 나오지 않습니다 — " + asks().join(",");
+    /* ⑧ 칸 이름에 서비스가 붙어 있어야 합니다 */
     const keys = [].slice.call(document.querySelectorAll("[data-rq]"))
       .map(function(e){ return e.getAttribute("data-rq"); });
     if(keys.some(function(k){ return k.indexOf(":") < 0; }))
       return "서비스별 질문의 칸 이름에 서비스가 안 붙었습니다";
-    /* ⑨ 하나를 빼면 신청 화면에서도 빠집니다 (§9-4) */
-    const before = document.querySelectorAll("#q-svl > li").length;
-    document.querySelector('#q-svl button[onclick*="equip"]').click();
-    await new Promise(function(r){ setTimeout(r, 250); });
-    const after = document.querySelectorAll("#q-svl > li").length;
-    if(after !== before - 1) return "빼도 줄이 안 줄었습니다 — " + before + " → " + after;
+    /* ⑨ 다른 것으로 바꾸면 질문도 그것으로 바뀝니다 · 제출 단추는 하나 */
+    const r2 = rad.filter(function(e){ return e.value === "marketing"; })[0];
+    r2.click();
+    await new Promise(function(r){ setTimeout(r, 150); });
+    if(asks().join(",") !== "marketing") return "서비스를 바꿔도 질문이 안 바뀝니다 — " + asks().join(",");
+    if(document.querySelectorAll('#q-f button[type="submit"]').length !== 1) return "제출 단추가 하나가 아닙니다";
     try{ localStorage.removeItem("am.pick.v1"); }catch(e){}
     return true;`);
 
@@ -3365,8 +3371,9 @@ const AUDIT = `(() => {
     if(href.indexOf("side=ops") < 0) return "신청 주소가 운영 쪽이 아닙니다 — " + href;
     await go(href);
     await new Promise(function(r){ setTimeout(r, 250); });
-    if(document.querySelectorAll("#q-svl > li").length !== 3)
-      return "신청 화면이 고른 셋을 안 읽었습니다";
+    if(document.querySelectorAll('#qs-svc input[name="q-s"]').length < 3 ||
+       document.querySelectorAll('#qs-svc input[name="q-s"]:checked').length !== 1)
+      return "신청 화면이 담아 둔 것을 고르개로 안 읽었습니다 (하나만 골라진 채로)";
     const side = document.getElementById("q-side");
     if(!side || side.value !== "ops")
       return "무엇 때문에 칸이 운영이 아닙니다 — " + (side && side.value);

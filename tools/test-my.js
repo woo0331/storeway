@@ -1000,11 +1000,13 @@ const ADM_DEAL = [
     });
     await pg.route("https://zz.example/**", r => { put++; r.fulfill({ status:200, body:"" }); });
     await pg.route("**/api/quote", r => r.fulfill({ status:200, contentType:"application/json", body: JSON.stringify({ ok:true, no:"SW-AAAA-0002" }) }));
-    await pg.goto(base + "/quote?mode=close&sv=demolish/full,restore/shop-restore", { waitUntil:"networkidle" });
+    /* 2026-12-02 — 한 신청에 서비스 하나: 서비스 상세에서 하나를 들고 오는 길 */
+    await pg.goto(base + "/quote?mode=close&sv=demolish/full", { waitUntil:"networkidle" });
     await pg.evaluate(() => { WOW_BIZ.sosReady = true; hdCtaPaint(); });
     await pg.waitForTimeout(400);
     ok("앞에서 고른 서비스는 다시 고르게 하지 않는다 (고른 것 + 수정)",
-        (await n(pg, ".cq-got-l li")) === 2 && (await pg.evaluate(() => document.getElementById("cq-svc").hidden)));
+        (await n(pg, ".cq-got-l li")) === 1 && (await pg.evaluate(() => document.getElementById("cq-svc").hidden &&
+          document.querySelector('input[name="cq-s"]:checked').value === "demolish/full")));
     /* 2026-11-27 시안 순서 — 서비스 → 지역 → 이름 · 휴대폰 → **사진** → 추가 정보(접힘) → 동의 → 신청 */
     ok("'사진 추가 (선택)' 이 처음부터 보이고 연락처 다음 · 추가 정보 · 제출 단추보다 앞에 있다",
         await pg.evaluate(() => { const ph = document.querySelector("#cq-f .phup-form"), go = document.getElementById("cq-go");

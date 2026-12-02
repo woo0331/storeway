@@ -219,13 +219,18 @@ try{
   const S = () => { const r = { code:0, body:null, headers:{} }; r.status = c => (r.code = c, r);
                     r.json = b => (r.body = b, r); r.setHeader = (k, v) => { r.headers[k.toLowerCase()] = v; }; return r; };
   const Q = { kind:"quote", name:"합성고객E2E", tel:"010-7777-3333", region:"서울", q:"원문 비밀 XYZ789",
-    items:[{ id:"interior" }, { id:"demolish" }], agree:true, idem:"e2e-1" };
-  let r = S(); await fresh("quote.js")(R(Q), r);
+    items:[{ id:"interior" }], agree:true, idem:"e2e-1" };
+  /* 2026-12-02 — 한 신청에 서비스 하나. 새 접수에 둘을 보내면 400 이고 아무것도 저장하지 않습니다
+     (이미 들어와 있는 복수 서비스 건 조회는 위 SW-AAAA-0001 이 봅니다) */
+  let r = S(); await fresh("quote.js")(R(Object.assign({}, Q, { items:[{ id:"interior" }, { id:"demolish" }], idem:"e2e-two" })), r);
+  ok(r.code === 400 && /서비스 하나/.test((r.body && r.body.error) || "") && psql("select count(*) from request where idem='e2e-two'") === "0",
+     "새 접수에 서비스 둘 → 400 · 저장 안 함", JSON.stringify(r.body));
+  r = S(); await fresh("quote.js")(R(Q), r);
   ok(r.code === 200 && /^SW-/.test(r.body.no), "접수 API — 200 과 접수번호 (저장 뒤)", JSON.stringify(r.body));
   const no = r.body.no;
   ok(psql("select count(*) from request where no='" + no + "'") === "1" &&
-     psql("select count(*) from request_item i join request q on q.id=i.request_id where q.no='" + no + "'") === "2",
-     "T02 — 부모 요청 1 · 서비스별 하위 요청 2 저장");
+     psql("select count(*) from request_item i join request q on q.id=i.request_id where q.no='" + no + "'") === "1",
+     "T02 — 부모 요청 1 · 서비스 항목 1 저장");
   ok(psql("select string_agg(status, ',') from notify_job j join request q on q.id=j.request_id where q.no='" + no + "'") === "sent",
      "T05 — 저장 뒤 운영자 알림 작업이 보냄으로 기록됨 (개인정보 없는 웹훅)");
   ok(out.length >= 1 && !out.join("").includes("7777"), "웹훅 주소 외에 연락처가 URL 에 안 실림");
@@ -233,7 +238,7 @@ try{
   ok(r.code === 200 && r.body.no === no && psql("select count(*) from request where idem='e2e-1'") === "1", "T03 — 같은 키로 다시 보내도 한 건", JSON.stringify(r.body));
   const idE = psql("select id from request where no='" + no + "'");
   const fe = JSON.parse(as(STAFF, "select json_agg(row_to_json(t)) from admin_inbox_flags(array['" + idE + "']::uuid[]) t"))[0];
-  ok(fe.tel_mask === "010-****-3333" && fe.services.join() === "interior,demolish" && fe.form === "quote",
+  ok(fe.tel_mask === "010-****-3333" && fe.services.join() === "interior" && fe.form === "quote",
      "관리자 — 목록 표시로 확인 (가린 번호 · 서비스 · 종류)", JSON.stringify(fe));
   as(STAFF, "select add_request_note('" + idE + "','public','접수를 확인했습니다. 담당자가 조건을 보고 있습니다.')");
   as(STAFF, "select add_request_note('" + idE + "','memo','내부용 — 고객 성향 메모')");
@@ -256,8 +261,8 @@ try{
   ok(r.code === 400 && /이미 쓴/.test(r.body.error), "같은 인증번호 재사용 → 막힘", JSON.stringify(r.body));
   r = S(); await LK(R({ op:"read" }, { "x-lookup-token": tok }), r);
   const dj = JSON.stringify(r.body);
-  ok(r.code === 200 && r.body.data.no === no && r.body.data.items.length === 2 && r.body.data.notes.length === 1,
-     "본인 조회 — 번호 · 서비스 둘 · 공개 안내 하나", dj.slice(0, 160));
+  ok(r.code === 200 && r.body.data.no === no && r.body.data.items.length === 1 && r.body.data.notes.length === 1,
+     "본인 조회 — 번호 · 서비스 하나 · 공개 안내 하나", dj.slice(0, 160));
   ok(!dj.includes("합성고객E2E") && !dj.includes("7777") && !dj.includes("XYZ789") && !dj.includes("내부용"),
      "본인 조회에 성함 · 연락처 · 원문 · 내부 메모가 없음");
   ok(psql("select count(*) from lookup_session where token_hash = '" + tok + "'") === "0", "DB 에는 토큰 원문이 없음 (해시만)");

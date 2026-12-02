@@ -201,7 +201,7 @@ async function apiPart(){
   const req = b => ({ method:"POST", body:b, headers:{ origin:"https://storeway.co.kr", host:"storeway.co.kr" } });
   const res = () => { const r = { code:0, body:null }; r.status = c => (r.code = c, r); r.json = b => (r.body = b, r); r.setHeader = () => {}; return r; };
   const B = { kind:"quote", form:"close", name:"합성고객", tel:"010-7777-8888", region:"경기", regionKey:"gyeonggi", gu:"군포시",
-    industry:"cafe", wantAt:"2026-12-31", items:[{ id:"asset/kitchen-eq" }, { id:"demolish/full" }], idem:"api-1",
+    industry:"cafe", wantAt:"2026-12-31", items:[{ id:"asset/kitchen-eq" }], idem:"api-1",
     src:"close|closure-urgent|/closure", agree:true };
 
   let h = load("quote"), r = res(); w.rpc = [];
@@ -226,9 +226,12 @@ async function apiPart(){
   r = res(); w.rpc = []; await h(req(Object.assign({}, B, { items:[{ id:"demolish/full" }], cat:"demolish/full", idem:"api-one" })), r);
   { const s1 = w.rpc.find(x => x.fn === "submit_intake");
     ok(s1 && s1.body.p.cat === "demolish", "서비스 하나 → 대표 분류 = 그 분류 (demolish/full → demolish)", s1 && s1.body.p.cat); }
-  r = res(); w.rpc = []; await h(req(Object.assign({}, B, { items:[{ id:"restore/shop-restore" }, { id:"asset" }], cat:"zzz", idem:"api-two" })), r);
+  r = res(); w.rpc = []; await h(req(Object.assign({}, B, { items:[{ id:"restore/shop-restore" }], cat:"zzz", idem:"api-zcat" })), r);
   { const s2 = w.rpc.find(x => x.fn === "submit_intake");
-    ok(s2 && s2.body.p.cat === "restore", "여러 개 → 첫 번째 서비스의 분류 · 화면이 보낸 이상한 cat 은 버림", s2 && s2.body.p.cat); }
+    ok(s2 && s2.body.p.cat === "restore", "화면이 보낸 이상한 cat 은 버리고 서비스의 분류", s2 && s2.body.p.cat); }
+  /* 2026-12-02 — 한 신청에 서비스 하나. 둘이면 받지 않습니다 (DB 를 안 부름) */
+  r = res(); w.rpc = []; await h(req(Object.assign({}, B, { items:[{ id:"restore/shop-restore" }, { id:"asset" }], idem:"api-two" })), r);
+  ok(r.code === 400 && /서비스 하나/.test(r.body.error || "") && w.rpc.length === 0, "서비스 둘 → 400 · DB 를 안 부름 (새 접수에서 복수 차단)", r.body);
   r = res(); w.rpc = []; await h(req(Object.assign({}, B, { items:[], idem:"api-none" })), r);
   ok(r.code === 400 && w.rpc.length === 0, "서비스도 '잘 모르겠어요' 도 없으면 안 받음", r.body);
   r = res(); w.rpc = []; await h(req(Object.assign({}, B, { agree:false })), r);

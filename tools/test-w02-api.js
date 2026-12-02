@@ -93,6 +93,7 @@ const Q = { kind: "quote", name: "합성고객김", tel: "010-9999-1111", email:
   console.log("\n▶ T06 입력 검증");
   for (const [n, b] of [["동의 없음", Object.assign({}, Q, { agree: false })],
                         ["연락처 없음", Object.assign({}, Q, { tel: "" })],
+                        ["서비스 둘 (한 신청에 하나)", Object.assign({}, Q, { items: [{ id: "interior" }, { id: "equip" }] })],
                         ["없는 서비스 id", Object.assign({}, Q, { items: [{ id: "no-such-svc" }] })],
                         ["받지 않는 종류(sos)", Object.assign({}, Q, { kind: "sos" })],
                         ["서비스도 내용도 없음", Object.assign({}, Q, { q: "", items: undefined, serviceName: "" })],
