@@ -57,6 +57,22 @@ window.amTraceId = function(){
   }
   return id;
 };
+
+window.amTraceLand = function(){
+  try{
+    if(window.__amLand) return; window.__amLand = 1;
+    var ref = "", h = "";
+    try{ ref = document.referrer ? new URL(document.referrer).hostname : ""; }catch(e){}
+    h = window.location.hostname;
+    var from = !ref ? "none" : /kakao\.com$/.test(ref) ? "kakao" : /vercel\.com$/.test(ref) ? "vercel" : ref === h ? "self" : "other";
+    var pth = window.location.pathname;
+    var pg = /^\/my/.test(pth) ? "my" : /^\/quote/.test(pth) ? "quote" : pth === "/" ? "home" : "etc";
+    var q = String(window.location.search || "");
+    var mark = /kk_why=|error=/.test(q) ? "_err" : /[?&]kk=1/.test(q) ? "_kk" : "";
+    var nav = ""; try{ var n = performance.getEntriesByType("navigation")[0]; nav = n && n.type ? "_" + n.type.replace(/[^a-z]/g,"").slice(0,8) : ""; }catch(e){}
+    window.amTrace("land_" + from + "_" + pg + mark + nav + (window.history.length <= 1 ? "_newtab" : ""));
+  }catch(e){}
+};
 window.amTrace = function(step){
   try{
     if(!/\.vercel\.app$/.test(window.location.hostname)) return;
@@ -213,6 +229,7 @@ window.amAuthAsk = function(force){
   if(AM_AUTH.asked && !force) return Promise.resolve(AM_AUTH);
 
   if(AM_AUTH_FLY && !force) return AM_AUTH_FLY;
+  window.amTraceLand();
   amAuthTakeHash();
   function ask(){
     return fetch("/api/session", { headers: Object.assign(

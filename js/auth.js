@@ -110,6 +110,25 @@ window.amTraceId = function(){
   }
   return id;
 };
+/* 2026-12-02 — 화면이 열릴 때 **어디서 왔는지**를 한 번 남깁니다 (시험 전용 · 위와 같은 규칙).
+   12-02 03:52 UTC 시도에서 '시작' 다음에 콜백 기록 없이 **새 탭**으로 돌아온 것이 보여, 카카오에서 왔는지 ·
+   vercel.com(보호 단계)에서 왔는지 · 직접 연 것인지를 가르려는 것입니다. 주소 · 질의문자 값은 싣지 않고
+   종류만 (kakao · vercel · self · none · other) · 화면 종류(my · quote · home · etc) · 오류 꼬리표가 있는지만. */
+window.amTraceLand = function(){
+  try{
+    if(window.__amLand) return; window.__amLand = 1;
+    var ref = "", h = "";
+    try{ ref = document.referrer ? new URL(document.referrer).hostname : ""; }catch(e){}
+    h = window.location.hostname;
+    var from = !ref ? "none" : /kakao\.com$/.test(ref) ? "kakao" : /vercel\.com$/.test(ref) ? "vercel" : ref === h ? "self" : "other";
+    var pth = window.location.pathname;
+    var pg = /^\/my/.test(pth) ? "my" : /^\/quote/.test(pth) ? "quote" : pth === "/" ? "home" : "etc";
+    var q = String(window.location.search || "");
+    var mark = /kk_why=|error=/.test(q) ? "_err" : /[?&]kk=1/.test(q) ? "_kk" : "";
+    var nav = ""; try{ var n = performance.getEntriesByType("navigation")[0]; nav = n && n.type ? "_" + n.type.replace(/[^a-z]/g,"").slice(0,8) : ""; }catch(e){}
+    window.amTrace("land_" + from + "_" + pg + mark + nav + (window.history.length <= 1 ? "_newtab" : ""));
+  }catch(e){}
+};
 window.amTrace = function(step){
   try{
     if(!/\.vercel\.app$/.test(window.location.hostname)) return;
@@ -302,6 +321,7 @@ window.amAuthAsk = function(force){
   if(AM_AUTH.asked && !force) return Promise.resolve(AM_AUTH);
   /* ⚠️ 이미 묻고 있으면 **그 물음을 그대로** 돌려줍니다 (요청 하나) */
   if(AM_AUTH_FLY && !force) return AM_AUTH_FLY;
+  window.amTraceLand();
   amAuthTakeHash();
   function ask(){
     return fetch("/api/session", { headers: Object.assign(
