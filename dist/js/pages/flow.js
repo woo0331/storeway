@@ -14,8 +14,6 @@ function PageStartup(){
       body:StartPickBody(top, rest, ind), packKeys:["open", "build"] }) +
     StartGuideBand(ind) +
 
-    KpWhy({ photo:"insu-operations", title:"창업에 필요한 일을 한곳에서 찾고 비교하세요",
-      items:KP_WHY }) +
     KpCta({ title:"창업 준비, 어디서부터 시작할지 고민되세요?",
       lead:"업종 · 지역 · 예산을 알려 주시면 필요한 서비스를 함께 정리해 드립니다.",
       second:{ href:"/faq", t:"자주 묻는 질문" }, quote:quoteTo({ side:"start", industry:ind || "" }), goName:"무료 상담 신청하기" }) +
@@ -664,7 +662,7 @@ function PageClosure(){
 
     ReadBand({ side:"close", limit:4,
                title:"정리하기 전에 알아 두면 좋은 것" })+ CloseKpSupport() +
-    KpWhy({ photo:"insu-hero", title:"넘길 수 있는 것부터, 순서대로 정리합니다", items:KP_WHY }) +
+
     KpCta({ title:"매장 정리, 어디서부터 시작할지 고민되세요?",
       lead:"상황만 적어 주시면 넘길 수 있는 것부터 철거 · 원상복구까지 함께 정리해 드립니다.",
       second:{ href:"/faq", t:"자주 묻는 질문" }, quote:"/quote?mode=close&from=closure-cta", ctaForm:"close", goName:"매장 정리 상담 신청하기" }) +
@@ -1064,8 +1062,9 @@ function PageClosureIndustry(ind){
     photo:picKey("ind", ind.key),
     cta:'<a class="btn btn-b btn-lg" href="'+esc(quoteTo({industry:ind.key,side:"close"}))+'">'+
         '한 번에 견적 요청'+icon("arrow",18)+'</a>'+
-        '<a class="btn btn-o btn-lg" href="/assets?i='+encodeURIComponent(ind.key)+'">'+
-        '시설 · 집기 내놓기</a>'
+
+        '<a class="btn btn-o btn-lg" href="/sell?t=asset&amp;i='+encodeURIComponent(ind.key)+'">'+
+        '집기 팔기</a>'
   })+
 
   ClosingProcess(ind)+

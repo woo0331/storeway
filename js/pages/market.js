@@ -48,23 +48,33 @@ function PageStores(){
        ⚠️⚠️ **월매출로는 안 거릅니다.** 올리신 사장님이 적은 값이라
        확인할 방법이 없는데 거르개로 만들면 그 숫자가 사실처럼 읽힙니다 —
        화면이 그 값을 낼 때마다 누구 값인지 밝히는 것과 같은 까닭입니다. */
-    '<div class="fil fil-wrap"><span class="fil-ic" aria-hidden="true">'+icon("sliders",18)+'</span>'+
-      IndustrySelect("fil-i", ind, "mkGo('/stores')")+
-      RegionSelect("fil-r", reg, "mkGo('/stores')")+
-      '<select class="sel" id="fil-kd" aria-label="거래 방식" onchange="mkGo(\'/stores\')">'+
-        /* ⚠️ 딱지를 길게 적으면 **폰에서 잘립니다** — 390px 에서
-           "양도 · 임대 전체" 가 "양도 · 임대 전" 으로 나왔습니다.
-           옆 칸들과 같은 "<무엇> 전체" 꼴로 맞춥니다. */
-        '<option value="">거래 전체</option>'+
-        '<option value="transfer"'+(kd==="transfer"?" selected":"")+'>매장 양도</option>'+
-        '<option value="lease"'+(kd==="lease"?" selected":"")+'>신규 임대</option>'+
-      '</select>'+
-      (window.AM_STORE_RANGES||[]).map(function(g){
-        return mkRangeSel(g, rng[g.key], "/stores"); }).join("")+
-      mkCk("eq", "시설 포함", eq, "/stores")+
-      mkCk("pk", "주차 가능", pk, "/stores")+
-      mkCount(list.length, all.length)+
-    '</div>'+
+    /* 2026-12-02 2차 — 기본은 **지역 · 업종 · 보증금** 셋. 나머지(거래 방식 · 평수 · 월세 · 권리금 ·
+       영업기간 · 시설 포함 · 주차)는 '상세 조건' 안에 접어 둡니다. 하나라도 걸려 있으면 펼친 채로 시작합니다
+       (걸어 둔 조건이 안 보이면 손님은 자기가 건 줄 모릅니다). ⚠️ 칸은 전부 DOM 에 그대로 있어 mkGo() 가 읽습니다. */
+    (function(){
+      var R = window.AM_STORE_RANGES || [];
+      var dpG = R.filter(function(g){ return g.key === "dp"; })[0];
+      var more = R.filter(function(g){ return g.key !== "dp"; });
+      var on = (kd ? 1 : 0) + (eq ? 1 : 0) + (pk ? 1 : 0) + more.filter(function(g){ return rng[g.key]; }).length;
+      return '<div class="fil fil-wrap mk-fil-b"><span class="fil-ic" aria-hidden="true">'+icon("sliders",18)+'</span>'+
+        RegionSelect("fil-r", reg, "mkGo('/stores')")+
+        IndustrySelect("fil-i", ind, "mkGo('/stores')")+
+        (dpG ? mkRangeSel(dpG, rng.dp, "/stores") : '')+
+        mkCount(list.length, all.length)+
+      '</div>'+
+      '<details class="mk-fil-more"'+(on ? ' open' : '')+'><summary>상세 조건'+(on ? ' <b>'+on+'개 적용 중</b>' : '')+icon("chev",16)+'</summary>'+
+        '<div class="fil fil-wrap">'+
+        '<select class="sel" id="fil-kd" aria-label="거래 방식" onchange="mkGo(\'/stores\')">'+
+          /* ⚠️ 딱지를 길게 적으면 폰에서 잘립니다 — "<무엇> 전체" 꼴 */
+          '<option value="">거래 전체</option>'+
+          '<option value="transfer"'+(kd==="transfer"?" selected":"")+'>매장 양도</option>'+
+          '<option value="lease"'+(kd==="lease"?" selected":"")+'>신규 임대</option>'+
+        '</select>'+
+        more.map(function(g){ return mkRangeSel(g, rng[g.key], "/stores"); }).join("")+
+        mkCk("eq", "시설 포함", eq, "/stores")+
+        mkCk("pk", "주차 가능", pk, "/stores")+
+      '</div></details>';
+    })()+
     (list.length
       ? '<div class="mk-g">'+list.slice(0, amShown(list.length)).map(StoreCard).join("")+'</div>'+
         MoreBtn(list.length)
@@ -81,7 +91,7 @@ function PageStores(){
               '찾는 조건 남기기'+icon("arrow",16)+'</a>'+
               '<a class="btn btn-o" href="/content?j=startup&amp;cat=store">인수 계약 가이드</a>'+
               '<a class="btn btn-o" href="/tools/premium">권리금 계산하기</a>',
-          sell:"/sell", sellName:"내 매장 내놓기" }))+
+          sell:"" }))+
   '</div></section>'+
   BridgeNote()+
   /* 자리를 보러 오신 분께 계약 전에 확인할 것을 냅니다 —
@@ -251,11 +261,17 @@ function PageAssets(){
   var pickTop = nowQS("p") === "pick";
   /* 2026-12-02 대표 시안 '집기 팔기' — 사진 머리 + 행동 둘(직접 판매 등록 · 매입 상담 신청) → 품목 카드 → 올라온 매물.
      ⚠️ 직접 판매 등록은 매물 등록(sell) 접수 상태를 따릅니다 (닫혀 있으면 그 자리가 '접수 안내'). */
-  return (pickTop ? AssetPickBand(true) : CatTop({ side:"close", photo:"as-espresso", ic:"equip", h1:"집기 팔기",
-    sub:"카페 · 식당 · 매장 운영에 쓰던 집기를 쉽고 빠르게 거래하세요",
-    a1:{ href:"/sell?t=asset", t:"직접 판매 등록", ic:"edit", form:"sell", off:"집기 등록 접수 안내" },
-    a2:{ href:"#as-pick", t:"매입 상담 신청", ic:"chat" },
-    body:'<p class="cg-sub"><a href="#as-list">'+icon("search",18)+'<span>올라온 시설 · 집기 매물 보기</span>'+icon("chev",16)+'</a></p>' }) + AssetPickBand(false))+
+  /* 2026-12-02 2차 — 둘러보기가 먼저입니다. 머리 바로 아래가 올라온 시설 · 집기이고, 파는 길은 머리의 '집기 팔기' **하나**
+     (→ /sell?t=asset 등록 화면). '직접 판매 등록' · '집기 내놓기' · '내 시설 내놓기' 처럼 같은 곳으로 가던 단추를 걷었습니다.
+     ⚠️ 매입 상담(품목 고르기 → 집기 처분 견적)은 폐업 · 철거에서 오는 ?p=pick 에만 둡니다 (AssetPickBand 는 그대로). */
+  return (pickTop ? AssetPickBand(true) : PgHero({
+    kicker:"시설 · 집기 · 재고",
+    h1raw:"시설 · 집기",
+    lead:"카페 · 식당 · 매장에서 쓰던 시설 · 집기를 둘러보세요. 파실 때는 아래 단추 하나로 등록 화면에 갑니다.",
+    tight:true,
+    /* ⚠️ /sell 단추는 ctaTagLinks() 가 매물 등록(sell) 접수 상태에 묶습니다 — 닫혀 있으면 '접수 안내' 가 그 자리를 받습니다 */
+    cta:'<a class="btn btn-o btn-lg" href="/sell?t=asset">집기 팔기'+icon("arrow",18)+'</a>'
+  }))+
   '<section class="sec sec-white" id="as-list"><div class="w">'+
     (pickTop ? '<div class="sec-hd"><p class="eyebrow">시설 · 집기 · 재고</p><h2>올라와 있는 시설 · 집기</h2></div>' : '')+
     mkHead(list.length, amAssets({}).length, true, "시설 · 집기")+
@@ -302,7 +318,7 @@ function PageAssets(){
           readTitle:"장비를 사고 넘기기 전에",
           buy:'<a class="btn btn-b" href="'+esc(quoteTo({side:"start",industry:ind,region:reg}))+'">'+
               '찾는 조건 남기기'+icon("arrow",16)+'</a>',
-          sell:"/sell?t=asset", sellName:"내 시설 내놓기" }))+
+          sell:"" }))+
   '</div></section>'+
   BridgeNote()+
   ReadBand({ cat:"asset", side:"close", industry:ind,
@@ -459,12 +475,14 @@ window.MkZero = function(o){
       cta:reset0+(o.buy || "")+
           /* ⚠️ 매물 등록(sell) 접수 상태를 따릅니다 — 닫혀 있으면 등록이 되는 것처럼 말하지 않고
              '접수 안내 보기'(/intake)로 잇습니다. /sell 단추는 열려 있을 때만 보입니다 (ctaTagLinks). */
+          /* 2026-12-02 2차 — 머리에 이미 내놓기 단추가 있는 화면은 sell 을 비워 넘깁니다 (같은 곳으로 가는 단추가 둘이 되지 않게) */
+          (!o.sell ? '' :
           '<p class="mkz-sell">'+icon("store",16)+'<span>'+
             ctaPair("sell", "매장 · 시설을 내놓으시려면 아래에서 등록을 신청하실 수 있습니다. 넘기기 전에 맞출 것은 양도 준비 안내에 있습니다.",
                             "지금은 매물 등록 접수를 받지 않습니다. 내놓으시려는 분은 접수 안내와 양도 준비 안내를 먼저 보세요.")+'</span></p>'+
           '<a class="btn btn-o" href="'+esc(o.sell)+'">'+esc(o.sellName)+'</a>'+
           '<a class="btn btn-o" href="/intake" data-cta="off" data-cta-form="sell">접수 안내 보기</a>'+
-          '<a class="btn btn-o" href="/transfer?t=out">양도 준비 안내 보기</a>' })+'</div>';
+          '<a class="btn btn-o" href="/transfer?t=out">양도 준비 안내 보기</a>') })+'</div>';
 };
 
 /* ⚠️ 중개자라는 사실과, 적힌 값이 누구 것인지를 같이 말합니다 */
@@ -749,9 +767,10 @@ window.sellProg = function(){
 var SL_STATE = ["거의 새것", "사용감 조금", "사용감 많음", "고장 · 부품용"];
 function PageSellAsset(){
   var ind = nowQS("i"), reg = nowQS("r");
-  return PgHero({ kicker:"매물 내놓기", h1raw:"집기 내놓기",
-    lead:"사진과 집기 이름, 상태, 가격만 적어 주세요. 운영자가 확인한 뒤 올립니다. 무료입니다.", tight:true })+
-  '<section class="sec sec-white"><div class="w form-wrap qf">'+
+  /* 2026-12-02 2차 — 시설 · 집기 화면의 '집기 팔기' 단추 하나가 여기로 옵니다 (이름을 맞췄습니다) */
+  return PgHero({ kicker:"매물 내놓기", h1raw:"집기 팔기",
+    lead:"사진과 집기 이름, 상태, 가격만 적어 주세요. 운영자가 확인한 뒤 올립니다. 무료입니다.", cls:"pgh-form", tight:true })+
+  '<section class="sec sec-white sec-form"><div class="w form-wrap qf">'+
     sellTabs("asset")+
     '<div class="notice-bad" data-cta="off" data-cta-form="sell"><b>지금은 이 양식으로 접수하지 못합니다.</b>'+
       '<p>적으셔도 보내지지 않습니다. 그동안 <a href="/assets">지금 나와 있는 시설 · 집기</a>를 보실 수 있습니다.</p></div>'+
@@ -883,9 +902,10 @@ function PageSell(){
     kicker:"매물 내놓기",
     h1raw:"내놓으시는 것이<br class=\"br-m\"> 다음 사장님의 시작이 됩니다.",
     lead:"매장 · 시설 · 장비를 내놓을 때 적는 양식입니다. 접수가 열려 있으면 적어 주신 조건 그대로 올리고, 보시려는 분의 문의를 전달합니다. 무료입니다.",
+    cls:"pgh-form",
     tight:true
   })+
-  '<section class="sec sec-white"><div class="w form-wrap">'+
+  '<section class="sec sec-white sec-form"><div class="w form-wrap">'+
     sellTabs(t)+
     /* 2026-11-26 모바일 시안 §9 — 유형을 고르면 **준비 자료**가 먼저 섭니다 (탭 설명을 한 번 더 적던 자리).
        ⚠️ 금액 · 기한을 적지 않습니다 — 무엇을 챙겨 두면 연락이 빨라지는가까지입니다. */
@@ -939,9 +959,10 @@ function PageSell(){
         '<input id="sl-img" placeholder="클라우드 공유 링크가 있으면">'+
         '<span class="f-h">사진 파일은 아래 \'사진 추가\' 에서 바로 고르실 수 있습니다.</span></div>'+
 
+      /* 2026-12-02 2차 — 사진 → 필수 동의 → 제출 하나 차례 (일반 · 폐업 견적과 같게) */
+      PhotoPick("sl", { say:"매장 · 홀 · 주방 · 외관이나 장비 앞면 · 명판을 찍어 주시면 검수가 빨라집니다. 없어도 내놓으실 수 있습니다." })+
       AgreeBox("sl-ag","성함 · 연락처 · 업종 · 지역 · 적어 주신 매물 조건과 설명",
                "매물 등록 확인과 문의 전달","등록을 내리신 날로부터 1년")+
-      PhotoPick("sl", { say:"매장 · 홀 · 주방 · 외관이나 장비 앞면 · 명판을 찍어 주시면 검수가 빨라집니다. 없어도 내놓으실 수 있습니다." })+
       '<div id="sl-fail"></div>'+
       '<button class="btn btn-b btn-lg btn-full" type="submit"'+' disabled data-gate="sell"'+'>'+
         (isStore ? "매장 내놓기" : "시설 · 장비 내놓기")+icon("arrow",18)+'</button>'+
@@ -1049,6 +1070,7 @@ var SELL_PREP = {
 };
 function sellPrep(t){
   var L = SELL_PREP[t] || SELL_PREP.store;
-  return '<div class="sl-prep"><p class="sl-prep-h">'+icon("listck",18)+'<b>'+(t === "asset" ? "시설 · 장비" : "매장 · 점포")+' — 미리 챙겨 두시면 빠릅니다</b></p>'+
-    '<ul>'+L.map(function(x){ return '<li>'+icon("check",14)+'<span>'+esc(x)+'</span></li>'; }).join("")+'</ul></div>';
+  /* 2026-12-02 2차 — 접어 둡니다. 첫 화면에서 바로 적기 시작하실 수 있게 (필요하신 분만 펼쳐 봅니다) */
+  return '<details class="sl-prep"><summary class="sl-prep-h">'+icon("listck",18)+'<b>'+(t === "asset" ? "시설 · 장비" : "매장 · 점포")+' — 미리 챙겨 두시면 빠릅니다</b>'+icon("chev",16)+'</summary>'+
+    '<ul>'+L.map(function(x){ return '<li>'+icon("check",14)+'<span>'+esc(x)+'</span></li>'; }).join("")+'</ul></details>';
 }

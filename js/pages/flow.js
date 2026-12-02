@@ -78,8 +78,7 @@ function PageStartup(){
     StartGuideBand(ind) +
     /* 2026-11-20 — 아래쪽 계산도구 구간(HallCalcBand)은 위 '창업 비용 계산기' 와 같은 소개의 반복이라
        내렸습니다. 그 구간에만 있던 신규vs인수 · 권리금 · 임대료 비율은 계산기 아래 '다른 계산도구' 줄로 옮겼습니다. */
-    KpWhy({ photo:"insu-operations", title:"창업에 필요한 일을 한곳에서 찾고 비교하세요",
-      items:KP_WHY }) +
+    /* 2026-12-02 2차 — '왜 이곳인가' 소개 띠는 네 전문관에서 같은 말의 반복이라 내렸습니다 (KpWhy 는 남겨 둡니다). */
     KpCta({ title:"창업 준비, 어디서부터 시작할지 고민되세요?",
       lead:"업종 · 지역 · 예산을 알려 주시면 필요한 서비스를 함께 정리해 드립니다.",
       second:{ href:"/faq", t:"자주 묻는 질문" }, quote:quoteTo({ side:"start", industry:ind || "" }), goName:"무료 상담 신청하기" }) +
@@ -968,7 +967,7 @@ function PageClosure(){
     /* ⑥ 가이드 — ⚠️ 맞는 글이 없으면 `ReadBand()` 가 구간째 뺍니다 (절대 규칙 2). */
     ReadBand({ side:"close", limit:4,
                title:"정리하기 전에 알아 두면 좋은 것" })+ CloseKpSupport() +
-    KpWhy({ photo:"insu-hero", title:"넘길 수 있는 것부터, 순서대로 정리합니다", items:KP_WHY }) +
+    /* 2026-12-02 2차 — '왜 이곳인가' 소개 띠는 네 전문관에서 같은 말의 반복이라 내렸습니다 (KpWhy 는 남겨 둡니다). */
     KpCta({ title:"매장 정리, 어디서부터 시작할지 고민되세요?",
       lead:"상황만 적어 주시면 넘길 수 있는 것부터 철거 · 원상복구까지 함께 정리해 드립니다.",
       second:{ href:"/faq", t:"자주 묻는 질문" }, quote:"/quote?mode=close&from=closure-cta", ctaForm:"close", goName:"매장 정리 상담 신청하기" }) +
@@ -1500,8 +1499,9 @@ function PageClosureIndustry(ind){
     photo:picKey("ind", ind.key),
     cta:'<a class="btn btn-b btn-lg" href="'+esc(quoteTo({industry:ind.key,side:"close"}))+'">'+
         '한 번에 견적 요청'+icon("arrow",18)+'</a>'+
-        '<a class="btn btn-o btn-lg" href="/assets?i='+encodeURIComponent(ind.key)+'">'+
-        '시설 · 집기 내놓기</a>'
+        /* 2026-12-02 2차 — '내놓기' 라고 적어 두고 둘러보기 화면(/assets)으로 보내던 단추를 등록 화면으로 (이름도 '집기 팔기' 로 맞춤) */
+        '<a class="btn btn-o btn-lg" href="/sell?t=asset&amp;i='+encodeURIComponent(ind.key)+'">'+
+        '집기 팔기</a>'
   })+
   /* ⚠️⚠️ **순서가 맨 앞입니다** (§5). 전에는 시설 매각 · 희망 조건이
      먼저였는데, 정리하시는 분이 제일 먼저 묻는 것은 "무엇부터 하나"

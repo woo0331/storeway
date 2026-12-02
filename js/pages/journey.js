@@ -820,7 +820,7 @@ function PageOperation(){
     OpsCheckBand() +
     OpsGuideBand() +
     OpsCalcBand() +
-    KpWhy({ photo:"insu-hero", title:"운영 중 생기는 일, 맡길 곳을 한곳에서", items:KP_WHY }) +
+    /* 2026-12-02 2차 — '왜 이곳인가' 소개 띠는 네 전문관에서 같은 말의 반복이라 내렸습니다 (KpWhy 는 남겨 둡니다). */
     KpCta({ title:"운영 고민, 맞는 업체를 찾아 드립니다",
       lead:"필요한 서비스를 고르거나 상황만 적어 주시면 그 일을 하는 업체를 찾아 드립니다.",
       second:{ href:"/providers", t:"업체 둘러보기" }, quote:quoteTo({ side:"ops", industry:(ind && ind.key) || "" }), goName:"운영 상담 신청하기" }) +
@@ -1237,7 +1237,7 @@ function PageAcquisition(){
     AcqProcess(t, ind) + AcqKpPros(ind) +
     ReadBand({ cat:"transfer", side:"both", limit:3,
                title:"인수 · 양도에서 자주 막히는 것" }) +
-    KpWhy({ photo:"home-startup", title:"넘기시는 분과 받으시는 분이 같은 화면을 봅니다", items:KP_WHY }) +
+    /* 2026-12-02 2차 — '왜 이곳인가' 소개 띠는 네 전문관에서 같은 말의 반복이라 내렸습니다 (KpWhy 는 남겨 둡니다). */
     KpCta({ title:t === "out" ? "내 매장, 다음 사장님께 넘기세요" : "좋은 매장, 조건부터 확인하세요",
       lead:t === "out" ? "넘길 때 필요한 서비스를 고르거나 상황만 적어 주시면 함께 정리해 드립니다."
                        : "권리금 · 임대 조건 · 시설 상태를 따져 보고, 계약 전 필요한 전문가를 찾아 드립니다.",

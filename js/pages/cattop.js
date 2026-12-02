@@ -16,7 +16,8 @@ function StartTop(ind){
   return CatTop({ side:"start", photo:"insu-startup", ic:"store", h1:"창업 준비",
     sub:"내 가게 창업, 처음부터 차근차근",
     a1:{ href:"/tools/cost" + iq, t:"창업비 계산", ic:"calc" },
-    a2:{ href:ok ? "/startup/" + encodeURIComponent(ind) : "#st-ig", t:ok ? amIndustryName(ind) + " 준비" : "업종별 준비", ic:"check" },
+    /* 2026-12-02 2차 — 아래 줄의 '전체 업종에서 찾기' 와 같은 곳(#st-ig)으로 가던 단추를 준비 체크리스트로 바꿨습니다 */
+    a2:{ href:ok ? "/startup/" + encodeURIComponent(ind) : "#st-road-sec", t:ok ? amIndustryName(ind) + " 준비" : "준비 체크리스트", ic:"check" },
     body:ctRows(rows) });
 }
 

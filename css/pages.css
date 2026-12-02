@@ -10196,3 +10196,19 @@ html.ivh #view > section.iops + section.bstep{ background:#EDE4D6; }
 .pgh.pgh-form .pg-lead{ font-size:15px; margin-top:0; }
 .sec.sec-form{ padding-top:var(--s5); }
 @media (max-width:560px){ .pgh.pgh-form .eyebrow{ display:none; } }
+/* 매장 찾기 — 기본 조건 셋 + 상세 조건 접기 (2026-12-02 2차) */
+.mk-fil-b{ margin-bottom:8px; }
+.mk-fil-more{ margin:0 0 16px; border:1px solid var(--line); border-radius:12px; background:var(--surface); }
+.mk-fil-more > summary{ list-style:none; cursor:pointer; min-height:44px; display:flex; align-items:center; gap:8px; padding:0 14px; font-size:15px; font-weight:700; color:var(--ink); }
+.mk-fil-more > summary::-webkit-details-marker{ display:none; }
+.mk-fil-more > summary b{ font-weight:700; color:var(--gold-text, var(--ink2)); font-size:13px; }
+.mk-fil-more > summary svg{ margin-left:auto; transform:rotate(90deg); transition:transform .2s; }
+.mk-fil-more[open] > summary svg{ transform:rotate(-90deg); }
+.mk-fil-more > .fil{ padding:0 14px 14px; margin:0; }
+/* 매물 내놓기 — 준비 자료를 접기로 (2026-12-02 2차) */
+details.sl-prep{ padding:0 18px; }
+details.sl-prep > summary.sl-prep-h{ list-style:none; cursor:pointer; min-height:48px; margin:0; }
+details.sl-prep > summary::-webkit-details-marker{ display:none; }
+details.sl-prep > summary > svg:last-child{ margin-left:auto; transform:rotate(90deg); transition:transform .2s; }
+details.sl-prep[open] > summary > svg:last-child{ transform:rotate(-90deg); }
+details.sl-prep[open] > ul{ padding-bottom:16px; }
