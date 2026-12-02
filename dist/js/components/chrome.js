@@ -107,7 +107,7 @@ function Header(){
       '<form class="hd-s" role="search" onsubmit="return hdSearch(event)">'+
         '<span class="hd-s-i" aria-hidden="true">'+icon("search",18)+'</span>'+
         '<input type="search" id="hdQ" name="q" autocomplete="off" '+
-          'aria-label="통합 검색" placeholder="원하는 서비스나 업체를 검색하세요.">'+
+          'aria-label="통합 검색" placeholder="서비스 · 매장 · 정보 검색">'+
       '</form>'+
       '<a class="hd-ic hd-ic-s" href="/search" aria-label="검색">'+icon("search",20)+'</a>'+
 
@@ -303,6 +303,31 @@ function amEntryPaint(a){
   els('#mnav a[data-to="/my"]').forEach(function(m){ m.setAttribute("href", href); });
 }
 window.amEntryPaint = amEntryPaint;
+
+function hdFit(){
+  var hd = document.querySelector(".hd"); if(!hd) return;
+  hd.classList.remove("hd-nosub", "hd-sicon");
+  var g = document.getElementById("gnb"), lg = hd.querySelector(".hd-lg"), r = hd.querySelector(".hd-r");
+  if(!g || !lg || !r || !g.getClientRects().length) return;
+  var it = [].slice.call(g.children).filter(function(e){ return e.getClientRects().length; });
+  if(!it.length) return;
+  function room(){
+    var a = it[0].getBoundingClientRect(), b = it[it.length-1].getBoundingClientRect();
+    return Math.min(a.left - lg.getBoundingClientRect().right, r.getBoundingClientRect().left - b.right);
+  }
+  if(room() >= 24) return;
+  hd.classList.add("hd-nosub");
+  if(room() >= 24) return;
+  hd.classList.add("hd-sicon");
+}
+window.hdFit = hdFit;
+(function(){
+  var t = 0; function later(){ clearTimeout(t); t = setTimeout(hdFit, 60); }
+  window.addEventListener("resize", later);
+  window.addEventListener("load", hdFit);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(hdFit);
+  var p = amEntryPaint; window.amEntryPaint = amEntryPaint = function(x){ p(x); hdFit(); };
+})();
 function hdAuthPaint(){
   var box = document.getElementById("hdAuth");
   if(!box || typeof window.amAuthAsk !== "function") return;
@@ -497,7 +522,7 @@ function paintBiz(){
   }).join("") + '<span class="ft-cp">© '+new Date().getFullYear()+' '+esc(brandName())+'</span>';
 }
 
-window.paintChrome = function(){ paintGnb(); paintMnav(); paintBiz();
+window.paintChrome = function(){ paintGnb(); paintMnav(); paintBiz(); hdFit();
 
   if(window.amAuthNow && window.AM_AUTH_ASKED_ONCE) amEntryPaint(amAuthNow()); };
 

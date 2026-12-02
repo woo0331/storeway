@@ -936,6 +936,14 @@ const AUDIT = `(() => {
       out.hdfit.push(over + "칸이 헤더 오른쪽 덩이를 넘었습니다");
     if(Object.keys(rows).length > 1)
       out.hdfit.push("메뉴가 " + Object.keys(rows).length + "줄입니다");
+    /* 2026-11-30 — 로고(소개 문구 포함) ↔ 첫 메뉴, 마지막 메뉴(펼침 화살표 포함) ↔ 검색 덩이가 24px 이상 */
+    const lg = document.querySelector(".hd .hd-lg");
+    if(lg){
+      const l1 = as[0].getBoundingClientRect().left - lg.getBoundingClientRect().right;
+      const l2 = rl - as[as.length - 1].getBoundingClientRect().right;
+      if(l1 < 23.5) out.hdfit.push("로고와 첫 메뉴 사이가 " + Math.round(l1) + "px");
+      if(l2 < 23.5) out.hdfit.push("마지막 메뉴와 검색 사이가 " + Math.round(l2) + "px");
+    }
   })();
 
   /* ⚠️⚠️ **머리 · 푸터 · 아래 네비는 화면마다 딱 하나입니다** (2026-10-20).

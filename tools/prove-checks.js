@@ -1405,6 +1405,24 @@ async function proveAudit(pg){
       " → 메뉴 이름을 길게 하면 " + JSON.stringify(after).slice(0,70) + "]");
   }
 
+  /* 2026-11-30 — 로고 · 소개 문구와 첫 메뉴가 붙어 보이던 자리. 넓은 화면(1600px)에서
+     메뉴 칸의 4px 여백을 걷고(헤더 간격 20px 만 남음) 소개 문구를 억지로 보이게 하면 24px 검사가 잡아야 합니다.
+     ⚠️ 이 검사 서버에는 /api/session 이 없어 로그인 단추가 안 섭니다 — 그만큼 자리가 남아 폭만 줄여서는 안 걸립니다. */
+  {
+    await pg.setViewportSize({ width:1600, height:900 });
+    await pg.goto(ROOT + "/startup", { waitUntil:"load" });
+    await pg.waitForTimeout(400);
+    const before = (await pg.evaluate(AUDIT)).hdfit;
+    await pg.addStyleTag({ content:".hd .w-wide.hd-in{max-width:1440px!important}.hd .hd-lg-t i{display:block!important}.hd .gnb{padding:0!important;justify-content:flex-start!important}" });
+    await pg.waitForTimeout(80);
+    const after = (await pg.evaluate(AUDIT)).hdfit;
+    const ok = before.length === 0 && after.some(function(x){ return x.indexOf("사이가") > -1; });
+    if(!ok) bad++;
+    console.log((ok ? "✅" : "❌") + " 헤더 로고 · 메뉴 · 검색 사이 24px  [지금 " + JSON.stringify(before) +
+      " → 여백을 걷고 소개 문구를 억지로 내면 " + JSON.stringify(after).slice(0,90) + "]");
+    await pg.setViewportSize({ width:1440, height:900 });
+  }
+
   /* 고르개 딱지가 칸보다 긺 — 딱지를 길게 바꿔 봅니다. 이 저장소에서
      세 번 당한 자리이고, 세 번 다 select 안이라 다른 검사에 안 걸렸습니다. */
   /* ⚠️⚠️ **넓은 화면에서는 되돌려도 안 잡힙니다** — 거기서는 칸이

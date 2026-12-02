@@ -206,7 +206,7 @@ input::placeholder, textarea::placeholder{ color:var(--ink3); opacity:1; }
    ⚠️⚠️ **햄버거 서랍도 같은 폭으로 올렸습니다** (아래). 한쪽만 올리면
    1001~1100px 에서 메뉴가 **아무것도 없게** 됩니다 — 이 저장소가
    `display:none` 을 1040 으로 올렸다가 겪은 자리입니다. */
-@media (max-width:1100px){ .gnb{ display:none; } }
+@media (max-width:1264px){ .gnb{ display:none; } }
 @media (max-width:900px){
   .hd-txt{ display:none; }
   .hd-in{ justify-content:space-between; gap:var(--s3); }
@@ -723,7 +723,7 @@ input:focus,textarea:focus,.sel:focus{ outline:0; border-color:var(--blue);
 .hd-mb{ display:none; border:0; background:none; cursor:pointer; }
 .hd-dw{ display:none; }
 
-@media (max-width:1100px){
+@media (max-width:1264px){
   /* ⚠️ `.gnb` 가 이 폭에서 통째로 접힙니다 — 그 자리를 서랍이 받습니다.
      ⚠️⚠️ **`.gnb` 와 같은 폭이라야 합니다** (2026-10-16 §4 · 여덟 메뉴).
      한쪽만 바꾸면 메뉴가 없는 폭 구간이 생기거나 둘이 같이 보입니다. */
@@ -860,7 +860,7 @@ input:focus,textarea:focus,.sel:focus{ outline:0; border-color:var(--blue);
    이쪽도 같은 폭으로 감쌉니다 (밖에 두면 넓은 화면의 `display:none`
    과 섞여 읽기 어려워집니다). */
 .hd-mb{ color:var(--on-dk2); }
-@media (max-width:1100px){
+@media (max-width:1264px){
   .hd-dw{ background:var(--dk-chrome); border-bottom:1px solid var(--dk-line); }
   .hd-dw-g a{ color:var(--on-dk2); border-bottom-color:var(--dk-line); }
   .hd-dw-g a svg{ color:rgba(236,218,204,.72); }
@@ -1003,7 +1003,7 @@ html.iq-sell  [data-go-off="sell"],  html.iq-join  [data-go-off="join"]{ display
 /* ── 폰 서랍 — 누르는 아코디언 (승인 6 · 터치형) ─────────────────
    ⚠️ 위의 서랍 규칙이 @media (max-width:1100px) 안의 .hd-dw-g a(0,2,0)라 같은 폭 ·
    같은 특정도로 덮습니다. 칸은 한 줄에 하나 · 48px. */
-@media (max-width:1100px){
+@media (max-width:1264px){
   .hd-dw{ background:#fff; border-bottom:1px solid var(--line); box-shadow:0 18px 30px -20px rgba(48,35,25,.35);
     max-height:calc(100vh - var(--hdr-h)); overflow-y:auto; }
   .hd-dw-g{ grid-template-columns:1fr; }
@@ -1209,3 +1209,33 @@ input:focus-visible,textarea:focus-visible,.sel:focus-visible,select:focus-visib
   .hd-lgn{ padding:0 8px; }
   .hd-lgn-t{ white-space:normal; width:4.6em; text-align:center; line-height:1.2; word-break:keep-all; }
 }
+
+/* ⚠️⚠️ 2026-11-30 PC 헤더 — 로고와 소개 문구는 한 덩어리 · 메뉴와 양쪽 24px 이상.
+   ① 로고(.hd-lg)는 줄지 않습니다 (flex:none). 메뉴 칸 양쪽 안쪽 여백 4px + 헤더 간격 20px = 24px.
+   ② 소개 문구는 **실제로 들어갈 때만** 보입니다 — hdFit()(chrome.js)가 재서 모자라면 .hd-nosub 로 접습니다.
+      헤더 폭을 1680px 까지 넓혀 넓은 화면(약 1600px 이상)에서 소개 문구가 들어갈 자리를 냅니다.
+   ③ 그래도 한 줄에 안 들어가는 폭(1264px 이하 — 로그인 전 '로그인 및 회원가입' 단추 기준으로 재서 정함)은
+      기존 모바일 메뉴(햄버거 서랍)입니다. ⚠️ 위 넷(.gnb 접힘 · .hd-mb · 서랍 두 벌)이 **같은 1264** 이라야 합니다.
+   ⚠️ 메뉴를 늘리거나 이름을 길게 하면 tools 의 헤더 측정(check.js hdfit)을 다시 돌리세요. */
+.hd .w-wide.hd-in{ max-width:1680px; }
+.hd .hd-lg{ flex:none; }
+.hd .gnb{ padding:0 4px; }
+.hd.hd-nosub .hd-lg-t i{ display:none; }
+/* ⚠️⚠️ 2026-12-02 — 메뉴가 펼쳐지는 PC 폭(1265px 이상)에서는 소개 문구 · 검색 입력칸을 **고정 폭이 아니라 재서** 접습니다.
+   전에는 1440/1500px 아래에서 무조건 접혀서, 1440px 처럼 양쪽에 90px 넘게 남는 폭에서도 둘 다 사라졌습니다.
+   차례 — ① 소개 문구(.hd-nosub) ② 검색 입력칸 → 돋보기(.hd-sicon) ③ 1264px 이하 ☰ 메뉴. 재는 것은 hdFit()(chrome.js). */
+@media (min-width:1265px){
+  .hd:not(.hd-nosub) .hd-lg-t i{ display:block; }
+  .hd:not(.hd-sicon) .hd-s{ display:flex; }
+  .hd:not(.hd-sicon) .hd-ic-s{ display:none; }
+  /* 오른쪽 덩이 — 칸 사이를 16px 로 고르게. 돋보기는 44px 칸 안에 글자가 가운데라 그 안쪽 여백(12px)만큼 당겨
+     눈에 보이는 간격을 다른 칸과 맞춥니다 */
+  .hd .hd-r{ gap:16px; }
+  .hd.hd-sicon .hd-ic-s{ margin:0 -8px 0 -12px; }
+}
+/* ⚠️ 검색이 사라지는 것이 아닙니다 — 돋보기가 /search 로 갑니다. */
+.hd.hd-sicon .hd-s{ display:none; }
+.hd.hd-sicon .hd-ic-s{ display:inline-flex; }
+/* 메뉴가 접힌 PC 폭(901~1264px)에서는 오른쪽 덩이(검색 · 로그인 · 내 기록 · 견적 · 햄버거)를 오른쪽 끝에 붙입니다.
+   ⚠️ 900px 아래는 원래 규칙(.hd-in justify-content:space-between)이 같은 일을 합니다. */
+@media (max-width:1264px){ .hd .hd-r{ margin-left:auto; } }

@@ -188,7 +188,7 @@ function Header(){
       '<form class="hd-s" role="search" onsubmit="return hdSearch(event)">'+
         '<span class="hd-s-i" aria-hidden="true">'+icon("search",18)+'</span>'+
         '<input type="search" id="hdQ" name="q" autocomplete="off" '+
-          'aria-label="통합 검색" placeholder="원하는 서비스나 업체를 검색하세요.">'+
+          'aria-label="통합 검색" placeholder="서비스 · 매장 · 정보 검색">'+
       '</form>'+
       '<a class="hd-ic hd-ic-s" href="/search" aria-label="검색">'+icon("search",20)+'</a>'+
       /* 2026-11-26 모바일 — 사람 아이콘 (900px 아래에서만). 로그인 상태는 hdAuthPaint() 가 주소 · 이름을 맞춥니다.
@@ -469,6 +469,34 @@ function amEntryPaint(a){
   els('#mnav a[data-to="/my"]').forEach(function(m){ m.setAttribute("href", href); });
 }
 window.amEntryPaint = amEntryPaint;
+/* ⚠️⚠️ 2026-11-30 — PC 헤더가 한 줄에 들어가는지 재서 소개 문구를 접습니다.
+   로고 오른쪽 ↔ 첫 메뉴, 마지막 메뉴(펼침 화살표 포함) ↔ 검색 덩이가 둘 다 24px 이상이라야 합니다.
+   ⚠️ 로그인 단추의 글자('로그인 및 회원가입' ↔ '내 계정')가 바뀌면 폭이 달라져서 amEntryPaint 뒤에도 다시 잽니다.
+   ⚠️ 메뉴가 접힌 폭(1264px 이하 · 모바일 서랍)에서는 할 일이 없습니다 — 그 폭은 CSS 가 서랍으로 바꿉니다. */
+function hdFit(){
+  var hd = document.querySelector(".hd"); if(!hd) return;
+  hd.classList.remove("hd-nosub", "hd-sicon");
+  var g = document.getElementById("gnb"), lg = hd.querySelector(".hd-lg"), r = hd.querySelector(".hd-r");
+  if(!g || !lg || !r || !g.getClientRects().length) return;
+  var it = [].slice.call(g.children).filter(function(e){ return e.getClientRects().length; });
+  if(!it.length) return;
+  function room(){
+    var a = it[0].getBoundingClientRect(), b = it[it.length-1].getBoundingClientRect();
+    return Math.min(a.left - lg.getBoundingClientRect().right, r.getBoundingClientRect().left - b.right);
+  }
+  if(room() >= 24) return;
+  hd.classList.add("hd-nosub");          /* ① 소개 문구부터 */
+  if(room() >= 24) return;
+  hd.classList.add("hd-sicon");          /* ② 그래도 모자라면 검색 입력칸 → 돋보기 */
+}
+window.hdFit = hdFit;
+(function(){
+  var t = 0; function later(){ clearTimeout(t); t = setTimeout(hdFit, 60); }
+  window.addEventListener("resize", later);
+  window.addEventListener("load", hdFit);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(hdFit);
+  var p = amEntryPaint; window.amEntryPaint = amEntryPaint = function(x){ p(x); hdFit(); };
+})();
 function hdAuthPaint(){
   var box = document.getElementById("hdAuth");
   if(!box || typeof window.amAuthAsk !== "function") return;
@@ -814,7 +842,7 @@ function paintBiz(){
 }
 
 /* 화면을 그릴 때마다 헤더·네비 표시를 맞춥니다 */
-window.paintChrome = function(){ paintGnb(); paintMnav(); paintBiz();
+window.paintChrome = function(){ paintGnb(); paintMnav(); paintBiz(); hdFit();
   /* 2026-11-26 — 로그인 진입의 next 는 **지금 자리**라 화면을 옮길 때마다 다시 맞춥니다 (서버에 다시 묻지 않습니다 — 받아 둔 값) */
   if(window.amAuthNow && window.AM_AUTH_ASKED_ONCE) amEntryPaint(amAuthNow()); };
 
