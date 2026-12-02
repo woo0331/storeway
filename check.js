@@ -2919,7 +2919,11 @@ const AUDIT = `(() => {
     if(!z) return "0건 안내가 없습니다";
     if(z.textContent.indexOf("조건 때문이 아니라") < 0) return "조건을 걸었는데 전체 0건이라는 말이 없습니다";
     if(!z.querySelector("a[href='/transfer?t=out']")) return "내놓으실 분의 길(양도 준비 안내)이 없습니다";
-    if(!z.querySelector("a[href='/intake'][data-cta-form='sell']")) return "등록이 닫혔을 때의 접수 안내 단추가 없습니다";
+    /* 2026-12-02 2차 — 내놓기 단추는 머리에 **한 번**만 둡니다 (0건 상자에 또 두면 같은 곳으로 가는 단추가 둘).
+       등록이 닫혔을 때의 접수 안내는 그 머리 단추 자리가 받습니다 — 화면 어디에든 하나는 있어야 합니다. 백틱 금지. */
+    if(!document.querySelector("#view a[href='/intake'][data-cta-form='sell'], #view a[href='/intake'][data-go-off='sell']"))
+      return "등록이 닫혔을 때의 접수 안내 단추가 없습니다";
+    if(z.querySelector("a[href='/sell']")) return "0건 상자에 내놓기 단추가 또 있습니다 (머리와 중복)";
     if(typeof MkZero !== "function") return "MkZero 가 없습니다";
     const box = document.createElement("div");
     box.innerHTML = MkZero({ path:"/stores", loaded:true, total:3, what:"매물" });
