@@ -16,8 +16,9 @@ function StartTop(ind){
   return CatTop({ side:"start", photo:"insu-startup", ic:"store", h1:"창업 준비",
     sub:"내 가게 창업, 처음부터 차근차근",
     a1:{ href:"/tools/cost" + iq, t:"창업비 계산", ic:"calc" },
-    /* 2026-12-02 2차 — 아래 줄의 '전체 업종에서 찾기' 와 같은 곳(#st-ig)으로 가던 단추를 준비 체크리스트로 바꿨습니다 */
-    a2:{ href:ok ? "/startup/" + encodeURIComponent(ind) : "#st-road-sec", t:ok ? amIndustryName(ind) + " 준비" : "준비 체크리스트", ic:"check" },
+    /* ⚠️ 2026-12-02 — 아래 줄 '전체 업종에서 찾기' 와 같은 곳이지만 **폰에서는 그 줄이 접혀** 이 단추가 업종 고르기로 가는
+       유일한 길입니다 (check.js 가 지킵니다). 체크리스트는 바로 아래 구간과 사진 절차 구간이 받습니다. */
+    a2:{ href:ok ? "/startup/" + encodeURIComponent(ind) : "#st-ig", t:ok ? amIndustryName(ind) + " 준비" : "업종별 준비", ic:"check" },
     body:ctRows(rows) });
 }
 

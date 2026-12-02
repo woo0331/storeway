@@ -390,7 +390,7 @@ window.MkZero = function(o){
       reads:o.reads, readTitle:o.readTitle,
       cta:reset0+(o.buy || "")+
 
-          (!o.sell ? '' :
+          (!o.sell ? '<a class="btn btn-o" href="/transfer?t=out">양도 준비 안내 보기</a>' :
           '<p class="mkz-sell">'+icon("store",16)+'<span>'+
             ctaPair("sell", "매장 · 시설을 내놓으시려면 아래에서 등록을 신청하실 수 있습니다. 넘기기 전에 맞출 것은 양도 준비 안내에 있습니다.",
                             "지금은 매물 등록 접수를 받지 않습니다. 내놓으시려는 분은 접수 안내와 양도 준비 안내를 먼저 보세요.")+'</span></p>'+

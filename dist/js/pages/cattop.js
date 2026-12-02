@@ -13,7 +13,7 @@ function StartTop(ind){
     sub:"내 가게 창업, 처음부터 차근차근",
     a1:{ href:"/tools/cost" + iq, t:"창업비 계산", ic:"calc" },
 
-    a2:{ href:ok ? "/startup/" + encodeURIComponent(ind) : "#st-road-sec", t:ok ? amIndustryName(ind) + " 준비" : "준비 체크리스트", ic:"check" },
+    a2:{ href:ok ? "/startup/" + encodeURIComponent(ind) : "#st-ig", t:ok ? amIndustryName(ind) + " 준비" : "업종별 준비", ic:"check" },
     body:ctRows(rows) });
 }
 
