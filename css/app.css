@@ -1221,9 +1221,19 @@ input:focus-visible,textarea:focus-visible,.sel:focus-visible,select:focus-visib
 .hd .hd-lg{ flex:none; }
 .hd .gnb{ padding:0 4px; }
 .hd.hd-nosub .hd-lg-t i{ display:none; }
-@media (min-width:1500px){ .hd:not(.hd-nosub) .hd-lg-t i{ display:block; } }
-/* 소개 문구를 접고도 모자라면(1441~1520px 대 · 로그인 전) 검색 입력칸을 돋보기로 바꿉니다 — 1440px 아래와 같은 모양.
-   ⚠️ 검색이 사라지는 것이 아닙니다 (돋보기가 /search 로 갑니다). */
+/* ⚠️⚠️ 2026-12-02 — 메뉴가 펼쳐지는 PC 폭(1265px 이상)에서는 소개 문구 · 검색 입력칸을 **고정 폭이 아니라 재서** 접습니다.
+   전에는 1440/1500px 아래에서 무조건 접혀서, 1440px 처럼 양쪽에 90px 넘게 남는 폭에서도 둘 다 사라졌습니다.
+   차례 — ① 소개 문구(.hd-nosub) ② 검색 입력칸 → 돋보기(.hd-sicon) ③ 1264px 이하 ☰ 메뉴. 재는 것은 hdFit()(chrome.js). */
+@media (min-width:1265px){
+  .hd:not(.hd-nosub) .hd-lg-t i{ display:block; }
+  .hd:not(.hd-sicon) .hd-s{ display:flex; }
+  .hd:not(.hd-sicon) .hd-ic-s{ display:none; }
+  /* 오른쪽 덩이 — 칸 사이를 16px 로 고르게. 돋보기는 44px 칸 안에 글자가 가운데라 그 안쪽 여백(12px)만큼 당겨
+     눈에 보이는 간격을 다른 칸과 맞춥니다 */
+  .hd .hd-r{ gap:16px; }
+  .hd.hd-sicon .hd-ic-s{ margin:0 -8px 0 -12px; }
+}
+/* ⚠️ 검색이 사라지는 것이 아닙니다 — 돋보기가 /search 로 갑니다. */
 .hd.hd-sicon .hd-s{ display:none; }
 .hd.hd-sicon .hd-ic-s{ display:inline-flex; }
 /* 메뉴가 접힌 PC 폭(901~1264px)에서는 오른쪽 덩이(검색 · 로그인 · 내 기록 · 견적 · 햄버거)를 오른쪽 끝에 붙입니다.
