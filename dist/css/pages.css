@@ -7543,6 +7543,7 @@ a.myq-no{ display:inline-flex; align-items:center; min-height:44px; color:inheri
 
 @media (max-width:359px){ .ctop-go{ grid-template-columns:1fr; } .cg-fg{ grid-template-columns:1fr; } }
 @media (max-width:380px){ .cg-b{ font-size:15px; gap:6px; padding:10px; } .ctop-ia{ width:52px; height:52px; } }
+@media (max-width:380px){ .cg-b{ font-size:15px; gap:6px; padding:10px; } }
 
 @media (min-width:900px){
   .ctop{ padding:40px 0 44px; }

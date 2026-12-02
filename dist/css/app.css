@@ -751,7 +751,15 @@ input:focus-visible,textarea:focus-visible,.sel:focus-visible,select:focus-visib
 .hd .hd-lg{ flex:none; }
 .hd .gnb{ padding:0 4px; }
 .hd.hd-nosub .hd-lg-t i{ display:none; }
-@media (min-width:1500px){ .hd:not(.hd-nosub) .hd-lg-t i{ display:block; } }
+
+@media (min-width:1265px){
+  .hd:not(.hd-nosub) .hd-lg-t i{ display:block; }
+  .hd:not(.hd-sicon) .hd-s{ display:flex; }
+  .hd:not(.hd-sicon) .hd-ic-s{ display:none; }
+
+  .hd .hd-r{ gap:16px; }
+  .hd.hd-sicon .hd-ic-s{ margin:0 -8px 0 -12px; }
+}
 
 .hd.hd-sicon .hd-s{ display:none; }
 .hd.hd-sicon .hd-ic-s{ display:inline-flex; }

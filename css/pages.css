@@ -9789,6 +9789,7 @@ a.myq-no{ display:inline-flex; align-items:center; min-height:44px; color:inheri
 /* 360px 처럼 좁으면 두 단추를 한 줄씩 */
 @media (max-width:359px){ .ctop-go{ grid-template-columns:1fr; } .cg-fg{ grid-template-columns:1fr; } }
 @media (max-width:380px){ .cg-b{ font-size:15px; gap:6px; padding:10px; } .ctop-ia{ width:52px; height:52px; } }
+@media (max-width:380px){ .cg-b{ font-size:15px; gap:6px; padding:10px; } }
 /* 넓은 화면 — 사진 왼쪽 · 글 오른쪽 (한 기둥 안) */
 @media (min-width:900px){
   .ctop{ padding:40px 0 44px; }
