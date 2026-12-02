@@ -7946,3 +7946,5 @@ details.sl-prep > summary::-webkit-details-marker{ display:none; }
 details.sl-prep > summary > svg:last-child{ margin-left:auto; transform:rotate(90deg); transition:transform .2s; }
 details.sl-prep[open] > summary > svg:last-child{ transform:rotate(-90deg); }
 details.sl-prep[open] > ul{ padding-bottom:16px; }
+
+@media (max-width:420px){ .pvt-f{ grid-template-columns:1fr; } }

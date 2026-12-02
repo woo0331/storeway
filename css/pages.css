@@ -10212,3 +10212,5 @@ details.sl-prep > summary::-webkit-details-marker{ display:none; }
 details.sl-prep > summary > svg:last-child{ margin-left:auto; transform:rotate(90deg); transition:transform .2s; }
 details.sl-prep[open] > summary > svg:last-child{ transform:rotate(-90deg); }
 details.sl-prep[open] > ul{ padding-bottom:16px; }
+/* 좁은 폰(≤420px)은 조건 칸을 한 줄에 하나 — 두 칸이면 '지역 고르기' 가 칸 안에서 잘립니다 (전수 점검이 360px 에서 잡았습니다) */
+@media (max-width:420px){ .pvt-f{ grid-template-columns:1fr; } }
