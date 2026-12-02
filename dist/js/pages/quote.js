@@ -30,6 +30,8 @@ function ReqFormBand(g, mode, seenK){
   if(!L.length) return "";
   seenK = seenK || {};
   var names = g.svs.map(amPickLabel).join(" · ");
+
+  Q_ASK_SUB = g.svs.map(amPickLabel);
   var rows = L.map(function(f, i){
     var key = g.cat + ":" + i;
     if(seenK[f.k]){ Q_ASK_SAME[key] = seenK[f.k]; return ""; }
@@ -43,10 +45,11 @@ function ReqFormBand(g, mode, seenK){
   '</div>';
 }
 
-var Q_ASK_MEMO = {};
+var Q_ASK_MEMO = {}, Q_ASK_SUB = [];
 function askMemo(){
   [].slice.call(document.querySelectorAll("[data-rq]")).forEach(function(el){
     var k = el.getAttribute("data-rq");
+    if(el.hasAttribute("data-auto")) return;
     if(el.type === "checkbox"){ var m = Q_ASK_MEMO[k] || {}; m[el.value] = el.checked; Q_ASK_MEMO[k] = m; }
     else Q_ASK_MEMO[k] = el.value;
   });
@@ -55,7 +58,7 @@ function askRestore(box){
   [].slice.call(box.querySelectorAll("[data-rq]")).forEach(function(el){
     var v = Q_ASK_MEMO[el.getAttribute("data-rq")];
     if(v === undefined) return;
-    if(el.type === "checkbox") el.checked = !!(v && v[el.value]);
+    if(el.type === "checkbox"){ if(el.hasAttribute("data-auto") && !(v && el.value in v)) return; el.checked = !!(v && v[el.value]); }
     else el.value = v;
   });
 }
@@ -87,6 +90,7 @@ window.quoteAskPaint = function(){
 if(!window.__qAskWired){ window.__qAskWired = true;
   document.addEventListener("change", function(e){
     var n = e.target && e.target.getAttribute && e.target.getAttribute("name");
+    if(e.target.hasAttribute && e.target.hasAttribute("data-auto")) e.target.removeAttribute("data-auto");
     if(n === "q-s" || n === "cq-s") window.quoteAskPaint();
   });
 }
@@ -151,8 +155,9 @@ function ReqFormRow(svId, f, i){
   if(f.t === "chk")
     return '<div class="f-r"><span class="rqf-l">'+lab+'</span>'+
       '<div class="rqf-c">'+(f.opts || []).map(function(o, j){
+        var auto = Q_ASK_SUB.indexOf(o) >= 0;
         return '<label class="rqf-k" for="'+id+'-'+j+'"><input type="checkbox" id="'+id+'-'+j+'" '+
-          'value="'+esc(o)+'" data-rq="'+esc(key)+'"><span>'+esc(o)+'</span></label>';
+          'value="'+esc(o)+'" data-rq="'+esc(key)+'"'+(auto ? ' checked data-auto="1"' : '')+'><span>'+esc(o)+'</span></label>';
       }).join("")+'</div></div>';
   if(f.t === "sel")
     return '<div class="f-r"><label for="'+id+'" class="rqf-l">'+lab+'</label>'+
@@ -163,8 +168,9 @@ function ReqFormRow(svId, f, i){
       '</select></div>';
 
   var type = f.t === "date" ? ' type="date"' : (f.t === "num" ? ' inputmode="numeric"' : "");
+  var pv = (typeof Q_ASK_MEMO[key] === "string") ? Q_ASK_MEMO[key] : "";
   return '<div class="f-r"><label for="'+id+'" class="rqf-l">'+lab+'</label>'+
-    '<input id="'+id+'"'+type+' data-rq="'+esc(key)+'"'+
+    '<input id="'+id+'"'+type+' data-rq="'+esc(key)+'"'+(pv ? ' value="'+esc(pv)+'"' : '')+
       (f.ph ? ' placeholder="'+esc(f.ph)+'"' : "")+'></div>';
 }
 
@@ -456,9 +462,10 @@ function PageQuote(){
     kicker:"견적 요청",
     h1raw:"견적 신청",
     lead:"필요한 서비스와 지역, 연락처만 적어 주세요. 무료입니다.",
+    cls:"pgh-form",
     tight:true
   })+
-  '<section class="sec sec-white"><div class="w form-wrap qf">'+
+  '<section class="sec sec-white sec-form"><div class="w form-wrap qf">'+
     '<div class="notice-bad" data-cta="off" data-cta-form="quote"><b>지금은 이 양식으로 접수하지 못합니다.</b>'+
       '<p>적으셔도 보내지지 않습니다. 그동안 <a href="/providers">업체찾기</a>에서 분야를 먼저 보실 수 있습니다.</p></div>'+
     QuoteOfferBand()+
@@ -1074,11 +1081,20 @@ function PageQuoteClose(){
   Object.keys(pre).forEach(function(k){
     if(k.indexOf("/") >= 0) return;
     var under = opts.filter(function(sv){ return sv.id.split("/")[0] === k; });
-    if(under.length === 1){ pre[under[0].id] = 1; delete pre[k]; }
+
+    if(under.length === 1 && under[0].id !== k){ pre[under[0].id] = 1; delete pre[k]; }
   });
   if(opts[3] && opts[3].id === "asset") opts[3] = Object.assign({}, opts[3], { easy:"집기 처분" });
   var ind = nowQS("i");
   var today = new Date(); var iso = today.toISOString().slice(0, 10);
+
+  Q_ASK_MEMO = {};
+  var eqN = String(nowQS("eq") || "").split(",").map(function(k){ return typeof aspName === "function" ? aspName(k.trim()) : ""; }).filter(Boolean);
+  if(eqN.length){
+    var aL = askList("asset", "close"), ai = -1;
+    aL.forEach(function(f, i){ if(ai < 0 && f.k === "품목 · 수량") ai = i; });
+    if(ai >= 0) Q_ASK_MEMO["asset:" + ai] = eqN.join(", ");
+  }
 
   var preIds = Object.keys(pre).filter(function(k){ return opts.some(function(sv){ return sv.id === k; }); });
   var pre1 = preIds[0] || "";
@@ -1086,9 +1102,10 @@ function PageQuoteClose(){
     kicker:"매장 정리 상담",
     h1raw:"폐업 · 철거 견적 신청",
     lead:"필요한 것을 고르고 연락처를 남겨 주세요. 무료입니다.",
+    cls:"pgh-form",
     tight:true
   })+
-  '<section class="sec sec-white"><div class="w form-wrap cq qf">'+
+  '<section class="sec sec-white sec-form"><div class="w form-wrap cq qf">'+
     '<div class="notice-bad" data-cta="off" data-cta-form="close" role="status"><b>지금은 매장 정리 상담을 받지 않습니다.</b>'+
       '<p>적으셔도 보내지지 않습니다. 그동안 <a href="/closure">폐업·철거 순서</a>와 '+
       '<a href="/tools/closecost">폐업 예상비용 계산</a>을 먼저 보실 수 있습니다.</p></div>'+

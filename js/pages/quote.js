@@ -73,6 +73,9 @@ function ReqFormBand(g, mode, seenK){
   if(!L.length) return "";
   seenK = seenK || {};
   var names = g.svs.map(amPickLabel).join(" · ");
+  /* 2026-12-02 1차 — 고르신 작업이 이 칸의 보기에 그대로 있으면 **미리 체크**합니다
+     ("바닥" 을 고르고 들어왔는데 공사 범위에서 바닥을 또 고르게 하지 않습니다). */
+  Q_ASK_SUB = g.svs.map(amPickLabel);
   var rows = L.map(function(f, i){
     var key = g.cat + ":" + i;
     if(seenK[f.k]){ Q_ASK_SAME[key] = seenK[f.k]; return ""; }
@@ -89,10 +92,11 @@ function ReqFormBand(g, mode, seenK){
 /* 고르신 작업이 바뀌면 질문 칸만 다시 그립니다 (2026-12-01).
    ⚠️ 적어 두신 답은 **화면 안에서만** 기억합니다 — 해제했다 다시 고르셔도 남아 있지만,
    해제된 서비스의 답은 DOM 에서 빠져 **보내지 않습니다** (quoteItems · closeSend 가 DOM 을 읽습니다). */
-var Q_ASK_MEMO = {};
+var Q_ASK_MEMO = {}, Q_ASK_SUB = [];
 function askMemo(){
   [].slice.call(document.querySelectorAll("[data-rq]")).forEach(function(el){
     var k = el.getAttribute("data-rq");
+    if(el.hasAttribute("data-auto")) return;   /* 손님이 안 건드린 미리 체크는 기억하지 않습니다 */
     if(el.type === "checkbox"){ var m = Q_ASK_MEMO[k] || {}; m[el.value] = el.checked; Q_ASK_MEMO[k] = m; }
     else Q_ASK_MEMO[k] = el.value;
   });
@@ -101,7 +105,7 @@ function askRestore(box){
   [].slice.call(box.querySelectorAll("[data-rq]")).forEach(function(el){
     var v = Q_ASK_MEMO[el.getAttribute("data-rq")];
     if(v === undefined) return;
-    if(el.type === "checkbox") el.checked = !!(v && v[el.value]);
+    if(el.type === "checkbox"){ if(el.hasAttribute("data-auto") && !(v && el.value in v)) return; el.checked = !!(v && v[el.value]); }
     else el.value = v;
   });
 }
@@ -135,6 +139,7 @@ window.quoteAskPaint = function(){
 if(!window.__qAskWired){ window.__qAskWired = true;
   document.addEventListener("change", function(e){
     var n = e.target && e.target.getAttribute && e.target.getAttribute("name");
+    if(e.target.hasAttribute && e.target.hasAttribute("data-auto")) e.target.removeAttribute("data-auto");
     if(n === "q-s" || n === "cq-s") window.quoteAskPaint();
   });
 }
@@ -203,8 +208,9 @@ function ReqFormRow(svId, f, i){
   if(f.t === "chk")
     return '<div class="f-r"><span class="rqf-l">'+lab+'</span>'+
       '<div class="rqf-c">'+(f.opts || []).map(function(o, j){
+        var auto = Q_ASK_SUB.indexOf(o) >= 0;
         return '<label class="rqf-k" for="'+id+'-'+j+'"><input type="checkbox" id="'+id+'-'+j+'" '+
-          'value="'+esc(o)+'" data-rq="'+esc(key)+'"><span>'+esc(o)+'</span></label>';
+          'value="'+esc(o)+'" data-rq="'+esc(key)+'"'+(auto ? ' checked data-auto="1"' : '')+'><span>'+esc(o)+'</span></label>';
       }).join("")+'</div></div>';
   if(f.t === "sel")
     return '<div class="f-r"><label for="'+id+'" class="rqf-l">'+lab+'</label>'+
@@ -216,8 +222,9 @@ function ReqFormRow(svId, f, i){
   /* ⚠️ 날짜는 date 입니다 — 손으로 적게 하면 "다음달 초" 가 들어오고
      그건 일정이 아닙니다 */
   var type = f.t === "date" ? ' type="date"' : (f.t === "num" ? ' inputmode="numeric"' : "");
+  var pv = (typeof Q_ASK_MEMO[key] === "string") ? Q_ASK_MEMO[key] : "";
   return '<div class="f-r"><label for="'+id+'" class="rqf-l">'+lab+'</label>'+
-    '<input id="'+id+'"'+type+' data-rq="'+esc(key)+'"'+
+    '<input id="'+id+'"'+type+' data-rq="'+esc(key)+'"'+(pv ? ' value="'+esc(pv)+'"' : '')+
       (f.ph ? ' placeholder="'+esc(f.ph)+'"' : "")+'></div>';
 }
 
@@ -616,9 +623,10 @@ function PageQuote(){
     kicker:"견적 요청",
     h1raw:"견적 신청",
     lead:"필요한 서비스와 지역, 연락처만 적어 주세요. 무료입니다.",
+    cls:"pgh-form",
     tight:true
   })+
-  '<section class="sec sec-white"><div class="w form-wrap qf">'+
+  '<section class="sec sec-white sec-form"><div class="w form-wrap qf">'+
     '<div class="notice-bad" data-cta="off" data-cta-form="quote"><b>지금은 이 양식으로 접수하지 못합니다.</b>'+
       '<p>적으셔도 보내지지 않습니다. 그동안 <a href="/providers">업체찾기</a>에서 분야를 먼저 보실 수 있습니다.</p></div>'+
     QuoteOfferBand()+
@@ -1391,11 +1399,23 @@ function PageQuoteClose(){
   Object.keys(pre).forEach(function(k){
     if(k.indexOf("/") >= 0) return;
     var under = opts.filter(function(sv){ return sv.id.split("/")[0] === k; });
-    if(under.length === 1){ pre[under[0].id] = 1; delete pre[k]; }
+    /* ⚠️ 분류와 서비스 id 가 같은 것(asset — 집기 처분)은 그대로 둡니다. 전에는 넣자마자 지워서
+       ?sv=asset 으로 오면 아무것도 안 골라진 채 열렸습니다 (2026-12-02 찾음) */
+    if(under.length === 1 && under[0].id !== k){ pre[under[0].id] = 1; delete pre[k]; }
   });
   if(opts[3] && opts[3].id === "asset") opts[3] = Object.assign({}, opts[3], { easy:"집기 처분" });
   var ind = nowQS("i");
   var today = new Date(); var iso = today.toISOString().slice(0, 10);
+  /* 2026-12-02 — '집기 팔기' 품목 카드에서 오셨으면(?eq=) 고르신 품목을 집기 처분의 '품목 · 수량' 칸에 미리 적습니다.
+     ⚠️ 서비스는 집기 처분 하나이고 품목은 그 상세입니다. 고치실 수 있게 적어만 둡니다 (수량은 사장님이 덧붙이십니다).
+     ⚠️ 모르는 품목 key 는 버립니다 (주소는 누구나 고쳐 보낼 수 있습니다). */
+  Q_ASK_MEMO = {};
+  var eqN = String(nowQS("eq") || "").split(",").map(function(k){ return typeof aspName === "function" ? aspName(k.trim()) : ""; }).filter(Boolean);
+  if(eqN.length){
+    var aL = askList("asset", "close"), ai = -1;
+    aL.forEach(function(f, i){ if(ai < 0 && f.k === "품목 · 수량") ai = i; });
+    if(ai >= 0) Q_ASK_MEMO["asset:" + ai] = eqN.join(", ");
+  }
   /* 2026-12-02 — 한 신청에 서비스 하나. 들어오신 것 가운데 **첫 번째**가 골라진 채로 시작합니다. */
   var preIds = Object.keys(pre).filter(function(k){ return opts.some(function(sv){ return sv.id === k; }); });
   var pre1 = preIds[0] || "";
@@ -1403,9 +1423,10 @@ function PageQuoteClose(){
     kicker:"매장 정리 상담",
     h1raw:"폐업 · 철거 견적 신청",
     lead:"필요한 것을 고르고 연락처를 남겨 주세요. 무료입니다.",
+    cls:"pgh-form",
     tight:true
   })+
-  '<section class="sec sec-white"><div class="w form-wrap cq qf">'+
+  '<section class="sec sec-white sec-form"><div class="w form-wrap cq qf">'+
     '<div class="notice-bad" data-cta="off" data-cta-form="close" role="status"><b>지금은 매장 정리 상담을 받지 않습니다.</b>'+
       '<p>적으셔도 보내지지 않습니다. 그동안 <a href="/closure">폐업·철거 순서</a>와 '+
       '<a href="/tools/closecost">폐업 예상비용 계산</a>을 먼저 보실 수 있습니다.</p></div>'+

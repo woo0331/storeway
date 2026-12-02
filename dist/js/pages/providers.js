@@ -171,9 +171,33 @@ function SampleBand(){
   '</div></section>';
 }
 
-function SvcPageBands(cat, items){
+function SvcPageBands(cat, items, opt){
   var d = (typeof amSvcPage === "function") ? amSvcPage(cat.key) : null;
   if(!d) return "";
+
+  if(opt && opt.fold){
+    var dt = function(id, h, body){
+      return '<details class="pvi" id="'+id+'"><summary><b>'+esc(h)+'</b>'+icon("chev",18)+'</summary><div class="pvi-b">'+body+'</div></details>';
+    };
+    var fo = "";
+    if(d.flow && d.flow.length) fo += dt("pvi-flow", "진행 절차",
+      '<ol class="svp-flow">'+ d.flow.map(function(s, i){
+        return '<li><b class="svp-n">'+(i + 1 < 10 ? "0" : "")+(i + 1)+'</b>'+
+          '<b class="svp-fn">'+esc(s.n)+'</b><i class="svp-fd">'+esc(s.d)+'</i></li>';
+      }).join("")+'</ol>');
+
+    if(d.cost && d.cost.length) fo += dt("pvi-cost", "비용은 무엇으로 갈리나요",
+      '<p class="pvi-l">같은 평수라도 아래 조건에 따라 크게 달라져서 금액을 미리 적지 않습니다.</p>'+
+      '<ul class="svp-cost">'+ d.cost.map(function(x){
+        return '<li><b>'+esc(x.n)+'</b><i>'+esc(x.d)+'</i></li>'; }).join("")+'</ul>');
+
+    if(d.faq && d.faq.length) fo += dt("pvi-faq", "자주 묻는 것",
+      '<ul class="faq-l">'+ d.faq.map(function(x){
+        return '<li class="faq-i"><b class="faq-q">'+esc(x.q)+'</b><p class="faq-a">'+esc(x.a)+'</p></li>';
+      }).join("")+'</ul>');
+    return fo ? '<section class="sec sec-ivory pvs-info"><div class="w">'+
+      '<h2 class="pvs-lh">신청 전에 알아 두면</h2>'+fo+'</div></section>' : "";
+  }
   var out = "";
 
   var isPv = (cat.kind === "provider");
@@ -259,10 +283,6 @@ function PageProviderCat(cat){
                            industry:ind || null, region:reg || null });
 
   var subHit = items.filter(function(i){ return i.key === sub; })[0] || null;
-  var FRONT = 5, frontL = items.slice(0, FRONT), restL = items.slice(FRONT);
-  var restOpen = !!(subHit && restL.indexOf(subHit) >= 0);
-  var chip = function(i){ return '<li><a class="chip'+(sub===i.key?" on":"")+'" href="'+esc(pcUrl(cat,i.key,ind,reg))+'" data-keep'+
-    (sub===i.key ? ' aria-current="true"' : '')+'>'+(sub===i.key ? icon("check",14)+" " : "")+esc(i.name)+'</a></li>'; };
   var regName = (reg && typeof amRegionName === "function") ? amRegionName(reg) : "";
   var indName = (ind && typeof amIndustryName === "function") ? amIndustryName(ind) : "";
   var fail = !Array.isArray(window.AM_PROVIDERS);
@@ -272,94 +292,67 @@ function PageProviderCat(cat){
                indName ? [indName, pcUrl(cat,sub,"",reg)] : null,
                vf ? ["확인된 곳만", ""] : null, fo ? ["포트폴리오 있는 곳만", ""] : null];
   var qHref = quoteTo({cat:cat.key,sub:sub,industry:ind,region:reg,side:side});
+  var onc = "pcGo('"+esc(cat.key)+"')";
+
+  var PV_PH = { interior:"kp-st-pro-design" };
 
   return PgHero({
     crumb: Crumb([["업체찾기","/providers"],[cat.name]]),
     kicker:(side === "start" ? "START" : "CLOSE") + " · 업체찾기",
     h1:cat.name,
     lead:cat.desc,
+    photo: PV_PH[cat.key] || "",
+    cls:"pgh-pv",
     tight:true
   })+
   '<section class="sec sec-white pvs"><div class="w">'+
 
-    (items.length ? '<p class="pvs-stp"><i>1</i>어떤 일이 필요하세요?</p>'+
-      '<ul class="chip-g chip-g-fil">'+
-      '<li><a class="chip'+(sub?"":" on")+'" href="'+esc(pcUrl(cat,"",ind,reg))+'" data-keep>전체</a></li>'+
-      frontL.map(chip).join("")+
-      (restL.length ? '<li class="pvs-rest-w"><button class="pvs-more" type="button" aria-expanded="'+(restOpen?"true":"false")+'" aria-controls="pvs-rest" '+
-        'onclick="var r=document.getElementById(\'pvs-rest\');r.hidden=!r.hidden;this.setAttribute(\'aria-expanded\',r.hidden?\'false\':\'true\');this.firstChild.textContent=r.hidden?\'더 보기 (\'+'+restL.length+'+\')\':\'접기\';">'+
-        (restOpen ? "접기" : "더 보기 ("+restL.length+")")+'</button></li>' : '')+
-      '</ul>'+
-      (restL.length ? '<ul class="chip-g chip-g-fil pvs-rest" id="pvs-rest"'+(restOpen ? '' : ' hidden')+'>'+restL.map(chip).join("")+'</ul>' : '')
-      : '')+
-
-    '<p class="pvs-stp"><i>'+(items.length ? 2 : 1)+'</i>어느 지역이세요?</p>'+
-    '<div class="fil">'+
-      '<span class="fil-ic" aria-hidden="true">'+icon("sliders",18)+'</span>'+
-      RegionSelect("fil-r", reg, "pcGo('"+esc(cat.key)+"')")+
-      IndustrySelect("fil-i", ind, "pcGo('"+esc(cat.key)+"')")+
-      '<input type="hidden" id="fil-s" value="'+esc(sub)+'">'+
-
-      '<label class="fil-ck'+(vf?" on":"")+'">'+
-        '<input type="checkbox" id="fil-v"'+(vf?" checked":"")+
-        ' onchange="pcGo(\''+esc(cat.key)+'\')">'+
-        '<span>확인된 곳만</span></label>'+
-      '<label class="fil-ck'+(fo?" on":"")+'">'+
-        '<input type="checkbox" id="fil-f"'+(fo?" checked":"")+
-        ' onchange="pcGo(\''+esc(cat.key)+'\')">'+
-        '<span>포트폴리오 있는 곳만</span></label>'+
-
-      ((vf || fo) && all.length > list.length
-        ? '<span class="fil-n"><em class="fil-off">거르개로 '+(all.length - list.length)+'곳 숨김</em></span>' : '')+
+    '<div class="pvt" id="pvt">'+
+      '<p class="pvt-h">조건을 고르고 바로 견적을 신청하세요</p>'+
+      '<div class="pvt-f">'+
+        '<label class="pvt-c"><span>지역</span>'+RegionSelect("fil-r", reg, onc, "지역 고르기")+'</label>'+
+        (items.length
+          ? '<label class="pvt-c"><span>필요한 작업</span><select class="sel" id="fil-s" onchange="'+onc+'" aria-label="필요한 작업">'+
+              '<option value="">작업 전체</option>'+
+              items.map(function(i){ return '<option value="'+esc(i.key)+'"'+(i.key===sub?" selected":"")+'>'+esc(i.name)+'</option>'; }).join("")+
+            '</select></label>'
+          : '<input type="hidden" id="fil-s" value="'+esc(sub)+'">')+
+        '<label class="pvt-c"><span>업종 <i>(선택)</i></span>'+IndustrySelect("fil-i", ind, onc, "업종 고르기")+'</label>'+
+      '</div>'+
+      '<div class="pvs-go pvt-go">'+
+        '<a class="btn btn-b btn-lg" href="'+esc(qHref)+'">'+esc((subHit ? subHit.name : cat.name) + " 견적 신청하기")+icon("arrow",18)+'</a>'+
+        pvClosedNote(pvForm)+
+      '</div>'+
+      '<p class="note pvt-n">'+icon("info",14)+' 여기서 고르신 지역 · 작업 · 업종은 신청서에 그대로 적혀 있습니다.</p>'+
     '</div>'+
 
-    '<p class="pvs-stp"><i>'+(items.length ? 3 : 2)+'</i>결과</p>'+
-    ListHead({ id:"pvs-h", total:fail ? null : total, n:list.length, unit:"곳", fail:fail, conds:conds, reset:"/providers/"+cat.key })+
-    '<div class="pvs-go">'+
-      '<a class="btn btn-b btn-lg" href="'+esc(qHref)+'">'+esc(subHit ? subHit.name + " 견적 신청하기" : cat.name + " 견적 신청하기")+icon("arrow",18)+'</a>'+
-      pvClosedNote(pvForm)+
-    '</div>'+
-    (subHit ? '' : '<p class="note pvs-nosub">'+icon("info",14)+' 세부 서비스를 고르지 않으셨으면 신청서 첫 칸에서 고르실 수 있습니다.</p>')+
+    '<h2 class="pvs-lh">등록된 '+esc(cat.name)+' 업체</h2>'+
     (fail ? ListState({ fail:true }) :
-     (!list.length && total ? ListState({ total:total, n:0, what:"업체", reset:"/providers/"+cat.key }) : ''))+
+     !total
 
-    (fail ? '' : list.length
+      ? '<p class="pvs-none">'+icon("info",16)+'<span>이 분야에 등록된 '+esc(amBrand())+' 파트너 업체는 아직 <b>'+total+'곳</b>입니다. 업체가 등록되면 이 자리에 나옵니다.</span></p>'
+      : ListHead({ id:"pvs-h", total:total, n:list.length, unit:"곳", conds:conds, reset:"/providers/"+cat.key })+
+        '<div class="fil pvs-fil">'+
 
-      ? '<div class="pv-g">'+list.slice(0, amShown(list.length)).map(ProviderPickCard).join("")+'</div>'+
+          '<label class="fil-ck'+(vf?" on":"")+'"><input type="checkbox" id="fil-v"'+(vf?" checked":"")+' onchange="'+onc+'"><span>확인된 곳만</span></label>'+
+          '<label class="fil-ck'+(fo?" on":"")+'"><input type="checkbox" id="fil-f"'+(fo?" checked":"")+' onchange="'+onc+'"><span>포트폴리오 있는 곳만</span></label>'+
+          ((vf || fo) && all.length > list.length
+            ? '<span class="fil-n"><em class="fil-off">거르개로 '+(all.length - list.length)+'곳 숨김</em></span>' : '')+
+        '</div>'+
+        (list.length
 
-        '<p class="note">등록된 차례로 냅니다. 광고로 위에 올린 자리는 없습니다.</p>'+
-        MoreBtn(list.length)
+          ? '<div class="pv-g">'+list.slice(0, amShown(list.length)).map(ProviderPickCard).join("")+'</div>'+
 
-      : (total ? '' : EmptyGuide({
-          icon:cat.icon,
-          title:cat.name+" 업체를 찾고 계신가요?",
-          text:"좋은 업체를 고르려면 가격보다 먼저 확인해야 할 것이 있습니다.",
+            '<p class="note">등록된 차례로 냅니다. 광고로 위에 올린 자리는 없습니다.</p>'+
+            MoreBtn(list.length)
+          : ListState({ total:total, n:0, what:"업체", reset:"/providers/"+cat.key })))+
 
-          reads: amContentsFor({ cat:cat.key, side:side, industry:ind, limit:4 }),
+    '<p class="pvs-join"><span>'+esc(cat.name)+' 업체이신가요?</span>'+
 
-          note:"이 분야에 등록된 "+amBrand()+" 파트너 업체는 지금 "+
-               all.length+"곳입니다. 업체가 등록되면 이 목록에 나옵니다.",
-
-          cta:pvZeroTool(cat, side)+
-              '<a class="btn btn-o" href="/join">'+esc(cat.name)+' 업체라면 입점하기</a>'+
-
-              ''
-        })))+
+      '<a class="pvs-join-a" href="/join">업체 입점 안내'+icon("arrow",16)+'</a></p>'+
   '</div></section>'+
 
-  SvcPageBands(cat, items)+
-
-  '<section class="sec"'+(list.length ? '' : ' data-cta="on" data-cta-form="'+pvForm+'" hidden')+'><div class="w band-cta">'+
-    '<div><p class="eyebrow">'+pvCta(pvForm, "한 번만 적으세요", "접수 안내")+'</p>'+
-      '<h2>'+pvCta(pvForm, "같은 내용을 업체마다 다시 적지 않으셔도 됩니다", "현재 견적 접수를 받지 않습니다")+'</h2>'+
-      '<p class="lead">'+pvCta(pvForm, "업종 · 지역 · 평수 · 예산 · 일정만 적으시면 조건에 맞는 "+
-        "곳에 같이 전달하고, 받으신 제안을 한 화면에서 비교하실 수 있습니다.",
-        "업체 정보와 준비 글은 그대로 보실 수 있습니다. 접수 방법과 지금 쓰실 수 있는 길은 접수 안내에서 확인하실 수 있습니다.")+'</p></div>'+
-    '<a class="btn btn-b btn-lg" href="'+esc(quoteTo({cat:cat.key,sub:sub,industry:ind,region:reg,side:side}))+'">'+
-      '견적 요청하기'+icon("arrow",18)+'</a>'+
-    '<a class="btn btn-b btn-lg" href="/intake" data-cta="off" data-cta-form="'+pvForm+'">'+
-      '접수 안내 보기'+icon("arrow",18)+'</a>'+
-  '</div></section>'+
+  SvcPageBands(cat, items, { fold:true })+
   CmpBar()+
 
   ReadBand({ cat:cat.key, side:side, industry:ind,

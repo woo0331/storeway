@@ -245,9 +245,35 @@ function SampleBand(){
    ⚠️ FAQ 카드 바탕이 `--bg-2`(= `--bg-gray`) 라 **회색 구간에 두면
    카드가 통째로 사라집니다** — 그래서 흰 구간입니다.
    ──────────────────────────────────────────────────────────────── */
-function SvcPageBands(cat, items){
+function SvcPageBands(cat, items, opt){
   var d = (typeof amSvcPage === "function") ? amSvcPage(cat.key) : null;
   if(!d) return "";
+  /* 2026-12-02 1차 — 업체 화면(/providers/:cat)에서는 진행 절차 · 비용 · FAQ 를 **접어서 한 구간**에 냅니다.
+     ⚠️ "이런 때 찾으십니다" 는 바로 위 머리 설명과 같은 말이라 거기서는 뺍니다.
+     ⚠️ 클래스(.svp-flow · .svp-cost · .faq-i)는 그대로 — 검사가 데이터와 개수를 맞춰 봅니다. */
+  if(opt && opt.fold){
+    var dt = function(id, h, body){
+      return '<details class="pvi" id="'+id+'"><summary><b>'+esc(h)+'</b>'+icon("chev",18)+'</summary><div class="pvi-b">'+body+'</div></details>';
+    };
+    var fo = "";
+    if(d.flow && d.flow.length) fo += dt("pvi-flow", "진행 절차",
+      '<ol class="svp-flow">'+ d.flow.map(function(s, i){
+        return '<li><b class="svp-n">'+(i + 1 < 10 ? "0" : "")+(i + 1)+'</b>'+
+          '<b class="svp-fn">'+esc(s.n)+'</b><i class="svp-fd">'+esc(s.d)+'</i></li>';
+      }).join("")+'</ol>');
+    /* ⚠️ 금액은 적지 않습니다 (빌드가 막습니다) */
+    if(d.cost && d.cost.length) fo += dt("pvi-cost", "비용은 무엇으로 갈리나요",
+      '<p class="pvi-l">같은 평수라도 아래 조건에 따라 크게 달라져서 금액을 미리 적지 않습니다.</p>'+
+      '<ul class="svp-cost">'+ d.cost.map(function(x){
+        return '<li><b>'+esc(x.n)+'</b><i>'+esc(x.d)+'</i></li>'; }).join("")+'</ul>');
+    /* ⚠️ /faq 의 FAQPage 구조화 데이터는 여기에 달지 않습니다 */
+    if(d.faq && d.faq.length) fo += dt("pvi-faq", "자주 묻는 것",
+      '<ul class="faq-l">'+ d.faq.map(function(x){
+        return '<li class="faq-i"><b class="faq-q">'+esc(x.q)+'</b><p class="faq-a">'+esc(x.a)+'</p></li>';
+      }).join("")+'</ul>');
+    return fo ? '<section class="sec sec-ivory pvs-info"><div class="w">'+
+      '<h2 class="pvs-lh">신청 전에 알아 두면</h2>'+fo+'</div></section>' : "";
+  }
   var out = "";
 
   /* ⚠️⚠️ 업체를 찾는 분류와 **정보 성격 분류**(`/c/:cat`)는 머리말이
@@ -344,15 +370,12 @@ function PageProviderCat(cat){
   var all  = amProviders({ cat:cat.key, sub:sub || null,
                            industry:ind || null, region:reg || null });
 
-  /* 2026-11-26 모바일 사용성 개편 — 세부 서비스 → 지역 → 결과 순서.
-     ⚠️ "자주 찾는" 이라고 적지 않습니다 — 이용 기록을 모으지 않습니다. 앞에 내는 다섯은 그 분야의 **대표 세부 서비스**
-        (catalog.js 차례)이고, 나머지는 '더 보기' 로 엽니다. 고르신 것이 뒤쪽이면 처음부터 펼쳐 둡니다.
-     ⚠️ 고르신 세부 서비스 · 지역은 주소(?s= · ?r=)에 실려 신청서까지 갑니다 (quoteTo → 신청서가 그 항목을 체크). */
+  /* 2026-12-02 1차 — 지역 · 필요한 작업 · 견적 신청을 **맨 위 한 칸**에 둡니다.
+     ⚠️⚠️ 고르신 값은 주소(?s= · ?r= · ?i=)에 실리고 견적 단추가 quoteTo 로 그대로 신청서에 넘깁니다 —
+        신청서에서 같은 것을 다시 묻지 않습니다 (신청서가 그 서비스 · 지역을 골라 둔 채 시작합니다).
+     ⚠️ 칩 줄(어떤 일이 필요하세요? 1 · 2 · 3 단계)을 고르개 하나로 접었습니다 — 같은 것을 고르는 자리가 둘이었습니다.
+     ⚠️ "자주 찾는" 이라고 적지 않습니다 — 이용 기록을 모으지 않습니다. */
   var subHit = items.filter(function(i){ return i.key === sub; })[0] || null;
-  var FRONT = 5, frontL = items.slice(0, FRONT), restL = items.slice(FRONT);
-  var restOpen = !!(subHit && restL.indexOf(subHit) >= 0);
-  var chip = function(i){ return '<li><a class="chip'+(sub===i.key?" on":"")+'" href="'+esc(pcUrl(cat,i.key,ind,reg))+'" data-keep'+
-    (sub===i.key ? ' aria-current="true"' : '')+'>'+(sub===i.key ? icon("check",14)+" " : "")+esc(i.name)+'</a></li>'; };
   var regName = (reg && typeof amRegionName === "function") ? amRegionName(reg) : "";
   var indName = (ind && typeof amIndustryName === "function") ? amIndustryName(ind) : "";
   var fail = !Array.isArray(window.AM_PROVIDERS);
@@ -362,110 +385,72 @@ function PageProviderCat(cat){
                indName ? [indName, pcUrl(cat,sub,"",reg)] : null,
                vf ? ["확인된 곳만", ""] : null, fo ? ["포트폴리오 있는 곳만", ""] : null];
   var qHref = quoteTo({cat:cat.key,sub:sub,industry:ind,region:reg,side:side});
+  var onc = "pcGo('"+esc(cat.key)+"')";
+  /* 큰 사진은 분류 소개(머리)에만 — 권리가 확인된 사진이 있는 분야만 냅니다 (없으면 액자째 안 그립니다) */
+  var PV_PH = { interior:"kp-st-pro-design" };
 
   return PgHero({
     crumb: Crumb([["업체찾기","/providers"],[cat.name]]),
     kicker:(side === "start" ? "START" : "CLOSE") + " · 업체찾기",
     h1:cat.name,
     lead:cat.desc,
+    photo: PV_PH[cat.key] || "",
+    cls:"pgh-pv",
     tight:true
   })+
   '<section class="sec sec-white pvs"><div class="w">'+
 
-    /* ① 세부 서비스 — 이것이 업체 입점의 단위입니다 (§39) */
-    (items.length ? '<p class="pvs-stp"><i>1</i>어떤 일이 필요하세요?</p>'+
-      '<ul class="chip-g chip-g-fil">'+
-      '<li><a class="chip'+(sub?"":" on")+'" href="'+esc(pcUrl(cat,"",ind,reg))+'" data-keep>전체</a></li>'+
-      frontL.map(chip).join("")+
-      (restL.length ? '<li class="pvs-rest-w"><button class="pvs-more" type="button" aria-expanded="'+(restOpen?"true":"false")+'" aria-controls="pvs-rest" '+
-        'onclick="var r=document.getElementById(\'pvs-rest\');r.hidden=!r.hidden;this.setAttribute(\'aria-expanded\',r.hidden?\'false\':\'true\');this.firstChild.textContent=r.hidden?\'더 보기 (\'+'+restL.length+'+\')\':\'접기\';">'+
-        (restOpen ? "접기" : "더 보기 ("+restL.length+")")+'</button></li>' : '')+
-      '</ul>'+
-      (restL.length ? '<ul class="chip-g chip-g-fil pvs-rest" id="pvs-rest"'+(restOpen ? '' : ' hidden')+'>'+restL.map(chip).join("")+'</ul>' : '')
-      : '')+
-
-    /* ② 지역 (+ 업종) — 지역이 업체를 고르는 첫 조건입니다 */
-    '<p class="pvs-stp"><i>'+(items.length ? 2 : 1)+'</i>어느 지역이세요?</p>'+
-    '<div class="fil">'+
-      '<span class="fil-ic" aria-hidden="true">'+icon("sliders",18)+'</span>'+
-      RegionSelect("fil-r", reg, "pcGo('"+esc(cat.key)+"')")+
-      IndustrySelect("fil-i", ind, "pcGo('"+esc(cat.key)+"')")+
-      '<input type="hidden" id="fil-s" value="'+esc(sub)+'">'+
-      /* ⚠️⚠️ **재 본 적 없는 값으로는 안 거릅니다** (평점 · 응답속도 · 가격대). 아래 둘은 서류로 확인한 사실과 세는 값입니다. */
-      '<label class="fil-ck'+(vf?" on":"")+'">'+
-        '<input type="checkbox" id="fil-v"'+(vf?" checked":"")+
-        ' onchange="pcGo(\''+esc(cat.key)+'\')">'+
-        '<span>확인된 곳만</span></label>'+
-      '<label class="fil-ck'+(fo?" on":"")+'">'+
-        '<input type="checkbox" id="fil-f"'+(fo?" checked":"")+
-        ' onchange="pcGo(\''+esc(cat.key)+'\')">'+
-        '<span>포트폴리오 있는 곳만</span></label>'+
-      /* ⚠️ 거르개 때문에 빠진 곳이 몇인지 밝힙니다 */
-      ((vf || fo) && all.length > list.length
-        ? '<span class="fil-n"><em class="fil-off">거르개로 '+(all.length - list.length)+'곳 숨김</em></span>' : '')+
+    /* ① 조건 + 견적 신청 — 한 칸 */
+    '<div class="pvt" id="pvt">'+
+      '<p class="pvt-h">조건을 고르고 바로 견적을 신청하세요</p>'+
+      '<div class="pvt-f">'+
+        '<label class="pvt-c"><span>지역</span>'+RegionSelect("fil-r", reg, onc, "지역 고르기")+'</label>'+
+        (items.length
+          ? '<label class="pvt-c"><span>필요한 작업</span><select class="sel" id="fil-s" onchange="'+onc+'" aria-label="필요한 작업">'+
+              '<option value="">작업 전체</option>'+
+              items.map(function(i){ return '<option value="'+esc(i.key)+'"'+(i.key===sub?" selected":"")+'>'+esc(i.name)+'</option>'; }).join("")+
+            '</select></label>'
+          : '<input type="hidden" id="fil-s" value="'+esc(sub)+'">')+
+        '<label class="pvt-c"><span>업종 <i>(선택)</i></span>'+IndustrySelect("fil-i", ind, onc, "업종 고르기")+'</label>'+
+      '</div>'+
+      '<div class="pvs-go pvt-go">'+
+        '<a class="btn btn-b btn-lg" href="'+esc(qHref)+'">'+esc((subHit ? subHit.name : cat.name) + " 견적 신청하기")+icon("arrow",18)+'</a>'+
+        pvClosedNote(pvForm)+
+      '</div>'+
+      '<p class="note pvt-n">'+icon("info",14)+' 여기서 고르신 지역 · 작업 · 업종은 신청서에 그대로 적혀 있습니다.</p>'+
     '</div>'+
 
-    /* ③ 결과 — 고른 조건과 결과 수를 목록 **바로 위**에 */
-    '<p class="pvs-stp"><i>'+(items.length ? 3 : 2)+'</i>결과</p>'+
-    ListHead({ id:"pvs-h", total:fail ? null : total, n:list.length, unit:"곳", fail:fail, conds:conds, reset:"/providers/"+cat.key })+
-    '<div class="pvs-go">'+
-      '<a class="btn btn-b btn-lg" href="'+esc(qHref)+'">'+esc(subHit ? subHit.name + " 견적 신청하기" : cat.name + " 견적 신청하기")+icon("arrow",18)+'</a>'+
-      pvClosedNote(pvForm)+
-    '</div>'+
-    (subHit ? '' : '<p class="note pvs-nosub">'+icon("info",14)+' 세부 서비스를 고르지 않으셨으면 신청서 첫 칸에서 고르실 수 있습니다.</p>')+
+    /* ② 그 조건의 실제 등록 업체 */
+    '<h2 class="pvs-lh">등록된 '+esc(cat.name)+' 업체</h2>'+
     (fail ? ListState({ fail:true }) :
-     (!list.length && total ? ListState({ total:total, n:0, what:"업체", reset:"/providers/"+cat.key }) : ''))+
+     !total
+      /* ⚠️ 0 은 0 이라고 한 줄로 말합니다 (절대 규칙 1 · 2) — 큰 빈 상자를 주인공으로 두지 않습니다 */
+      ? '<p class="pvs-none">'+icon("info",16)+'<span>이 분야에 등록된 '+esc(amBrand())+' 파트너 업체는 아직 <b>'+total+'곳</b>입니다. 업체가 등록되면 이 자리에 나옵니다.</span></p>'
+      : ListHead({ id:"pvs-h", total:total, n:list.length, unit:"곳", conds:conds, reset:"/providers/"+cat.key })+
+        '<div class="fil pvs-fil">'+
+          /* ⚠️⚠️ **재 본 적 없는 값으로는 안 거릅니다** (평점 · 응답속도 · 가격대). 아래 둘은 서류로 확인한 사실과 세는 값입니다. */
+          '<label class="fil-ck'+(vf?" on":"")+'"><input type="checkbox" id="fil-v"'+(vf?" checked":"")+' onchange="'+onc+'"><span>확인된 곳만</span></label>'+
+          '<label class="fil-ck'+(fo?" on":"")+'"><input type="checkbox" id="fil-f"'+(fo?" checked":"")+' onchange="'+onc+'"><span>포트폴리오 있는 곳만</span></label>'+
+          ((vf || fo) && all.length > list.length
+            ? '<span class="fil-n"><em class="fil-off">거르개로 '+(all.length - list.length)+'곳 숨김</em></span>' : '')+
+        '</div>'+
+        (list.length
+          /* ⚠️ 24장씩 (MoreBtn 한 곳에서 셉니다) · 목록에서는 비교에 담을 수 있는 카드 (V2 §14) */
+          ? '<div class="pv-g">'+list.slice(0, amShown(list.length)).map(ProviderPickCard).join("")+'</div>'+
+            /* ⚠️ 차례의 기준을 밝힙니다 (약관 제6조 제4항) */
+            '<p class="note">등록된 차례로 냅니다. 광고로 위에 올린 자리는 없습니다.</p>'+
+            MoreBtn(list.length)
+          : ListState({ total:total, n:0, what:"업체", reset:"/providers/"+cat.key })))+
 
-    (fail ? '' : list.length
-      /* ⚠️ 24장씩 — 1000곳이 등록되는 날 카드 1000장을 한 번에
-         그리지 않습니다 (`MoreBtn()` 한 곳에서 셉니다). */
-      /* ⚠️ 목록에서는 **비교에 담을 수 있는** 카드를 냅니다 (V2 §14) */
-      ? '<div class="pv-g">'+list.slice(0, amShown(list.length)).map(ProviderPickCard).join("")+'</div>'+
-        /* ⚠️ 차례의 기준을 밝힙니다 (약관 제6조 제4항) */
-        '<p class="note">등록된 차례로 냅니다. 광고로 위에 올린 자리는 없습니다.</p>'+
-        MoreBtn(list.length)
-      /* ⚠️⚠️ **2026-10-06 2차 §8** — "없습니다" 를 주인공에서 내렸습니다.
-         주인공은 **지금 바로 도움이 되는 것**이고, 0 은 아래 줄에서
-         세는 값으로 그대로 말합니다 (숨기지 않습니다). */
-      : (total ? '' : EmptyGuide({
-          icon:cat.icon,
-          title:cat.name+" 업체를 찾고 계신가요?",
-          text:"좋은 업체를 고르려면 가격보다 먼저 확인해야 할 것이 있습니다.",
-          /* ⚠️ 실제로 있는 글만입니다. 제목을 지어내면 가짜 링크입니다. */
-          reads: amContentsFor({ cat:cat.key, side:side, industry:ind, limit:4 }),
-          /* ⚠️ `EmptyGuide()` 가 `esc()` 를 겁니다 — 여기서 또 걸면
-             두 번 이스케이프되어 화면에 `&amp;` 가 찍힙니다. */
-          note:"이 분야에 등록된 "+amBrand()+" 파트너 업체는 지금 "+
-               all.length+"곳입니다. 업체가 등록되면 이 목록에 나옵니다.",
-          /* 2026-11-26 모바일 시안 §6 — 전체 0곳이면 그 분야에 맞는 비용 계산(또는 준비 체크리스트)을 먼저 */
-          cta:pvZeroTool(cat, side)+
-              '<a class="btn btn-o" href="/join">'+esc(cat.name)+' 업체라면 입점하기</a>'+
-              /* 2026-11-19 — 접수가 닫히면 위 신청 단추가 가려집니다(ctaTagLinks).
-                 그 자리에 닫힘 한 줄과 접수 안내를 냅니다. ⚠️ 이 상자가 있는 화면에서는
-                 아래 "한 번만 적으세요" 구간이 통째로 가려져 같은 안내가 두 번 나오지 않습니다. */
-              ''
-        })))+
+    /* ③ 업체 입점은 목록 아래 */
+    '<p class="pvs-join"><span>'+esc(cat.name)+' 업체이신가요?</span>'+
+      /* ⚠️ .btn 을 달지 않습니다 — ctaTagLinks() 가 입점 접수 상태에 묶어 닫히면 가립니다.
+         /join 은 입점 안내 화면이라 접수가 닫혀 있어도 늘 열 수 있어야 합니다. */
+      '<a class="pvs-join-a" href="/join">업체 입점 안내'+icon("arrow",16)+'</a></p>'+
   '</div></section>'+
 
-  /* § 6 의 ②③④⑤ — 업체 목록 다음, ⑥ 견적 배너 앞입니다.
-     ⚠⚠ 내용이 없는 분루는 민 문자열이고 화면은 지금과 같습니다. */
-  SvcPageBands(cat, items)+
-
-  /* 2026-11-19 — 접수가 닫혀 있으면 "적으시면 전달합니다" 를 약속하지 않습니다.
-     ⚠️ 업체 0곳 상자(위)가 이미 닫힘 안내를 냈으면 이 구간은 닫혀 있는 동안 통째로 가립니다
-     (data-cta="on") — 같은 안내 · 같은 단추가 한 화면에 두 번 나오지 않게.
-     업체 목록이 있는 화면에서는 이 구간이 그 안내를 맡습니다 (data-cta 짝). */
-  '<section class="sec"'+(list.length ? '' : ' data-cta="on" data-cta-form="'+pvForm+'" hidden')+'><div class="w band-cta">'+
-    '<div><p class="eyebrow">'+pvCta(pvForm, "한 번만 적으세요", "접수 안내")+'</p>'+
-      '<h2>'+pvCta(pvForm, "같은 내용을 업체마다 다시 적지 않으셔도 됩니다", "현재 견적 접수를 받지 않습니다")+'</h2>'+
-      '<p class="lead">'+pvCta(pvForm, "업종 · 지역 · 평수 · 예산 · 일정만 적으시면 조건에 맞는 "+
-        "곳에 같이 전달하고, 받으신 제안을 한 화면에서 비교하실 수 있습니다.",
-        "업체 정보와 준비 글은 그대로 보실 수 있습니다. 접수 방법과 지금 쓰실 수 있는 길은 접수 안내에서 확인하실 수 있습니다.")+'</p></div>'+
-    '<a class="btn btn-b btn-lg" href="'+esc(quoteTo({cat:cat.key,sub:sub,industry:ind,region:reg,side:side}))+'">'+
-      '견적 요청하기'+icon("arrow",18)+'</a>'+
-    '<a class="btn btn-b btn-lg" href="/intake" data-cta="off" data-cta-form="'+pvForm+'">'+
-      '접수 안내 보기'+icon("arrow",18)+'</a>'+
-  '</div></section>'+
+  /* ④ 비용 · 절차 · FAQ — 펼쳐 볼 수 있게 (내용이 없는 분류는 빈 문자열) */
+  SvcPageBands(cat, items, { fold:true })+
   CmpBar()+
   /* 업체를 부르기 전에 알아 두면 견적이 정확해지는 것들.
      ⚠️ 맞는 글이 없으면 구간째 빠집니다 (절대 규칙 2). */

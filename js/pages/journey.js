@@ -1227,8 +1227,11 @@ function PageAcquisition(){
   /* 2026-11-26 모바일 시안 §4 — '매장 찾기 / 내 매장 넘기기' 를 고르면 그 경로가 결과에 바로 섭니다.
      결과에 이미 있는 권리금 계산 띠 · 경로 메뉴(aq-path) · (넘기기면) 매물 건수 띠는 고른 뒤 뺍니다 — 같은 링크가 여섯 번 나왔습니다.
      안 고르면 그대로입니다. */
-  var aqPicked = ["in","out"].indexOf(nowQS("t")) >= 0;
-  return AcqTop(ind) + AcqSit(ind) + AcqKpSvc(ind, iq) + AcqKpRoad(t) + (aqPicked ? "" : AcqKpCalc(t)) +
+  /* 2026-12-02 대표 시안 — '매장 찾기 · 내 매장 내놓기' 는 머리(AcqTop)에 **한 번씩**입니다.
+     바로 아래 '어느 쪽이세요?'(AcqSit)가 같은 두 갈래를 또 물어서 뺐습니다 (함수는 그대로 · 되살리기는 이 줄).
+     그래서 ?t= 로 와도 고른 결과 칸이 없으니 아래 경로 구간을 빼지 않습니다 (aqPicked = false). */
+  var aqPicked = false;
+  return AcqTop(ind) + AcqKpSvc(ind, iq) + AcqKpRoad(t) + (aqPicked ? "" : AcqKpCalc(t)) +
     (aqPicked ? "" : AcqWhich(t, ind, iq, true)) +
     (t === "in" ? (aqPicked ? "" : AcqSearch(ind) + mkt) + sel : AcqPrep(ind) + sel + (aqPicked ? "" : mkt)) +
     AcqProcess(t, ind) + AcqKpPros(ind) +

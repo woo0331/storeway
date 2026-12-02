@@ -95,12 +95,13 @@ function StoreCard(s){
   /* ⚠️ **값이 없는 항목은 줄째 뺍니다** (절대 규칙 2). 전에는 업종과
      지역을 " · " 로 그냥 이어서, 지역을 안 적은 매물에 **구분점이
      매달려** "카페 · " 로 나왔습니다 — 매물이 0건이라 아무도 못 봤습니다. */
-  var meta = [amIndustryName(s.industry), amRegionName(s.region, s.gu)].filter(Boolean);
+  /* 2026-12-02 — 카드마다 **같은 차례**: 지역 · 업종 · 면적 · 보증금 · 월세 · 권리금 (값이 없는 칸은 줄째 뺍니다 · 0 은 값입니다) */
+  var meta = [amRegionName(s.region, s.gu), amIndustryName(s.industry)].filter(Boolean);
   var m = [];
-  if(s.pyeong)  m.push(s.pyeong+"평");
-  if(s.deposit != null) m.push("보증 "+won(s.deposit)+"만");
-  if(s.rent    != null) m.push("월 "+won(s.rent)+"만");
-  if(s.premium != null) m.push("권리 "+won(s.premium)+"만");
+  if(s.pyeong)  m.push("면적 "+s.pyeong+"평");
+  if(s.deposit != null) m.push("보증금 "+won(s.deposit)+"만원");
+  if(s.rent    != null) m.push("월세 "+won(s.rent)+"만원");
+  if(s.premium != null) m.push("권리금 "+won(s.premium)+"만원");
   /* ⚠️ 사진이 없으면 액자를 안 그립니다 (업체 카드와 같은 까닭) */
   var ph = (s.images||[]).length
     ? '<img class="ph" src="'+esc(s.images[0])+'" alt="'+esc(s.title)+'" loading="lazy" decoding="async">'
@@ -155,67 +156,86 @@ function aspFace(L, name){
     ? iconArt(L.ia, 72) : icon(L.ic || "box", 56);
   return '<span class="asp-ic" aria-hidden="true">'+art+'</span>';
 }
+/* ── 매입 상담 — 품목 카드 (2026-12-02 대표 시안 '집기 팔기') ─────────────
+   ⚠️⚠️ **한 신청에 서비스 하나 — '집기 처분'(asset) 입니다.** 고르신 품목은 서비스가 아니라
+   그 서비스의 **상세(품목 · 수량)** 로 갑니다. 그래서 바구니(am.pick.v1)에 안 담고 이 화면 안에서만 고릅니다
+   (전에는 품목마다 asset/<key> 를 담아서, 한 신청에 서비스 하나가 된 뒤로는 하나만 남았습니다).
+   ⚠️ 품목 이름은 손님이 알아보기 쉬운 말입니다 — 냉난방기처럼 분류 하위에 없는 것도 있어서
+   catalog.js 와 따로 둡니다. 신청 화면(quote.js)이 ?eq= 를 이 표로 되읽어 '품목 · 수량' 칸에 미리 적습니다.
+   ⚠️ 사진은 그 품목이 바로 보이는 것만 (없으면 아이콘 면 · 빈 액자를 깔지 않습니다). */
+window.ASP_ITEMS = [
+  { k:"fridge",  n:"냉장 · 냉동고",   ph:"as-fridge",     ic:"snow",     d:"업소용 냉장고 · 냉동고 · 쇼케이스" },
+  { k:"coffee",  n:"커피머신",        ph:"as-espresso",   ic:"cup",      d:"에스프레소 머신 · 그라인더" },
+  { k:"table",   n:"테이블 · 의자",   ph:"as-furniture",  ia:"sofa",     d:"테이블 · 의자 · 소파 · 진열장" },
+  { k:"aircon",  n:"냉난방기",        ic:"snow",                         d:"천장형 · 스탠드 에어컨 · 온풍기" },
+  { k:"kitchen", n:"주방기기",        ph:"svc-equip",     ia:"kitchen",  d:"가스레인지 · 오븐 · 튀김기 · 작업대" },
+  { k:"pos",     n:"POS · 키오스크",  ph:"kp-op-svc-pos", ia:"pos",      d:"계산대 단말 · 무인 주문기" },
+  { k:"fitness", n:"운동기구",        ph:"as-fitness",    ic:"dumbbell", d:"러닝머신 · 웨이트 기구" },
+  { k:"salon",   n:"미용기기",        ph:"as-salon-eq",   ic:"scissors", d:"미용 의자 · 샴푸대 · 드라이어" },
+  { k:"etc",     n:"그 밖의 집기",    ph:"as-biz-eq",     ia:"equip",    d:"그 밖의 업소용 기계 · 설비" }
+];
+window.aspName = function(k){ var x = (window.ASP_ITEMS || []).filter(function(i){ return i.k === k; })[0]; return x ? x.n : ""; };
 function AssetPickBand(top){
-  var items = aspItems();
-  if(!items.length) return "";
+  var items = window.ASP_ITEMS || [];
+  var SC = window.AM_CLOSE_SCOPE || { gu:[] };
   var H = top ? "h1" : "h2";
   var cards = items.map(function(s){
-    var id = s.id;
-    return '<li><label class="asp-c">'+
-      '<input class="asp-x" type="checkbox" data-pick="'+esc(id)+'" '+
-        'onchange="pickToggle(\''+esc(id)+'\', this)"'+(amPickHas(id) ? " checked" : "")+'>'+
-      '<span class="asp-ph">'+aspFace(s.look, s.name)+'</span>'+
-      '<span class="asp-tx"><b class="asp-n">'+esc(s.name)+'</b>'+
-        (s.look.d ? '<span class="asp-d">'+esc(s.look.d)+'</span>' : '')+'</span>'+
+    var fid = "asp-" + s.k;
+    return '<li><label class="asp-c" for="'+fid+'">'+
+      '<input class="asp-x" type="checkbox" id="'+fid+'" name="asp-i" value="'+esc(s.k)+'" onchange="aspPaint()">'+
+      '<span class="asp-ph">'+aspFace({ ph:s.ph, ia:s.ia, ic:s.ic }, s.n)+'</span>'+
+      '<span class="asp-tx"><b class="asp-n">'+esc(s.n)+'</b>'+
+        (s.d ? '<span class="asp-d">'+esc(s.d)+'</span>' : '')+'</span>'+
       '<span class="asp-st" aria-hidden="true">'+
         '<span class="asp-st-off">'+icon("plus",18)+'고르기</span>'+
         '<span class="asp-st-on">'+icon("check",18)+'선택됨</span></span>'+
     '</label></li>';
   }).join("");
   return '<section class="sec sec-ivory asp" id="as-pick"><div class="w">'+
-    '<div class="sec-hd"><p class="eyebrow">폐업 · 집기 처분</p>'+
-      '<'+H+'>어떤 집기를 정리하시나요?</'+H+'>'+
-      '<p>정리하실 품목을 모두 고르세요. 카드를 누르면 고르고, 다시 누르면 해제됩니다.</p></div>'+
+    '<div class="sec-hd"><p class="eyebrow">매입 상담 신청</p>'+
+      '<'+H+'>어떤 집기를 파시나요?</'+H+'>'+
+      '<p>파실 품목을 모두 고르시고 매장 지역을 골라 주세요. 고르신 것은 <b>집기 처분 견적 한 건</b>의 품목으로 신청서에 그대로 적힙니다.</p></div>'+
     /* ⚠️ 고르기 **전에** 접수 상태를 알립니다 (data-cta 짝 · 닫혀 있을 때만 보임) */
     '<p class="asp-closed" data-cta="off" data-cta-form="close">'+icon("info",18)+
-      '<span>지금은 집기 처분 신청을 받지 않습니다. 고르신 품목은 이 기기에 남고, '+
-      '접수가 열리면 그대로 신청하실 수 있습니다.</span></p>'+
+      '<span>지금은 매입 상담(집기 처분) 신청을 받지 않습니다. 품목은 둘러보실 수 있지만 신청은 접수가 열린 뒤에 하실 수 있습니다.</span></p>'+
     '<ul class="asp-g">'+cards+'</ul>'+
-    '<p class="asp-note">'+icon("info",14)+' 품목 사진은 고르기 쉽게 붙인 안내 사진이며 실제 매물이 아닙니다. '+
-      '실제로 올라온 시설 · 집기는 아래 목록에 사장님이 올리신 사진으로 나옵니다.</p>'+
-    /* 요약 — 고른 집기가 없으면 통째로 숨깁니다 (aspPaint) */
-    '<div class="asp-sum" id="asp-sum" hidden>'+
-      '<p class="asp-sum-t">고르신 집기 <b id="asp-n">0</b>개</p>'+
-      '<ul class="asp-l" id="asp-list"></ul>'+
-      '<p class="asp-oth" id="asp-oth" hidden></p>'+
+    '<p class="asp-note">'+icon("info",14)+' 품목 사진은 고르기 쉽게 붙인 안내 사진이며 실제 매물이 아닙니다.</p>'+
+    '<div class="asp-sum" id="asp-sum">'+
+      '<p class="asp-sum-t">고르신 품목 <b id="asp-n">0</b>개 <span class="asp-sum-l" id="asp-list"></span></p>'+
+      '<div class="f-r asp-gu"><label for="asp-gu">매장 지역 <b>*</b></label>'+
+        '<select class="sel" id="asp-gu" onchange="aspPaint()"><option value="">골라 주세요</option>'+
+          SC.gu.map(function(g){ return '<option value="'+esc(g)+'">경기 '+esc(g)+'</option>'; }).join("")+
+          '<option value="out">그 밖의 지역</option></select></div>'+
+      '<p class="notice-bad asp-out" id="asp-out" hidden role="status">'+esc(window.AM_CLOSE_OUT_SAY || "")+'</p>'+
       '<div class="asp-go">'+
-        '<a class="btn btn-b btn-lg" href="/quote?mode=close" data-pick-go="close"><span>견적 신청하기</span>'+icon("arrow",18)+'</a>'+
-        '<a class="btn btn-b btn-lg pk-closed" href="/intake" data-pick-closed="close" data-go-form="close">접수 안내 보기'+icon("arrow",18)+'</a>'+
+        '<a class="btn btn-b btn-lg" id="asp-go" href="/quote?mode=close&amp;sv=asset" data-cta="on" data-cta-form="close" hidden onclick="return aspGo(event)"><span>고른 품목으로 상담 신청</span>'+icon("arrow",18)+'</a>'+
+        '<a class="btn btn-b btn-lg" href="/intake" data-cta="off" data-cta-form="close">접수 안내 보기'+icon("arrow",18)+'</a>'+
         '<a class="btn btn-o btn-lg" href="/tools/closecost">폐업 예상비용 계산</a>'+
       '</div>'+
     '</div>'+
   '</div></section>';
 }
-/* pickPaint() 가 끝에 부릅니다 — 요약 목록 · 개수 · 해제 단추를 제자리에서 고칩니다 */
+/* 고르신 품목 · 지역 — 이 화면 안에서만 읽습니다 (저장하지 않습니다) */
+function aspSel(){
+  return [].slice.call(document.querySelectorAll('input[name="asp-i"]:checked')).map(function(x){ return x.value; });
+}
 window.aspPaint = function(){
-  var box = document.getElementById("asp-sum");
-  if(!box) return;
-  var ids = amPickGet();
-  var mine = ids.filter(function(id){ return String(id).indexOf("asset/") === 0; });
-  var oth = ids.length - mine.length;
-  box.hidden = mine.length === 0;
-  var n = document.getElementById("asp-n"); if(n) n.textContent = String(mine.length);
-  var names = {}; aspItems().forEach(function(s){ names[s.id] = s.name; });
-  var list = document.getElementById("asp-list");
-  if(list) list.innerHTML = mine.map(function(id){
-    var nm = names[id] || ((amPickOne(id) || {}).name || id);
-    return '<li><span class="asp-l-n">'+icon("check",16)+esc(nm)+'</span>'+
-      '<button type="button" class="asp-l-x" onclick="pickDel(\''+esc(id)+'\')" '+
-        'aria-label="'+esc(nm)+' 선택 해제">선택 해제</button></li>';
-  }).join("");
-  var o = document.getElementById("asp-oth");
-  if(o){ o.hidden = !oth;
-    o.textContent = oth ? "다른 분야에서 고르신 " + oth + "개도 신청에 함께 담깁니다." : ""; }
+  var ks = aspSel();
+  var n = document.getElementById("asp-n"); if(n) n.textContent = String(ks.length);
+  var l = document.getElementById("asp-list"); if(l) l.textContent = ks.length ? "— " + ks.map(aspName).join(" · ") : "";
+  var gu = document.getElementById("asp-gu"), out = gu && gu.value === "out";
+  var o = document.getElementById("asp-out"); if(o){ if(out) o.removeAttribute("hidden"); else o.setAttribute("hidden", ""); }
+  var b = document.getElementById("asp-go"); if(b) b.setAttribute("aria-disabled", (out || !ks.length || !gu || !gu.value) ? "true" : "false");
+};
+/* 집기 처분 견적으로 — 서비스는 asset 하나 · 품목은 ?eq= · 지역은 ?gu= (신청 화면이 되읽습니다) */
+window.aspGo = function(e){
+  var ks = aspSel(), gu = (document.getElementById("asp-gu") || {}).value || "";
+  if(!ks.length){ if(e) e.preventDefault(); toast("파실 품목을 하나 이상 골라 주세요"); return false; }
+  if(!gu){ if(e) e.preventDefault(); toast("매장 지역을 골라 주세요"); var g = document.getElementById("asp-gu"); if(g) g.focus(); return false; }
+  if(gu === "out"){ if(e) e.preventDefault(); toast(window.AM_CLOSE_OUT_SAY || ""); return false; }
+  if(e) e.preventDefault();
+  go("/quote?mode=close&from=assets-pick&sv=asset&gu=" + encodeURIComponent(gu) + "&eq=" + encodeURIComponent(ks.join(",")));
+  return false;
 };
 
 function PageAssets(){
@@ -229,15 +249,13 @@ function PageAssets(){
   /* 2026-11-24 — 폐업의 '집기 · 설비 처분' 은 ?p=pick 으로 옵니다: 품목 고르기가 **맨 위**(h1)이고
      매물 머리는 안 냅니다 (h1 은 화면에 하나). 그냥 /assets 로 오면 머리 바로 아래에 같은 고르기가 섭니다. */
   var pickTop = nowQS("p") === "pick";
-  return (pickTop ? AssetPickBand(true) : PgHero({
-    kicker:"시설 · 집기 · 재고",
-    h1raw:"한 사장님의 끝이<br class=\"br-m\"> <em>다른 사장님의 시작</em>이 됩니다.",
-    lead:"정리하시는 사장님이 내놓은 주방장비 · 커피머신 · 가구 · POS · 운동기구 · 미용기기와 남은 재고입니다. 개별로도, 일괄로도, 시설 전체 인수로도 거래하실 수 있습니다.",
-    tight:true,
-    /* 2026-11-26 모바일 시안 §8 — 찾는 분과 처분하려는 분이 각자의 단추를 바로 찾게 (둘 다 같은 화면 안의 자리로) */
-    cta:'<a class="btn btn-b btn-lg" href="#as-list" onclick="return hhJump(\'as-list\')">'+icon("search",18)+' 집기 찾기</a>'+
-        '<a class="btn btn-o btn-lg" href="/sell?t=asset" onclick="return hhJump(\'as-pick\')">내 집기 정리하기'+icon("arrow",18)+'</a>'
-  }) + AssetPickBand(false))+
+  /* 2026-12-02 대표 시안 '집기 팔기' — 사진 머리 + 행동 둘(직접 판매 등록 · 매입 상담 신청) → 품목 카드 → 올라온 매물.
+     ⚠️ 직접 판매 등록은 매물 등록(sell) 접수 상태를 따릅니다 (닫혀 있으면 그 자리가 '접수 안내'). */
+  return (pickTop ? AssetPickBand(true) : CatTop({ side:"close", photo:"as-espresso", ic:"equip", h1:"집기 팔기",
+    sub:"카페 · 식당 · 매장 운영에 쓰던 집기를 쉽고 빠르게 거래하세요",
+    a1:{ href:"/sell?t=asset", t:"직접 판매 등록", ic:"edit", form:"sell", off:"집기 등록 접수 안내" },
+    a2:{ href:"#as-pick", t:"매입 상담 신청", ic:"chat" },
+    body:'<p class="cg-sub"><a href="#as-list">'+icon("search",18)+'<span>올라온 시설 · 집기 매물 보기</span>'+icon("chev",16)+'</a></p>' }) + AssetPickBand(false))+
   '<section class="sec sec-white" id="as-list"><div class="w">'+
     (pickTop ? '<div class="sec-hd"><p class="eyebrow">시설 · 집기 · 재고</p><h2>올라와 있는 시설 · 집기</h2></div>' : '')+
     mkHead(list.length, amAssets({}).length, true, "시설 · 집기")+
@@ -432,11 +450,13 @@ window.MkZero = function(o){
       text:"조건을 바꾸거나 초기화해서 다시 찾아보세요. 지금 올라온 "+J("은는")+" 전체 "+o.total+"건입니다."+
            (o.note ? " "+o.note : ""),
       cta: chips + reset })+'</div>';
+  /* 2026-12-02 — 전체 0건이어도 걸어 둔 조건이 있으면 '조건 초기화' 를 같이 냅니다 */
+  var reset0 = on.length ? '<a class="btn btn-b" data-keep href="'+esc(mkJoinQ(o.path, o.keepQ))+'">조건 초기화'+icon("arrow",16)+'</a>' : "";
   return '<div class="mkz">'+Empty({ icon:o.icon || "key", title:"현재 등록된 "+J("이가")+" 없습니다",
       text:(on.length ? "걸어 두신 조건 때문이 아니라, 지금 올라온 "+J("이가")+" 전체 0건입니다. " : "")+
            "없는 매물을 지어내지 않습니다. 올라오면 이 목록에 나옵니다 (따로 알려 드리는 기능은 아직 없습니다).",
       reads:o.reads, readTitle:o.readTitle,
-      cta:(o.buy || "")+
+      cta:reset0+(o.buy || "")+
           /* ⚠️ 매물 등록(sell) 접수 상태를 따릅니다 — 닫혀 있으면 등록이 되는 것처럼 말하지 않고
              '접수 안내 보기'(/intake)로 잇습니다. /sell 단추는 열려 있을 때만 보입니다 (ctaTagLinks). */
           '<p class="mkz-sell">'+icon("store",16)+'<span>'+

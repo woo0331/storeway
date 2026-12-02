@@ -900,8 +900,8 @@ function PageAcquisition(){
     body:PickGroupBody("transfer", "transfer", { noAside:true }), packKeys:[] });
   var mkt = AcqMarket(t, ind, iq);
 
-  var aqPicked = ["in","out"].indexOf(nowQS("t")) >= 0;
-  return AcqTop(ind) + AcqSit(ind) + AcqKpSvc(ind, iq) + AcqKpRoad(t) + (aqPicked ? "" : AcqKpCalc(t)) +
+  var aqPicked = false;
+  return AcqTop(ind) + AcqKpSvc(ind, iq) + AcqKpRoad(t) + (aqPicked ? "" : AcqKpCalc(t)) +
     (aqPicked ? "" : AcqWhich(t, ind, iq, true)) +
     (t === "in" ? (aqPicked ? "" : AcqSearch(ind) + mkt) + sel : AcqPrep(ind) + sel + (aqPicked ? "" : mkt)) +
     AcqProcess(t, ind) + AcqKpPros(ind) +

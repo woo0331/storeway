@@ -163,8 +163,10 @@ const CASES = [
 
   /* ① 구간 하나를 빼 봅니다 (§2 여섯 영역) */
   /* 2026-11-24 — 요약 그리기를 끊어 봅니다 (고르면 요약이 안 섬) */
-  ["집기 고르기가 품목 아홉을 고르고 요약에서 해제된다",
-   `window.aspPaint = function(){};`],
+  /* 2026-12-02 — 품목을 서비스 바구니에 담게 되돌려 봅니다 (한 신청에 서비스 하나가 깨짐) */
+  ["집기 매입 상담은 품목을 집기 처분 한 건의 상세로 넘긴다",
+   `[].slice.call(document.querySelectorAll(".asp-x")).forEach(function(x){
+      x.addEventListener("change", function(){ if(window.pickToggle) pickToggle("asset/" + (x.value === "coffee" ? "espresso" : "fridge"), x); }); });`],
   /* 2026-11-24 — 폰 머리의 '내 업종 준비 보기' 를 지워 봅니다 */
   ["창업 머리에서 업종 고르기로 가는 길이 폰에도 있다",
    `var a = document.querySelector(".ctop .cg-b2"); if(a) a.remove();`],
@@ -416,12 +418,13 @@ const CASES = [
      옛 클래스(.empty-rl)만 지우고 있어서 아무 일이 안 났습니다.
      ⚠️⚠️ **되돌리기가 옛 생김새를 지우고 있으면 검사는 늘 통과합니다.**
      화면을 고치면 되돌리기도 같이 보세요. */
-  ["빈 칸이 읽을 것을 같이 낸다",
-   `document.querySelectorAll(".emg-l, .empty-rl").forEach(function(e){ e.remove(); });`],
+  ["업체 0곳은 한 줄로 말하고 입점은 목록 아래에 둔다",
+   `var j = document.querySelector(".pvs-join"); var n = document.querySelector(".pvs-none");
+    if(j && n) n.parentNode.insertBefore(j, n);`],
   /* 몇 곳인지 말하는 줄을 지우면 걸려야 합니다 — 0 을 숨기는 것은
      없는 회사를 광고하는 쪽으로 가는 첫 걸음입니다 (절대 규칙 1) */
-  ["빈 칸이 읽을 것을 같이 낸다",
-   `document.querySelectorAll(".emg-n").forEach(function(e){ e.textContent = ""; });`],
+  ["업체 0곳은 한 줄로 말하고 입점은 목록 아래에 둔다",
+   `document.querySelectorAll(".pvs-none").forEach(function(e){ e.textContent = "업체가 등록되면 이 자리에 나옵니다."; });`],
   /* 시간 제한을 걷어내면 걸려야 합니다 — 멈추면 영원히 "보내는 중…". */
   ["접수가 멈추면 끊고 적은 글을 돌려준다",
    `window.amSendNow = null;
@@ -926,6 +929,8 @@ const CASES = [
      건드립니다 (그리는 함수를 바꿔치기하면 아무 일도 안 납니다). */
   ["서비스 상세가 §6 의 여섯 구조를 갖춘다",
    `document.querySelector(".svp-cost > li").remove();`],
+  ["서비스 상세가 §6 의 여섯 구조를 갖춘다",
+   `var d = document.querySelector(".pvs-info details"); if(d) d.open = true;`],
 
 ];
 
