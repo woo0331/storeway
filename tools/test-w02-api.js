@@ -169,6 +169,46 @@ const Q = { kind: "quote", name: "합성고객김", tel: "010-9999-1111", email:
     await h(req(Q, { authorization: "Bearer dead.jwt.sig" }), r);
     ok(r.code === 401 && !r.body.no, "풀린 토큰이면 중복 검사보다 먼저 막아 먼저 받은 번호도 안 내줌", r.body); }
 
+  /* 2026-12-03 — 운영자 알림 메일: 받는 사람마다 한 통 · 본문은 번호와 관리자 링크뿐 */
+  console.log("\n▶ 운영자 알림 메일 — 두 사람에게 따로 · 번호와 관리자 링크만");
+  const TWO = { RESEND_API_KEY: "re_x", INTAKE_EMAIL_TO: "a1@test.invalid, a2@test.invalid", INTAKE_EMAIL_FROM: "alert@storeway.co.kr" };
+  { const h = load("quote.js", TWO); const w = world(); const r = res();
+    await h(req(Object.assign({}, Q, { email: "", idem: "n1" })), r);
+    const mails = w.hooks.filter(x => x.mail).map(x => x.mail);
+    ok(r.code === 200 && /^SW-/.test(r.body.no), "접수는 그대로 200", r.body);
+    ok(mails.length === 2, "운영자 메일이 두 통 (한 사람에 한 통)", mails.map(m => m.to));
+    ok(mails.every(m => m.to.length === 1), "한 통에 받는 사람은 하나 (서로 주소가 안 보임)", mails.map(m => m.to));
+    ok(mails.map(m => m.to[0]).sort().join() === "a1@test.invalid,a2@test.invalid", "두 주소에 각각 감", mails.map(m => m.to[0]));
+    const t = (mails[0] || {}).text || "";
+    ok(t === "접수번호  " + r.body.no + "\n관리자    https://storeway.co.kr/admin", "본문은 접수번호와 관리자 링크 두 줄뿐", t);
+    ok(!/interior|인테리어|서울|합성고객김|9999|비밀스러운|syn@test/.test(JSON.stringify(mails)), "서비스 · 지역 · 성함 · 연락처 · 내용이 메일에 없음");
+    ok(w.hooks.some(x => !x.mail), "웹훅도 같이 감 (웹훅이 성공해도 메일을 보냄)");
+    ok(w.rpc.some(x => x.fn === "mark_notify" && x.body.p_ok === true), "알림 결과 성공으로 적음"); }
+  { const h = load("quote.js", TWO); const w = world(); const r = res();
+    const base = global.fetch; let n = 0;
+    global.fetch = async function(u, init){
+      if(/api\.resend\.com/.test(String(u))){ n++; const b = JSON.parse(init.body);
+        if(b.to[0] === "a1@test.invalid") return { ok:false, status:422, headers:{ get(){ return ""; } }, text: async () => "bad", json: async () => ({}) }; }
+      return base(u, init); };
+    await h(req(Object.assign({}, Q, { email: "", idem: "n2" })), r);
+    const mails = w.hooks.filter(x => x.mail).map(x => x.mail);
+    ok(n === 2 && mails.length === 1 && mails[0].to[0] === "a2@test.invalid", "첫 주소가 거절돼도 둘째 주소는 받음", { n, to: mails.map(m => m.to) });
+    ok(r.code === 200, "알림 일부 실패가 접수를 막지 않음"); }
+  { const h = load("quote.js", Object.assign({}, TWO, { INTAKE_WEBHOOK_URL: "" })); const w = world(); const r = res();
+    await h(req(Object.assign({}, Q, { email: "", idem: "n3" })), r);
+    ok(w.hooks.filter(x => x.mail).length === 2 && !w.hooks.some(x => !x.mail), "웹훅 없이 메일만으로도 두 통"); }
+  { load("quote.js");
+    const N = require(path.join(ROOT, "api", "_notify.js"));
+    process.env.VERCEL_ENV = "preview"; process.env.VERCEL_BRANCH_URL = "storeway-git-x-woo.vercel.app";
+    ok(N.adminUrl() === "https://storeway-git-x-woo.vercel.app/admin", "시험판은 그 브랜치의 /admin 으로 연결", N.adminUrl());
+    process.env.VERCEL_ENV = "production";
+    ok(N.adminUrl() === "https://storeway.co.kr/admin", "운영은 storeway.co.kr/admin", N.adminUrl());
+    process.env.VERCEL_BRANCH_URL = "evil.com/<x>"; process.env.VERCEL_ENV = "preview";
+    ok(N.adminUrl() === "https://storeway.co.kr/admin", "이상한 브랜치 주소는 쓰지 않음", N.adminUrl());
+    delete process.env.VERCEL_ENV; delete process.env.VERCEL_BRANCH_URL;
+    const S = require(path.join(ROOT, "api", "_send.js"));
+    ok(typeof S.deliver === "function", "deliver 를 내보냄"); }
+
   console.log("\n" + (pass + bad) + "건 중 " + pass + "건 통과 · " + bad + "건 실패");
   process.exit(bad ? 1 : 0);
 })().catch(e => { console.log("❌ 멈춤 — " + e.stack); process.exit(1); });

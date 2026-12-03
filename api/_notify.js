@@ -25,18 +25,25 @@ function errCode(why){
   return "error";
 }
 
-/* info: { form, no, services:[이름], region, near } — 개인정보 없음 */
+/* ⚠️⚠️ 2026-12-03 — 알림 본문은 **접수번호와 관리자 링크 두 줄뿐**입니다.
+   서비스 이름 · 지역도 뺐습니다. 알림은 메일함 · 슬랙을 지나가고 거기는 보는
+   사람이 넓습니다 — 무엇이든 /admin 에서 권한 있는 사람이 봅니다.
+   ⚠️ 링크는 그 배포의 /admin 입니다. 시험판(Preview)은 그 브랜치 주소를 씁니다 —
+   운영 주소를 박아 두면 시험 접수 알림을 눌렀을 때 운영 관리자 화면이 열립니다.
+   ADMIN_URL 을 넣으시면 그것을 씁니다. */
+function adminUrl(){
+  const set = String(process.env.ADMIN_URL || "").trim();
+  if (/^https:\/\/[^\s"<>]+$/.test(set)) return set;
+  const br = String(process.env.VERCEL_BRANCH_URL || "").trim();
+  if (process.env.VERCEL_ENV === "preview" && /^[a-z0-9.-]+$/i.test(br)) return "https://" + br + "/admin";
+  return "https://storeway.co.kr/admin";
+}
+/* info: { form, no, ... } — 쓰는 것은 form 과 no 뿐 */
 function opsMessage(info){
-  const name = FORM_NAME[info.form] || "접수";
-  const subject = "[" + name + "] " + info.no;
-  const L = ["접수번호  " + info.no, "종류      " + name];
-  if (info.services && info.services.length) L.push("서비스    " + info.services.slice(0, 8).join(" · "));
-  if (info.region) L.push("지역      " + info.region);
-  if (info.near) L.push("⚠️ 확인 필요  같은 연락처의 최근 접수가 있습니다");
-  L.push("");
-  L.push("성함 · 연락처 · 내용은 /admin 접수함에서 확인하세요.");
-  return { subject: subject, text: L.join("\n"),
-           payload: { no: info.no, form: info.form } };
+  const no = String(info.no || "").replace(/[^A-Z0-9-]/gi, "").slice(0, 20);
+  const subject = "[새 접수] " + no;
+  const text = ["접수번호  " + no, "관리자    " + adminUrl()].join("\n");
+  return { subject: subject, text: text, payload: { no: no, form: info.form } };
 }
 
 /* 작업 하나를 보내고 결과를 적습니다. 실패를 던지지 않습니다.
@@ -61,4 +68,4 @@ async function runJob(job, info){
   return { kind: job.kind, ok: ok, state: mk.ok ? mk.data : "unknown" };
 }
 
-module.exports = { runJob, opsMessage, errCode, FORM_NAME };
+module.exports = { runJob, opsMessage, adminUrl, errCode, FORM_NAME };
