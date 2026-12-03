@@ -46,10 +46,19 @@ async function viewUrl(p){
   }catch(e){ return ""; }finally{ clearTimeout(timer); }
 }
 
+/* 2026-12-03 — 세 갈래로 가릅니다.
+     "off"  설정이 없는 배포 (계정 · DB · 버킷 중 하나라도 없음) → ready:false (정적 목록만 · 실패 아님)
+     "no"   설정은 있는데 초안(DRAFT-0089) 표가 아직 없음        → ready:false (공개 기능 꺼짐 · 실패 아님)
+     "err"  설정된 DB 가 대답하지 않거나 거절함                   → 502 (화면은 '불러오지 못함' · 0건이라 하지 않음)
+   ⚠️⚠️ 전에는 조회 실패도 false 로 떨어져 화면이 '등록된 매물 0건' 으로 말했습니다 (실패를 0 으로). */
+function listingConfigured(){ return !!(accountsOpen() && dbReady() && up.bucket()); }
 async function tableReady(){
-  if(!accountsOpen() || !dbReady() || !up.bucket()) return false;
+  if(!listingConfigured()) return "off";
   const q = await dbSelect("listing", "?select=slug&limit=0");
-  return !!q.ok;
+  if(q.ok) return "yes";
+  if(/\bdb 404\b|PGRST205|42P01|does not exist|Could not find the table/.test(String(q.why || ""))) return "no";
+  console.warn("[listing] 표 확인 실패 — " + dbWhy(q.why));
+  return "err";
 }
 
 /* 고른 사진 → 서명 주소 (대표 사진이 맨 앞) */
@@ -75,9 +84,11 @@ function clean(row, imgs){
 
 const realHandler = async function handler(req, res){
   res.setHeader("cache-control", "no-store");
-  const ready = await tableReady();
+  const st = await tableReady();
+  const ready = st === "yes";
 
   if(req.method === "GET"){
+    if(st === "err") return res.status(502).json({ ready:true, error:"지금 불러오지 못했습니다" });
     if(!ready) return res.status(200).json({ ready:false });
     const r = String((req.query && req.query.r) || "").trim();
     if(r){
@@ -159,3 +170,5 @@ const realHandler = async function handler(req, res){
 };
 
 module.exports = realHandler;
+
+module.exports.listingConfigured = listingConfigured;

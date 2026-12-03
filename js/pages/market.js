@@ -31,12 +31,15 @@ function PageStores(){
   /* 2026-11-19 공개 화면 완성도 §3 — 매물 데이터를 못 읽은 것(스크립트 실패)을 "0건" 으로 말하지 않습니다.
      ⚠️ 데이터와 함수가 같은 파일(js/data/market.js)이라, 그 파일이 안 오면 amStores 가 없습니다. */
   /* 2026-12-03 — 공개 매물(/api/listing)을 못 읽었으면 '불러오지 못함' 으로 말합니다 (0건으로 말하지 않습니다) */
-  var loaded = (typeof amStores === "function") && Array.isArray(window.AM_STORES) && (window.AM_LIVE || {}).store !== "fail";
+  /* 2026-12-03 — 정적 목록은 그대로 내고(있으면), 공개 매물 조회가 실패했으면 '0건' 이 아니라 '불러오지 못함' 입니다.
+     기다리는 동안은 0건 상자 대신 '확인하는 중' 한 줄입니다. */
+  mkLiveLoad("store");   /* ⚠️ lvS 를 읽기 전에 — 첫 그림부터 '확인하는 중' 입니다 */
+  var lvS = (window.AM_LIVE || {}).store;
+  var loaded = (typeof amStores === "function") && Array.isArray(window.AM_STORES);
   var list = loaded ? amStores(f) : [];
   /* ⚠️ 지역 · 업종만 건 수 — 구간 거르개가 몇 건을 숨겼는지 밝히려고 */
   var all  = loaded ? amStores(base) : [];
   var total = loaded ? amStores({}).length : 0;
-  mkLiveLoad("store");
   return PgHero({
     kicker:"점포 · 상가 · 매장 양도",
     h1raw:"매장 매물 찾기",
@@ -45,7 +48,7 @@ function PageStores(){
     cta:'<a class="btn btn-o btn-lg" href="/sell">내 매물 올리기'+icon("arrow",18)+'</a>'
   })+
   '<section class="sec sec-white"><div class="w">'+
-    mkHead(list.length, total, loaded, "매물")+
+    mkHead(list.length, total, loaded && lvS !== "fail" && lvS !== "wait", "매물")+
     /* 거르개 — 2026-10-05 V2 §7.
        ⚠️⚠️ **월매출로는 안 거릅니다.** 올리신 사장님이 적은 값이라
        확인할 방법이 없는데 거르개로 만들면 그 숫자가 사실처럼 읽힙니다 —
@@ -62,7 +65,7 @@ function PageStores(){
         RegionSelect("fil-r", reg, "mkGo('/stores')")+
         IndustrySelect("fil-i", ind, "mkGo('/stores')")+
         (dpG ? mkRangeSel(dpG, rng.dp, "/stores") : '')+
-        mkCount(list.length, all.length)+
+        mkCount(list.length, all.length, "store")+
       '</div>'+
       '<details class="mk-fil-more"'+(on ? ' open' : '')+'><summary>상세 조건'+(on ? ' <b>'+on+'개 적용 중</b>' : '')+icon("chev",16)+'</summary>'+
         '<div class="fil fil-wrap">'+
@@ -77,16 +80,17 @@ function PageStores(){
         mkCk("pk", "주차 가능", pk, "/stores")+
       '</div></details>';
     })()+
-    mkLiveFail("store")+
+    (list.length ? mkLiveFail("store") : "")+
     (list.length
       ? '<div class="mk-g">'+list.slice(0, amShown(list.length)).map(StoreCard).join("")+'</div>'+
         MoreBtn(list.length)
+      : lvS === "wait" ? mkLiveWait("store")
       /* 2026-11-19 — 전체 0건과 거르개 결과 0건을 가릅니다 (같은 말이면 조건을 바꿔 볼지 말지를 모릅니다).
          ⚠️ 매물 수를 채우지 않습니다 — 0 은 0 입니다. */
       /* 2026-11-19 — 셋을 가릅니다: ① 불러오지 못함 ② 전체 0건 ③ 거르개 결과 0건.
          같은 말이면 조건을 바꿔 볼지, 기다릴지, 새로 불러올지를 모릅니다.
          ⚠️ 매물 수를 채우지 않습니다 — 0 은 0 입니다. */
-      : MkZero({ path:"/stores", loaded:loaded, total:total, what:"매물", icon:"key",
+      : MkZero({ path:"/stores", loaded:loaded && lvS !== "fail", live:"store", total:total, what:"매물", icon:"key",
           note:"매물에 적힌 값은 올리신 사장님이 적으신 값입니다.",
           reads: amContentsFor({ cat:"store", side:"start", industry:ind, limit:3 }),
           readTitle:"자리를 보러 가시기 전에",
@@ -278,7 +282,7 @@ function PageAssets(){
   }))+
   '<section class="sec sec-white" id="as-list"><div class="w">'+
     (pickTop ? '<div class="sec-hd"><p class="eyebrow">시설 · 집기 · 재고</p><h2>올라와 있는 시설 · 집기</h2></div>' : '')+
-    mkHead(list.length, amAssets({}).length, true, "시설 · 집기")+
+    mkHead(list.length, amAssets({}).length, ["fail","wait"].indexOf((window.AM_LIVE || {}).asset) < 0, "시설 · 집기")+
     (indObj && indObj.equip.length ? '<ul class="chip-g chip-g-fil">'+
       '<li><a class="chip'+(sub?"":" on")+'" href="'+esc(mkKeep("/assets",{s:""}))+'">전체</a></li>'+
       indObj.equip.map(function(e){
@@ -310,13 +314,14 @@ function PageAssets(){
           return '<option value="'+esc(o.k)+'"'+(pr===o.k?" selected":"")+'>'+
             esc(o.name)+'</option>'; }).join("")+
       '</select>'+
-      mkCount(list.length, all.length)+
+      mkCount(list.length, all.length, "asset")+
     '</div>'+
-    mkLiveFail("asset")+
+    (list.length ? mkLiveFail("asset") : "")+
     (list.length
       ? '<div class="mk-g">'+list.slice(0, amShown(list.length)).map(AssetCard).join("")+'</div>'+
         MoreBtn(list.length)
-      : MkZero({ path:"/assets", keepQ:(pickTop ? "p=pick" : ""),
+      : (window.AM_LIVE || {}).asset === "wait" ? mkLiveWait("asset")
+      : MkZero({ path:"/assets", keepQ:(pickTop ? "p=pick" : ""), live:"asset",
           loaded:(typeof amAssets === "function") && Array.isArray(window.AM_ASSETS) && (window.AM_LIVE || {}).asset !== "fail",
           total:(typeof amAssets === "function") ? amAssets({}).length : 0, what:"시설 · 집기", icon:"box",
           reads: amContentsFor({ cat:"asset", side:"close", industry:ind, limit:3 }),
@@ -414,7 +419,10 @@ function mkHead(shown, total, loaded, what){
     : (shown === total ? what+" "+total+"건" : "조건에 맞는 "+what+" "+shown+"건 · 전체 "+total+"건");
   return '<p class="mk-head" role="status">'+icon("search",16)+'<b>'+esc(t)+'</b></p>';
 }
-function mkCount(shown, all){
+function mkCount(shown, all, live){
+  /* 2026-12-03 — 공개 매물을 아직 확인 중이거나 못 읽었으면 '0건' 을 적지 않습니다 */
+  var lv = live ? (window.AM_LIVE || {})[live] : "";
+  if(!shown && (lv === "wait" || lv === "fail")) return '<span class="fil-n">—</span>';
   return '<span class="fil-n">'+shown+'건'+
     (all > shown ? '<em class="fil-off">거르개로 '+(all - shown)+'건 숨김</em>' : '')+
   '</span>';
@@ -459,7 +467,7 @@ window.MkZero = function(o){
     a.href = mkJoinQ(a.href, o.keepQ); return a; });
   if(!o.loaded) return Empty({ icon:"info", title:"매물 정보를 불러오지 못했습니다",
       text:"잠시 뒤 다시 불러와 주세요. 등록된 매물이 없다는 뜻이 아닙니다.",
-      cta:'<button class="btn btn-b" type="button" onclick="location.reload()">다시 불러오기'+icon("arrow",16)+'</button>'+
+      cta:'<button class="btn btn-b" type="button" onclick="'+(o.live ? 'mkLiveRetry(\''+o.live+'\')' : 'location.reload()')+'">다시 불러오기'+icon("arrow",16)+'</button>'+
           '<a class="btn btn-o" href="/transfer">양도양수 안내 보기</a>' });
   var chips = on.length
     ? '<div class="mkz-on"><p class="mkz-h">걸어 두신 조건 '+on.length+'개 — 눌러서 하나씩 풀 수 있습니다</p><ul class="chip-g">'+
@@ -1106,24 +1114,50 @@ window.mkLiveLoad = function(kind){
   window.AM_LIVE[kind] = "wait";
   var arr = kind === "asset" ? "AM_ASSETS" : "AM_STORES";
   var path = nowPath();
-  fetch("/api/listing?kind=" + kind, { headers:{ "accept":"application/json" } })
-    /* 404 = 그 주소가 없는 배포(운영 main · 정적 검사) → 정적 목록만 (실패 아님) · 5xx · 끊김만 '불러오지 못함' */
-    /* ⚠️ 200 이어도 JSON 이 아니면(정적 서버가 없는 주소에 화면 HTML 을 돌려주는 경우) 같은 뜻 — 주소가 없는 배포입니다 */
-    .then(function(r){ if(r.status === 404) return null; if(!r.ok) throw new Error("http " + r.status);
-      if(!/json/i.test(r.headers.get("content-type") || "")) return null; return r.json(); })
-    .then(function(d){
-      window.AM_LIVE[kind] = "done";
-      if(!d || !d.ready || !Array.isArray(d.listings) || !Array.isArray(window[arr])) return;
+  /* 2026-12-03 대표 결정 — 둘을 가릅니다.
+       ① 공개 데이터 주소가 **없는 배포** (운영 main · 정적 검사 · /api/session 이 listing:true 가 아님)
+          → 404 · JSON 아님 = 정적 목록만. 0건이면 0건이 사실입니다.
+       ② **설정된 주소**(/api/session listing:true)의 실제 조회 실패
+          → 404 · JSON 아님 · 5xx · 끊김 · 10초 넘음 전부 '불러오지 못함' — 0건으로 말하지 않습니다.
+       서버가 ready:false(설정 없음 · 초안 표 없음)라고 **답한** 것은 실패가 아니라 '공개 기능 꺼짐' 입니다
+       (서버는 DB 조회 실패를 ready:false 로 숨기지 않고 502 로 답합니다 — api/listing.js).
+     ⚠️ 기다리는 동안은 '확인하는 중' 이고(0건을 먼저 띄우지 않습니다), 끝나면 반드시 다시 그립니다. */
+  var redraw = function(){ if(nowPath() === path && typeof window.rerender === "function") window.rerender(true); };
+  var sess = (typeof window.amAuthAsk === "function") ? window.amAuthAsk().catch(function(){ return {}; }) : Promise.resolve({});
+  sess.then(function(a){
+    var expect = !!(a && a.listing === true);
+    var ctl = (typeof AbortController === "function") ? new AbortController() : null;
+    var tm = setTimeout(function(){ if(ctl) ctl.abort(); }, 10000);
+    return fetch("/api/listing?kind=" + kind, { headers:{ "accept":"application/json" }, signal: ctl ? ctl.signal : undefined })
+      .then(function(r){
+        clearTimeout(tm);
+        var json = /json/i.test(r.headers.get("content-type") || "");
+        if(r.status === 404 || (r.ok && !json)){
+          if(expect) throw new Error("listing address missing " + r.status);
+          return null;
+        }
+        if(!r.ok) throw new Error("http " + r.status);
+        return r.json();
+      }, function(e){ clearTimeout(tm); throw e; });
+  })
+  .then(function(d){
+    window.AM_LIVE[kind] = "done";
+    if(d && d.ready && Array.isArray(d.listings) && Array.isArray(window[arr])){
       var have = {}; window[arr].forEach(function(x){ have[x.id] = 1; });
       var add = d.listings.map(mkFromLive).filter(function(x){ return !have[x.id]; });
-      if(!add.length) return;
-      Array.prototype.push.apply(window[arr], add);
-      /* 보고 계신 화면이 그대로일 때만 다시 그립니다 (스크롤은 그대로) */
-      if(nowPath() === path && typeof window.rerender === "function") window.rerender(true);
-    })
-    .catch(function(){ window.AM_LIVE[kind] = "fail";
-      if(nowPath() === path && typeof window.rerender === "function") window.rerender(true); });
+      if(add.length) Array.prototype.push.apply(window[arr], add);
+    }
+    redraw();
+  })
+  .catch(function(e){ window.AM_LIVE[kind] = "fail";
+    try{ console.warn("[listing] " + kind + " — " + (e && e.message)); }catch(_){}
+    redraw(); });
 };
+/* 기다리는 동안 0건 대신 내는 한 줄 */
+function mkLiveWait(kind){
+  return (window.AM_LIVE || {})[kind] === "wait"
+    ? '<p class="note mk-live-wait" role="status">공개 매물을 확인하고 있습니다…</p>' : "";
+}
 /* 공개 매물을 못 읽었을 때 한 줄 + 다시 불러오기 (목록이 있어도 '전부가 아닐 수 있다' 고 밝힙니다) */
 function mkLiveFail(kind){
   if((window.AM_LIVE || {})[kind] !== "fail") return "";

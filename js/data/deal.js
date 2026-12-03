@@ -403,10 +403,19 @@ window.amApplyTone = function(key){
    ⚠️⚠️ **여기서 세금을 계산하지 않습니다** — 요율을 박아 두면 바뀌는
    날부터 거짓말입니다 (이 저장소가 4대보험에서 적어 둔 그 규칙).
    적는 것은 **업체가 어떻게 적었는가**까지입니다. */
+/* 2026-12-03 대표 결정 — 금액 바로 옆에 '부가세 포함 / 별도 / 확인 필요' 를 **저장값 그대로** 냅니다.
+   ⚠️ 값이 없거나 모르는 값이면 '별도' 로 짐작하지 않고 '부가세 확인 필요' 입니다 (전에는 별도로 떨어졌습니다).
+   ⚠️ free(면세)는 저장값이 실제로 있는 선택지라 그대로 '면세' 입니다. */
 window.amQuoteVat = function(key){
   if(key === "incl") return "부가세 포함";
+  if(key === "add")  return "부가세 별도";
   if(key === "free") return "면세";
-  return "부가세 별도";
+  return "부가세 확인 필요";
+};
+/* 금액 옆 딱지 — 글자 + 색(상태를 색만으로 말하지 않습니다) */
+window.amQuoteVatTag = function(key){
+  var k = (key === "incl" || key === "add" || key === "free") ? key : "ask";
+  return '<span class="vat-tag vat-'+k+'">'+window.amQuoteVat(key)+'</span>';
 };
 
 /* ── 쪽(side) 이름 넷 ────────────────────────────────────────────

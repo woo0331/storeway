@@ -12,12 +12,13 @@ function PageStores(){
             withEquip:eq };
   (window.AM_STORE_RANGES||[]).forEach(function(g){ if(rng[g.key]) f[g.key] = rng[g.key]; });
 
-  var loaded = (typeof amStores === "function") && Array.isArray(window.AM_STORES) && (window.AM_LIVE || {}).store !== "fail";
+  mkLiveLoad("store");
+  var lvS = (window.AM_LIVE || {}).store;
+  var loaded = (typeof amStores === "function") && Array.isArray(window.AM_STORES);
   var list = loaded ? amStores(f) : [];
 
   var all  = loaded ? amStores(base) : [];
   var total = loaded ? amStores({}).length : 0;
-  mkLiveLoad("store");
   return PgHero({
     kicker:"점포 · 상가 · 매장 양도",
     h1raw:"매장 매물 찾기",
@@ -26,7 +27,7 @@ function PageStores(){
     cta:'<a class="btn btn-o btn-lg" href="/sell">내 매물 올리기'+icon("arrow",18)+'</a>'
   })+
   '<section class="sec sec-white"><div class="w">'+
-    mkHead(list.length, total, loaded, "매물")+
+    mkHead(list.length, total, loaded && lvS !== "fail" && lvS !== "wait", "매물")+
 
     (function(){
       var R = window.AM_STORE_RANGES || [];
@@ -37,7 +38,7 @@ function PageStores(){
         RegionSelect("fil-r", reg, "mkGo('/stores')")+
         IndustrySelect("fil-i", ind, "mkGo('/stores')")+
         (dpG ? mkRangeSel(dpG, rng.dp, "/stores") : '')+
-        mkCount(list.length, all.length)+
+        mkCount(list.length, all.length, "store")+
       '</div>'+
       '<details class="mk-fil-more"'+(on ? ' open' : '')+'><summary>상세 조건'+(on ? ' <b>'+on+'개 적용 중</b>' : '')+icon("chev",16)+'</summary>'+
         '<div class="fil fil-wrap">'+
@@ -52,12 +53,13 @@ function PageStores(){
         mkCk("pk", "주차 가능", pk, "/stores")+
       '</div></details>';
     })()+
-    mkLiveFail("store")+
+    (list.length ? mkLiveFail("store") : "")+
     (list.length
       ? '<div class="mk-g">'+list.slice(0, amShown(list.length)).map(StoreCard).join("")+'</div>'+
         MoreBtn(list.length)
+      : lvS === "wait" ? mkLiveWait("store")
 
-      : MkZero({ path:"/stores", loaded:loaded, total:total, what:"매물", icon:"key",
+      : MkZero({ path:"/stores", loaded:loaded && lvS !== "fail", live:"store", total:total, what:"매물", icon:"key",
           note:"매물에 적힌 값은 올리신 사장님이 적으신 값입니다.",
           reads: amContentsFor({ cat:"store", side:"start", industry:ind, limit:3 }),
           readTitle:"자리를 보러 가시기 전에",
@@ -221,7 +223,7 @@ function PageAssets(){
   }))+
   '<section class="sec sec-white" id="as-list"><div class="w">'+
     (pickTop ? '<div class="sec-hd"><p class="eyebrow">시설 · 집기 · 재고</p><h2>올라와 있는 시설 · 집기</h2></div>' : '')+
-    mkHead(list.length, amAssets({}).length, true, "시설 · 집기")+
+    mkHead(list.length, amAssets({}).length, ["fail","wait"].indexOf((window.AM_LIVE || {}).asset) < 0, "시설 · 집기")+
     (indObj && indObj.equip.length ? '<ul class="chip-g chip-g-fil">'+
       '<li><a class="chip'+(sub?"":" on")+'" href="'+esc(mkKeep("/assets",{s:""}))+'">전체</a></li>'+
       indObj.equip.map(function(e){
@@ -247,13 +249,14 @@ function PageAssets(){
           return '<option value="'+esc(o.k)+'"'+(pr===o.k?" selected":"")+'>'+
             esc(o.name)+'</option>'; }).join("")+
       '</select>'+
-      mkCount(list.length, all.length)+
+      mkCount(list.length, all.length, "asset")+
     '</div>'+
-    mkLiveFail("asset")+
+    (list.length ? mkLiveFail("asset") : "")+
     (list.length
       ? '<div class="mk-g">'+list.slice(0, amShown(list.length)).map(AssetCard).join("")+'</div>'+
         MoreBtn(list.length)
-      : MkZero({ path:"/assets", keepQ:(pickTop ? "p=pick" : ""),
+      : (window.AM_LIVE || {}).asset === "wait" ? mkLiveWait("asset")
+      : MkZero({ path:"/assets", keepQ:(pickTop ? "p=pick" : ""), live:"asset",
           loaded:(typeof amAssets === "function") && Array.isArray(window.AM_ASSETS) && (window.AM_LIVE || {}).asset !== "fail",
           total:(typeof amAssets === "function") ? amAssets({}).length : 0, what:"시설 · 집기", icon:"box",
           reads: amContentsFor({ cat:"asset", side:"close", industry:ind, limit:3 }),
@@ -335,7 +338,10 @@ function mkHead(shown, total, loaded, what){
     : (shown === total ? what+" "+total+"건" : "조건에 맞는 "+what+" "+shown+"건 · 전체 "+total+"건");
   return '<p class="mk-head" role="status">'+icon("search",16)+'<b>'+esc(t)+'</b></p>';
 }
-function mkCount(shown, all){
+function mkCount(shown, all, live){
+
+  var lv = live ? (window.AM_LIVE || {})[live] : "";
+  if(!shown && (lv === "wait" || lv === "fail")) return '<span class="fil-n">—</span>';
   return '<span class="fil-n">'+shown+'건'+
     (all > shown ? '<em class="fil-off">거르개로 '+(all - shown)+'건 숨김</em>' : '')+
   '</span>';
@@ -373,7 +379,7 @@ window.MkZero = function(o){
     a.href = mkJoinQ(a.href, o.keepQ); return a; });
   if(!o.loaded) return Empty({ icon:"info", title:"매물 정보를 불러오지 못했습니다",
       text:"잠시 뒤 다시 불러와 주세요. 등록된 매물이 없다는 뜻이 아닙니다.",
-      cta:'<button class="btn btn-b" type="button" onclick="location.reload()">다시 불러오기'+icon("arrow",16)+'</button>'+
+      cta:'<button class="btn btn-b" type="button" onclick="'+(o.live ? 'mkLiveRetry(\''+o.live+'\')' : 'location.reload()')+'">다시 불러오기'+icon("arrow",16)+'</button>'+
           '<a class="btn btn-o" href="/transfer">양도양수 안내 보기</a>' });
   var chips = on.length
     ? '<div class="mkz-on"><p class="mkz-h">걸어 두신 조건 '+on.length+'개 — 눌러서 하나씩 풀 수 있습니다</p><ul class="chip-g">'+
@@ -885,23 +891,43 @@ window.mkLiveLoad = function(kind){
   window.AM_LIVE[kind] = "wait";
   var arr = kind === "asset" ? "AM_ASSETS" : "AM_STORES";
   var path = nowPath();
-  fetch("/api/listing?kind=" + kind, { headers:{ "accept":"application/json" } })
 
-    .then(function(r){ if(r.status === 404) return null; if(!r.ok) throw new Error("http " + r.status);
-      if(!/json/i.test(r.headers.get("content-type") || "")) return null; return r.json(); })
-    .then(function(d){
-      window.AM_LIVE[kind] = "done";
-      if(!d || !d.ready || !Array.isArray(d.listings) || !Array.isArray(window[arr])) return;
+  var redraw = function(){ if(nowPath() === path && typeof window.rerender === "function") window.rerender(true); };
+  var sess = (typeof window.amAuthAsk === "function") ? window.amAuthAsk().catch(function(){ return {}; }) : Promise.resolve({});
+  sess.then(function(a){
+    var expect = !!(a && a.listing === true);
+    var ctl = (typeof AbortController === "function") ? new AbortController() : null;
+    var tm = setTimeout(function(){ if(ctl) ctl.abort(); }, 10000);
+    return fetch("/api/listing?kind=" + kind, { headers:{ "accept":"application/json" }, signal: ctl ? ctl.signal : undefined })
+      .then(function(r){
+        clearTimeout(tm);
+        var json = /json/i.test(r.headers.get("content-type") || "");
+        if(r.status === 404 || (r.ok && !json)){
+          if(expect) throw new Error("listing address missing " + r.status);
+          return null;
+        }
+        if(!r.ok) throw new Error("http " + r.status);
+        return r.json();
+      }, function(e){ clearTimeout(tm); throw e; });
+  })
+  .then(function(d){
+    window.AM_LIVE[kind] = "done";
+    if(d && d.ready && Array.isArray(d.listings) && Array.isArray(window[arr])){
       var have = {}; window[arr].forEach(function(x){ have[x.id] = 1; });
       var add = d.listings.map(mkFromLive).filter(function(x){ return !have[x.id]; });
-      if(!add.length) return;
-      Array.prototype.push.apply(window[arr], add);
-
-      if(nowPath() === path && typeof window.rerender === "function") window.rerender(true);
-    })
-    .catch(function(){ window.AM_LIVE[kind] = "fail";
-      if(nowPath() === path && typeof window.rerender === "function") window.rerender(true); });
+      if(add.length) Array.prototype.push.apply(window[arr], add);
+    }
+    redraw();
+  })
+  .catch(function(e){ window.AM_LIVE[kind] = "fail";
+    try{ console.warn("[listing] " + kind + " — " + (e && e.message)); }catch(_){}
+    redraw(); });
 };
+
+function mkLiveWait(kind){
+  return (window.AM_LIVE || {})[kind] === "wait"
+    ? '<p class="note mk-live-wait" role="status">공개 매물을 확인하고 있습니다…</p>' : "";
+}
 
 function mkLiveFail(kind){
   if((window.AM_LIVE || {})[kind] !== "fail") return "";

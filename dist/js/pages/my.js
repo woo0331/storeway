@@ -645,15 +645,16 @@ var MYQ_ASK = '<i class="myqc-ask">업체 확인 필요</i>';
 function myqSvcName(id){ var sv = (typeof amPickOne === "function") ? amPickOne(id) : null;
   return sv ? amPickLabel(sv) : String(id || ""); }
 function myqCard(q, r, d){
-  var vatN = { add:"부가세 별도", incl:"부가세 포함", free:"면세" }[q.vat] || "";
   var kindN = { est:"가견적", final:"확정 견적" }[q.kind] || "";
   var siteN = { need:"실측 후 확정", done:"실측함", none:"실측 없이 산정" }[q.site] || "";
   var its = (r && r.request_item) || [];
   var row = function(k, v){ return '<div><dt>'+esc(k)+'</dt><dd>'+v+'</dd></div>'; };
   var tx = function(v){ return v ? esc(String(v)) : ""; };
 
-  var amt = (q.amount != null) ? '<b class="myqc-amt">'+esc(won(q.amount))+'원</b>' : MYQ_ASK;
-  var amtSub = [vatN || "부가세 업체 확인 필요", kindN || "가견적 · 확정 업체 확인 필요"].map(esc).join(" · ");
+  var amt = (q.amount != null)
+    ? '<span class="myqc-amtw"><b class="myqc-amt">'+esc(won(q.amount))+'원</b>'+amQuoteVatTag(q.vat)+'</span>'
+    : '<span class="myqc-amtw">'+MYQ_ASK+amQuoteVatTag(q.vat)+'</span>';
+  var amtSub = esc(kindN || "가견적 · 확정 업체 확인 필요");
 
   var inc = [tx(q.scope), q.waste ? "폐기물 — "+tx(q.waste) : "", q.restore ? "원상복구 — "+tx(q.restore) : ""].filter(Boolean).join("<br>") || MYQ_ASK;
   var cover = "";
@@ -668,7 +669,7 @@ function myqCard(q, r, d){
   var when = [q.start_on ? esc(amDate(q.start_on))+" 시작 가능" : "", q.days ? esc(q.days)+"일 소요" : ""].filter(Boolean).join(" · ") || MYQ_ASK;
   var revs = ((d && d.quoteRevs) || []).filter(function(v){ return v.quote_id === q.id && v.old_amount != null && v.old_amount !== v.new_amount; });
   return '<dl class="myd-l myqc">'+
-      row("총액", amt+'<small class="myqc-sub">'+amtSub+'</small>')+
+      '<div class="myqc-tot"><dt>총액</dt><dd>'+amt+'<small class="myqc-sub">'+amtSub+'</small></dd></div>'+
       (q.buy_amount != null ? row("집기 매입", '<b>'+esc(won(q.buy_amount))+'원</b><small class="myqc-sub">공사비와 따로 — 업체가 사 가는 금액</small>') : "")+
       row("포함 작업", inc+cover)+
       row("제외 · 추가 비용", exc)+
@@ -911,14 +912,16 @@ function MyQuoteForm(r, mine){
     var v = MYQ.draft[k];
     return v === undefined ? (fb == null ? "" : fb) : v;
   };
-  var vat = g("vat", (mine && mine.vat) || "add");
+
+  var vat = g("vat", (mine && mine.vat) || "");
   return '<div class="myqt-f">'+
     myqRow("myq-amt", "견적 금액 (원) *",
       myqIn("myq-amt", "amount", g("amount", mine && mine.amount),
             'type="number" min="0" step="1000" inputmode="numeric"'),
       "⚠️ 이 금액이 고객 화면에 그대로 나갑니다. 0 원은 '무상' 으로 읽힙니다")+
-    myqRow("myq-vat", "부가세",
+    myqRow("myq-vat", "부가세 *",
       '<select id="myq-vat" onchange="myqSet(\'vat\',this.value)">'+
+        '<option value=""'+(vat ? '' : ' selected')+'>골라 주세요</option>'+
         ["add","incl","free"].map(function(k){
           return '<option value="'+k+'"'+(vat === k ? ' selected' : '')+'>'+
             esc((typeof amQuoteVat === "function") ? amQuoteVat(k) : k)+'</option>';
@@ -971,6 +974,8 @@ window.myqSend = function(rid){
   if(!String(sc || "").trim()){
     toast("이 금액에 무엇이 포함되는지 적어 주세요"); return;
   }
+  var vv = d.vat !== undefined ? d.vat : mine.vat;
+  if(["add","incl","free"].indexOf(vv) < 0){ toast("부가세를 별도 · 포함 · 면세 중에서 골라 주세요"); return; }
   var data = amDropEmpty({
     amount: Number(amt),
     vat:      d.vat      !== undefined ? d.vat      : mine.vat,

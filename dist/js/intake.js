@@ -1807,7 +1807,7 @@ function rqQuotes(r){
 
   var rows = [
     ["금액", function(q){ return q.amount != null ? won(q.amount) + "원" : ""; }],
-    ["VAT", function(q){ return typeof amQuoteVat === "function" ? amQuoteVat(q.vat) : (q.vat || ""); }],
+    ["VAT", function(q){ return typeof amQuoteVat === "function" ? amQuoteVat(q.vat) : (q.vat || "부가세 확인 필요"); }],
     ["작업 범위", function(q){ return q.scope || ""; }],
     ["폐기물 반출", function(q){ return q.waste || ""; }],
     ["원상복구 범위", function(q){ return q.restore || ""; }],
@@ -1865,9 +1865,10 @@ function rqStaffQuote(r){
       '<label class="rq-f"><span>업체</span><select class="sel" onchange="rqQctx(\'provider\', this.value)">'+
         pv.map(function(id){ return '<option value="'+esc(id)+'"'+(c.provider === id ? " selected" : "")+'>'+esc(rqPvName(id) || id)+'</option>'; }).join("")+
       '</select></label>'+
-      '<label class="rq-f"><span>VAT</span><select class="sel" onchange="rqQctx(\'vat\', this.value)">'+
-        [["add","별도"],["incl","포함"],["free","면세"]].map(function(v){
-          return '<option value="'+v[0]+'"'+((c.vat || "add") === v[0] ? " selected" : "")+'>'+v[1]+'</option>'; }).join("")+
+
+      '<label class="rq-f"><span>VAT *</span><select class="sel" id="rq-sq-vat" onchange="rqQctx(\'vat\', this.value)">'+
+        [["","골라 주세요 (업체에 확인)"],["add","별도"],["incl","포함"],["free","면세"]].map(function(v){
+          return '<option value="'+v[0]+'"'+((c.vat || "") === v[0] ? " selected" : "")+'>'+v[1]+'</option>'; }).join("")+
       '</select></label>'+
       RQ_QFIELDS.map(function(f){
         var v = c[f[0]] != null ? String(c[f[0]]) : "";
@@ -1903,7 +1904,8 @@ window.rqQuoteGo = function(id){
   var amt = String(c.amount || "").replace(/[^0-9]/g, "");
   if(!amt){ toast("견적 금액을 숫자로 적어 주세요"); return; }
   if(!String(c.scope || "").trim()){ toast("작업 범위를 적어 주세요"); return; }
-  var data = { amount:Number(amt), vat:c.vat || "add", scope:String(c.scope).trim() };
+  if(["add","incl","free"].indexOf(c.vat) < 0){ toast("부가세를 별도 · 포함 · 면세 중에서 골라 주세요 (업체에 확인)"); return; }
+  var data = { amount:Number(amt), vat:c.vat, scope:String(c.scope).trim() };
   ["waste","restore","excludes","extra","note"].forEach(function(k){
     if(String(c[k] || "").trim()) data[k] = String(c[k]).trim(); });
   var d = String(c.days || "").replace(/[^0-9]/g, "");

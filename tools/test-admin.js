@@ -731,8 +731,15 @@ function ok(name, cond, extra) {
     await inp.nth(0).fill("2,500,000");
     await pg.locator("#rq .rq-sq textarea").fill("전체 철거");
     await inp.nth(1).fill("포함");
+    /* 2026-12-03 — 부가세를 안 고르면 안 보냅니다 (전에는 기본 '별도' 가 실제 값처럼 저장됐습니다) */
+    ok("견적 기록 — 부가세 기본값이 비어 있다 ('별도' 로 미리 골라 두지 않음)",
+       (await pg.locator("#rq-sq-vat").inputValue()) === "");
+    await pg.locator("#rq-sq-go").click(); await pg.waitForTimeout(200);
+    ok("견적 기록 — 부가세를 안 고르면 안 보냄", sentL.length === 0, JSON.stringify(sentL));
+    await pg.locator("#rq-sq-vat").selectOption("incl");
     await pg.locator("#rq-sq-go").click(); await pg.waitForTimeout(300);
     const sq = sentL[0] || {};
+    ok("견적 기록 — 고른 부가세(포함)가 그대로 간다", sq.args && sq.args.p_data && sq.args.p_data.vat === "incl", JSON.stringify(sq));
     ok("견적 기록 — staff_record_quote 에 이 건 · 업체 · 칸만",
        sq.fn === "staff_record_quote" && sq.args.p_request === "a0000000-0000-0000-0000-000000000004" &&
        sq.args.p_provider === "syn-a" && sq.args.p_data.amount === 2500000 && sq.args.p_data.scope === "전체 철거" &&

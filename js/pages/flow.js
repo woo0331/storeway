@@ -1844,7 +1844,7 @@ function CloseSit(){
         todo:sitSteps("asset-out", 3),
         pick:{ side:"close", ids:sitIds(["asset/kitchen-eq","asset/fridge","asset/furniture","waste/biz-waste"]) },
         main:{ href:"/assets?p=pick", t:"처분할 집기 고르기", ic:"equip" },
-        more:[{ href:"/sell?t=asset", t:"시설 · 장비 내놓기" }, { href:"/tools/closecost", t:"정리 비용 계산" }] };
+        more:[{ href:"/sell?t=asset", t:"집기 팔기" }, { href:"/tools/closecost", t:"정리 비용 계산" }] };
       if(k === "fast") return { title:"철거가 급해요 — 전체 철거 · 원상복구를 한 신청에",
         lead:"전체 철거와 상가 원상복구를 바로 아래에서 함께 고르시면 한 번의 신청(접수번호 하나)에 같이 담깁니다.",
         todo:sitSteps("closing", 4).slice(1),

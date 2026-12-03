@@ -682,6 +682,34 @@ console.log("\n── /api/deal — 상태가 바뀌면 운영자에게 한 줄 
   setEnv({});
 }
 
+console.log("\n── /api/listing · /api/session — '주소 없는 배포' 와 '조회 실패' 를 가른다 (2026-12-03)");
+{
+  envAll(); process.env.INTAKE_BUCKET = "intake-test";
+  const Hlist = require(path.join(ROOT, "api", "listing.js"));
+  /* ⚠️⚠️ 전에는 표 확인이 실패하면(DB 무응답 · 5xx) ready:false 로 떨어져 화면이 '0건' 이라고 했습니다 */
+  let r = res();
+  mock([[/\/rest\/v1\/listing/, function(){ return body(503, { message:"upstream down" }); }]]);
+  await Hlist(req({ query:{ kind:"store" } }), r);
+  ok("listing: 설정된 DB 가 503 이면 ready:false 가 아니라 502", r.code === 502 && r.body && r.body.ready === true, [r.code, r.body]);
+  r = res();
+  mock([[/\/rest\/v1\/listing/, function(){ return body(404, { code:"PGRST205", message:"Could not find the table" }); }]]);
+  await Hlist(req({ query:{ kind:"store" } }), r);
+  ok("listing: 초안 표가 없으면 ready:false (공개 기능 꺼짐 · 실패 아님)", r.code === 200 && r.body && r.body.ready === false, [r.code, r.body]);
+  r = res(); mock([]);
+  delete process.env.INTAKE_BUCKET;
+  await Hlist(req({ query:{ kind:"store" } }), r);
+  ok("listing: 버킷 설정이 없으면 ready:false (설정 없음)", r.code === 200 && r.body && r.body.ready === false, [r.code, r.body]);
+  ok("listing: 설정이 없으면 DB 를 두드리지도 않는다", calls.every(c => !/\/rest\/v1\/listing/.test(c.url)), calls.map(c => c.url));
+  r = res(); mock([]);
+  await Hsession(req(), r);
+  ok("session: 버킷이 없으면 listing:false", r.body && r.body.listing === false, r.body);
+  process.env.INTAKE_BUCKET = "intake-test";
+  r = res(); mock([]);
+  await Hsession(req(), r);
+  ok("session: 계정 · DB · 버킷이 다 있으면 listing:true (값은 true/false 만)", r.body && r.body.listing === true && JSON.stringify(r.body).indexOf("intake-test") < 0, r.body);
+  delete process.env.INTAKE_BUCKET;
+}
+
 console.log("\n── /api/me — 역할마다 **어느 칸을** 가져오는가");
 {
   envAll();

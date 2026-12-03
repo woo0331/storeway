@@ -348,6 +348,8 @@ window.amAuthAsk = function(force){
       AM_AUTH.intake[k] = !!(d && d.intake && d.intake[k] === true); });
     /* W03 — 비회원 본인 조회가 열려 있는가 (못 읽으면 닫힘) */
     AM_AUTH.lookup = !!(d && d.lookup === true);
+    /* 2026-12-03 — 공개 매물 주소가 설정된 배포인가 (못 읽거나 칸이 없는 옛 배포면 false = '주소 없음') */
+    AM_AUTH.listing = !!(d && d.listing === true);
     if(!d){ AM_AUTH.on = false; return AM_AUTH; }
     AM_AUTH.on       = !!d.auth;
     AM_AUTH.kakao    = !!(d.auth && d.kakao === true);

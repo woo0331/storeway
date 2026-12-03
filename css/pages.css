@@ -10217,3 +10217,17 @@ details.sl-prep[open] > ul{ padding-bottom:16px; }
 /* 2026-12-03 — /quote 닫힘 상자 안의 단추 둘은 같은 생김새 (상자 안 링크 꼴 · 빨간 밑줄을 물려받지 않게) */
 .notice-bad .btn-row{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
 .notice-bad .btn-row a.btn{ text-decoration:none; color:var(--ink); }
+
+/* ══ 2026-12-03 금액 바로 옆 부가세 딱지 (견적 카드 · 비교) ══
+   ⚠️ 금액과 딱지는 한 덩어리(.myqc-amtw)이고 줄이 바뀌어도 둘이 떨어지지 않게 nowrap 입니다.
+   ⚠️ 폰에서는 총액 줄만 이름을 위 · 값을 한 줄 전체로 둡니다 (96px 칸 옆에 두면 딱지가 금액 밑으로 떨어집니다).
+   ⚠️ 상태를 색만으로 말하지 않습니다 — 딱지 안에 글자가 그대로 있습니다. */
+.myqc-amtw{ display:inline-flex; align-items:baseline; gap:8px; white-space:nowrap; flex-wrap:nowrap; max-width:100%; }
+.vat-tag{ display:inline-block; font-size:13px; font-weight:700; line-height:1.3; padding:2px 8px; border-radius:999px;
+  border:1px solid var(--line); background:var(--surface); color:var(--ink2); white-space:nowrap; }
+.vat-tag.vat-incl{ color:var(--navy); border-color:var(--navy); }
+.vat-tag.vat-add{ color:var(--ink); }
+.vat-tag.vat-ask{ color:var(--warn-dark); border-color:currentColor; background:var(--warn-bg); }
+@media (max-width:600px){
+  .myqc > .myqc-tot{ grid-template-columns:minmax(0,1fr); gap:4px; }
+}

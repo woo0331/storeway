@@ -249,8 +249,14 @@ window.amApplyTone = function(key){
 
 window.amQuoteVat = function(key){
   if(key === "incl") return "부가세 포함";
+  if(key === "add")  return "부가세 별도";
   if(key === "free") return "면세";
-  return "부가세 별도";
+  return "부가세 확인 필요";
+};
+
+window.amQuoteVatTag = function(key){
+  var k = (key === "incl" || key === "add" || key === "free") ? key : "ask";
+  return '<span class="vat-tag vat-'+k+'">'+window.amQuoteVat(key)+'</span>';
 };
 
 window.AM_SIDES = [

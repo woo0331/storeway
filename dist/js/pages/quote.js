@@ -850,8 +850,11 @@ function amSendNow(failId, body, again, done){
 
         if(!phOn && phBox) phBox.remove();
       }else{
-      if(box) box.innerHTML = '<div class="notice-ok"><b>' +
-        (dup ? "이미 접수되었습니다." : "접수되었습니다.") + '</b>' +
+
+      var isSell = !!(body && body.form === "sell");
+      if(box) box.innerHTML = '<div class="notice-ok sell-done"><b class="sell-done-h">' +
+        (isSell ? (dup ? "이미 등록 신청하셨습니다 · 검수 대기" : "등록 신청 완료 · 검수 대기")
+                : (dup ? "이미 접수되었습니다." : "접수되었습니다.")) + '</b>' +
         (no ? '<p>접수번호 <b>' + esc(no) + '</b> — 문의하실 때 알려 주세요.</p>' : '') +
         (body && body.form === "sell"
           ? '<p>지금 상태는 <b>검수 대기</b>입니다 — <b>아직 공개되지 않았습니다.</b> 운영자가 확인한 뒤 올립니다. 연락처는 매물에 나가지 않습니다.</p>'
@@ -865,7 +868,9 @@ function amSendNow(failId, body, again, done){
          typeof amPhotoAfter === "function")
         amPhotoAfter(box, no, (body && body.tel) || "");
       }
-      toast(dup ? "이미 접수되었습니다" : "접수되었습니다");
+      toast(isQuote ? (dup ? "이미 접수되었습니다" : "접수되었습니다")
+                    : (body && body.form === "sell") ? "등록 신청 완료 · 검수 대기"
+                    : (dup ? "이미 접수되었습니다" : "접수되었습니다"));
       var f = box && box.closest("form"); if(f) f.reset();
 
       if(f && box && f.parentNode){
@@ -1022,7 +1027,7 @@ var INTAKE_FORM = {
           on:"철거 · 원상복구 · 집기 처분 가운데 필요한 것을 골라 보내시면 운영자가 확인합니다." },
   sell: { h:"매물 등록 접수 안내", what:"매장 매물 등록 접수", go:"/sell", btn:"매장 매물 등록하기",
           on:"조건과 사진을 보내시면 본사가 확인한 뒤 공개합니다. 보내신 직후에는 '검수 대기' 이고 아직 공개되지 않습니다." },
-  sellA:{ h:"집기 등록 접수 안내", what:"시설 · 집기 등록 접수", go:"/sell?t=asset", btn:"집기 등록하기",
+  sellA:{ h:"집기 팔기 접수 안내", what:"시설 · 집기 등록 접수", go:"/sell?t=asset", btn:"집기 팔기",
           on:"품목 · 상태 · 사진을 보내시면 본사가 확인한 뒤 공개합니다. 보내신 직후에는 '검수 대기' 이고 아직 공개되지 않습니다." },
   join: { h:"업체 입점 접수 안내", what:"업체 입점 신청 접수", go:"/join", btn:"입점 신청하기",
           on:"상호 · 연락처 · 하는 일을 보내시면 운영자가 확인하고 연락드립니다." }

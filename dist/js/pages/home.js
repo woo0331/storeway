@@ -1695,7 +1695,7 @@ function HomeR1Trade(){
   return '<section class="r1trade"><div class="w">'+
     '<h2 class="sr-only">집기 · 상품 사고팔기</h2>'+
     '<ul class="r1-tr">'+
-      '<li>'+r1Btn({ href:"/sell?t=asset", t:"집기 내놓기", ic:"sofa", form:"sell", off:"집기 내놓기 접수 안내" }, "r1-tc")+'</li>'+
+      '<li>'+r1Btn({ href:"/sell?t=asset", t:"집기 팔기", ic:"sofa", form:"sell", off:"집기 팔기 접수 안내" }, "r1-tc")+'</li>'+
       '<li><a class="r1-tc" href="/my?v=product">'+icon("box",20)+'<span>상품 올리기</span>'+icon("chev",16)+'</a></li>'+
     '</ul>'+
     (cards.length ? '<ul class="r1-tl">'+cards.map(function(c){

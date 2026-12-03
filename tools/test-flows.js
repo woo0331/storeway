@@ -1340,5 +1340,30 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
    await cx.close();
  }
 
+ /* ══ 【18】 2026-12-03 — 매물 목록: '공개 데이터 주소가 없는 배포' 와 '설정된 주소의 실제 조회 실패' 를 가른다 ══
+    ① /api/session 에 listing:true 가 없으면(운영 main · 정적 검사) 404 · HTML = 정적 목록 · 0건이 사실
+    ② listing:true 인데 404 · 502 · 끊김이면 '불러오지 못했습니다' — '전체 0건' · '0건' 숫자를 적지 않습니다 */
+ console.log("\n【18】 매물 목록 — 주소 없는 배포 vs 실제 조회 실패");
+ for (const P of ["/stores", "/assets"]){
+   for (const c of [
+     { n:"주소 없는 배포 · 404", conf:false, st:404, want:"zero" },
+     { n:"설정된 주소 · 404",    conf:true,  st:404, want:"fail" },
+     { n:"설정된 주소 · 502",    conf:true,  st:502, want:"fail" },
+     { n:"설정된 주소 · ready:false(꺼짐)", conf:true, st:200, want:"zero" } ]){
+     const cx = await br.newContext({ viewport:{ width:390, height:844 } }); const p6 = await cx.newPage();
+     await p6.route("**/api/session", r => r.fulfill({ status:200, contentType:"application/json",
+       body:JSON.stringify(Object.assign({ auth:false, signedIn:false, intake:{} }, c.conf ? { listing:true } : {})) }));
+     await p6.route(/\/api\/listing\?kind=/, r => r.fulfill(c.st === 200
+       ? { status:200, contentType:"application/json", body:'{"ready":false}' }
+       : { status:c.st, contentType:"text/plain", body:"x" }));
+     await p6.goto(B + P, { waitUntil:"networkidle" }); await p6.waitForTimeout(600);
+     const v = await p6.evaluate(() => { const t = document.getElementById("view").innerText;
+       return { fail:t.indexOf("불러오지 못했습니다") >= 0, zero0:/전체 0건/.test(t), cnt:((document.querySelector("#view .fil-n") || {}).textContent || "").trim() }; });
+     const good = c.want === "fail" ? (v.fail && !v.zero0 && v.cnt.indexOf("0건") < 0) : (!v.fail && v.cnt.indexOf("0건") === 0);
+     say(good, P + " · " + c.n + " → " + (c.want === "fail" ? "불러오지 못함 (0건 아님)" : "0건이 사실"), JSON.stringify(v));
+     await cx.close();
+   }
+ }
+
  await br.close(); srv.close(); process.exit(bad?1:0);
 })();
