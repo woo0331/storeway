@@ -362,6 +362,22 @@ window.amIntakeOpen = function(form){
    매장 정리 상담 양식으로 돌립니다 — 그 화면에서 일반 견적이 닫혀 있어도
    매장 정리 상담만 열 수 있게. 이미 짝이 있는 단추(data-cta · data-go-form)는
    건드리지 않습니다. */
+/* 2026-12-03 — 닫힘 안내가 **그 양식의** 접수 안내로 갑니다 (/intake?f=sell · join · close).
+   전에는 전부 /intake(견적 기준)라, 매물 등록 · 입점 안내를 누르면 "견적 접수를 받지 않습니다" 가 나왔습니다. */
+window.amIntakeHref = function(f, href){
+  f = f || "quote";
+  if(f === "quote") return "/intake";
+  var asset = f === "sell" && (/[?&]t=asset/.test(String(href || "")) ||
+              (typeof nowPath === "function" && nowPath() === "/assets"));
+  return "/intake?f=" + f + (asset ? "&t=asset" : "");
+};
+function intakeLinksFix(){
+  els('#view a[href="/intake"], #pk-bar a[href="/intake"]').forEach(function(a){
+    var c = a.closest("[data-cta-form],[data-go-form],[data-go-off]");
+    var f = c ? (c.getAttribute("data-cta-form") || c.getAttribute("data-go-form") || c.getAttribute("data-go-off")) : "quote";
+    if(f !== "quote") a.setAttribute("href", amIntakeHref(f));
+  });
+}
 function ctaTagLinks(){
   var cats = (window.AM_CLOSE_SCOPE && AM_CLOSE_SCOPE.cats) || [];
   els('#view a.btn[href^="/quote"], #view a.btn[href^="/sell"], #view a.btn[href^="/join"]').forEach(function(a){
@@ -393,7 +409,7 @@ function ctaTagLinks(){
       /* ⚠️ 원래 단추의 **짙은 색을 베끼지 않습니다** — 닫힘 안내는 보조 단추(테두리)입니다.
          베꼈더니 /providers 첫 화면의 어두운 면이 20.8% 로 한도(15%)를 넘었습니다 (전수 점검). */
       o.className = "btn btn-o go-off" + (/\bbtn-lg\b/.test(a.className) ? " btn-lg" : "");
-      o.setAttribute("href", "/intake");
+      o.setAttribute("href", amIntakeHref(f, h));
       o.setAttribute("data-go-off", f);
       o.textContent = (GO_OFF_SAY[f] || GO_OFF_SAY.quote) + " · 안내 보기";
       a.parentNode.insertBefore(o, a.nextSibling);
@@ -404,6 +420,7 @@ var GO_OFF_SAY = { quote:"견적 접수 중단", close:"상담 접수 중단", s
 window.hdCtaPaint = hdCtaPaint;
 function hdCtaPaint(){
   ctaTagLinks();
+  intakeLinksFix();
   /* data-cta 짝은 data-cta-form 으로 어느 양식인지 밝힙니다 (없으면 견적).
      data-gate 는 보내기 단추 — 열렸을 때만 풀립니다 (기본은 잠김). */
   /* ⚠️ 넷 다 늘 봅니다 — <html> 의 iq-<양식> 칸이 고르개 신청 단추

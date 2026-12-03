@@ -456,6 +456,10 @@ window.quoteTo = function(o){
   if(o.offers && o.offers.length)
     q.push("o="+encodeURIComponent([].concat(o.offers).join(",")));
   if(o.pack)     q.push("pk="+encodeURIComponent(o.pack));
+  /* 2026-12-03 — 매물 상세의 '문의하기' 가 **어느 매물인지**를 들고 갑니다 (매물 번호 · 제목).
+     받는 쪽(/quote)이 화면 맨 위에 보여 주고 접수 detail 의 "문의 매물" 칸에 싣습니다. */
+  if(o.lst)      q.push("lst="+encodeURIComponent(o.lst));
+  if(o.lt)       q.push("lt="+encodeURIComponent(String(o.lt).slice(0, 80)));
   return "/quote" + (q.length ? "?" + q.join("&") : "");
 };
 

@@ -7948,3 +7948,6 @@ details.sl-prep[open] > summary > svg:last-child{ transform:rotate(-90deg); }
 details.sl-prep[open] > ul{ padding-bottom:16px; }
 
 @media (max-width:420px){ .pvt-f{ grid-template-columns:1fr; } }
+
+.notice-bad .btn-row{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.notice-bad .btn-row a.btn{ text-decoration:none; color:var(--ink); }

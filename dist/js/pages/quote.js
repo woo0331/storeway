@@ -364,10 +364,15 @@ window.quoteDraftPaint = function(){
 
 function QuoteDraftBox(){
   return '<div class="q-draft">'+
-    '<p class="q-draft-t">'+icon("save",16)+
+
+    '<p class="q-draft-t" data-cta="on" data-cta-form="quote" hidden>'+icon("save",16)+
       '<span><b>지금 적은 조건을 저장해 두실 수 있습니다.</b> '+
       '저장만 해서는 <b>접수되지 않습니다</b> — 아래 신청하기를 '+
       '누르셔야 저희에게 옵니다.</span></p>'+
+    '<p class="q-draft-t q-draft-off" data-cta="off" data-cta-form="quote">'+icon("save",16)+
+      '<span><b>지금은 견적 접수가 중단되어 신청하기를 누르실 수 없습니다.</b> '+
+      '적으신 조건은 <b>이 브라우저에 저장</b>해 두셨다가 접수가 열리면 불러와 이어서 신청하실 수 있습니다. '+
+      '저장은 접수가 아닙니다.</span></p>'+
     '<div class="q-draft-b">'+
       '<button class="btn btn-o" type="button" onclick="quoteDraftSave()">'+
         '조건 저장'+icon("save",16)+'</button>'+
@@ -466,9 +471,15 @@ function PageQuote(){
     tight:true
   })+
   '<section class="sec sec-white sec-form"><div class="w form-wrap qf">'+
-    '<div class="notice-bad" data-cta="off" data-cta-form="quote"><b>지금은 이 양식으로 접수하지 못합니다.</b>'+
-      '<p>적으셔도 보내지지 않습니다. 그동안 <a href="/providers">업체찾기</a>에서 분야를 먼저 보실 수 있습니다.</p></div>'+
+
+    '<div class="notice-bad" data-cta="off" data-cta-form="quote" id="q-off"><b>지금은 견적 접수가 중단되어 보내실 수 없습니다.</b>'+
+      '<p>신청하기 단추는 잠겨 있습니다. 적으신 조건(서비스 · 지역 · 업종 · 평수 · 예산 · 일정)은 '+
+        '<b>이 브라우저에 임시저장</b>해 두셨다가 접수가 열리면 불러와 이어서 신청하실 수 있습니다. '+
+        '저장은 접수가 아니며 성함 · 연락처는 저장하지 않습니다.</p>'+
+      '<p class="btn-row"><button class="btn btn-o" type="button" onclick="quoteDraftJump()">임시저장 칸으로 가기</button>'+
+        '<a class="btn btn-o" href="/providers">업체찾기에서 분야 보기</a></p></div>'+
     QuoteOfferBand()+
+    QuoteListingNote()+
     '<form id="q-f" onsubmit="return quoteSend(event)">'+
       '<input type="hidden" id="q-side" value="'+esc(side)+'">'+
       '<input type="hidden" id="q-what" value="'+esc(what)+'">'+
@@ -654,7 +665,8 @@ window.quoteSend = function(ev){
       "일정":  qWhen("q", list[0], ""),
 
       "신청 서비스": list.map(amPickLabel).join(" · "),
-      "신청 상품": quoteOfferNames()
+      "신청 상품": quoteOfferNames(),
+      "문의 매물": quoteListingRef()
     }),
     agree: true,
 
@@ -999,7 +1011,27 @@ var INTAKE_USE = [
   ["/stores",    "store",  "매장 매물 보기",   "올라온 매물이 있으면 조건으로 걸러 봅니다"],
   ["/faq",       "info",   "자주 묻는 질문",   "비용 · 연락처 전달 · 진행 방법에 대한 답"]
 ];
+
+var INTAKE_FORM = {
+  quote:{ h:"견적 접수 안내", what:"견적 접수", go:"/quote", btn:"견적 신청하기",
+          on:"필요한 서비스와 지역을 한 번만 적어 보내시면 운영자가 확인합니다. 신청은 무료입니다." },
+  close:{ h:"매장 정리 상담 접수 안내", what:"매장 정리 상담(철거 · 원상복구 · 집기 처분) 접수", go:"/quote?mode=close", btn:"정리 상담 신청하기",
+          on:"철거 · 원상복구 · 집기 처분 가운데 필요한 것을 골라 보내시면 운영자가 확인합니다." },
+  sell: { h:"매물 등록 접수 안내", what:"매장 매물 등록 접수", go:"/sell", btn:"매장 매물 등록하기",
+          on:"조건과 사진을 보내시면 본사가 확인한 뒤 공개합니다. 보내신 직후에는 '검수 대기' 이고 아직 공개되지 않습니다." },
+  sellA:{ h:"집기 등록 접수 안내", what:"시설 · 집기 등록 접수", go:"/sell?t=asset", btn:"집기 등록하기",
+          on:"품목 · 상태 · 사진을 보내시면 본사가 확인한 뒤 공개합니다. 보내신 직후에는 '검수 대기' 이고 아직 공개되지 않습니다." },
+  join: { h:"업체 입점 접수 안내", what:"업체 입점 신청 접수", go:"/join", btn:"입점 신청하기",
+          on:"상호 · 연락처 · 하는 일을 보내시면 운영자가 확인하고 연락드립니다." }
+};
+function intakeForm(){
+  var f = String(nowQS("f") || "quote");
+  if(!INTAKE_FORM[f] || f === "sellA") f = "quote";
+  return { f:f, k:(f === "sell" && nowQS("t") === "asset") ? "sellA" : f };
+}
 function PageIntake(){
+  var F = intakeForm(), T = INTAKE_FORM[F.k];
+  if(F.f !== "quote") return PageIntakeForm(F, T);
   var cards = INTAKE_USE.map(function(x){
     return '<li><a class="itk-c" href="'+esc(x[0])+'">'+
       '<span class="itk-i" aria-hidden="true">'+icon(x[1],24)+'</span>'+
@@ -1024,9 +1056,27 @@ function PageIntake(){
     '<ul class="itk-g">'+cards+'</ul>'+
   '</div></section>';
 }
+function PageIntakeForm(F, T){
+  return PgHero({ kicker:"접수 안내", h1:T.h, tight:true,
+                  lead:T.what + "을 지금 받고 있는지 알려 드립니다. 다른 접수(견적 · 매물 · 입점)는 따로 열고 닫습니다." })+
+  '<section class="sec sec-white"><div class="w w-narrow itk" data-itk-form="'+esc(F.f)+'">'+
+    '<div class="itk-st itk-off" data-intake="off" role="status">'+
+      '<h2>현재 '+esc(T.what)+'을 받지 않습니다.</h2>'+
+      '<p>지금 양식을 보내셔도 접수되지 않습니다. 재개 일정은 아직 정해지지 않았습니다.</p>'+
+      '<p class="itk-n">이 안내는 '+esc(T.what)+' 기준입니다.</p>'+
+    '</div>'+
+    '<div class="itk-st itk-on" data-intake="on" role="status" hidden>'+
+      '<h2>지금 '+esc(T.what)+'을 받고 있습니다.</h2>'+
+      '<p>'+esc(T.on)+'</p>'+
+      '<a class="btn btn-ac btn-lg" id="itk-go" href="'+esc(T.go)+'" data-go-form="'+esc(F.f)+'">'+esc(T.btn)+icon("arrow",18)+'</a>'+
+    '</div>'+
+  '</div></section>';
+}
 window.intakePaint = function(){
-  if(typeof window.amQuoteOpen !== "function") return;
-  window.amQuoteOpen().then(function(open){
+  var F = intakeForm();
+  var ask = F.f === "quote" ? window.amQuoteOpen : function(){ return window.amIntakeOpen(F.f); };
+  if(typeof ask !== "function" || typeof window.amIntakeOpen !== "function") return;
+  ask().then(function(open){
     els('[data-intake]').forEach(function(e){
       var mine = e.getAttribute("data-intake") === (open ? "on" : "off");
       if(mine) e.removeAttribute("hidden"); else e.setAttribute("hidden","");
@@ -1218,3 +1268,25 @@ if(!window.__qsumWired){ window.__qsumWired = true;
     if(e.target && e.target.closest && e.target.closest("#q-f, #cq-f")) window.quoteSumPaint();
   });
 }
+
+function quoteListingId(){
+  var id = String(nowQS("lst") || "").trim();
+  return /^[A-Za-z0-9_-]{2,60}$/.test(id) ? id : "";
+}
+window.quoteListingRef = function(){
+  var id = quoteListingId(); if(!id) return "";
+  var t = String(nowQS("lt") || "").trim().slice(0, 80);
+  return (t ? t + " " : "") + "(매물 " + id + ")";
+};
+function QuoteListingNote(){
+  var id = quoteListingId(); if(!id) return "";
+  var t = String(nowQS("lt") || "").trim().slice(0, 80);
+  return '<p class="note qlst" id="q-lst"><b>문의 매물</b> '+esc(t || "매물")+' <span>· 매물 번호 '+esc(id)+'</span></p>';
+}
+
+window.quoteDraftJump = function(){
+  var box = document.querySelector("#q-f .q-draft"); if(!box) return;
+  var d = box.closest("details"); if(d) d.open = true;
+  box.scrollIntoView({ block:"center" });
+  var b = box.querySelector("button"); if(b) try{ b.focus({ preventScroll:true }); }catch(e){}
+};

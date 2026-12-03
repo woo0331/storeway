@@ -210,6 +210,20 @@ window.amIntakeOpen = function(form){
     return !!(a && a.intake && a.intake[form] === true); }, function(){ return false; });
 };
 
+window.amIntakeHref = function(f, href){
+  f = f || "quote";
+  if(f === "quote") return "/intake";
+  var asset = f === "sell" && (/[?&]t=asset/.test(String(href || "")) ||
+              (typeof nowPath === "function" && nowPath() === "/assets"));
+  return "/intake?f=" + f + (asset ? "&t=asset" : "");
+};
+function intakeLinksFix(){
+  els('#view a[href="/intake"], #pk-bar a[href="/intake"]').forEach(function(a){
+    var c = a.closest("[data-cta-form],[data-go-form],[data-go-off]");
+    var f = c ? (c.getAttribute("data-cta-form") || c.getAttribute("data-go-form") || c.getAttribute("data-go-off")) : "quote";
+    if(f !== "quote") a.setAttribute("href", amIntakeHref(f));
+  });
+}
 function ctaTagLinks(){
   var cats = (window.AM_CLOSE_SCOPE && AM_CLOSE_SCOPE.cats) || [];
   els('#view a.btn[href^="/quote"], #view a.btn[href^="/sell"], #view a.btn[href^="/join"]').forEach(function(a){
@@ -238,7 +252,7 @@ function ctaTagLinks(){
       var o = document.createElement("a");
 
       o.className = "btn btn-o go-off" + (/\bbtn-lg\b/.test(a.className) ? " btn-lg" : "");
-      o.setAttribute("href", "/intake");
+      o.setAttribute("href", amIntakeHref(f, h));
       o.setAttribute("data-go-off", f);
       o.textContent = (GO_OFF_SAY[f] || GO_OFF_SAY.quote) + " · 안내 보기";
       a.parentNode.insertBefore(o, a.nextSibling);
@@ -249,6 +263,7 @@ var GO_OFF_SAY = { quote:"견적 접수 중단", close:"상담 접수 중단", s
 window.hdCtaPaint = hdCtaPaint;
 function hdCtaPaint(){
   ctaTagLinks();
+  intakeLinksFix();
 
   var forms = { quote:1, close:1, sell:1, join:1 };
   els('[data-cta],[data-gate]').forEach(function(a){

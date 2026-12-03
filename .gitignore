@@ -13,3 +13,5 @@ img/raw/
 node_modules/
 package-lock.json
 .DS_Store
+out/
+restore-public/

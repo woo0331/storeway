@@ -297,6 +297,9 @@ window.quoteTo = function(o){
   if(o.offers && o.offers.length)
     q.push("o="+encodeURIComponent([].concat(o.offers).join(",")));
   if(o.pack)     q.push("pk="+encodeURIComponent(o.pack));
+
+  if(o.lst)      q.push("lst="+encodeURIComponent(o.lst));
+  if(o.lt)       q.push("lt="+encodeURIComponent(String(o.lt).slice(0, 80)));
   return "/quote" + (q.length ? "?" + q.join("&") : "");
 };
 

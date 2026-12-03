@@ -12196,3 +12196,46 @@ h1       1    1    1    1    1    1    1    1    1    1
   내려온 구간이 크롤러 본문에 남아 있으면 그게 구글에 나가는
   거짓말입니다 — 전에 `MainPrice` · `MainReviews` 두 토막이 그렇게
   남아 있었고, 이번에는 **프랜차이즈 토막**이 그 자리였습니다.
+
+## ⚠️⚠️ 2026-12-03 **매물 공개 · 양식별 접수 안내 · 로컬 시험 스택**
+
+> 보고는 `docs/LAUNCH_INTAKE-2026-12-03.md` 입니다. 운영 배포 · 접수 개방 · 시험 DB 적용은 **하지 않았습니다** (각각 대표 승인).
+
+### 매물 검수 → 공개 (`api/listing.js` · 초안 `docs/DRAFT-0089_listing.sql`)
+
+```
+/sell 접수(form=sell · listing_state=review) → /admin '매물 공개' 칸에서 사진 · 대표 사진 · 공개 문구
+  → publish_listing(직원 · 관리자 · 감사 기록) → listing(live) → /stores · /assets 카드 · /listing?id=<L+12>
+  → '숨기기' set_listing_state(hidden) → 목록 · 상세에서 내려감
+```
+
+- ⚠️⚠️ **초안은 db/migrations 에 없습니다.** 표가 없는 DB 에서는 `/api/listing` 이 `ready:false` 이고 화면은 정적 목록(`AM_STORES` · `AM_ASSETS`)만 씁니다 — 오늘과 글자 하나 다르지 않습니다.
+- ⚠️⚠️ **공개 응답의 칸은 손으로 적은 목록(PUB)뿐**이고 표에 연락처 · 성함 · 상세 주소 칸이 없습니다. 사진은 운영자가 고른 것만 서명된 주소로 나가고 버킷 경로는 안 나갑니다.
+- ⚠️ 공개 매물의 주소는 `/listing?id=` 입니다 (정적 매물은 `/s/:id` · `/a/:id` 그대로 · `mkHref()`). `/listing` 은 NOINDEX 입니다.
+- ⚠️⚠️ **실제 Postgres 에서 돌려 보고 초안의 고장 둘을 고쳤습니다** — `coalesce(my_role(), '')`(enum 에 빈 글자 → 공개하기가 통째로 실패) · service_role 읽기를 Supabase 기본 권한에 기대던 것 (0001 GRANT 사고와 같은 자리).
+- 매물 상세의 문의 단추는 **하나**이고 `quoteTo({lst, lt})` 로 매물 번호 · 제목을 들고 가서 접수 detail 의 "문의 매물" 칸에 실립니다.
+
+### 닫힘 안내가 **그 양식의** 접수 안내로 갑니다 (`/intake?f=`)
+
+`amIntakeHref(f)` 한 곳 — `sell`(매장) · `sell&t=asset`(집기 · `/assets` 에서) · `join` · `close` · 견적은 그대로 `/intake`.
+⚠️⚠️ 전에는 전부 `/intake`(견적 기준)라, 매물 · 입점 안내를 누르면 "견적 접수를 받지 않습니다" 가 떴습니다 (운영에서 재현).
+`intakeLinksFix()` 가 그린 뒤 `#view` 의 `/intake` 링크를 가까운 `data-cta-form` · `data-go-form` 으로 고칩니다 — 화면마다 손으로 적지 않습니다.
+
+### `/quote` 닫힘 문구
+
+닫혔을 때 "신청하기를 누르셔야 저희에게 옵니다" 를 내지 않습니다 — 맨 위 상자 하나가 **접수 중단 · 신청 잠김 · 임시저장 가능(접수 아님)** 을 말하고 '임시저장 칸으로 가기'(`quoteDraftJump()`)가 접힌 '추가 정보' 를 엽니다.
+
+### 로컬 시험 스택 — `tools/local-stack.js`
+
+실제 Postgres 16(0001~0084 · 가짜 auth) + 실제 PostgREST(docker) + 인증 대역 + **저장소 대역**(서명 주소 · 비공개 · 로컬 디스크). 운영 · 원격 Supabase 를 쓰지 않습니다.
+
+```bash
+dockerd &                                     # 데몬이 꺼져 있으면
+LS_OPEN=close LS_DRAFTS=docs/DRAFT-0089_listing.sql node tools/local-stack.js
+#   LS_OPEN   열 양식 (기본 넷 다 · none 이면 전부 닫힘)
+#   LS_DRAFTS 로컬 임시 클러스터에만 적용할 초안
+```
+
+- ⚠️ 값은 `out/local-stack/env.json`(로컬 시험값)에만 남고 `out/` 은 `.gitignore` 입니다.
+- ⚠️ 저장소 대역은 Supabase Storage 의 **주소 꼴**만 흉내 냅니다 — 버킷 상한 · CORS · 운영 CSP 는 실제 Storage 에서 따로 봐야 합니다.
+- ⚠️⚠️ **운영 `vercel.json` 의 CSP 는 `connect-src 'self'` · `img-src 'self' data:`** 입니다 — 사진 첨부 · 미리보기 · 공개 매물 사진이 Supabase 로 바로 가므로 시험 브랜치의 CSP(`https://*.supabase.co`)가 같이 나가야 합니다.

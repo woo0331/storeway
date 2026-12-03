@@ -10214,3 +10214,6 @@ details.sl-prep[open] > summary > svg:last-child{ transform:rotate(-90deg); }
 details.sl-prep[open] > ul{ padding-bottom:16px; }
 /* 좁은 폰(≤420px)은 조건 칸을 한 줄에 하나 — 두 칸이면 '지역 고르기' 가 칸 안에서 잘립니다 (전수 점검이 360px 에서 잡았습니다) */
 @media (max-width:420px){ .pvt-f{ grid-template-columns:1fr; } }
+/* 2026-12-03 — /quote 닫힘 상자 안의 단추 둘은 같은 생김새 (상자 안 링크 꼴 · 빨간 밑줄을 물려받지 않게) */
+.notice-bad .btn-row{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.notice-bad .btn-row a.btn{ text-decoration:none; color:var(--ink); }
