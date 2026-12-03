@@ -255,7 +255,7 @@ window.PickBasket = function(side){
     '<div class="sec-hd sec-hd-c">'+
       '<p class="eyebrow">선택한 서비스</p>'+
       '<h2>고르신 서비스 <b data-pick-n>'+n+'</b>개</h2>'+
-      '<p>필요한 것을 모두 고르셨으면 아래에서 한 번에 신청하세요. '+
+      '<p>한 신청에 서비스 하나입니다. 첫 서비스부터 신청하시고, 남은 서비스는 완료 화면에서 이어서 신청하세요. '+
         '서비스마다 업체는 따로 연결해 드립니다.</p>'+
     '</div>'+
     '<div class="pkb-box">'+

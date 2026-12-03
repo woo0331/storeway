@@ -56,7 +56,7 @@ function AcqTop(ind){
   return CatTop({ side:"transfer", photo:"insu-transfer", ic:"handover", h1:"매장 양도양수",
     sub:"좋은 매장을 잇고, 새로운 기회를 만들어요",
     a1:{ href:"/stores" + (ik ? "?i=" + encodeURIComponent(ik) : ""), t:"매장 찾기", ic:"search" },
-    a2:{ href:"/sell", t:"내 매장 내놓기", ic:"store", form:"sell", off:"매장 내놓기 접수 안내" },
+    a2:{ href:"/sell", t:"내 매물 올리기", ic:"store", form:"sell", off:"매물 등록 안내" },
     body:form + '<p class="cg-sub"><a href="/tools/premium">'+icon("calc",18)+'<span>권리금 계산 — 보증금 · 월세 · 권리금</span>'+icon("chev",16)+'</a></p>' });
 }
 /* ⚠️ 고르신 조건을 그대로 매물 목록 주소로 (빈 값은 안 싣습니다 — 안 고른 것을 고른 것처럼 만들지 않습니다) */

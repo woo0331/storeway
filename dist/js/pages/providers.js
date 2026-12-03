@@ -390,7 +390,9 @@ function PageProviderOne(p){
   var pvQ = quoteTo({
     sub:      (p.subs || [])[0] || "",
     industry: (p.industries || [])[0] || "",
-    region:   (p.regions || [])[0] || ""
+    region:   (p.regions || [])[0] || "",
+
+    pv:       p.id, pvn: p.name
   });
   return PgHero({
     crumb: Crumb([["업체찾기","/providers"],[p.name]]),
@@ -589,11 +591,11 @@ function PageJoin(){
                   "다시 받기 시작하면 이 화면에서 바로 신청하실 수 있습니다. 아래에서 조건과 진행 방식을 미리 보실 수 있습니다."),
     leadRaw:true,
 
-    cta:'<a class="btn btn-b btn-lg" href="#join-form" data-go-form="join">입점 신청하기'+icon("arrow",18)+'</a>'+
-        '<a class="btn btn-o btn-lg" href="#join-fields">어떤 분야를 찾나요</a>'+
+    cta:'<a class="btn btn-o btn-lg" href="#join-fields">어떤 분야를 찾나요</a>'+
 
 ''
   })+
+  JoinForm(ready)+
   JoinNow(subs)+
 
   JoinSix()+
@@ -603,8 +605,7 @@ function PageJoin(){
   JoinWhy()+
   JoinHow()+
   JoinFields(subs)+
-  JoinFaq()+
-  JoinForm(ready);
+  JoinFaq();
 }
 
 var JOIN_WHERE = [
@@ -828,8 +829,8 @@ function JoinForm(ready){
     '<h2 class="pg-h2">입점 신청</h2>'+
     (
 
-      '<div class="notice-bad" data-cta="off" data-cta-form="join"><b>지금은 이 양식으로 접수하지 못합니다.</b>'+
-        '<p>접수처 설정이 끝나면 바로 열립니다. 그동안에도 '+
+      '<div class="notice-bad" data-cta="off" data-cta-form="join"><b>지금은 업체 입점 신청을 받지 않습니다.</b>'+
+        '<p>보내셔도 접수되지 않습니다. 재개 일정은 정해지지 않았습니다. 그동안에도 '+
         '<a href="/providers">업체찾기</a>와 <a href="/content">이용 가이드</a>는 '+
         '그대로 쓰실 수 있습니다.</p></div>')+
     '<form id="join-f" onsubmit="return joinSend(event)">'+
@@ -840,7 +841,7 @@ function JoinForm(ready){
       '<div class="f-r"><label for="jn-svc">하시는 일 <b>*</b></label>'+
         '<input id="jn-svc" required placeholder="예: 카페 인테리어, 주방 철거"></div>'+
       '<div class="f-r"><label for="jn-reg">서비스 가능 지역 <b>*</b></label>'+
-        RegionSelect("jn-reg","")+'</div>'+
+        RegionSelect("jn-reg","","","지역을 골라 주세요",true)+'</div>'+
       '<div class="f-r"><label for="jn-ind">전문 업종</label>'+
         IndustrySelect("jn-ind","")+'</div>'+
       '<div class="f-r"><label for="jn-note">소개 · 경력 · 포트폴리오 주소</label>'+

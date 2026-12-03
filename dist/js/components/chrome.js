@@ -473,7 +473,7 @@ function Footer(){
   var band = '<div class="ft-band"><div class="w ft-bw">'+
 
     '<p class="ft-bb"><span class="ft-bb-i" aria-hidden="true">'+brandMark("ft")+'</span><span class="ft-bb-t"><b>'+esc(brandName())+'</b><span>'+esc(brandSub())+'</span></span></p>'+
-    [["layers","한 번에 여러 서비스","필요한 서비스를 골라 한 번에 신청"],
+    [["layers","필요한 서비스 고르기","고른 서비스를 하나씩 이어서 신청"],
      ["calc","계산도구 · 가이드","비용과 준비 순서를 미리 확인"],
      ["users","창업부터 폐업까지","단계마다 필요한 서비스를 한곳에서"]].map(function(x){
       return '<p class="ft-bi">'+icon(x[0],26)+'<span><b>'+esc(x[1])+'</b><i>'+esc(x[2])+'</i></span></p>';

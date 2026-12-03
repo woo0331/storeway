@@ -472,12 +472,9 @@ function PageQuote(){
   })+
   '<section class="sec sec-white sec-form"><div class="w form-wrap qf">'+
 
-    '<div class="notice-bad" data-cta="off" data-cta-form="quote" id="q-off"><b>지금은 견적 접수가 중단되어 보내실 수 없습니다.</b>'+
-      '<p>신청하기 단추는 잠겨 있습니다. 적으신 조건(서비스 · 지역 · 업종 · 평수 · 예산 · 일정)은 '+
-        '<b>이 브라우저에 임시저장</b>해 두셨다가 접수가 열리면 불러와 이어서 신청하실 수 있습니다. '+
-        '저장은 접수가 아니며 성함 · 연락처는 저장하지 않습니다.</p>'+
-      '<p class="btn-row"><button class="btn btn-o" type="button" onclick="quoteDraftJump()">임시저장 칸으로 가기</button>'+
-        '<a class="btn btn-o" href="/providers">업체찾기에서 분야 보기</a></p></div>'+
+    '<div class="notice-bad q-off" data-cta="off" data-cta-form="quote" id="q-off"><b>지금은 견적 접수가 중단되어 보내실 수 없습니다.</b>'+
+      '<p>적으신 조건은 <b>이 브라우저에 임시저장</b>해 두셨다가 접수가 열리면 이어서 신청하실 수 있습니다 (성함 · 연락처는 저장하지 않으며, 저장은 접수가 아닙니다).</p>'+
+      '<p class="btn-row"><button class="btn btn-o" type="button" onclick="quoteDraftJump()">임시저장 칸으로 가기</button></p></div>'+
     QuoteOfferBand()+
     QuoteListingNote()+
     '<form id="q-f" onsubmit="return quoteSend(event)">'+
@@ -535,9 +532,12 @@ function PageQuote(){
 function CompareBand(){
   var qs = amGet(QKEY, []);
   return '<section class="sec"><div class="w">'+
-    '<div class="sec-hd"><p class="eyebrow">받은 제안</p>'+
-      '<h2>여러 곳을 나란히 놓고 보세요</h2>'+
-      '<p>금액만 보면 틀립니다. <b>무엇이 포함됐는지</b>가 같아야 비교가 뜻을 가집니다.</p></div>'+
+
+    '<div class="sec-hd"><p class="eyebrow">직접 적어 둔 제안 · 이 브라우저에만</p>'+
+      '<h2>다른 곳에서 받은 제안을 나란히 놓고 보세요</h2>'+
+      '<p>금액만 보면 틀립니다. <b>무엇이 포함됐는지</b>가 같아야 비교가 뜻을 가집니다.</p>'+
+      '<p class="note">저희를 통해 업체가 낸 견적은 내 신청에서 금액 · 부가세 · 포함 범위 · 일정 순서로 저절로 보입니다 — 여기에 옮겨 적지 않으셔도 됩니다.</p>'+
+      '<p class="row-cta"><a class="btn btn-o" href="/my">내 신청에서 받은 견적 보기'+icon("arrow",16)+'</a></p></div>'+
     (qs.length ? QcTable(qs) : Empty({
       icon:"scale",
       title:"아직 적어 두신 제안이 없습니다",
@@ -666,7 +666,8 @@ window.quoteSend = function(ev){
 
       "신청 서비스": list.map(amPickLabel).join(" · "),
       "신청 상품": quoteOfferNames(),
-      "문의 매물": quoteListingRef()
+      "문의 매물": quoteListingRef(),
+      "보고 오신 업체": quoteProviderRef()
     }),
     agree: true,
 
@@ -699,6 +700,8 @@ window.joinSend = function(ev){
       toast(jneed[j][1]+"을(를) 적어 주세요"); $(jneed[j][0]).focus(); return false; }
   }
   var reg = $("jn-reg").value, ind = $("jn-ind").value;
+
+  if(!reg){ toast("서비스 가능 지역을 골라 주세요"); $("jn-reg").focus(); return false; }
   var body = {
     kind: "partner",
     name:  $("jn-ceo").value.trim(),
@@ -1278,7 +1281,15 @@ window.quoteListingRef = function(){
   var t = String(nowQS("lt") || "").trim().slice(0, 80);
   return (t ? t + " " : "") + "(매물 " + id + ")";
 };
+window.quoteProviderRef = function(){
+  var id = String(nowQS("pv") || "").trim(); if(!/^[A-Za-z0-9_-]{2,60}$/.test(id)) return "";
+  var n = String(nowQS("pvn") || "").trim().slice(0, 60);
+  return (n ? n + " " : "") + "(업체 " + id + ")";
+};
 function QuoteListingNote(){
+  var pv = quoteProviderRef();
+  if(pv) return '<p class="note qlst" id="q-pv"><b>보고 오신 업체</b> '+esc(pv)+
+    ' <span>· 업체에 연락처를 넘기는 것은 상호를 알려 드리고 다시 동의받은 뒤입니다.</span></p>';
   var id = quoteListingId(); if(!id) return "";
   var t = String(nowQS("lt") || "").trim().slice(0, 80);
   return '<p class="note qlst" id="q-lst"><b>문의 매물</b> '+esc(t || "매물")+' <span>· 매물 번호 '+esc(id)+'</span></p>';

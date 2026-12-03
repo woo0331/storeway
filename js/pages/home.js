@@ -777,7 +777,7 @@ function homeHeroChecks(){
   var L = [];
   if(n) L.push("서비스 분야 " + n + "개");
   L.push("지역 · 업종으로 찾기");
-  L.push("한 번에 여러 개 신청");
+  L.push("서비스를 골라 하나씩 신청");
   return '<ul class="bhero-ck">'+L.map(function(t){
     return '<li>'+icon("check",15)+'<span>'+esc(t)+'</span></li>';
   }).join("")+'</ul>';
@@ -2416,7 +2416,7 @@ function HomeWPSteps(){
     '</div>'+
     '<p class="wp-snote" data-cta="off" data-cta-form="quote">'+icon("info",16)+
       '<span>지금은 신청 접수를 잠시 받지 않고 있습니다. 필요한 서비스와 준비 순서는 그대로 보실 수 있습니다.</span>'+
-      '<a href="/intake">접수 안내 보기'+icon("chev",14)+'</a></p>'+
+      '<a href="/intake" data-cta-form="quote">접수 안내 보기'+icon("chev",14)+'</a></p>'+
     '<p class="wp-snote wp-snote-on" data-cta="on" data-cta-form="quote" hidden>'+icon("info",16)+
       '<span>한 번만 적어 보내시면 운영자가 확인하고 연락드립니다.</span>'+
       '<a class="btn wp-btn" href="/quote">상담 신청하기'+icon("arrow",16)+'</a></p>'+
@@ -2694,7 +2694,7 @@ var R1_SMALL = [
   { k:"op", ic:"check", ph:"home-ops", h:"매장 운영", p:"지금 내 매장, 더 효율적으로 운영하세요.", to:"/operation",
     b:[{ href:"/providers?j=operation", t:"업체 찾기", ic:"store" }, { href:"/operation#ops-check", t:"운영 점검", ic:"check" }] },
   { k:"tr", ic:"handover", ph:"home-transfer", h:"매장 양도양수", p:"좋은 매장을 찾고, 내 매장도 안심하고 넘기세요.", to:"/transfer",
-    b:[{ href:"/stores", t:"매장 찾기", ic:"search" }, { href:"/sell", t:"내 매장 내놓기", ic:"store", form:"sell", off:"접수 안내" }] }
+    b:[{ href:"/stores", t:"매장 찾기", ic:"search" }, { href:"/sell", t:"내 매물 올리기", ic:"store", form:"sell", off:"매물 등록 안내" }] }
 ];
 function HomeR1Top(){
   var art = function(n){ return (typeof hasIconArt === "function" && hasIconArt(n)) ? iconArt(n, 40) : icon(n, 26); };

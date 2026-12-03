@@ -338,7 +338,7 @@ function OpsIntro(ind){
     h1raw:"지금 운영 중인 매장,<br><em>더 효율적으로</em><br>관리해보세요.",
 
     leadHtml:'<span data-cta="off">인력, 비용, 마케팅, 시설관리까지 고민에 맞는 서비스와 계산도구를 찾아보세요.</span>'+
-             '<span data-cta="on" hidden>인력, 비용, 마케팅, 시설관리까지 필요한 운영 서비스를 찾고 한 번에 신청하세요.</span>',
+             '<span data-cta="on" hidden>인력, 비용, 마케팅, 시설관리까지 필요한 운영 서비스를 찾고 하나씩 신청하세요.</span>',
     quote: quoteTo({ side:"ops", industry:(ind ? ind.key : "") }),
     goName:"무료 상담 신청하기",
 
@@ -745,7 +745,7 @@ function AcqPrep(ind){
     }).join("")+'</ol>'+
     '<p class="aq-sell" data-cta="on" data-cta-form="sell" hidden>'+icon("info",16)+
       '<span>준비가 됐으면 매물 등록 양식에 적어 보내 주세요. 올리기 전에 한 번 연락드립니다.</span>'+
-      '<a class="btn btn-b" href="/sell">내 매장 내놓기'+icon("arrow",16)+'</a></p>'+
+      '<a class="btn btn-b" href="/sell">내 매물 올리기'+icon("arrow",16)+'</a></p>'+
     '<p class="aq-sell" data-cta="off" data-cta-form="sell">'+icon("info",16)+
       '<span>지금은 매물 등록 접수를 받지 않습니다. 위 자료와 넘기는 순서로 먼저 준비해 두시면, 접수가 열릴 때 바로 내놓으실 수 있습니다.</span>'+
       '<a href="#aq-steps" onclick="return aqJump(\'aq-steps\')">넘기는 순서 보기'+icon("chev",14)+'</a></p>'+
@@ -798,7 +798,7 @@ function AcqMarket(t, ind, iq){
     '</div>'+
     (out
       ? '<div class="row-cta">'+
-          '<a class="btn btn-b" href="/sell">내 매장 내놓기'+icon("arrow",16)+'</a>'+
+          '<a class="btn btn-b" href="/sell">내 매물 올리기'+icon("arrow",16)+'</a>'+
           '<a class="btn btn-o" href="/sell?t=asset">시설 · 장비만 내놓기</a>'+
 
           '<a class="btn btn-b" href="/content?j=acquisition" data-cta="off" data-cta-form="sell">양도 가이드 보기'+icon("arrow",16)+'</a>'+
@@ -811,7 +811,6 @@ function AcqMarket(t, ind, iq){
 
       : '<p class="aq-zero">'+icon("info",16)+'<span>현재 등록된 매물이 없습니다.</span></p>'+
         '<div class="row-cta"><a class="btn btn-b" href="/content?j=startup&cat=store">인수 계약 가이드'+icon("arrow",16)+'</a>'+
-        '<a class="btn btn-o" href="/tools/premium">권리금 계산</a>'+
 
         '<a class="btn btn-o" href="/transfer?t=out">양도 준비 보기</a></div>'))+
   '</div></section>';

@@ -498,7 +498,9 @@ function PageProviderOne(p){
   var pvQ = quoteTo({
     sub:      (p.subs || [])[0] || "",
     industry: (p.industries || [])[0] || "",
-    region:   (p.regions || [])[0] || ""
+    region:   (p.regions || [])[0] || "",
+    /* 2026-12-03 — 보고 오신 업체를 신청에 같이 남깁니다 (운영자가 배정할 때 참고 · 지정 아님) */
+    pv:       p.id, pvn: p.name
   });
   return PgHero({
     crumb: Crumb([["업체찾기","/providers"],[p.name]]),
@@ -778,12 +780,14 @@ function PageJoin(){
        버려집니다. 내려가지 않고도 바로 갈 수 있게 둡니다.
        ⚠️ 아래 글을 하나도 안 지웠습니다 — 길을 하나 더한 것입니다. */
     /* ⚠️ 2026-11-19 — 입점 접수(join)가 닫혀 있으면 신청 단추를 가립니다 (아래 폼도 잠겨 있습니다) */
-    cta:'<a class="btn btn-b btn-lg" href="#join-form" data-go-form="join">입점 신청하기'+icon("arrow",18)+'</a>'+
-        '<a class="btn btn-o btn-lg" href="#join-fields">어떤 분야를 찾나요</a>'+
+    /* 2026-12-03 — 신청 폼이 머리 **바로 아래**로 올라왔습니다 (전에는 폰 10,700px). 내려가는 단추는 이제 필요 없고,
+       설득 글(약속 · 진행 · 분야 · FAQ)은 폼 아래에 그대로 있습니다. */
+    cta:'<a class="btn btn-o btn-lg" href="#join-fields">어떤 분야를 찾나요</a>'+
         /* 2026-11-22 QA — 닫혀 있다는 말이 폼 바로 위(폰 10,500px)에만 있어서, 다 읽고 나서야 신청을 못 한다는 것을
            알게 됐습니다. 입점 접수(join)가 닫혀 있는 동안만 머리 단추 바로 아래에 같은 말을 냅니다 (열리면 저절로 사라짐). */
 ''
   })+
+  JoinForm(ready)+
   JoinNow(subs)+
   /* ⚠️ §19 — 업체 사장님이 제일 먼저 묻는 여섯입니다. 입점 설득
      화면의 **맨 앞**이라야 합니다: 이 여섯에 답이 없으면 아래를
@@ -799,8 +803,7 @@ function PageJoin(){
   JoinWhy()+
   JoinHow()+
   JoinFields(subs)+
-  JoinFaq()+
-  JoinForm(ready);
+  JoinFaq();
 }
 
 /* ── 입점하면 어디에 보이나 + 이렇게 보입니다 (V2 §26 · §19) ──────
@@ -1072,8 +1075,8 @@ function JoinForm(ready){
     (
       /* ⚠️ **"접수하지 못한다" 는 말을 폼 위에 둡니다.** 다 적고 누른
          뒤에 알리면 바쁜 사장님의 시간을 버리게 하는 짓입니다. */
-      '<div class="notice-bad" data-cta="off" data-cta-form="join"><b>지금은 이 양식으로 접수하지 못합니다.</b>'+
-        '<p>접수처 설정이 끝나면 바로 열립니다. 그동안에도 '+
+      '<div class="notice-bad" data-cta="off" data-cta-form="join"><b>지금은 업체 입점 신청을 받지 않습니다.</b>'+
+        '<p>보내셔도 접수되지 않습니다. 재개 일정은 정해지지 않았습니다. 그동안에도 '+
         '<a href="/providers">업체찾기</a>와 <a href="/content">이용 가이드</a>는 '+
         '그대로 쓰실 수 있습니다.</p></div>')+
     '<form id="join-f" onsubmit="return joinSend(event)">'+
@@ -1084,7 +1087,7 @@ function JoinForm(ready){
       '<div class="f-r"><label for="jn-svc">하시는 일 <b>*</b></label>'+
         '<input id="jn-svc" required placeholder="예: 카페 인테리어, 주방 철거"></div>'+
       '<div class="f-r"><label for="jn-reg">서비스 가능 지역 <b>*</b></label>'+
-        RegionSelect("jn-reg","")+'</div>'+
+        RegionSelect("jn-reg","","","지역을 골라 주세요",true)+'</div>'+
       '<div class="f-r"><label for="jn-ind">전문 업종</label>'+
         IndustrySelect("jn-ind","")+'</div>'+
       '<div class="f-r"><label for="jn-note">소개 · 경력 · 포트폴리오 주소</label>'+

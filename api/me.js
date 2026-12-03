@@ -22,7 +22,7 @@
    ════════════════════════════════════════════════════════════════════ */
 
 const { authReady, bearer, session } = require("./_auth.js");
-const { dbSelectAs, dbRpc } = require("./_db.js");
+const { dbSelectAs, dbRpc, dbSelect } = require("./_db.js");
 
 const LIMIT = 50;
 /* 감사 기록은 한 계약에 여러 줄이 쌓입니다 (확정 · 입금 · 환수) —
@@ -85,7 +85,7 @@ const Q88 = "kind,site,items,buy_amount,";
 const PICK = {
   customer:
     "id,no,side,cat,industry,region,gu,state,want_at,created_at," +
-    "assignment(state,created_at,provider(id,name))," + ITEMS_C + "," + PHOTOS,
+    "assignment(state,created_at,provider_id,provider(id,name))," + ITEMS_C + "," + PHOTOS,
   /* ⚠️ 업체에게는 **배정된 항목만** 갑니다 (RLS 의 `item_provider`) —
      같은 신청에 담긴 다른 서비스는 안 보입니다 (제17조). */
   provider:
@@ -498,6 +498,29 @@ const realHandler = async function handler(req, res){
       if(!lg.ok) console.warn("[me] note_request_open — " + lg.why);
     }
     else if(!c1.ok) console.warn("[me] request(contact) — " + c1.why);
+  }
+
+  /* ── 2026-12-03 고객에게 **연결된 업체의 상호** ─────────────────────
+     ⚠️⚠️ provider 표의 RLS(provider_public)는 공개(listed) 업체만 고객에게 줍니다.
+       그래서 **배정은 됐는데 공개 목록에 안 낸 업체**면 상호가 null 이 되고,
+       화면은 업체 id(슬러그)를 찍거나 상호 줄을 통째로 뺍니다 — 제17조 재동의는
+       **상호를 알려 드리고** 받는 것이라 그 자리가 비면 안 됩니다.
+     ⚠️ 채우는 대상은 **이 고객의 토큰으로(RLS 를 거쳐) 이미 받은 줄**에 적힌
+       업체 id 뿐입니다 — 배정(is_my_request) · 받은 견적(quote_requester).
+       가져오는 칸은 **id · name 둘**이고 연락처 · 소개 · 배지는 안 갑니다. */
+  if(role === "customer"){
+    const need = new Set();
+    (out.requests || []).forEach(r => (r.assignment || []).forEach(a => { if(a && a.provider_id && !(a.provider && a.provider.name)) need.add(a.provider_id); }));
+    (out.quotes || []).forEach(x => { if(x && x.provider_id && !(x.provider && x.provider.name)) need.add(x.provider_id); });
+    const ids = [...need].filter(v => /^[a-z0-9][a-z0-9-]{0,62}$/.test(v)).slice(0, 50);
+    if(ids.length){
+      const pn = await dbSelect("provider", "?select=id,name&id=in.(" + ids.join(",") + ")");
+      if(pn.ok){
+        const nm = {}; pn.rows.forEach(x => { nm[x.id] = x.name; });
+        (out.requests || []).forEach(r => (r.assignment || []).forEach(a => { if(a && nm[a.provider_id] && !(a.provider && a.provider.name)) a.provider = { id:a.provider_id, name:nm[a.provider_id] }; }));
+        (out.quotes || []).forEach(x => { if(x && nm[x.provider_id] && !(x.provider && x.provider.name)) x.provider = { id:x.provider_id, name:nm[x.provider_id] }; });
+      }else console.warn("[me] provider name — " + pn.why);
+    }
   }
 
   return res.status(200).json(out);

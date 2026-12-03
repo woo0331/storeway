@@ -307,6 +307,8 @@ window.AM_CUST_VIEW = {
   quote:    { name:"견적 도착",     tone:"warn", next:"받은 견적을 확인하고 고르실 수 있습니다." },
 
   picked:   { name:"견적 선택함",   tone:"on",   next:"고르신 견적을 업체에 전달했습니다. 업체와 조건을 맞춘 뒤 계약으로 넘어갑니다." },
+
+  nego:     { name:"조건 협의 중", tone:"on",   next:"업체와 금액 · 범위 · 일정을 맞추고 있습니다. 아직 계약 전입니다." },
   signed:   { name:"계약 완료",     tone:"ok",   next:"계약이 체결되었습니다. 일정은 업체와 직접 맞추십니다." },
   done:     { name:"작업 완료",     tone:"ok",   next:"작업이 끝났습니다." },
   hold:     { name:"잠시 멈춤",     tone:"warn", next:"진행을 잠시 멈췄습니다. 다시 시작하시려면 문의해 주세요." },
@@ -315,9 +317,9 @@ window.AM_CUST_VIEW = {
 window.amCustView = function(state, visibleQuotes, picked){
   var k = String(state || "");
   var g = { new:"new", check:"check", assigned:"wait", accepted:"wait", consult:"wait",
-            quoted:"quote", nego:"quote", signed:"signed", done:"done", fee_wait:"done", fee_done:"done",
+            quoted:"quote", nego:"nego", signed:"signed", done:"done", fee_wait:"done", fee_done:"done",
             hold:"hold", lost:"lost" }[k];
-  if(g === "quote" && !(visibleQuotes > 0)) g = "wait";
+  if((g === "quote" || g === "nego") && !(visibleQuotes > 0)) g = "wait";
   if(g === "quote" && picked === true) g = "picked";
   if(!g){ return { key:k, name:(typeof amDealStName === "function" ? amDealStName(k) : k) || "확인 중", tone:"gray", next:"" }; }
   var v = window.AM_CUST_VIEW[g];

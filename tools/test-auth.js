@@ -733,6 +733,27 @@ console.log("\n── /api/me — 역할마다 **어느 칸을** 가져오는가
      /amount/.test(cqu) && /scope/.test(cqu) && /warranty/.test(cqu), cqu);
   ok("답에 키 · 토큰이 섞이지 않는다", !leaks(r), r.body);
 
+  /* 2026-12-03 — 배정됐지만 공개(listed) 안 한 업체의 **상호** ─────────
+     RLS(provider_public)가 고객에게 공개 업체만 줘서, 배정 업체가 비공개면
+     상호가 null 이었습니다 (화면에는 업체 id 슬러그). 서버가 **이 고객의
+     줄에 이미 적힌 업체 id 만** 이름을 채웁니다 — id · name 둘만. */
+  r = res();
+  mock([USER, ACCT,
+        [/\/rest\/v1\/request/, function(){ return body(200, [{ id:"r1", no:"SW-AAAA-0002",
+           assignment:[{ state:"pending", provider_id:"pv-hid", provider:null }] }]); }],
+        [/\/rest\/v1\/quote/, function(){ return body(200, [{ id:"q1", request_id:"r1", provider_id:"pv-hid", provider:null, amount:1 }]); }],
+        [/\/rest\/v1\/provider\?/, function(){ return body(200, [{ id:"pv-hid", name:"비공개 배정 업체" }]); }]]);
+  await Hme(req({ headers:{ authorization:"Bearer " + TOK } }), r);
+  const pnc = calls.filter(c => /\/rest\/v1\/provider\?/.test(c.url)).map(c => decodeURIComponent(c.url));
+  ok("고객: 비공개 배정 업체의 상호가 배정 줄에 채워진다",
+     r.body && r.body.requests && r.body.requests[0].assignment[0].provider &&
+     r.body.requests[0].assignment[0].provider.name === "비공개 배정 업체", r.body);
+  ok("고객: 같은 업체의 견적에도 상호가 채워진다",
+     r.body && r.body.quotes && r.body.quotes[0].provider && r.body.quotes[0].provider.name === "비공개 배정 업체", r.body && r.body.quotes);
+  ok("고객: 상호 조회는 이 고객 줄에 적힌 id 하나 · id,name 두 칸만",
+     pnc.length === 1 && /select=id,name&/.test(pnc[0]) && /id=in\.\(pv-hid\)$/.test(pnc[0]), pnc);
+  ok("고객: 상호를 채워도 키 · 토큰이 섞이지 않는다", !leaks(r), r.body);
+
   /* 업체 — 연락처가 옵니다 (그게 배정입니다) + 계약 */
   r = res();
   mock([USER, [/\/rest\/v1\/account/, function(){

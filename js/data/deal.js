@@ -504,7 +504,9 @@ window.amReqTally = function(reqState, items){
      new                         → 접수됨
      check                       → 내용 확인 중
      assigned · accepted · consult → 업체 답변 대기
-     quoted · nego               → 견적 도착   ⚠️ **볼 수 있는 견적이 있을 때만** — 없으면 '업체 답변 대기'
+     quoted                      → 견적 도착   ⚠️ **볼 수 있는 견적이 있을 때만** — 없으면 '업체 답변 대기'
+     (고객이 하나를 골랐으면)     → 견적 선택함
+     nego                        → 조건 협의 중 (2026-12-03 — 견적 선택 · 협의 · 계약 완료를 가릅니다)
      signed · done · fee_*       → 계약 완료   (done 은 '작업 완료')
      hold                        → 잠시 멈춤
      lost                        → 종료
@@ -520,6 +522,9 @@ window.AM_CUST_VIEW = {
   /* 2026-11-30 — 고객이 '이 견적으로 하겠습니다' 를 누른 뒤 (견적 하나가 chosen · 서버 상태는 quoted/nego 그대로).
      ⚠️ 고른 것이 곧 계약이 아닙니다 — "계약" 이라고 쓰지 않습니다. */
   picked:   { name:"견적 선택함",   tone:"on",   next:"고르신 견적을 업체에 전달했습니다. 업체와 조건을 맞춘 뒤 계약으로 넘어갑니다." },
+  /* 2026-12-03 — 서버 상태가 협의(nego)면 '견적 도착' 으로 묶지 않습니다. 고른 뒤 업체와 조건을 맞추는 단계이고
+     ⚠️ 아직 계약이 아닙니다. 볼 수 있는 견적이 없으면 위와 같이 '업체 답변 대기' 입니다. */
+  nego:     { name:"조건 협의 중", tone:"on",   next:"업체와 금액 · 범위 · 일정을 맞추고 있습니다. 아직 계약 전입니다." },
   signed:   { name:"계약 완료",     tone:"ok",   next:"계약이 체결되었습니다. 일정은 업체와 직접 맞추십니다." },
   done:     { name:"작업 완료",     tone:"ok",   next:"작업이 끝났습니다." },
   hold:     { name:"잠시 멈춤",     tone:"warn", next:"진행을 잠시 멈췄습니다. 다시 시작하시려면 문의해 주세요." },
@@ -528,9 +533,9 @@ window.AM_CUST_VIEW = {
 window.amCustView = function(state, visibleQuotes, picked){
   var k = String(state || "");
   var g = { new:"new", check:"check", assigned:"wait", accepted:"wait", consult:"wait",
-            quoted:"quote", nego:"quote", signed:"signed", done:"done", fee_wait:"done", fee_done:"done",
+            quoted:"quote", nego:"nego", signed:"signed", done:"done", fee_wait:"done", fee_done:"done",
             hold:"hold", lost:"lost" }[k];
-  if(g === "quote" && !(visibleQuotes > 0)) g = "wait";
+  if((g === "quote" || g === "nego") && !(visibleQuotes > 0)) g = "wait";
   if(g === "quote" && picked === true) g = "picked";
   if(!g){ return { key:k, name:(typeof amDealStName === "function" ? amDealStName(k) : k) || "확인 중", tone:"gray", next:"" }; }
   var v = window.AM_CUST_VIEW[g];

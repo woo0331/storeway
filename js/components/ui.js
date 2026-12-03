@@ -460,6 +460,9 @@ window.quoteTo = function(o){
      받는 쪽(/quote)이 화면 맨 위에 보여 주고 접수 detail 의 "문의 매물" 칸에 싣습니다. */
   if(o.lst)      q.push("lst="+encodeURIComponent(o.lst));
   if(o.lt)       q.push("lt="+encodeURIComponent(String(o.lt).slice(0, 80)));
+  /* 업체 상세의 문의 — 보고 오신 업체 (지정이 아니라 참고 · 연락처는 상호를 알리고 다시 동의받은 뒤에만) */
+  if(o.pv)       q.push("pv="+encodeURIComponent(o.pv));
+  if(o.pvn)      q.push("pvn="+encodeURIComponent(String(o.pvn).slice(0, 60)));
   return "/quote" + (q.length ? "?" + q.join("&") : "");
 };
 

@@ -30,7 +30,8 @@ function PageStores(){
   (window.AM_STORE_RANGES||[]).forEach(function(g){ if(rng[g.key]) f[g.key] = rng[g.key]; });
   /* 2026-11-19 공개 화면 완성도 §3 — 매물 데이터를 못 읽은 것(스크립트 실패)을 "0건" 으로 말하지 않습니다.
      ⚠️ 데이터와 함수가 같은 파일(js/data/market.js)이라, 그 파일이 안 오면 amStores 가 없습니다. */
-  var loaded = (typeof amStores === "function") && Array.isArray(window.AM_STORES);
+  /* 2026-12-03 — 공개 매물(/api/listing)을 못 읽었으면 '불러오지 못함' 으로 말합니다 (0건으로 말하지 않습니다) */
+  var loaded = (typeof amStores === "function") && Array.isArray(window.AM_STORES) && (window.AM_LIVE || {}).store !== "fail";
   var list = loaded ? amStores(f) : [];
   /* ⚠️ 지역 · 업종만 건 수 — 구간 거르개가 몇 건을 숨겼는지 밝히려고 */
   var all  = loaded ? amStores(base) : [];
@@ -41,7 +42,7 @@ function PageStores(){
     h1raw:"매장 매물 찾기",
     lead:"지역 · 업종 · 평수 · 보증금 · 월세 · 권리금 · 영업기간으로 찾습니다. 시설을 그대로 인수할 수 있는 매장만 따로 보실 수도 있습니다.",
     tight:true,
-    cta:'<a class="btn btn-o btn-lg" href="/sell">내 매장 내놓기'+icon("arrow",18)+'</a>'
+    cta:'<a class="btn btn-o btn-lg" href="/sell">내 매물 올리기'+icon("arrow",18)+'</a>'
   })+
   '<section class="sec sec-white"><div class="w">'+
     mkHead(list.length, total, loaded, "매물")+
@@ -76,6 +77,7 @@ function PageStores(){
         mkCk("pk", "주차 가능", pk, "/stores")+
       '</div></details>';
     })()+
+    mkLiveFail("store")+
     (list.length
       ? '<div class="mk-g">'+list.slice(0, amShown(list.length)).map(StoreCard).join("")+'</div>'+
         MoreBtn(list.length)
@@ -88,10 +90,9 @@ function PageStores(){
           note:"매물에 적힌 값은 올리신 사장님이 적으신 값입니다.",
           reads: amContentsFor({ cat:"store", side:"start", industry:ind, limit:3 }),
           readTitle:"자리를 보러 가시기 전에",
-          /* 2026-12-03 — 빈 서비스 고르기가 아니라 **상가 · 점포 찾기**로 (지역 · 업종을 들고) */
-          buy:'<a class="btn btn-b" href="'+esc(quoteTo({cat:"store",side:"start",industry:ind,region:reg}))+'">'+
-              '찾는 조건 남기기'+icon("arrow",16)+'</a>'+
-              '<a class="btn btn-o" href="/content?j=startup&amp;cat=store">인수 계약 가이드</a>'+
+          /* 2026-12-03 — '찾는 조건 남기기' 를 뺐습니다: 매물 찾기 요청을 받는 실제 경로가 없습니다
+             (상가 · 점포는 고르개에서 내려놓은 분류 · 배정할 곳이 없음). 경로가 생기면 그때 둡니다. */
+          buy:'<a class="btn btn-b" href="/content?j=startup&amp;cat=store">인수 계약 가이드</a>'+
               '<a class="btn btn-o" href="/tools/premium">권리금 계산하기</a>',
           sell:"" }))+
   '</div></section>'+
@@ -311,17 +312,17 @@ function PageAssets(){
       '</select>'+
       mkCount(list.length, all.length)+
     '</div>'+
+    mkLiveFail("asset")+
     (list.length
       ? '<div class="mk-g">'+list.slice(0, amShown(list.length)).map(AssetCard).join("")+'</div>'+
         MoreBtn(list.length)
       : MkZero({ path:"/assets", keepQ:(pickTop ? "p=pick" : ""),
-          loaded:(typeof amAssets === "function") && Array.isArray(window.AM_ASSETS),
+          loaded:(typeof amAssets === "function") && Array.isArray(window.AM_ASSETS) && (window.AM_LIVE || {}).asset !== "fail",
           total:(typeof amAssets === "function") ? amAssets({}).length : 0, what:"시설 · 집기", icon:"box",
           reads: amContentsFor({ cat:"asset", side:"close", industry:ind, limit:3 }),
           readTitle:"장비를 사고 넘기기 전에",
-          /* 2026-12-03 — **시설 · 장비** 상담으로 (사려는 쪽 · 지역 · 업종을 들고) */
-          buy:'<a class="btn btn-b" href="'+esc(quoteTo({cat:"equip",side:"start",industry:ind,region:reg}))+'">'+
-              '찾는 조건 남기기'+icon("arrow",16)+'</a>',
+          /* 2026-12-03 — '찾는 조건 남기기' 를 뺐습니다 (중고 집기 찾기 요청을 받는 경로가 없습니다) */
+          buy:'',
           sell:"" }))+
   '</div></section>'+
   BridgeNote()+
@@ -901,9 +902,11 @@ function PageSell(){
         '<input id="sl-state" placeholder="예: 정기 점검 받아 왔습니다 / 한 군데 찍힘"></div>';
 
   return PgHero({
-    kicker:"매물 내놓기",
-    h1raw:"내놓으시는 것이<br class=\"br-m\"> 다음 사장님의 시작이 됩니다.",
-    lead:"매장 · 시설 · 장비를 내놓을 때 적는 양식입니다. 접수가 열려 있으면 적어 주신 조건 그대로 올리고, 보시려는 분의 문의를 전달합니다. 무료입니다.",
+    /* 2026-12-03 — '내 매물 올리기' 로 용어를 맞춥니다 (양도양수 · 매물 목록의 단추와 같은 말).
+       ⚠️ 보내신 직후에는 검수 대기 — 바로 올라간다고 하지 않습니다 (절대 규칙 5). */
+    kicker:"매장 매물",
+    h1raw:"내 매물 올리기",
+    lead:"매장 정보와 사진을 보내 주시면 본사가 확인한 뒤 공개합니다. 보내신 직후에는 '검수 대기'이고 아직 공개되지 않습니다. 무료입니다.",
     cls:"pgh-form",
     tight:true
   })+
@@ -914,8 +917,8 @@ function PageSell(){
     sellPrep(t)+
 
     (
-      '<div class="notice-bad" data-cta="off" data-cta-form="sell"><b>지금은 이 양식으로 접수하지 못합니다.</b>'+
-        '<p>접수처 설정이 끝나면 바로 열립니다. 그동안에는 '+
+      '<div class="notice-bad" data-cta="off" data-cta-form="sell"><b>지금은 매물 등록을 받지 않습니다.</b>'+
+        '<p>보내셔도 접수되지 않습니다. 재개 일정은 정해지지 않았습니다. 그동안에는 '+
         '<a href="/stores">지금 나와 있는 매장</a>이나 '+
         '<a href="/closure">폐업·철거에 필요한 것</a>을 먼저 '+
         '보실 수 있습니다.</p></div>')+
@@ -949,6 +952,10 @@ function PageSell(){
         '<textarea id="sl-q" rows="6" required '+
           'placeholder="상태와 넘기시는 까닭, 보실 수 있는 시간을 적어 주세요. 양식이 없어도 됩니다."></textarea></div>'+
 
+      /* 2026-12-03 — 매장 정보 → 사진 → 연락처 · 필수 동의 → 제출 하나.
+         '사진 링크' 칸은 뺐습니다 — 사진은 여기 한 곳에서 받습니다 (지난 신청의 링크는 detail 에 그대로 남아 관리자 화면에서 읽힙니다). */
+      PhotoPick("sl", { say:"매장 · 홀 · 주방 · 외관이나 장비 앞면 · 명판을 찍어 주시면 검수가 빨라집니다. 없어도 올리실 수 있습니다. 공개할 사진은 본사가 확인한 뒤 고릅니다." })+
+
       '<div class="f-2">'+
         '<div class="f-r"><label for="sl-name">성함 <b>*</b></label>'+
           '<input id="sl-name" required autocomplete="name"></div>'+
@@ -957,17 +964,11 @@ function PageSell(){
             'placeholder="010-0000-0000"></div>'+
       '</div>'+
 
-      '<div class="f-r"><label for="sl-img">사진 링크 <i>(선택)</i></label>'+
-        '<input id="sl-img" placeholder="클라우드 공유 링크가 있으면">'+
-        '<span class="f-h">사진 파일은 아래 \'사진 추가\' 에서 바로 고르실 수 있습니다.</span></div>'+
-
-      /* 2026-12-02 2차 — 사진 → 필수 동의 → 제출 하나 차례 (일반 · 폐업 견적과 같게) */
-      PhotoPick("sl", { say:"매장 · 홀 · 주방 · 외관이나 장비 앞면 · 명판을 찍어 주시면 검수가 빨라집니다. 없어도 내놓으실 수 있습니다." })+
       AgreeBox("sl-ag","성함 · 연락처 · 업종 · 지역 · 적어 주신 매물 조건과 설명",
                "매물 등록 확인과 문의 전달","등록을 내리신 날로부터 1년")+
       '<div id="sl-fail"></div>'+
       '<button class="btn btn-b btn-lg btn-full" type="submit"'+' disabled data-gate="sell"'+'>'+
-        (isStore ? "매장 내놓기" : "시설 · 장비 내놓기")+icon("arrow",18)+'</button>'+
+        (isStore ? "내 매물 올리기" : "시설 · 장비 내놓기")+icon("arrow",18)+'</button>'+
       '<p class="note note-mid">내리고 싶으시면 같은 연락처로 말씀해 주세요. '+
         '오래된 매물을 그대로 두지 않습니다 — 올린 날짜를 화면에 같이 냅니다.</p>'+
     '</form>'+
@@ -1061,12 +1062,12 @@ window.sellSend = function(ev){
 var SELL_PREP = {
   store:["임대차 계약서 — 보증금 · 월세 · 남은 계약 기간을 볼 수 있게",
          "사업자등록증 — 업종 · 문 연 해를 확인합니다",
-         "매장 사진 몇 장 — 홀 · 주방 · 외관 (사진 주소로 받습니다)",
+         "매장 사진 몇 장 — 홀 · 주방 · 외관 (사진 첨부로 받습니다)",
          "넘길 시설 · 장비 목록 — 두고 가실 것과 가져가실 것",
          "(선택) 최근 매출 자료 — 적으시면 '사장님이 적으신 값' 으로 밝혀 올립니다"],
   asset:["품목 · 제조사 · 연식 — 명판 사진이 있으면 가장 정확합니다",
          "수량과 상태 — 정상 작동 여부 · 수리 이력",
-         "사진 몇 장 — 앞면 · 명판 · 놓인 자리 (사진 주소로 받습니다)",
+         "사진 몇 장 — 앞면 · 명판 · 놓인 자리 (사진 첨부로 받습니다)",
          "희망가 — 정하지 않으셨으면 비워 두셔도 됩니다",
          "떼어 가는 날 — 철거 · 원상복구 일정과 겹치는지"]
 };
@@ -1106,7 +1107,10 @@ window.mkLiveLoad = function(kind){
   var arr = kind === "asset" ? "AM_ASSETS" : "AM_STORES";
   var path = nowPath();
   fetch("/api/listing?kind=" + kind, { headers:{ "accept":"application/json" } })
-    .then(function(r){ return r.ok ? r.json() : null; })
+    /* 404 = 그 주소가 없는 배포(운영 main · 정적 검사) → 정적 목록만 (실패 아님) · 5xx · 끊김만 '불러오지 못함' */
+    /* ⚠️ 200 이어도 JSON 이 아니면(정적 서버가 없는 주소에 화면 HTML 을 돌려주는 경우) 같은 뜻 — 주소가 없는 배포입니다 */
+    .then(function(r){ if(r.status === 404) return null; if(!r.ok) throw new Error("http " + r.status);
+      if(!/json/i.test(r.headers.get("content-type") || "")) return null; return r.json(); })
     .then(function(d){
       window.AM_LIVE[kind] = "done";
       if(!d || !d.ready || !Array.isArray(d.listings) || !Array.isArray(window[arr])) return;
@@ -1117,8 +1121,16 @@ window.mkLiveLoad = function(kind){
       /* 보고 계신 화면이 그대로일 때만 다시 그립니다 (스크롤은 그대로) */
       if(nowPath() === path && typeof window.rerender === "function") window.rerender(true);
     })
-    .catch(function(){ window.AM_LIVE[kind] = "done"; });
+    .catch(function(){ window.AM_LIVE[kind] = "fail";
+      if(nowPath() === path && typeof window.rerender === "function") window.rerender(true); });
 };
+/* 공개 매물을 못 읽었을 때 한 줄 + 다시 불러오기 (목록이 있어도 '전부가 아닐 수 있다' 고 밝힙니다) */
+function mkLiveFail(kind){
+  if((window.AM_LIVE || {})[kind] !== "fail") return "";
+  return '<p class="notice-bad mk-live-fail" role="status">공개 매물을 불러오지 못했습니다. 지금 보이는 목록이 전부가 아닐 수 있습니다.'+
+    ' <button class="btn btn-o" type="button" onclick="mkLiveRetry(\''+kind+'\')">다시 불러오기</button></p>';
+}
+window.mkLiveRetry = function(kind){ window.AM_LIVE[kind] = ""; mkLiveLoad(kind); if(typeof window.rerender === "function") window.rerender(true); };
 
 /* /listing?id=… — 공개 매물 하나 */
 window.AM_LISTING = window.AM_LISTING || {};

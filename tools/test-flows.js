@@ -1036,15 +1036,17 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
    const q=s=>document.querySelector(s);
    const cta=[...document.querySelectorAll(".pgh .btn")].map(b=>b.getAttribute("href")||"");
    const chips=[...document.querySelectorAll(".join-cat .chip")];
-   return { cta, form:!!q("#join-form"), fields:!!q("#join-fields"),
+   const ff=q("#join-f input"); const fy=ff?Math.round(ff.getBoundingClientRect().top+scrollY):99999;
+   return { cta, form:!!q("#join-form"), fields:!!q("#join-fields"), fy,
      fold:!!q(".jn-fold-w .fld-b"),
      chipAll:chips.length, chipVis:chips.filter(c=>c.offsetParent).length,
      names:[...document.querySelectorAll(".join-cat > b")].filter(b=>b.offsetParent).length,
      faqOpen:document.querySelectorAll(".faq-a:not([hidden])").length,
      faqAll:document.querySelectorAll(".faq-a").length };
  });
- say(jn.cta.indexOf("#join-form")>=0 && jn.form,
-     "/join 히어로에서 신청 폼으로 바로 간다", jn.cta.join(" "));
+ /* 2026-12-03 — 폼이 머리 바로 아래 (첫 입력칸이 첫 화면 근처) */
+ say(jn.form && jn.fy < 1400,
+     "/join 첫 입력칸이 머리 바로 아래 (첫 화면 근처)", "첫 입력칸 y="+jn.fy);
  say(jn.fold && jn.chipVis===0 && jn.chipAll>50,
      "입점 분야 칩이 접혀 있다 (DOM 에는 그대로)", "보임 "+jn.chipVis+"/"+jn.chipAll);
  say(jn.names>=10, "접혀도 분야 이름은 보인다", jn.names+"개");

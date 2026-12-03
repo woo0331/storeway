@@ -300,6 +300,9 @@ window.quoteTo = function(o){
 
   if(o.lst)      q.push("lst="+encodeURIComponent(o.lst));
   if(o.lt)       q.push("lt="+encodeURIComponent(String(o.lt).slice(0, 80)));
+
+  if(o.pv)       q.push("pv="+encodeURIComponent(o.pv));
+  if(o.pvn)      q.push("pvn="+encodeURIComponent(String(o.pvn).slice(0, 60)));
   return "/quote" + (q.length ? "?" + q.join("&") : "");
 };
 
