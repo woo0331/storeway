@@ -77,7 +77,7 @@ function dbPart(){
   psql("update provider set assignable = true where id in ('syn-demo','syn-other')");
 
   console.log("\n▶ 신청 → 저장 → 접수 길");
-  const CONSENT = { notice_ver:"close-test", items:"성함 · 연락처 · 업종 · 지역 · 정리 희망일 · 필요한 서비스 · 적어 주신 내용(선택)",
+  const CONSENT = { notice_ver:"close-test", items:"이름 · 휴대폰 · 지역 · 필요한 서비스 · 적어 주신 추가 정보(선택)",
                     purpose:"매장 정리 상담 접수와 업체 연결 안내", keep:"접수일로부터 1년" };
   const P = { no:"SW-CLS1-0001", idem:"s1-a", form:"quote", side:"close", industry:"restaurant", cat:"asset/kitchen-eq",
     region:"경기", gu:"안양시", want_at:"2026-12-20", body:"매장 정리 상담 — 합성", name:"합성 고객", tel:"010-2222-3333",
@@ -201,7 +201,7 @@ async function apiPart(){
   const req = b => ({ method:"POST", body:b, headers:{ origin:"https://storeway.co.kr", host:"storeway.co.kr" } });
   const res = () => { const r = { code:0, body:null }; r.status = c => (r.code = c, r); r.json = b => (r.body = b, r); r.setHeader = () => {}; return r; };
   const B = { kind:"quote", form:"close", name:"합성고객", tel:"010-7777-8888", region:"경기", regionKey:"gyeonggi", gu:"군포시",
-    industry:"cafe", wantAt:"2026-12-31", items:[{ id:"asset/kitchen-eq" }, { id:"demolish/full" }], idem:"api-1",
+    industry:"cafe", wantAt:"2026-12-31", items:[{ id:"asset/kitchen-eq" }], idem:"api-1",
     src:"close|closure-urgent|/closure", agree:true };
 
   let h = load("quote"), r = res(); w.rpc = [];
@@ -215,8 +215,25 @@ async function apiPart(){
   ok(r.code === 422, "서울 + 안양시 같은 엇갈린 값도 지역 밖", r.body);
   r = res(); w.rpc = []; await h(req(Object.assign({}, B, { items:[{ id:"interior" }] })), r);
   ok(r.code === 400 && w.rpc.length === 0, "정리 분류 밖 서비스(인테리어)는 이 길로 안 받음", r.body);
-  r = res(); w.rpc = []; await h(req(Object.assign({}, B, { wantAt:"" })), r);
-  ok(r.code === 400 && /정리 희망일/.test(r.body.error), "정리 희망일 필수", r.body);
+  /* 2026-11-27 대표 지시 — 업종 · 정리 희망일은 '추가 정보(선택)' 로 내려갔습니다 (화면 · 서버 같은 규칙) */
+  r = res(); w.rpc = []; await h(req(Object.assign({}, B, { wantAt:"", industry:"", idem:"api-nowant" })), r);
+  ok(r.code === 200 && r.body.no, "업종 · 정리 희망일이 없어도 받음 (선택)", r.body);
+  r = res(); w.rpc = []; await h(req(Object.assign({}, B, { items:[], unsure:true, cat:"", idem:"api-unsure" })), r);
+  ok(r.code === 200 && r.body.no, "'잘 모르겠어요' 만 골라도 받음", r.body);
+  { const s0 = w.rpc.find(x => x.fn === "submit_intake");
+    ok(s0 && !s0.body.p.cat, "'잘 모르겠어요' 만이면 대표 분류를 지어내지 않음 (비움)", s0 && s0.body.p.cat); }
+  /* 2026-11-28 — 대표 분류는 첫 번째 서비스의 분류 (전에는 서버가 버려서 늘 비었습니다) */
+  r = res(); w.rpc = []; await h(req(Object.assign({}, B, { items:[{ id:"demolish/full" }], cat:"demolish/full", idem:"api-one" })), r);
+  { const s1 = w.rpc.find(x => x.fn === "submit_intake");
+    ok(s1 && s1.body.p.cat === "demolish", "서비스 하나 → 대표 분류 = 그 분류 (demolish/full → demolish)", s1 && s1.body.p.cat); }
+  r = res(); w.rpc = []; await h(req(Object.assign({}, B, { items:[{ id:"restore/shop-restore" }], cat:"zzz", idem:"api-zcat" })), r);
+  { const s2 = w.rpc.find(x => x.fn === "submit_intake");
+    ok(s2 && s2.body.p.cat === "restore", "화면이 보낸 이상한 cat 은 버리고 서비스의 분류", s2 && s2.body.p.cat); }
+  /* 2026-12-02 — 한 신청에 서비스 하나. 둘이면 받지 않습니다 (DB 를 안 부름) */
+  r = res(); w.rpc = []; await h(req(Object.assign({}, B, { items:[{ id:"restore/shop-restore" }, { id:"asset" }], idem:"api-two" })), r);
+  ok(r.code === 400 && /서비스 하나/.test(r.body.error || "") && w.rpc.length === 0, "서비스 둘 → 400 · DB 를 안 부름 (새 접수에서 복수 차단)", r.body);
+  r = res(); w.rpc = []; await h(req(Object.assign({}, B, { items:[], idem:"api-none" })), r);
+  ok(r.code === 400 && w.rpc.length === 0, "서비스도 '잘 모르겠어요' 도 없으면 안 받음", r.body);
   r = res(); w.rpc = []; await h(req(Object.assign({}, B, { agree:false })), r);
   ok(r.code === 400 && w.rpc.length === 0, "동의 없이는 안 받음", r.body);
 

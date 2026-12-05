@@ -9,7 +9,7 @@
    **하나만 넣으면 전부 그리로 옵니다.** 나누고 싶을 때만 더 넣으세요.
 
    INTAKE_WEBHOOK_URL   모든 접수를 JSON 으로 POST 합니다 (기본 받을 곳)
-   INTAKE_EMAIL_TO      메일로 받을 주소 (쉼표로 여러 개)
+   INTAKE_EMAIL_TO      메일로 받을 주소 (쉼표로 여러 개 · 사람마다 따로 한 통 · 다섯까지)
    RESEND_API_KEY       메일로 받을 때 필요한 키 (resend.com)
    INTAKE_EMAIL_FROM    보내는 주소 (기본값 onboarding@resend.dev)
 
@@ -60,16 +60,33 @@ function envFor(kind, suffix){
   return (up && process.env[up + suffix]) || null;
 }
 
-/* kind: "sos" | "quote" | "partner" */
+/* kind: "sos" | "quote" | "partner" | "deal"
+
+   ⚠️⚠️ 2026-12-03 — **메일은 받는 사람마다 따로 한 통씩** 보냅니다.
+   전에는 INTAKE_EMAIL_TO 의 주소를 한 통의 to 에 같이 넣어서 ① 받는 사람끼리
+   서로의 주소가 보였고 ② 한 주소가 거절되면 그 한 통이 통째로 실패했습니다.
+   ⚠️⚠️ **웹훅이 성공해도 메일을 보냅니다.** 전에는 웹훅이 성공하면 거기서 돌아가
+   메일이 **아예 안 갔습니다** — 둘 다 켜 두면 메일 받는 사람은 영영 못 받습니다.
+   ⚠️ 하나라도 닿으면 성공입니다. 성공으로 친 뒤 다시 보내면 이미 받은 사람이
+   또 받으므로, 닿지 못한 주소는 **몇 번째인지만** 적습니다 (주소는 안 적습니다).
+   ⚠️ 받는 사람은 다섯까지입니다 — 환경변수를 잘못 적어 수십 통이 나가지 않게. */
+const MAX_TO = 5;
+function mailTo(to){
+  return String(to || "").split(",").map(s => s.trim())
+    .filter(s => /^[^\s@,<>"]+@[^\s@,<>"]+\.[^\s@,<>"]+$/.test(s))
+    .filter((s, i, a) => a.findIndex(x => x.toLowerCase() === s.toLowerCase()) === i)
+    .slice(0, MAX_TO);
+}
 async function deliver(kind, payload, subject, text){
   const hook = envFor(kind, "_WEBHOOK_URL") ||
                process.env.INTAKE_WEBHOOK_URL || process.env.ORDER_WEBHOOK_URL;
   const key  = process.env.RESEND_API_KEY;
-  const to   = envFor(kind, "_EMAIL_TO") ||
-               process.env.INTAKE_EMAIL_TO || process.env.ORDER_EMAIL_TO;
-  if(!hook && !(key && to)) return { ok:false, why:"nowhere" };
+  const to   = mailTo(envFor(kind, "_EMAIL_TO") ||
+               process.env.INTAKE_EMAIL_TO || process.env.ORDER_EMAIL_TO);
+  if(!hook && !(key && to.length)) return { ok:false, why:"nowhere" };
 
   const errs = [];
+  let hookOk = false, mailOk = 0;
   if(hook){
     try{
       const r = await fetch(hook, Object.assign({
@@ -77,26 +94,25 @@ async function deliver(kind, payload, subject, text){
         /* 슬랙·구글챗처럼 text 만 읽는 곳도 있어서 같이 넣습니다 */
         body: JSON.stringify(Object.assign({ kind:kind, text:subject+"\n\n"+text }, payload))
       }, cut()));
-      if(r.ok) return { ok:true };
-      errs.push("webhook " + r.status);
+      if(r.ok) hookOk = true; else errs.push("webhook " + r.status);
     }catch(e){ errs.push("webhook " + (aborted(e) ? "시간 초과" : (e && e.message))); }
   }
-  if(key && to){
-    try{
-      const r = await fetch("https://api.resend.com/emails", Object.assign({
-        method:"POST",
-        headers:{ "content-type":"application/json", authorization:"Bearer " + key },
-        body: JSON.stringify({
-          from: process.env.INTAKE_EMAIL_FROM || process.env.ORDER_EMAIL_FROM ||
-                "onboarding@resend.dev",
-          to: to.split(",").map(s => s.trim()).filter(Boolean),
-          subject: subject, text: text
-        })
-      }, cut()));
-      if(r.ok) return { ok:true };
-      errs.push("resend " + r.status + " " + (await r.text().catch(()=> "")).slice(0,200));
-    }catch(e){ errs.push("resend " + (aborted(e) ? "시간 초과" : (e && e.message))); }
+  if(key && to.length){
+    const from = process.env.INTAKE_EMAIL_FROM || process.env.ORDER_EMAIL_FROM || "onboarding@resend.dev";
+    for(let i = 0; i < to.length; i++){
+      try{
+        const r = await fetch("https://api.resend.com/emails", Object.assign({
+          method:"POST",
+          headers:{ "content-type":"application/json", authorization:"Bearer " + key },
+          body: JSON.stringify({ from: from, to: [to[i]], subject: subject, text: text })
+        }, cut()));
+        if(r.ok) mailOk++;
+        else errs.push("resend " + r.status + " (받는 사람 " + (i + 1) + "/" + to.length + ")");
+      }catch(e){ errs.push("resend " + (aborted(e) ? "시간 초과" : "error") + " (받는 사람 " + (i + 1) + "/" + to.length + ")"); }
+    }
   }
+  if(errs.length) console.warn("[site] 알림 일부를 못 보냈습니다 — " + errs.join(" / "));
+  if(hookOk || mailOk) return { ok:true, hook:hookOk, mail:mailOk, mailTotal:to.length };
   return { ok:false, why: errs.join(" / ") || "unknown" };
 }
 

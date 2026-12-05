@@ -78,8 +78,7 @@ function PageStartup(){
     StartGuideBand(ind) +
     /* 2026-11-20 — 아래쪽 계산도구 구간(HallCalcBand)은 위 '창업 비용 계산기' 와 같은 소개의 반복이라
        내렸습니다. 그 구간에만 있던 신규vs인수 · 권리금 · 임대료 비율은 계산기 아래 '다른 계산도구' 줄로 옮겼습니다. */
-    KpWhy({ photo:"insu-operations", title:"창업에 필요한 일을 한곳에서 찾고 비교하세요",
-      items:KP_WHY }) +
+    /* 2026-12-02 2차 — '왜 이곳인가' 소개 띠는 네 전문관에서 같은 말의 반복이라 내렸습니다 (KpWhy 는 남겨 둡니다). */
     KpCta({ title:"창업 준비, 어디서부터 시작할지 고민되세요?",
       lead:"업종 · 지역 · 예산을 알려 주시면 필요한 서비스를 함께 정리해 드립니다.",
       second:{ href:"/faq", t:"자주 묻는 질문" }, quote:quoteTo({ side:"start", industry:ind || "" }), goName:"무료 상담 신청하기" }) +
@@ -184,7 +183,7 @@ function StartIntro(ind){
     /* 2026-11-19 — 설명이 **접수 상태를 따릅니다.** 닫혀 있으면 "한 번에 신청" 을 약속하지 않고
        지금 되는 일(서비스 · 준비 정보 확인)을 말합니다 (data-cta 짝 · 일반 견적 quote). */
     leadHtml:'<span data-cta="off">상권 분석부터 인테리어, 설비, 인허가까지 창업에 필요한 서비스와 준비 정보를 확인하세요.</span>'+
-             '<span data-cta="on" hidden>상권 분석부터 인테리어, 설비, 인허가까지 창업에 필요한 서비스를 고르고 한 번에 신청하세요.</span>',
+             '<span data-cta="on" hidden>상권 분석부터 인테리어, 설비, 인허가까지 창업에 필요한 서비스를 고르고 하나씩 신청하세요.</span>',
     quote: quoteTo({ side:"start", industry:ind || "" }),
     goName:"무료 상담 신청하기",
     /* 시안의 보조 단추 '창업 비용 계산하기' — 실제 창업비 정리표(/tools/cost)로 갑니다. 서비스 고르기는 바로 아래 칸이 받습니다 */
@@ -883,7 +882,7 @@ function CloseKpCalc(){
   return KpBanner({ id:"cl-cost", kicker:"폐업 예상 비용", photo:"kp-cl-ban-cost",
     title:"정리 비용, 미리 따져 보세요",
     lead:"철거 · 원상복구 · 폐기물 · 남은 계약 위약금에 받으신 견적을 적으면 합계와 차액을 보여 드립니다. 적으신 값은 저장하지 않습니다.",
-    btns:[{ href:"/tools/closecost", t:"예상 비용 계산하기", ic:"calc" }, { href:"/tools/close", t:"폐업 체크리스트" }],
+    btns:[{ href:"/tools/closecost", t:"예상 비용 계산하기", ic:"calc" }],
     note:"계산 결과는 적으신 값으로 낸 참고값이며 실제 견적과 다릅니다.",
     card:{ title:"이런 항목을 함께 봅니다", list:["철거 · 원상복구 범위", "집기 매각으로 들어올 돈", "인터넷 · POS · 렌탈 남은 약정", "폐업 신고 · 부가세"] } });
 }
@@ -968,7 +967,7 @@ function PageClosure(){
     /* ⑥ 가이드 — ⚠️ 맞는 글이 없으면 `ReadBand()` 가 구간째 뺍니다 (절대 규칙 2). */
     ReadBand({ side:"close", limit:4,
                title:"정리하기 전에 알아 두면 좋은 것" })+ CloseKpSupport() +
-    KpWhy({ photo:"insu-hero", title:"넘길 수 있는 것부터, 순서대로 정리합니다", items:KP_WHY }) +
+    /* 2026-12-02 2차 — '왜 이곳인가' 소개 띠는 네 전문관에서 같은 말의 반복이라 내렸습니다 (KpWhy 는 남겨 둡니다). */
     KpCta({ title:"매장 정리, 어디서부터 시작할지 고민되세요?",
       lead:"상황만 적어 주시면 넘길 수 있는 것부터 철거 · 원상복구까지 함께 정리해 드립니다.",
       second:{ href:"/faq", t:"자주 묻는 질문" }, quote:"/quote?mode=close&from=closure-cta", ctaForm:"close", goName:"매장 정리 상담 신청하기" }) +
@@ -1068,7 +1067,6 @@ function ClosureDemoBand(){
     '<ul class="cld-g">'+cards+'</ul>'+
     '<div class="row-cta cld-go">'+
       '<a class="btn btn-b" href="'+esc(CLOSE_QUICK_URGENT)+'" data-cta="on" data-cta-form="close" hidden>철거 · 집기 처분 상담 신청'+icon("arrow",16)+'</a>'+
-      '<a class="btn btn-b" href="/tools/closecost" data-cta="off" data-cta-form="close">폐업 예상비용 계산'+icon("arrow",16)+'</a>'+
       '<a class="btn btn-o" href="/providers/demolish">철거 분야 보기</a>'+
       '<a class="btn btn-o" href="/providers/restore">원상복구 분야 보기</a>'+
     '</div>'+
@@ -1126,7 +1124,7 @@ function ClosureFlow(path, noWant){
         '<a class="btn btn-o" href="/c/process">'+icon("list",16)+' 폐업 신고 순서 · 필요서류</a>'+
         '<a class="btn btn-o" href="/tools/close">'+icon("check",16)+' 폐업 체크리스트</a>'+
         /* 계산 띠(#cl-cost)가 없으면(상황을 고른 뒤) 계산기 화면으로 바로 갑니다 — hhJump 가 자리가 없으면 true 를 돌려줍니다 */
-        '<a class="btn btn-o" href="/tools/closecost" onclick="return hhJump(\'cl-cost\')">'+icon("calc",16)+' 예상 비용 계산</a>'+
+        '<a class="btn btn-o" href="#cl-cost" onclick="return hhJump(\'cl-cost\')">'+icon("calc",16)+' 예상 비용 계산</a>'+
         '<a class="btn btn-o" href="#cl-sup" onclick="return hhJump(\'cl-sup\')">'+icon("badge",16)+' 폐업 지원사업 찾는 곳</a>'+
       '</p>'+
       /* 2026-11-26 — 상황 넷은 맨 위 첫 구간(CloseSit)이 받습니다. 같은 선택 영역을 둘 두지 않습니다. */
@@ -1500,8 +1498,9 @@ function PageClosureIndustry(ind){
     photo:picKey("ind", ind.key),
     cta:'<a class="btn btn-b btn-lg" href="'+esc(quoteTo({industry:ind.key,side:"close"}))+'">'+
         '한 번에 견적 요청'+icon("arrow",18)+'</a>'+
-        '<a class="btn btn-o btn-lg" href="/assets?i='+encodeURIComponent(ind.key)+'">'+
-        '시설 · 집기 내놓기</a>'
+        /* 2026-12-02 2차 — '내놓기' 라고 적어 두고 둘러보기 화면(/assets)으로 보내던 단추를 등록 화면으로 (이름도 '집기 팔기' 로 맞춤) */
+        '<a class="btn btn-o btn-lg" href="/sell?t=asset&amp;i='+encodeURIComponent(ind.key)+'">'+
+        '집기 팔기</a>'
   })+
   /* ⚠️⚠️ **순서가 맨 앞입니다** (§5). 전에는 시설 매각 · 희망 조건이
      먼저였는데, 정리하시는 분이 제일 먼저 묻는 것은 "무엇부터 하나"
@@ -1845,7 +1844,7 @@ function CloseSit(){
         todo:sitSteps("asset-out", 3),
         pick:{ side:"close", ids:sitIds(["asset/kitchen-eq","asset/fridge","asset/furniture","waste/biz-waste"]) },
         main:{ href:"/assets?p=pick", t:"처분할 집기 고르기", ic:"equip" },
-        more:[{ href:"/sell?t=asset", t:"시설 · 장비 내놓기" }, { href:"/tools/closecost", t:"정리 비용 계산" }] };
+        more:[{ href:"/sell?t=asset", t:"집기 팔기" }, { href:"/tools/closecost", t:"정리 비용 계산" }] };
       if(k === "fast") return { title:"철거가 급해요 — 전체 철거 · 원상복구를 한 신청에",
         lead:"전체 철거와 상가 원상복구를 바로 아래에서 함께 고르시면 한 번의 신청(접수번호 하나)에 같이 담깁니다.",
         todo:sitSteps("closing", 4).slice(1),

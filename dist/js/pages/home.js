@@ -108,7 +108,7 @@ function homeHeroChecks(){
   var L = [];
   if(n) L.push("서비스 분야 " + n + "개");
   L.push("지역 · 업종으로 찾기");
-  L.push("한 번에 여러 개 신청");
+  L.push("서비스를 골라 하나씩 신청");
   return '<ul class="bhero-ck">'+L.map(function(t){
     return '<li>'+icon("check",15)+'<span>'+esc(t)+'</span></li>';
   }).join("")+'</ul>';
@@ -1376,7 +1376,7 @@ function HomeWPSteps(){
     '</div>'+
     '<p class="wp-snote" data-cta="off" data-cta-form="quote">'+icon("info",16)+
       '<span>지금은 신청 접수를 잠시 받지 않고 있습니다. 필요한 서비스와 준비 순서는 그대로 보실 수 있습니다.</span>'+
-      '<a href="/intake">접수 안내 보기'+icon("chev",14)+'</a></p>'+
+      '<a href="/intake" data-cta-form="quote">접수 안내 보기'+icon("chev",14)+'</a></p>'+
     '<p class="wp-snote wp-snote-on" data-cta="on" data-cta-form="quote" hidden>'+icon("info",16)+
       '<span>한 번만 적어 보내시면 운영자가 확인하고 연락드립니다.</span>'+
       '<a class="btn wp-btn" href="/quote">상담 신청하기'+icon("arrow",16)+'</a></p>'+
@@ -1593,5 +1593,113 @@ function HomeIClose(){
       '</div>'+
     '</div>'+
     '<div class="iclose-ph" aria-hidden="true">'+ihPhoto("insu-closure-in", "", false, "(max-width:900px) 92vw, 50vw")+'</div>'+
+  '</div></section>';
+}
+
+function r1Btn(b, cls){
+
+  var lead = cls.indexOf("r1-tc") >= 0;
+  var inner = (lead ? icon(b.ic || "arrow", 20) : '')+'<span>'+esc(b.t)+'</span>'+icon("chev",16);
+  if(b.form) return '<a class="'+cls+'" data-cta="on" data-cta-form="'+esc(b.form)+'" href="'+esc(b.href)+'" hidden>'+inner+'</a>'+
+    '<a class="'+cls+'" data-cta="off" data-cta-form="'+esc(b.form)+'" href="/intake">'+icon("info",18)+'<span>'+esc(b.off || "접수 안내 보기")+'</span></a>';
+  return '<a class="'+cls+'" href="'+esc(b.href)+'">'+inner+'</a>';
+}
+var R1_BIG = [
+  { k:"st", ph:"home-startup", h:"창업 준비", p:"내 가게의 시작, 꼼꼼하게 준비하세요.", to:"/startup",
+    b:[{ href:"/tools/cost", t:"창업비 계산", ic:"calc" }, { href:"/startup#st-ig", t:"업종별 준비", ic:"check" }] },
+  { k:"cl", ph:"home-closure", h:"폐업 · 철거", p:"마무리까지 깔끔하고 합리적으로.", to:"/closure",
+    b:[{ href:"/quote?mode=close", t:"폐업 견적", ic:"doc", form:"close", off:"접수 안내" }, { href:"/tools/closecost", t:"폐업비 계산", ic:"calc" }] }
+];
+var R1_SMALL = [
+  { k:"op", ic:"check", ph:"home-ops", h:"매장 운영", p:"지금 내 매장, 더 효율적으로 운영하세요.", to:"/operation",
+    b:[{ href:"/providers?j=operation", t:"업체 찾기", ic:"store" }, { href:"/operation#ops-check", t:"운영 점검", ic:"check" }] },
+  { k:"tr", ic:"handover", ph:"home-transfer", h:"매장 양도양수", p:"좋은 매장을 찾고, 내 매장도 안심하고 넘기세요.", to:"/transfer",
+    b:[{ href:"/stores", t:"매장 찾기", ic:"search" }, { href:"/sell", t:"내 매물 올리기", ic:"store", form:"sell", off:"매물 등록 안내" }] }
+];
+function HomeR1Top(){
+  var art = function(n){ return (typeof hasIconArt === "function" && hasIconArt(n)) ? iconArt(n, 40) : icon(n, 26); };
+  return '<section class="bhero r1top"><div class="w">'+
+    '<div class="r1-hd"><h1>자영업의 모든 순간을 <span class="r1-ul">연결합니다.</span></h1></div>'+
+    '<ul class="r1-big">'+R1_BIG.map(function(c){
+      return '<li class="r1-bc r1-bc-'+c.k+'">'+
+        '<a class="r1-bph" href="'+c.to+'" aria-hidden="true" tabindex="-1">'+ihPhoto(c.ph, "", true, "(max-width:900px) 48vw, 620px")+'</a>'+
+        '<div class="r1-btx"><h2><a href="'+c.to+'">'+esc(c.h)+icon("chev",18)+'</a></h2><p>'+esc(c.p)+'</p>'+
+          '<div class="r1-go">'+r1Btn(c.b[0], "r1-b r1-b1")+r1Btn(c.b[1], "r1-b r1-b2")+'</div></div></li>';
+    }).join("")+'</ul>'+
+    '<ul class="r1-sm">'+R1_SMALL.map(function(c){
+      return '<li class="r1-sc r1-sc-'+c.k+'">'+(c.ph ? '<span class="r1-sph" aria-hidden="true">'+ihPhoto(c.ph, "", false, "(max-width:900px) 50vw, 300px")+'</span>' : '')+
+        '<a class="r1-shd" href="'+c.to+'"><span class="r1-si" aria-hidden="true">'+art(c.ic)+'</span>'+
+          '<span class="r1-st"><b>'+esc(c.h)+'</b><i>'+esc(c.p)+'</i></span></a>'+
+        '<div class="r1-go r1-go-s">'+r1Btn(c.b[0], "r1-b r1-b2")+r1Btn(c.b[1], "r1-b r1-b2")+'</div></li>';
+    }).join("")+'</ul>'+
+  '</div></section>';
+}
+
+var R1_SVC = [
+  { t:"철거",       ic:"demolish", pick:"demolish/full" },
+  { t:"원상복구",   ic:"restore",  pick:"restore/shop-restore" },
+  { t:"집기 처분",  ic:"sofa",     pick:"asset/furniture" },
+  { t:"인테리어",   ic:"interior", to:"/providers/interior" },
+  { t:"시설 · 장비", ic:"equip",    to:"/providers/equip" },
+  { t:"POS",        ic:"pos",      to:"/providers/it" },
+  { t:"세무 · 노무", ic:"tax",      to:"/providers/admin" },
+  { t:"직원 채용",  ic:"staff",    to:"/providers/staff" }
+];
+function HomeR1Find(){
+  var art = function(n){ return (typeof hasIconArt === "function" && hasIconArt(n)) ? iconArt(n, 44) : icon(n, 28); };
+  var L = R1_SVC.filter(function(x){ return !x.pick || typeof amPickOne !== "function" || amPickOne(x.pick); });
+  var n = (typeof amPickCount === "function") ? amPickCount() : 0;
+  var to = (typeof amPickQuoteTo === "function") ? amPickQuoteTo("auto") : "/quote";
+  return '<section class="r1find"><div class="w">'+
+    '<h2 class="sr-only">무엇을 찾으세요?</h2>'+
+    '<form class="r1-sf" role="search" action="/search" onsubmit="return r1Find(event)" novalidate>'+
+      '<label class="sr-only" for="r1-q">서비스 · 매장 · 정보 검색</label>'+
+      '<span class="r1-sbox">'+icon("search",20)+'<input id="r1-q" name="q" type="search" autocomplete="off" maxlength="40" '+
+        'placeholder="무엇을 찾으세요?" aria-describedby="r1-msg"></span>'+
+      '<button class="r1-sgo" type="submit">검색</button></form>'+
+    '<p id="r1-msg" class="r1-msg" role="status" aria-live="polite"></p>'+
+    '<div class="r1-sh"><h3 class="sr-only">서비스 바로 찾기</h3><p>'+icon("check",14)+'<span>체크 칸은 고르면 견적 신청서에 그대로 담기고, 나머지는 분야 업체 목록으로 갑니다.</span></p></div>'+
+    '<ul class="r1-sg">'+L.map(function(x){
+      if(x.pick){
+        var on = typeof amPickHas === "function" && amPickHas(x.pick);
+        var fid = "r1p-" + x.pick.replace(/[^a-z0-9]/gi, "-");
+        return '<li><label class="r1-sv r1-sv-q" for="'+fid+'">'+
+          '<input type="checkbox" class="pk-ck r1-sc-ck" id="'+fid+'" data-pick="'+esc(x.pick)+'"'+(on ? ' checked' : '')+' onchange="pickToggle(\''+esc(x.pick)+'\', this)">'+
+          '<span class="r1-svi" aria-hidden="true">'+art(x.ic)+'</span><b>'+esc(x.t)+'</b>'+
+          '<i class="r1-tg r1-tg-q"><span class="r1-q-off">담기</span><span class="r1-q-on">담음</span></i></label></li>';
+      }
+      return '<li><a class="r1-sv r1-sv-p" href="'+esc(x.to)+'"><span class="r1-svi" aria-hidden="true">'+art(x.ic)+'</span><b>'+esc(x.t)+'</b>'+
+        icon("chev",14)+'</a></li>';
+    }).join("")+'</ul>'+
+    '<div class="r1-pk" data-pick-row'+(n ? '' : ' hidden')+'>'+
+      '<p>'+icon("check",16)+'<span>담은 서비스 <b data-pick-n>'+n+'</b>개 — 신청서에 그대로 들어갑니다</span></p>'+
+      '<a class="btn btn-ac" data-pick-go="auto" href="'+esc(to)+'"><span>담은 서비스로 견적 신청</span>'+icon("arrow",16)+'</a></div>'+
+    '<p class="r1-more"><a href="/providers">전체 서비스 · 업체 찾기'+icon("chev",14)+'</a><a href="/assets">시설 · 집기 둘러보기'+icon("chev",14)+'</a><a href="/content">이용 가이드'+icon("chev",14)+'</a></p>'+
+  '</div></section>';
+}
+window.r1Find = function(e){
+  if(e && e.preventDefault) e.preventDefault();
+  var el = document.getElementById("r1-q"), msg = document.getElementById("r1-msg");
+  var q = el ? el.value.trim().replace(/\s+/g, " ") : "";
+  if(!q){ if(el) el.focus(); if(msg) msg.textContent = "찾으실 말을 적어 주세요. 예: 철거, 인테리어, 권리금"; return false; }
+  if(!/[0-9A-Za-zㄱ-ㆎ가-힣]/.test(q)){ if(el) el.focus(); if(msg) msg.textContent = "글자나 숫자로 적어 주세요. 예: 철거, 인테리어, 권리금"; return false; }
+  if(msg) msg.textContent = "";
+  go("/search?q=" + encodeURIComponent(q));
+  return false;
+};
+
+function HomeR1Trade(){
+  var S = (window.AM_STORES || []).slice(0, 2), A = (window.AM_ASSETS || []).slice(0, 2);
+  var cards = S.map(function(s){ return { t:s.title || "매장", d:[amRegionName(s.region), s.gu].filter(Boolean).join(" "), to:"/s/" + encodeURIComponent(s.id) }; })
+    .concat(A.map(function(a){ return { t:a.title || "시설 · 집기", d:[amRegionName(a.region), a.gu].filter(Boolean).join(" "), to:"/a/" + encodeURIComponent(a.id) }; }));
+  return '<section class="r1trade"><div class="w">'+
+    '<h2 class="sr-only">집기 · 상품 사고팔기</h2>'+
+    '<ul class="r1-tr">'+
+      '<li>'+r1Btn({ href:"/sell?t=asset", t:"집기 팔기", ic:"sofa", form:"sell", off:"집기 팔기 접수 안내" }, "r1-tc")+'</li>'+
+      '<li><a class="r1-tc" href="/my?v=product">'+icon("box",20)+'<span>상품 올리기</span>'+icon("chev",16)+'</a></li>'+
+    '</ul>'+
+    (cards.length ? '<ul class="r1-tl">'+cards.map(function(c){
+      return '<li><a href="'+esc(c.to)+'"><b>'+esc(c.t)+'</b>'+(c.d ? '<i>'+esc(c.d)+'</i>' : '')+icon("chev",16)+'</a></li>'; }).join("")+'</ul>' : '')+
+    '<p class="r1-tn">올리신 내용은 운영자가 확인한 뒤 공개합니다. 연락처 · 상호 · 번지 주소는 공개하지 않습니다.</p>'+
   '</div></section>';
 }

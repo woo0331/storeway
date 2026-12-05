@@ -41,10 +41,16 @@ var QKEY = "am.quotes.v1";
    입력한다" 고 적은 그 자리이고, `/quote` 가 없애려는 헷갈림입니다.
    ⚠️ 머리말에는 그 분류에서 고르신 것을 **전부** 적습니다 — 안 적으면
    "에어컨 수리 질문인가 냉장고 질문인가" 가 안 보입니다. */
-function askGroups(list){
+/* 2026-12-01 — 폐업 견적도 같은 틀을 씁니다(mode "close" · reqforms.js 의 AM_REQ_FORMS_CLOSE).
+   ⚠️ 칸이 없는 분류는 묶음째 빠집니다 (빈 머리말을 안 그립니다). */
+function askList(cat, mode){
+  return (typeof amReqAsk === "function") ? amReqAsk(cat, mode)
+       : ((typeof amReqForm === "function") ? amReqForm(cat) : []);
+}
+function askGroups(list, mode){
   var seen = {}, out = [];
   list.forEach(function(s){
-    if(!s.ask) return;
+    if(!s || !s.cat || !askList(s.cat, mode).length) return;
     if(seen[s.cat]){ seen[s.cat].push(s); return; }
     seen[s.cat] = [s];
     out.push(s.cat);
@@ -52,21 +58,147 @@ function askGroups(list){
   return out.map(function(cat){ return { cat:cat, svs:seen[cat] }; });
 }
 
-function SvcAskBand(list){
-  var G = askGroups(list);
+/* ⚠️⚠️ **다른 분류에서 같은 질문(같은 딱지)이 나오면 한 번만** 그립니다 (2026-12-01).
+   뒤 분류의 그 칸은 앞 칸의 열쇠를 가리키고(Q_ASK_SAME), 답은 두 항목에 같이 담깁니다. */
+var Q_ASK_SAME = {};
+function SvcAskBand(list, mode){
+  var G = askGroups(list, mode), seenK = {};
+  Q_ASK_SAME = {};
   if(!G.length) return "";
-  return '<div class="rqf-all">'+G.map(ReqFormBand).join("")+'</div>';
+  return '<div class="rqf-all">'+G.map(function(g){ return ReqFormBand(g, mode, seenK); }).join("")+'</div>';
 }
 
-function ReqFormBand(g){
-  var L = (typeof amReqForm === "function") ? amReqForm(g.cat) : [];
+function ReqFormBand(g, mode, seenK){
+  var L = askList(g.cat, mode);
   if(!L.length) return "";
+  seenK = seenK || {};
   var names = g.svs.map(amPickLabel).join(" · ");
+  /* 2026-12-02 1차 — 고르신 작업이 이 칸의 보기에 그대로 있으면 **미리 체크**합니다
+     ("바닥" 을 고르고 들어왔는데 공사 범위에서 바닥을 또 고르게 하지 않습니다). */
+  Q_ASK_SUB = g.svs.map(amPickLabel);
+  var rows = L.map(function(f, i){
+    var key = g.cat + ":" + i;
+    if(seenK[f.k]){ Q_ASK_SAME[key] = seenK[f.k]; return ""; }
+    seenK[f.k] = key;
+    return ReqFormRow(g.cat, f, i);
+  }).join("");
+  if(!rows) return "";
   return '<div class="rqf" data-svc="'+esc(g.cat)+'">'+
     '<p class="rqf-h">'+esc(names)+
-      ' <i>— 이것만 더 알려 주시면 견적이 훨씬 정확해집니다</i></p>'+
-    L.map(function(f, i){ return ReqFormRow(g.cat, f, i); }).join("")+
+      ' <i>— 이것만 더 알려 주시면 견적이 훨씬 정확해집니다</i></p>'+rows+
   '</div>';
+}
+
+/* 고르신 작업이 바뀌면 질문 칸만 다시 그립니다 (2026-12-01).
+   ⚠️ 적어 두신 답은 **화면 안에서만** 기억합니다 — 해제했다 다시 고르셔도 남아 있지만,
+   해제된 서비스의 답은 DOM 에서 빠져 **보내지 않습니다** (quoteItems · closeSend 가 DOM 을 읽습니다). */
+var Q_ASK_MEMO = {}, Q_ASK_SUB = [];
+function askMemo(){
+  [].slice.call(document.querySelectorAll("[data-rq]")).forEach(function(el){
+    var k = el.getAttribute("data-rq");
+    if(el.hasAttribute("data-auto")) return;   /* 손님이 안 건드린 미리 체크는 기억하지 않습니다 */
+    if(el.type === "checkbox"){ var m = Q_ASK_MEMO[k] || {}; m[el.value] = el.checked; Q_ASK_MEMO[k] = m; }
+    else Q_ASK_MEMO[k] = el.value;
+  });
+}
+function askRestore(box){
+  [].slice.call(box.querySelectorAll("[data-rq]")).forEach(function(el){
+    var v = Q_ASK_MEMO[el.getAttribute("data-rq")];
+    if(v === undefined) return;
+    if(el.type === "checkbox"){ if(el.hasAttribute("data-auto") && !(v && el.value in v)) return; el.checked = !!(v && v[el.value]); }
+    else el.value = v;
+  });
+}
+/* ⚠️⚠️ 2026-12-02 대표 지시 — **한 신청에 서비스 하나**입니다 (일반 · 폐업 둘 다).
+   고르신 **그 서비스의 질문과 일정 칸만** 그립니다. 서비스가 자기 날짜 질문(희망 착공일 ·
+   철거 예정일 …)을 들고 있으면 공통 일정 칸은 접습니다 — 같은 날짜를 두 번 묻지 않습니다. */
+function qOneSv(pfx){
+  var pk = qPicked(pfx + "-s");
+  return { sv: pk.ids.map(amPickOne).filter(Boolean).slice(0, 1), unsure: pk.unsure };
+}
+function qSvHasDate(sv, mode){
+  return !!(sv && askList(sv.cat, mode).some(function(f){ return f.t === "date"; }));
+}
+window.quoteAskPaint = function(){
+  var close = !!document.getElementById("cq-f");
+  var pfx = close ? "cq" : "q", mode = close ? "close" : "";
+  var box = document.getElementById(pfx + "-ask"); if(!box) return;
+  var wrap = document.getElementById("qs-" + pfx + "-ask");
+  var o = qOneSv(pfx);
+  askMemo();
+  var html = SvcAskBand(o.sv, mode);
+  box.innerHTML = html;
+  askRestore(box);
+  var wr = document.getElementById(pfx + "-when-r");
+  if(wr){ if(qSvHasDate(o.sv[0], mode)) wr.setAttribute("hidden", ""); else wr.removeAttribute("hidden"); }
+  if(wrap){ if(o.sv.length || o.unsure) wrap.removeAttribute("hidden"); else wrap.setAttribute("hidden", ""); }
+  /* 접혀 있는 '선택하신 서비스' 줄도 고르신 것으로 맞춥니다 */
+  var gl = document.getElementById(pfx + "-got-n");
+  if(gl) gl.textContent = o.sv.length ? amPickLabel(o.sv[0]) : (o.unsure ? "잘 모르겠어요 — 상담 후 정하기" : "아직 안 고르셨어요");
+};
+if(!window.__qAskWired){ window.__qAskWired = true;
+  document.addEventListener("change", function(e){
+    var n = e.target && e.target.getAttribute && e.target.getAttribute("name");
+    if(e.target.hasAttribute && e.target.hasAttribute("data-auto")) e.target.removeAttribute("data-auto");
+    if(n === "q-s" || n === "cq-s") window.quoteAskPaint();
+  });
+}
+/* 질문 칸의 자리 — 서비스 단계 바로 아래 (2026-12-01) · 일정 칸이 같이 있습니다 (2026-12-02).
+   ⚠️ 일정 칸은 다시 그리는 상자(#pfx-ask) **밖**에 둡니다 — 안에 두면 서비스를 바꿀 때 적으신 날짜가 지워집니다. */
+function QAskStep(pfx, sv, mode, whenRow){
+  var html = sv ? SvcAskBand([sv], mode) : "";
+  var hasDate = qSvHasDate(sv, mode);
+  return '<div class="qs qs-ask" id="qs-'+pfx+'-ask"'+(sv ? '' : ' hidden')+'>'+
+    QStepHd("2", "고르신 서비스에 대해", "아는 만큼만 적어 주세요. 비워 두셔도 신청할 수 있습니다.")+
+    '<div id="'+pfx+'-ask">'+html+'</div>'+
+    '<div class="f-r q-when-r" id="'+pfx+'-when-r"'+(hasDate ? ' hidden' : '')+'>'+whenRow+'</div>'+
+  '</div>';
+}
+
+/* 서비스 고르기 — **하나만** (2026-12-02). ⚠️ 라디오입니다: 둘을 고를 길이 화면에 없습니다.
+   pre — 서비스 상세 · 분야에서 들어오셨으면 그 서비스가 골라진 채로 시작합니다 (접힌 줄 + '바꾸기').
+   more — 전문관에서 여러 개를 담아 오셨으면 그 수. 이번에 하나를 보내고 나머지는 이어서 신청하십니다. */
+function QSvcOne(pfx, opts, pre, more, hint, back){
+  var got = null;
+  opts.forEach(function(sv){ if(!got && sv.id === pre) got = sv; });
+  var grid = '<div class="cq-svc q-chs q-one" id="'+pfx+'-svc" role="radiogroup" aria-label="필요한 서비스"'+(got && !(more > 1) ? ' hidden' : '')+'>'+
+    opts.map(function(sv){
+      var id = pfx + "-s-" + sv.id.replace(/[^a-z0-9]/gi, "-");
+      var ph = (pfx === "cq") ? (CQ_PH[sv.id] || CQ_PH[sv.id.split("/")[0]] || "") : "";
+      var th = ph && typeof hasPhoto === "function" && hasPhoto(ph);
+      return '<label class="cq-k'+(th ? ' cq-k-ph' : '')+'" for="'+id+'"><input type="radio" id="'+id+'" name="'+pfx+'-s" value="'+esc(sv.id)+'"'+
+        (got && got.id === sv.id ? " checked" : "")+'>'+(th ? '<span class="cq-kp" aria-hidden="true">'+photoBox(ph, "", false, "96px")+'</span>' : '')+
+        '<span>'+esc(amPickLabel(sv))+'</span></label>';
+    }).join("")+
+    '<label class="cq-k cq-k-un" for="'+pfx+'-s-un"><input type="radio" id="'+pfx+'-s-un" name="'+pfx+'-s" value="unsure"><span>잘 모르겠어요</span></label>'+
+  '</div>';
+  var moreNote = more > 1
+    ? '<p class="qs-grp" id="'+pfx+'-more">'+icon("info",14)+' <span>한 신청에는 서비스 <b>하나</b>만 담깁니다. 담아 두신 '+more+
+      '개 가운데 이번에 신청할 것을 골라 주세요 — 나머지는 보내신 뒤 이어서 신청하실 수 있습니다.</span></p>'
+    : '';
+  return '<div class="qs" id="qs-svc">'+
+    (got
+      ? QStepHd("1", "선택하신 서비스", "")+
+        '<div class="cq-got"><ul class="cq-got-l"><li>'+icon("check",15)+'<span id="'+pfx+'-got-n">'+esc(amPickLabel(got))+'</span></li></ul>'+
+        (more > 1 ? '</div>' : '<button type="button" class="btn btn-o btn-sm cq-got-x" aria-expanded="false" aria-controls="'+pfx+'-svc" onclick="qSvcOpen(this,\''+pfx+'\')">바꾸기</button></div>')
+      : QStepHd("1", "필요한 서비스", "한 신청에 서비스 하나를 고릅니다.")+(hint || ""))+
+    moreNote+grid+
+    /* 목록에 없는 서비스는 전문관에서 찾아 오십니다 — 쪽(side)을 보고 그 전문관으로 */
+    (back ? '<p class="qs-go"><a class="btn btn-o btn-sm" href="'+esc(back)+'">다른 서비스 찾아보기'+icon("arrow",14)+'</a></p>' : '')+
+  '</div>';
+}
+window.qSvcOpen = function(b, pfx){
+  var g = document.getElementById((pfx || "cq") + "-svc"); if(!g) return;
+  var open = g.hasAttribute("hidden");
+  if(open) g.removeAttribute("hidden"); else g.setAttribute("hidden","");
+  b.setAttribute("aria-expanded", open ? "true" : "false");
+  b.textContent = open ? "접기" : "바꾸기";
+};
+/* 보낸 서비스만 바구니에서 뺍니다 — 담아 두신 나머지는 다음 신청을 위해 그대로 둡니다 */
+function qSentDrop(id){
+  if(!id || typeof amPickGet !== "function" || typeof amPickSet !== "function") return;
+  amPickSet(amPickGet().filter(function(x){ return x !== id; }));
+  if(typeof pickPaint === "function") pickPaint();
 }
 
 function ReqFormRow(svId, f, i){
@@ -76,8 +208,9 @@ function ReqFormRow(svId, f, i){
   if(f.t === "chk")
     return '<div class="f-r"><span class="rqf-l">'+lab+'</span>'+
       '<div class="rqf-c">'+(f.opts || []).map(function(o, j){
+        var auto = Q_ASK_SUB.indexOf(o) >= 0;
         return '<label class="rqf-k" for="'+id+'-'+j+'"><input type="checkbox" id="'+id+'-'+j+'" '+
-          'value="'+esc(o)+'" data-rq="'+esc(key)+'"><span>'+esc(o)+'</span></label>';
+          'value="'+esc(o)+'" data-rq="'+esc(key)+'"'+(auto ? ' checked data-auto="1"' : '')+'><span>'+esc(o)+'</span></label>';
       }).join("")+'</div></div>';
   if(f.t === "sel")
     return '<div class="f-r"><label for="'+id+'" class="rqf-l">'+lab+'</label>'+
@@ -89,20 +222,22 @@ function ReqFormRow(svId, f, i){
   /* ⚠️ 날짜는 date 입니다 — 손으로 적게 하면 "다음달 초" 가 들어오고
      그건 일정이 아닙니다 */
   var type = f.t === "date" ? ' type="date"' : (f.t === "num" ? ' inputmode="numeric"' : "");
+  var pv = (typeof Q_ASK_MEMO[key] === "string") ? Q_ASK_MEMO[key] : "";
   return '<div class="f-r"><label for="'+id+'" class="rqf-l">'+lab+'</label>'+
-    '<input id="'+id+'"'+type+' data-rq="'+esc(key)+'"'+
+    '<input id="'+id+'"'+type+' data-rq="'+esc(key)+'"'+(pv ? ' value="'+esc(pv)+'"' : '')+
       (f.ph ? ' placeholder="'+esc(f.ph)+'"' : "")+'></div>';
 }
 
 /* 그 서비스에 적으신 것 — ⚠️ **빈 칸은 안 담습니다** (절대 규칙 2 ·
    받아 보는 사람이 빈 줄을 읽지 않게). */
-function reqFormValues(sv){
-  var L = (typeof amReqForm === "function") ? amReqForm(sv.cat) : [], out = {};
+function reqFormValues(sv, mode){
+  var L = askList(sv.cat, mode), out = {};
   L.forEach(function(f, i){
     /* ⚠️ 칸 이름이 **분류**로 묶여 있습니다 (`askGroups()`) — 여기서
        `sv.id` 로 찾으면 하위를 고르신 분의 답을 **한 글자도 못
        읽습니다** (에러도 안 나고 접수는 성공합니다). */
     var key = sv.cat + ":" + i, v = "";
+    if(Q_ASK_SAME[key]) key = Q_ASK_SAME[key];   /* 앞 분류에서 같은 질문을 받았으면 그 답 */
     var els = document.querySelectorAll('[data-rq="'+key+'"]');
     if(f.t === "chk"){
       var on = [];
@@ -120,9 +255,9 @@ function reqFormValues(sv){
    ⚠️⚠️ 서비스 id 는 `catalog.js` 의 분류 key 입니다 — 이름이 아닙니다.
    관리자가 분류 이름을 바꿔도 지난 신청이 따라옵니다 (§6 "서비스명을
    문자열로만 저장하여 이름 변경 시 데이터 관계가 깨지는 설계는 피한다"). */
-function quoteItems(list){
+function quoteItems(list, mode){
   return list.map(function(sv){
-    var d = sv.ask ? reqFormValues(sv) : {};
+    var d = askList(sv.cat, mode).length ? reqFormValues(sv, mode) : {};
     return { id: sv.id, detail: d };
   });
 }
@@ -274,7 +409,7 @@ window.quoteSvcDel = function(id){
 };
 
 function QStepHd(no, t, lead){
-  return '<div class="qs-h"><span class="qs-no">'+esc(no)+'</span>'+
+  return '<div class="qs-h">'+(no ? '<span class="qs-no">'+esc(no)+'</span>' : '')+
     '<div><b>'+esc(t)+'</b>'+(lead ? '<i>'+esc(lead)+'</i>' : "")+'</div></div>';
 }
 
@@ -367,10 +502,16 @@ window.quoteDraftPaint = function(){
 
 function QuoteDraftBox(){
   return '<div class="q-draft">'+
-    '<p class="q-draft-t">'+icon("save",16)+
+    /* 2026-12-03 — 열림 · 닫힘에 따라 **다른 말**을 합니다. 닫혔을 때 "신청하기를 누르셔야 저희에게
+       옵니다" 를 내면 맨 위의 "지금은 접수하지 못합니다" 와 정면으로 어긋납니다 (운영에서 재현). */
+    '<p class="q-draft-t" data-cta="on" data-cta-form="quote" hidden>'+icon("save",16)+
       '<span><b>지금 적은 조건을 저장해 두실 수 있습니다.</b> '+
       '저장만 해서는 <b>접수되지 않습니다</b> — 아래 신청하기를 '+
       '누르셔야 저희에게 옵니다.</span></p>'+
+    '<p class="q-draft-t q-draft-off" data-cta="off" data-cta-form="quote">'+icon("save",16)+
+      '<span><b>지금은 견적 접수가 중단되어 신청하기를 누르실 수 없습니다.</b> '+
+      '적으신 조건은 <b>이 브라우저에 저장</b>해 두셨다가 접수가 열리면 불러와 이어서 신청하실 수 있습니다. '+
+      '저장은 접수가 아닙니다.</span></p>'+
     '<div class="q-draft-b">'+
       '<button class="btn btn-o" type="button" onclick="quoteDraftSave()">'+
         '조건 저장'+icon("save",16)+'</button>'+
@@ -397,6 +538,12 @@ function QuoteDraftBox(){
    (표시 · 광고의 공정화에 관한 법률 제3조 · 금지 문구 표).
    ⚠️ 회신 시점을 약속하지 않습니다 (약관 제8조). */
 function QuoteStage(){
+  /* 2026-12-01 — ⚠️⚠️ **접수가 열렸을 때만** 냅니다 (data-cta="on"). 닫혀 있을 때 "접수는 실제로 저희에게
+     옵니다" 를 보여 드리면 위의 "지금은 접수하지 못합니다" 와 정면으로 어긋납니다. 열림 · 닫힘은
+     서버의 접수 게이트(/api/session 의 intake)가 정하고 hdCtaPaint 가 이 표시를 켭니다. */
+  return '<div data-cta="on" data-cta-form="quote" hidden>'+QuoteStageIn()+'</div>';
+}
+function QuoteStageIn(){
   var n = (window.AM_PROVIDERS || []).length;
   if(n > 0)
     return '<p class="note-box qt-stage">지금 제휴업체 <b>'+n+'곳</b>이 '+
@@ -410,170 +557,137 @@ function QuoteStage(){
     '않습니다.</p>';
 }
 
+/* ═════════════════════════════════════════════════════════════════
+   2026-11-27 대표 지시 — **간단한 견적 신청** (세 화면 시안의 첫째)
+
+   순서  필요한 서비스 → 매장 지역 → 이름 · 휴대폰 → 사진(선택)
+         → 추가 정보(선택 · 접힘) → 개인정보 동의 → 견적 신청하기
+
+   ⚠️⚠️ **앞 화면에서 고르신 것을 다시 묻지 않습니다** — 서비스(?sv · 바구니) ·
+   지역(?r) · 업종(?i) · 쪽(?side) 은 그대로 실려 옵니다. 쪽은 손님이 고르는
+   칸이 아니라 들어오신 길이라 숨은 칸입니다.
+   ⚠️⚠️ **칸 이름(q-*)을 바꾸지 않았습니다** — 접수 API · 임시저장 · 검사가 그
+   이름을 봅니다. `q-what` 은 고르신 서비스 이름이 저절로 들어가는 숨은 칸이고,
+   `q-q` 는 '추가 요청' 으로 접힌 칸 안에 있습니다 (선택).
+   ⚠️ 서버(api/quote.js)도 같은 규칙입니다 — 서비스 · 지역 · 이름 · 연락처가
+   필수이고 내용은 선택입니다 (비면 고르신 것으로 채웁니다). */
+var Q_ANY = ["interior","equip","it","admin","marketing","demolish","restore","clean"];
+function quoteChoices(c, ind){
+  /* 일반 견적 — 들어오신 분야(?c=)가 있으면 그 분야의 세부 서비스, 없으면 대표 여덟 */
+  var L = [];
+  if(c && typeof amCatItems === "function"){
+    L = amCatItems(c, ind).slice(0, 8).map(function(x){ return amPickOne(c.key + "/" + x.key); });
+    if(!L.filter(Boolean).length) L = [amPickOne(c.key)];
+  }
+  if(!L.filter(Boolean).length) L = Q_ANY.map(function(k){ return amPickOne(k); });
+  return L.filter(Boolean);
+}
+function QChoiceGrid(name, opts, pre, unsureLab){
+  return '<div class="cq-svc q-chs" role="group" aria-label="필요한 서비스">'+
+    opts.map(function(sv){
+      var id = name + "-" + sv.id.replace(/[^a-z0-9]/gi, "-");
+      return '<label class="cq-k" for="'+id+'"><input type="checkbox" id="'+id+'" name="'+name+'" value="'+esc(sv.id)+'"'+
+        (pre && pre[sv.id] ? " checked" : "")+'><span>'+esc(amPickLabel(sv))+'</span></label>';
+    }).join("")+
+    '<label class="cq-k cq-k-un" for="'+name+'-un"><input type="checkbox" id="'+name+'-un" name="'+name+'" value="unsure"><span>'+esc(unsureLab || "잘 모르겠어요")+'</span></label>'+
+  '</div>';
+}
+/* 고르신 것 · '잘 모르겠어요' 를 읽습니다 — ⚠️ 화면이 고른 것과 보내는 것이 한 곳에서 나옵니다 */
+function qPicked(name){
+  var v = [].slice.call(document.querySelectorAll('input[name="'+name+'"]:checked')).map(function(x){ return x.value; });
+  return { ids: v.filter(function(x){ return x !== "unsure"; }), unsure: v.indexOf("unsure") >= 0 };
+}
+function QMore(id, inner){
+  return '<details class="q-more" id="'+id+'"><summary><b>추가 정보</b> <i>(선택)</i>'+icon("chevd",16)+'</summary>'+
+    '<div class="q-more-b">'+inner+'</div></details>';
+}
+
 function PageQuote(){
-  /* 2026-11-18 STOREWAY 1차 — 매장 정리 상담 (집기 처분 · 철거 · 원상복구).
-     ⚠️ 새 주소를 만들지 않습니다 — 같은 접수 API 에 form:"close" 로 갑니다. */
   if(nowQS("mode") === "close") return PageQuoteClose();
   var list = quoteServices();
-  var cat  = nowQS("c"), sub = nowQS("s");
+  var cat  = nowQS("c");
   var ind  = nowQS("i"), reg = nowQS("r");
   var side = nowQS("side") || "start";
-  /* ⚠️ 창업 진단(PART 4)에서 고르신 예산 · 일정입니다. 자유 입력 칸이라
-     **고치실 수 있게** 미리 적어만 둡니다 — 못 고치게 잠그면 "3천 ~
-     5천만원" 밖의 사정을 적을 자리가 없어집니다. */
   var bud  = nowQS("bud"), when = nowQS("when");
-  /* ⚠️ 메인 §2-03 에서 고르신 매장 규모 — 숫자만 받습니다 */
   var py   = (nowQS("py") || "").replace(/[^0-9]/g, "").slice(0, 5);
   var c    = cat ? amCat(cat) : null;
-  var subName = "";
-  if(c){
-    var hit = amCatItems(c, ind).filter(function(x){ return x.key === sub; })[0];
-    subName = hit ? hit.name : "";
-  }
-  var ready = !!(window.WOW_BIZ && WOW_BIZ.sosReady);
-  /* ⚠️⚠️ 고르신 것이 **필요한 일 칸에 그대로 적혀 있어야** 합니다.
-     빈 칸이 뜨면 손님은 골라 놓은 것이 안 넘어왔다고 읽고 거기서
-     닫습니다 — 이 저장소가 "업체 상세의 견적 단추가 조건을 안
-     넘기더라" 로 겪은 자리입니다. */
   var offNames = (typeof quoteOfferNames === "function") ? quoteOfferNames() : "";
-  var svNames  = list.map(amPickLabel).join(" · ");
-  var what = subName || svNames || (c ? c.name : "") || offNames;
+  /* 2026-12-02 — 한 신청에 서비스 하나. 들어오신 서비스(서비스 상세 · 분야 · 담아 두신 것)를 고르개 앞에 두고,
+     **첫 번째가 골라진 채로** 시작합니다. 그 분야(또는 대표 여덟)의 다른 서비스로 바꾸실 수 있습니다. */
+  var pre  = list.length ? list[0].id : "";
+  if(cat){   /* 서비스 상세에서 오셨으면 **그 서비스**가 골라진 채로 */
+    var sub0 = nowQS("s"), hit = null;
+    list.forEach(function(sv){ if(!hit && sub0 && sv.id === cat + "/" + sub0) hit = sv; });
+    list.forEach(function(sv){ if(!hit && sv.id.split("/")[0] === cat) hit = sv; });
+    if(hit){ pre = hit.id; list = [hit].concat(list.filter(function(sv){ return sv !== hit; })); }
+  }
+  var seen = {}, opts = [];
+  list.concat(quoteChoices(c, ind)).forEach(function(sv){ if(sv && !seen[sv.id]){ seen[sv.id] = 1; opts.push(sv); } });
+  var what = (list[0] ? amPickLabel(list[0]) : "") || offNames;
 
   return PgHero({
     kicker:"견적 요청",
-    h1raw:"한 번만 적으시면<br class=\"br-m\"> 서비스마다 나눠서 확인합니다.",
-    lead:"고르신 서비스마다 조건에 맞는 업체가 있는지 운영자가 확인합니다. 같은 내용을 업체마다 다시 적지 않으셔도 됩니다. 맞는 업체가 없으면 연결되지 않을 수 있습니다. 무료입니다.",
+    h1raw:"견적 신청",
+    lead:"필요한 서비스와 지역, 연락처만 적어 주세요. 무료입니다.",
+    cls:"pgh-form",
     tight:true
   })+
-  '<section class="sec sec-white"><div class="w form-wrap">'+
-    /* ⚠️⚠️ **지금 어느 단계인지 그 자리에서 말합니다** (2026-10-25
-       최종 지시서 §10 — "정보 제공과 실제 상담 가능한 서비스를 고객이
-       구분할 수 있는가 · 아직 운영하지 않는 서비스를 운영 중인 것처럼
-       표현하지 않는가").
-
-       ⚠️ 이 줄이 **한 번 사라졌습니다.** 전에는 메인의
-       `MainProviders()` · `MainLast()` 가 "지금은 요청을 받아 업체를
-       찾아 드리는 단계입니다" 를 내고 있었는데, 2026-10-22 개편으로 그
-       구간들이 `home-retired.js` 로 내려가면서 **손님이 보는 자리에서
-       통째로 빠졌습니다** (띄워서 재 보고 알았습니다 — 열한 화면 가운데
-       그 말을 하는 곳이 세 곳뿐이었고 `/quote` 는 없었습니다).
-
-       ⚠️⚠️ **세는 값입니다.** 손으로 "아직 없습니다" 를 적으면 제휴가
-       붙은 날에도 그대로 남습니다 — 업체를 등록하시면 **코드를 한 줄도
-       안 고치고** 아래 문장이 바뀝니다 (이 저장소가 CLAUDE.md 의
-       "아직 안 된 것" 표에서 겪은 자리). */
-    QuoteStage()+
-    /* ⚠️ 2026-11-18 — 화면 설정만 보지 않습니다. 서버의 견적 접수(quote)가
-       열렸을 때만 안내가 사라지고 단추가 풀립니다 (hdCtaPaint · data-gate). */
-    (
-      '<div class="notice-bad" data-cta="off" data-cta-form="quote"><b>지금은 이 양식으로 접수하지 못합니다.</b>'+
-        '<p>접수처 설정이 끝나면 바로 열립니다. 그동안에는 '+
-        '<a href="/providers">업체찾기</a>에서 분야를 보시거나, '+
-        '<a href="/content">창업 · 폐업 정보</a>에서 무엇을 확인해야 하는지 '+
-        '먼저 보실 수 있습니다.</p></div>')+
+  '<section class="sec sec-white sec-form"><div class="w form-wrap qf">'+
+    /* 2026-12-03 — 닫힘이면 **접수 중단**과 **임시저장은 된다**는 것을 맨 위에서 함께 말합니다
+       (저장 칸은 아래 '추가 정보' 안에 접혀 있어서, 여기서 말하지 않으면 모르고 지나갑니다). */
+    /* 2026-12-03 — 짧게: 첫 입력칸이 첫 화면에서 멀어지지 않게 두 줄 + 단추 하나 */
+    '<div class="notice-bad q-off" data-cta="off" data-cta-form="quote" id="q-off"><b>지금은 견적 접수가 중단되어 보내실 수 없습니다.</b>'+
+      '<p>적으신 조건은 <b>이 브라우저에 임시저장</b>해 두셨다가 접수가 열리면 이어서 신청하실 수 있습니다 (성함 · 연락처는 저장하지 않으며, 저장은 접수가 아닙니다).</p>'+
+      '<p class="btn-row"><button class="btn btn-o" type="button" onclick="quoteDraftJump()">임시저장 칸으로 가기</button></p></div>'+
     QuoteOfferBand()+
-
-    QSum()+
+    QuoteListingNote()+
     '<form id="q-f" onsubmit="return quoteSend(event)">'+
-      QuoteSvcStep(list, side)+
+      '<input type="hidden" id="q-side" value="'+esc(side)+'">'+
+      '<input type="hidden" id="q-what" value="'+esc(what)+'">'+
 
-      /* ── STEP 02 지역 (§5-1 2단계) ───────────────────────────── */
-      '<div class="qs" id="qs-where">'+
-        QStepHd("02", "어느 지역이신가요?",
-          "지역이 업체를 고르는 첫 번째 조건입니다.")+
+      QSvcOne("q", opts, pre, list.length, "", quotePickBack(side))+
+      QAskStep("q", list[0] || null, "",
+        '<label for="q-when">희망 일정 <i>(선택)</i></label>'+
+        '<input id="q-when" value="'+esc(when||"")+'" placeholder="예: 다음 달 말">')+
+      '<div class="qs" id="qs-where">'+QStepHd("3", "매장 지역", "")+
         '<div class="f-2">'+
-          '<div class="f-r"><label for="q-reg">지역 <b>*</b></label>'+
+          '<div class="f-r"><label for="q-reg">시 · 도 <b>*</b></label>'+
             RegionSelect("q-reg", reg, "", "지역을 골라 주세요", true)+'</div>'+
-          '<div class="f-r"><label for="q-gu">시 · 군 · 구</label>'+
+          '<div class="f-r"><label for="q-gu">시 · 군 · 구 <i>(선택)</i></label>'+
             '<input id="q-gu" autocomplete="address-level2" placeholder="예: 안양시"></div>'+
         '</div>'+
+      '</div>'+
+
+      '<div class="qs">'+QStepHd("4", "이름 · 휴대폰", "")+
         '<div class="f-2">'+
-          '<div class="f-r"><label for="q-ind">업종</label>'+IndustrySelect("q-ind", ind)+'</div>'+
-          '<div class="f-r"><label for="q-side">무엇 때문에 <b>*</b></label>'+
-            '<select class="sel" id="q-side">'+
-              /* ⚠⚠ **운영이 없었습니다.** DB 는 처음부터 `ops` 를
-                 받는데(0001 — start | ops | transfer | close) 화면에
-                 그 선택지가 없어서, 운영 중인 사장님이 "창업" 을 고른
-                 채로 접수됐습니다 — 배정하는 직원이 그것을 보고
-                 **창업 업체**를 찾습니다. 받아 놓고 안 쓰던 값입니다.
-                 ⚠️ 기본값은 그대로 창업입니다 (`side` 가 없을 때). */
-              /* ⚠️⚠️ **넷을 손으로 적지 마세요.** `ops` 가 빠져서 운영
-                 중인 사장님이 "창업" 으로 접수되는 사고를 고치고도
-                 `transfer` 가 **같은 자리에 그대로** 남아 있었습니다 —
-                 지금은 `AM_SIDES`(deal.js)를 세어서 냅니다. */
-              (window.AM_SIDES || []).map(function(s){
-                return '<option value="'+esc(s.key)+'"'+
-                  ((side === s.key || (!side && s.key === "start")) ? " selected" : "")+
-                  '>'+esc(s.say)+'</option>';
-              }).join("")+
-            '</select></div>'+
+          '<div class="f-r"><label for="q-name">이름 <b>*</b></label>'+
+            '<input id="q-name" required autocomplete="name"></div>'+
+          '<div class="f-r"><label for="q-tel">휴대폰 <b>*</b></label>'+
+            '<input id="q-tel" type="tel" required autocomplete="tel" inputmode="tel" placeholder="010-0000-0000"></div>'+
         '</div>'+
       '</div>'+
 
-      /* ── STEP 03 연락처와 필요한 정보 (§5-1 3단계 · §5-2) ─────── */
-      '<div class="qs">'+
-        QStepHd("03", "연락처와 필요한 내용을 적어 주세요",
-          "별표(*)만 필수입니다. 나머지는 아시는 만큼만 적어 주셔도 됩니다.")+
-        '<div class="f-2">'+
-          '<div class="f-r"><label for="q-name">성함 <b>*</b></label>'+
-            '<input id="q-name" required autocomplete="name"></div>'+
-          /* ⚠️ `autocomplete` — 폰으로 적는 분들이라 한 번에 채워지는 것이
-             크게 다릅니다. 표준 값이라야 효과가 있습니다. */
-          '<div class="f-r"><label for="q-tel">연락처 <b>*</b></label>'+
-            '<input id="q-tel" type="tel" required autocomplete="tel" '+
-              'inputmode="tel" placeholder="010-0000-0000"></div>'+
-        '</div>'+
+      PhotoPick("q", { say:"현장 사진이 있으면 견적이 정확해집니다. 없어도 신청할 수 있습니다." })+
 
-        '<div class="f-r"><label for="q-what">필요한 일 <b>*</b></label>'+
-          '<input id="q-what" required value="'+esc(what)+'" '+
-            'placeholder="예: 카페 인테리어 / 주방 철거 / POS 설치"></div>'+
-
+      QMore("q-more",
         '<div class="f-2">'+
           '<div class="f-r"><label for="q-py">평수</label>'+
-            '<input id="q-py" inputmode="numeric" value="'+esc(py||"")+'" '+
-              'placeholder="예: 30"></div>'+
+            '<input id="q-py" inputmode="numeric" value="'+esc(py||"")+'" placeholder="예: 30"></div>'+
           '<div class="f-r"><label for="q-bud">예산</label>'+
-            '<input id="q-bud" value="'+esc(bud||"")+'" '+
-              'placeholder="예: 5,000만원 / 아직 모름"></div>'+
+            '<input id="q-bud" value="'+esc(bud||"")+'" placeholder="예: 5,000만원 / 아직 모름"></div>'+
         '</div>'+
-        '<div class="f-r"><label for="q-when">희망 일정</label>'+
-          '<input id="q-when" value="'+esc(when||"")+'" '+
-            'placeholder="예: 2027년 2월 오픈 / 이번 달 안"></div>'+
+        '<div class="f-r"><label for="q-ind">업종</label>'+IndustrySelect("q-ind", ind)+'</div>'+
+        '<div class="f-r"><label for="q-q">추가 요청</label>'+
+          '<textarea id="q-q" rows="4" placeholder="지금 상황이나 꼭 전하실 것이 있으면 적어 주세요."></textarea></div>'+
+        QuoteDraftBox())+
 
-        '<div class="f-r"><label for="q-q">자세한 내용 <b>*</b></label>'+
-          '<textarea id="q-q" rows="6" required '+
-            'placeholder="지금 상황과 필요한 것을 그대로 적어 주세요. 양식이 없어도 됩니다."></textarea></div>'+
-        /* ⚠️ 파일을 받아 둘 곳이 없어서 **주소로 받습니다.** 첨부 칸을
-           만들어 놓고 버리는 것보다 낫습니다. */
-        '<div class="f-r"><label for="q-img">사진 · 도면 주소</label>'+
-          '<input id="q-img" placeholder="공유 링크가 있으면 붙여 주세요 (선택)"></div>'+
-
-        /* §5-3 — 고르신 서비스마다 그 서비스에서만 쓰는 것을 묻습니다.
-           ⚠️ 칸이 없는 서비스면 그 묶음째 빠집니다 (절대 규칙 2). */
-        SvcAskBand(list)+
-
-        QuoteDraftBox()+
-      '</div>'+
-
-      /* ── STEP 04 확인하고 보내기 (§5-1 4단계) ─────────────────── */
-      '<div class="qs">'+
-        QStepHd("04", "확인하고 보내기", "")+
-        AgreeBox("q-ag","성함 · 연락처 · 업종 · 지역 · 평수 · 예산 · 일정 · 적어 주신 내용",
-                 "견적 요청 접수와 상담 안내","접수일로부터 1년")+
-        QNotifyBox()+
-        '<div id="q-fail"></div>'+
-        '<button class="btn btn-b btn-lg btn-full" type="submit" disabled data-gate="quote">'+
-          '<span id="q-go-t">'+(list.length
-            ? "선택한 "+list.length+"개 서비스 견적 신청하기"
-            : "견적 신청하기")+'</span>'+icon("arrow",18)+'</button>'+
-        /* ⚠️⚠️ **하지 않는 일을 했다고 적지 마세요** (절대 규칙 5).
-           `amSend()` 는 보낸 뒤 **아무것도 저장하지 않습니다** — 폼을
-           비우기만 합니다. 아래 비교표는 사장님이 "제안 직접 적어두기" 로
-           손수 적는 자리입니다. */
-        '<p class="note note-mid">업체에서 견적을 받으시면 <b>아래 표에 적어 '+
-          '두세요.</b> 금액 · 기간 · 포함 범위를 나란히 놓고 보실 수 있습니다. '+
-          '이 브라우저에만 남고 서버로 보내지 않습니다.</p>'+
-      '</div>'+
+      AgreeBox("q-ag","이름 · 휴대폰 · 지역 · 고르신 서비스 · 적어 주신 추가 정보(선택)",
+               "견적 요청 접수와 상담 안내","접수일로부터 1년")+
+      QNotifyBox()+
+      '<div id="q-fail"></div>'+
+      '<button class="btn btn-b btn-lg btn-full" type="submit" disabled data-gate="quote">'+
+        '<span id="q-go-t">견적 신청하기</span>'+icon("arrow",18)+'</button>'+
+      QuoteStage()+
     '</form>'+
   '</div></section>'+
   CompareBand();
@@ -588,9 +702,13 @@ function PageQuote(){
 function CompareBand(){
   var qs = amGet(QKEY, []);
   return '<section class="sec"><div class="w">'+
-    '<div class="sec-hd"><p class="eyebrow">받은 제안</p>'+
-      '<h2>여러 곳을 나란히 놓고 보세요</h2>'+
-      '<p>금액만 보면 틀립니다. <b>무엇이 포함됐는지</b>가 같아야 비교가 뜻을 가집니다.</p></div>'+
+    /* 2026-12-03 — 출처를 밝힙니다: 여기는 **직접 적어 둔 제안**(이 브라우저에만)이고,
+       저희를 거쳐 업체가 낸 견적은 '내 신청' 에서 저절로 나란히 보입니다 (옮겨 적을 필요 없음). */
+    '<div class="sec-hd"><p class="eyebrow">직접 적어 둔 제안 · 이 브라우저에만</p>'+
+      '<h2>다른 곳에서 받은 제안을 나란히 놓고 보세요</h2>'+
+      '<p>금액만 보면 틀립니다. <b>무엇이 포함됐는지</b>가 같아야 비교가 뜻을 가집니다.</p>'+
+      '<p class="note">저희를 통해 업체가 낸 견적은 내 신청에서 금액 · 부가세 · 포함 범위 · 일정 순서로 저절로 보입니다 — 여기에 옮겨 적지 않으셔도 됩니다.</p>'+
+      '<p class="row-cta"><a class="btn btn-o" href="/my">내 신청에서 받은 견적 보기'+icon("arrow",16)+'</a></p></div>'+
     (qs.length ? QcTable(qs) : Empty({
       icon:"scale",
       title:"아직 적어 두신 제안이 없습니다",
@@ -672,6 +790,17 @@ function QNotifyBox(){
   '</label>';
 }
 
+/* 일정 — 고르신 서비스가 자기 날짜 질문을 들고 있으면 **그 답**, 아니면 공통 일정 칸 (2026-12-02) */
+function qWhen(pfx, sv, mode){
+  if(qSvHasDate(sv, mode)){
+    var L = askList(sv.cat, mode), d = reqFormValues(sv, mode);
+    for(var i = 0; i < L.length; i++) if(L[i].t === "date" && d[L[i].k]) return d[L[i].k];
+    /* 날짜 질문을 비워 두셨으면 앞 화면(창업 진단 ?when=)에서 실어 온 일정이라도 */
+  }
+  var e = document.getElementById(pfx + "-when");
+  return e ? String(e.value || "").trim() : "";
+}
+
 window.quoteSend = function(ev){
   ev.preventDefault();
   if(!$("q-ag").checked){ toast("개인정보 수집 · 이용 동의가 필요합니다"); return false; }
@@ -681,28 +810,32 @@ window.quoteSend = function(ev){
      ⚠️ **지역**은 딱지에 `*` 가 붙어 있는데 전에 안 막고 있었습니다.
      빈 채로 들어오면 어느 지역 업체에 돌릴지를 못 정합니다 — 지역이
      매칭의 첫 번째 조건입니다. */
-  var need = [["q-what","필요한 일"],["q-reg","지역"],["q-q","자세한 내용"],
-              ["q-name","성함"],["q-tel","연락처"]];
+  /* 2026-11-27 — 필수는 넷입니다 (서비스 · 지역 · 이름 · 휴대폰). 서버도 같은 넷을 봅니다. */
+  /* 2026-12-02 — **고르신 하나**만 보냅니다 (라디오 · 서버도 둘 이상이면 받지 않습니다) */
+  var one = qOneSv("q"), pk = { unsure: one.unsure };
+  var list = one.sv;
+  $("q-what").value = list.length ? amPickLabel(list[0]) : (pk.unsure ? "잘 모르겠어요 — 상담 후 정하기" : (quoteOfferNames() || ""));
+  if(!list.length && !pk.unsure && !$("q-what").value.trim()){
+    toast("필요한 서비스를 하나 골라 주세요");
+    var g0 = $("q-svc"); if(g0 && g0.hasAttribute("hidden")) g0.removeAttribute("hidden");
+    var c0 = document.querySelector('#qs-svc input'); if(c0){ c0.focus(); c0.scrollIntoView({ block:"center" }); }
+    return false;
+  }
+  var need = [["q-reg","지역"],["q-name","이름"],["q-tel","휴대폰"]];
   for(var i=0;i<need.length;i++){
     if(!$(need[i][0]).value.trim()){
       toast(need[i][1]+"을(를) 적어 주세요");
-      /* §9-4 — 빠뜨린 칸으로 **데려다 놓습니다**. 어디가 빈지 찾아
-         올려다보게 하면 거기서 닫습니다. */
       $(need[i][0]).focus();
       $(need[i][0]).scrollIntoView({ block:"center" });
       return false; }
   }
-  /* §8 — 잘못된 연락처를 막습니다. ⚠️ 숫자만 남겨 **9~11자리**까지
-     받습니다 (지역번호 둘째자리 02-xxx-xxxx 가 9자리). 꼴을 더 좁게
-     잡으면 멀쩡한 번호를 거절합니다. */
   var tel = $("q-tel").value.replace(/[^0-9]/g, "");
   if(tel.length < 9 || tel.length > 11){
-    toast("연락처를 다시 확인해 주세요");
+    toast("휴대폰 번호를 다시 확인해 주세요");
     $("q-tel").focus(); $("q-tel").scrollIntoView({ block:"center" });
     return false;
   }
 
-  var list = quoteServices();
   var ind = $("q-ind").value, reg = $("q-reg").value;
   var body = {
     kind: "quote",
@@ -717,7 +850,7 @@ window.quoteSend = function(ev){
     gu:    $("q-gu").value.trim(),
     q:      $("q-q").value.trim(),
     budget: $("q-bud").value.trim(),
-    wantAt: $("q-when").value.trim(),
+    wantAt: qWhen("q", list[0], ""),
     /* ⚠️⚠️ **서비스 항목** (§6 QuoteRequestItem). 공통 칸은 한 번만
        적고, 서비스마다 다른 답은 여기 `detail` 로 따로 갑니다 —
        `detail`(공통)은 스물까지라 여기에 섞으면 뒤쪽이 조용히
@@ -739,13 +872,14 @@ window.quoteSend = function(ev){
       "업종":  ind ? amIndustryName(ind) : "",
       "시군구": $("q-gu").value.trim(),
       "평수":  $("q-py").value.trim(),
-      "일정":  $("q-when").value.trim(),
-      "사진":  $("q-img").value.trim(),
+      "일정":  qWhen("q", list[0], ""),
       /* ⚠️⚠️ 고르신 서비스는 **이름으로 한 줄** 더 적습니다. 받아 보는
          사람이 슬랙 글만 보고 바로 알아야 해서입니다 — 기계가 읽는
          것은 위의 `items` 이고 둘은 같은 것을 가리킵니다. */
       "신청 서비스": list.map(amPickLabel).join(" · "),
-      "신청 상품": quoteOfferNames()
+      "신청 상품": quoteOfferNames(),
+      "문의 매물": quoteListingRef(),
+      "보고 오신 업체": quoteProviderRef()
     }),
     agree: true,
     /* ⑱ 진행 안내 (2026-10-22 P2) — ⚠️⚠️ **선택**입니다. 안 고르시면
@@ -779,8 +913,9 @@ window.quoteIdemClear = function(){ amIdemClear("quote"); };
 window.quoteAfterSend = function(){
   quoteIdemClear();
   amDel(DKEY);
-  if(typeof amPickSet === "function") amPickSet([]);
-  if(typeof pickPaint === "function") pickPaint();
+  /* 2026-12-02 — 보낸 **그 서비스**만 바구니에서 뺍니다. 담아 두신 나머지는 다음 신청에서 이어 고르십니다. */
+  var sent = qOneSv("q").sv[0];
+  qSentDrop(sent ? sent.id : "");
   if(typeof window.quoteDraftPaint === "function") window.quoteDraftPaint();
 };
 
@@ -794,6 +929,8 @@ window.joinSend = function(ev){
       toast(jneed[j][1]+"을(를) 적어 주세요"); $(jneed[j][0]).focus(); return false; }
   }
   var reg = $("jn-reg").value, ind = $("jn-ind").value;
+  /* 2026-12-03 — 서비스 가능 지역은 필수(*)입니다 — 화면에서도 막습니다 (required 는 직접 부르면 안 막습니다) */
+  if(!reg){ toast("서비스 가능 지역을 골라 주세요"); $("jn-reg").focus(); return false; }
   var body = {
     kind: "partner",
     name:  $("jn-ceo").value.trim(),
@@ -813,7 +950,108 @@ window.joinSend = function(ev){
    들고 막다른 길에 서게 하지 않습니다. 적으신 것을 화면에 그대로 두고,
    복사해 두실 수 있게 하고, 다시 시도를 줍니다.
    ⚠️ **화면을 다시 그리지 마세요** — 다시 그리면 적으신 글이 날아갑니다. */
-window.amSend = function(failId, body, again, done){
+/* ── 보내기 전에 로그인부터 (2026-11-28 · SW-F65J-ZKVY 에서 찾은 자리) ──────────
+   ⚠️⚠️ 로그인했었는데 토큰이 풀린 채로 보내면 **조용히 비회원 접수**가 되어 내 기록에
+   안 보였습니다. 이제 보내기 전에 한 번 보고, 풀렸으면 **보내지 않고** 고르시게 합니다 —
+   다시 로그인하고 보내기(적은 것은 이 탭에 잠시 맡겨 두었다가 돌아오면 되살립니다)
+   · 로그인 없이 그대로 보내기(나중에 접수번호 + 휴대폰으로 가져올 수 있습니다).
+   ⚠️ 처음부터 로그인 안 하신 분께는 아무것도 묻지 않습니다 (예전과 같습니다). */
+window.amSend = function(failId, body, again, done, anonOk){
+  var btn = document.querySelector("#"+failId+" ~ button") ||
+            document.querySelector("form button[type=submit]");
+  if(btn){ btn.disabled = true; btn.textContent = "보내는 중…"; }
+  if(anonOk || typeof window.amAuthEnsure !== "function" || !body || body.kind !== "quote")
+    return amSendNow(failId, body, again, done);
+  window.amAuthEnsure().then(function(st){
+    if(st !== "lost") return amSendNow(failId, body, again, done);
+    amReloginAsk(failId, body, again, done, btn);
+  }, function(){ amSendNow(failId, body, again, done); });
+  return false;
+};
+function amReloginAsk(failId, body, again, done, btn){
+  var box = $(failId); if(!box){ amSendNow(failId, body, again, done); return; }
+  if(btn){ btn.disabled = false; btn.textContent = "보내기"; }
+  box.innerHTML = '<div class="notice-bad q-relogin" role="alert"><b>로그인이 풀려 아직 보내지 않았습니다.</b>'+
+    '<p>이대로 보내면 <b>내 기록에 자동으로 연결되지 않습니다.</b> 적어 주신 내용은 그대로 남아 있습니다.</p>'+
+    '<div class="row-cta">'+
+      '<button type="button" class="btn btn-b" data-rl-in>'+icon("user",16)+' 다시 로그인하고 계속하기</button>'+
+      '<button type="button" class="btn btn-o" data-rl-anon>로그인 없이 보내기</button>'+
+    '</div>'+
+    '<p class="note">다시 로그인하면 이 화면 이 자리로 돌아와 고르신 서비스 · 지역 · 적어 두신 내용을 되살립니다. '+
+      '사진은 브라우저가 들고 갈 수 없어 <b>다시 골라 주셔야 합니다.</b> '+
+      '로그인 없이 보내셔도 나중에 접수번호와 휴대폰 번호로 내 기록에 가져오실 수 있습니다.</p></div>';
+  try{ box.scrollIntoView({ block:"center" }); }catch(e){}
+  var bi = box.querySelector("[data-rl-in]"), ba = box.querySelector("[data-rl-anon]");
+  try{ bi.focus({ preventScroll:true }); }catch(e){}
+  bi.onclick = function(){
+    amReloginKeep(box.closest("form"));
+    bi.disabled = true;
+    (window.amAuthKakao ? window.amAuthKakao() : Promise.resolve({ ok:false })).then(function(x){
+      if(!x || !x.ok){ bi.disabled = false; amReloginDrop(); toast((x && x.say) || "지금은 로그인할 수 없습니다"); }
+    });
+  };
+  ba.onclick = function(){
+    box.innerHTML = "";
+    if(window.amAuthNow) window.amAuthNow().lost = false;
+    try{ sessionStorage.removeItem("am.auth.lost"); }catch(e){}
+    window.amSend(failId, body, again, done, true);
+  };
+}
+/* 다시 로그인하는 동안 **이 탭에만** 맡겨 둡니다 (sessionStorage · 15분 · 되살리면 바로 지웁니다).
+   ⚠️ localStorage 에 두지 않습니다 — 가게 컴퓨터는 여러 사람이 씁니다.
+   ⚠️ 파일은 맡길 수 없습니다 (브라우저가 막습니다) — 사진은 다시 고르시라고 안내합니다. */
+var AM_RL_KEY = "am.relogin.v1";
+function amReloginKeep(f){
+  if(!f) return;
+  var keep = [];
+  [].slice.call(f.querySelectorAll("input, select, textarea")).forEach(function(e){
+    if(e.type === "file" || e.type === "password" || e.type === "submit" || e.type === "button") return;
+    var k = e.id ? "#" + e.id : (e.name ? "@" + e.name + "=" + e.value : "");
+    if(!k) return;
+    keep.push([k, (e.type === "checkbox" || e.type === "radio") ? (e.checked ? 1 : 0) : String(e.value)]);
+  });
+  var ph = 0;
+  [].slice.call(f.querySelectorAll('input[type=file]')).forEach(function(e){ ph += (e.files && e.files.length) || 0; });
+  try{ if(f.__ph && f.__ph.items) ph = Math.max(ph, f.__ph.items.length); }catch(e){}
+  [].slice.call(f.querySelectorAll("[data-ph]")).forEach(function(w){ try{ if(w.__ph && w.__ph.items) ph = Math.max(ph, w.__ph.items.length); }catch(e){} });
+  try{ sessionStorage.setItem(AM_RL_KEY, JSON.stringify({ p: location.pathname + location.search, at: Date.now(), k: keep, ph: ph, f: f.id || "" })); }catch(e){}
+}
+function amReloginDrop(){ try{ sessionStorage.removeItem(AM_RL_KEY); }catch(e){} }
+window.amReloginRestore = function(){
+  var d = null;
+  try{ d = JSON.parse(sessionStorage.getItem(AM_RL_KEY) || "null"); }catch(e){}
+  if(!d) return false;
+  amReloginDrop();
+  if(d.p !== location.pathname + location.search || !(Date.now() - d.at < 15 * 60e3)) return false;
+  var n = 0;
+  (d.k || []).forEach(function(kv){
+    var k = kv[0], v = kv[1], e = null;
+    if(k.charAt(0) === "#") e = document.getElementById(k.slice(1));
+    else { var i = k.indexOf("="), nm = k.slice(1, i), val = k.slice(i + 1);
+      e = [].slice.call(document.getElementsByName(nm)).filter(function(x){ return x.value === val; })[0] || null; }
+    if(!e) return;
+    if(e.type === "checkbox" || e.type === "radio"){ if(e.checked !== !!v){ e.checked = !!v; n++; } }
+    else if(e.value !== v){ e.value = v; n++; }
+    if(n){ var dt = e.closest && e.closest("details"); if(dt && v) dt.open = true; }
+    try{ e.dispatchEvent(new Event("change", { bubbles:true })); }catch(_){}
+  });
+  var f = d.f ? document.getElementById(d.f) : null;
+  /* 사진은 되살릴 수 없습니다 — 고르셨던 수만큼 그 자리에서 다시 고르시라고 남깁니다 (토스트만으로는 놓칩니다) */
+  if(f && d.ph){
+    var pp = f.querySelector(".phup, [data-ph]") ;
+    var nt = document.createElement("p");
+    nt.className = "note-box q-rl-ph"; nt.setAttribute("role", "status");
+    nt.innerHTML = "다시 로그인하기 전에 고르셨던 <b>사진 " + d.ph + "장</b>은 브라우저가 들고 올 수 없어 비어 있습니다. 아래에서 다시 골라 주세요.";
+    if(pp && pp.parentNode) pp.parentNode.insertBefore(nt, pp); else f.insertBefore(nt, f.firstChild);
+  }
+  /* 작성하던 자리로 — 보내기 단추 근처 */
+  if(f){ var go = f.querySelector("button[type=submit]") || f;
+    setTimeout(function(){ try{ go.scrollIntoView({ block:"center" }); }catch(e){} }, 60); }
+  if(n) toast("다시 로그인하셨습니다 — 적어 두신 내용을 되살렸습니다" + (d.ph ? " · 사진은 다시 골라 주세요" : ""));
+  return n > 0;
+};
+window.amSendNow = amSendNow;
+function amSendNow(failId, body, again, done){
   var btn = document.querySelector("#"+failId+" ~ button") ||
             document.querySelector("form button[type=submit]");
   if(btn){ btn.disabled = true; btn.textContent = "보내는 중…"; }
@@ -851,6 +1089,8 @@ window.amSend = function(failId, body, again, done){
            가르려고 표시를 답니다 (2026-10-25 §4). */
         const err = new Error((x.j && x.j.error) || "보내지 못했습니다");
         err.fromServer = true;
+        /* 2026-11-28 — 서버가 토큰을 거절했으면(저장 안 함) 재로그인을 묻습니다 */
+        if(x.j && x.j.relogin === true) err.relogin = true;
         throw err;
       }
       var box = $(failId);
@@ -861,30 +1101,61 @@ window.amSend = function(failId, body, again, done){
          ⚠️ `esc()` 를 거칩니다 (절대 규칙 4). */
       var no = (x.j && x.j.no) ? String(x.j.no) : "";
       var dup = !!(x.j && x.j.dup);
-      if(box) box.innerHTML = '<div class="notice-ok"><b>' +
-        (dup ? "이미 접수되었습니다." : "접수되었습니다.") + '</b>' +
+      var frm = box && box.closest("form");
+      /* 2026-11-28 대표 지시 — 견적 · 폐업 견적은 **완료 화면**을 따로 그립니다
+         (제목 → 접수번호 · 복사 → 현재 상태 → 사진 결과 → 다음 단계 → 주요 단추).
+         ⚠️ 매물 내놓기 · 입점은 예전 안내 그대로입니다 (견적 상태 · 문구를 섞지 않습니다). */
+      var isQuote = !!(body && body.kind === "quote" && body.form !== "sell");
+      if(isQuote && box){
+        box.innerHTML = QuoteDone({ no:no, dup:dup, state:(x.j && x.j.state) || "", linked:!!(x.j && x.j.linked),
+                                    left:qLeftAfter(body) });
+        var phBox = box.querySelector("[data-qd-ph]");
+        var phOn = (typeof amPhotoSubmit === "function") ? amPhotoSubmit(frm, phBox, no, (body && body.tel) || "") : false;
+        /* 사진 없이 내셨으면 사진 자리째 뺍니다 (빈 칸 · 오류를 안 띄웁니다) */
+        if(!phOn && phBox) phBox.remove();
+      }else{
+      /* 2026-12-03 대표 결정 — 매물 내놓기(매장 · 집기) 완료 제목은 '등록 신청 완료 · 검수 대기'.
+         ⚠️ '등록 완료' · '공개' 로 적지 않습니다 — 검수 전에는 목록에 안 나갑니다 (절대 규칙 5). */
+      var isSell = !!(body && body.form === "sell");
+      if(box) box.innerHTML = '<div class="notice-ok sell-done"><b class="sell-done-h">' +
+        (isSell ? (dup ? "이미 등록 신청하셨습니다 · 검수 대기" : "등록 신청 완료 · 검수 대기")
+                : (dup ? "이미 접수되었습니다." : "접수되었습니다.")) + '</b>' +
         (no ? '<p>접수번호 <b>' + esc(no) + '</b> — 문의하실 때 알려 주세요.</p>' : '') +
         (body && body.form === "sell"
-          ? '<p>운영자가 검수한 뒤에 올립니다 — <b>자동으로 게시되지 않습니다.</b> 연락처는 매물에 나가지 않습니다.</p>'
+          ? '<p>지금 상태는 <b>검수 대기</b>입니다 — <b>아직 공개되지 않았습니다.</b> 운영자가 확인한 뒤 올립니다. 연락처는 매물에 나가지 않습니다.</p>'
           : body && body.kind === "partner"
           ? '<p>입점 심사를 거칩니다 — 심사 전에는 업체 목록에 나가지 않습니다.</p>'
           : '<p>현재 상태는 <b>접수됨</b>입니다. 운영자가 확인합니다.</p>') +
         '<p>회신 시점과 업체 연결을 약속드리지는 않습니다.</p></div>';
-      /* §7-3 — ⚠️⚠️ **접수한 뒤에** 사진 칸이 붙습니다. 번호가
-         없으면(저장 안 된 접수) · 버킷이 설정되기 전이면 **아예 안
-         그려집니다** (js/photo.js 머리말). ⚠️ 연락처는 **보내신 몸통
-         에서** 가져옵니다 — 폼은 바로 아래에서 비워집니다. */
-      /* ⚠️⚠️ **업체 입점(partner)에는 안 붙입니다.** 사진 자리를 주는
-         문은 `claim_photo_slot()` 이고 그것은 **신청(`request`)** 의
-         번호와 연락처만 봅니다 — 입점 신청은 다른 표(`provider_apply` ·
-         0016)라 **올릴 때마다 거절당합니다.** 2026-10-25 에 입점 신청도
-         접수번호를 받게 되면서 이 줄이 그대로 켜질 자리였습니다
-         (올리는 척하는 칸은 §30-7 이고 절대 규칙 5 입니다). */
-      if(no && box && (!body || body.kind !== "partner") &&
+      var phDone = (box && (!body || body.kind !== "partner") && typeof amPhotoSubmit === "function")
+        ? amPhotoSubmit(frm, box, no, (body && body.tel) || "") : false;
+      if(!phDone && no && box && (!body || body.kind !== "partner") &&
          typeof amPhotoAfter === "function")
         amPhotoAfter(box, no, (body && body.tel) || "");
-      toast(dup ? "이미 접수되었습니다" : "접수되었습니다");
+      }
+      toast(isQuote ? (dup ? "이미 접수되었습니다" : "접수되었습니다")
+                    : (body && body.form === "sell") ? "등록 신청 완료 · 검수 대기"
+                    : (dup ? "이미 접수되었습니다" : "접수되었습니다"));
       var f = box && box.closest("form"); if(f) f.reset();
+      /* 2026-11-27 대표 지시 — 접수가 끝나면 **작성 폼과 동의 칸을 접고** 접수번호 · 사진 저장 결과를
+         맨 위에 둡니다. ⚠️ 지우지 않습니다 — 폼은 숨기기만 하고 '새로 작성하기' 로 다시 엽니다.
+         ⚠️ 결과 상자(id 그대로)를 폼 앞으로 옮기므로 사진 '다시 올리기' 도 같이 옮겨 갑니다. */
+      if(f && box && f.parentNode){
+        box.classList.add("q-done");
+        f.parentNode.insertBefore(box, f);
+        f.hidden = true;
+        /* 견적 완료 화면은 제 단추('새로 작성하기')를 들고 있습니다 — 매물 쪽만 여기서 붙입니다 */
+        if(!isQuote){
+          var again2 = document.createElement("p");
+          again2.className = "q-done-again";
+          again2.innerHTML = '<button type="button" class="btn btn-o">새로 작성하기</button>';
+          again2.firstChild.onclick = function(){ f.hidden = false; again2.remove(); f.scrollIntoView({ block:"start" }); };
+          box.appendChild(again2);
+        }
+        /* 위의 안내 · 머리말을 지나 완료 영역이 바로 보이게 — 그리고 제목에 초점 (화면 읽기 · 키보드) */
+        try{ box.scrollIntoView({ block:"start" }); }catch(e){}
+        var hh = box.querySelector("[data-qd-h]"); if(hh){ try{ hh.focus({ preventScroll:true }); }catch(e){ hh.focus(); } }
+      }
       /* §4-3 "최종 제출 후 중복 임시 신청 정리" — 보낸 뒤에 치웁니다.
          ⚠️ **보내기 전에 치우면 안 됩니다** — 실패했을 때 적으신 것과
          고르신 것이 같이 날아갑니다. */
@@ -900,6 +1171,11 @@ window.amSend = function(failId, body, again, done){
          failed" 처럼 영어이고, 그걸 그대로 내면 사장님은 무엇을 하셔야
          하는지 알 수 없습니다 — 서버가 **사람 말로** 적어 준 것만
          그대로 내고, 나머지는 쉬운 한 줄로 바꿉니다. */
+      if(e && e.relogin){
+        if(typeof window.amAuthDrop === "function") window.amAuthDrop();
+        amReloginAsk(failId, body, again, done, btn);
+        return;
+      }
       var why;
       if(e && (e.name === "AbortError" || /aborted/i.test(e.message || "")))
         why = "연결이 오래 걸려 끊었습니다. 신호가 잡히는 곳에서 다시 눌러 주세요.";
@@ -961,6 +1237,59 @@ function sendFail(failId, again, body, msg){
 
 /* ⚠️ `navigator.clipboard` 는 https 가 아니거나 오래된 브라우저에
    없습니다. 옛 방법으로 떨어지게 해 둡니다. */
+/* ── 견적 완료 화면 (2026-11-28) ──────────────────────────────────
+   ⚠️⚠️ 상태는 **서버가 돌려준 실제 값**만 씁니다 (amCustView · deal.js). 못 읽었으면 그 줄째 뺍니다.
+   ⚠️⚠️ '업체가 확인 중' · 회신 시간 · 업체 수를 말하지 않습니다 (아직 배정 전입니다).
+   ⚠️ 주요 단추는 하나 — 로그인해서 계정에 이어진 접수면 '내 신청 보기', 아니면 '접수번호 복사'.
+   작동하지 않는 조회 단추는 내지 않습니다. */
+function QuoteDone(o){
+  var cv = (o.state && typeof amCustView === "function") ? amCustView(o.state, 0) : null;
+  var a = (typeof amAuthNow === "function") ? amAuthNow() : {};
+  var mine = !!(o.linked && a && a.signedIn);
+  var copyBtn = function(cls){ return '<button type="button" class="btn '+cls+'" data-copy="'+esc(o.no)+'" onclick="amCopy(this)">'+icon("files",16)+' 접수번호 복사</button>'; };
+  return '<section class="qd" aria-labelledby="qd-h">'+
+    '<h2 class="qd-h" id="qd-h" tabindex="-1" data-qd-h>'+icon("check",22)+
+      (o.dup ? '이미 접수된 신청입니다' : '견적 신청이 접수됐습니다')+'</h2>'+
+    (o.no ? '<div class="qd-no"><span>접수번호</span><b>'+esc(o.no)+'</b>'+(mine ? copyBtn("btn-o btn-sm") : '')+'</div>' : '')+
+    (cv ? '<div class="qd-st"><span>현재 상태</span><em class="myq-st myq-'+esc(cv.tone)+'">'+esc(cv.name)+'</em></div>' : '')+
+    '<div class="qd-ph" data-qd-ph></div>'+
+    '<p class="qd-next">'+esc(cv ? cv.next : "운영자가 내용을 확인한 뒤 연락드립니다.")+
+      ' 업체가 정해지면 어느 업체인지 알려 드리고, 그때 연락처 전달 동의를 다시 받습니다.</p>'+
+    '<div class="qd-go">'+
+      (mine
+        ? '<a class="btn btn-b btn-lg btn-full" href="/my?no='+encodeURIComponent(o.no)+'">내 신청 보기'+icon("arrow",18)+'</a>'
+        : (o.no ? copyBtn("btn-b btn-lg btn-full") : '')+
+          '<p class="qd-how">'+(a && a.on
+            ? '로그인하신 뒤 <b>내 기록</b>에서 접수번호와 휴대폰 번호로 이 신청을 가져오면 진행 상황과 견적을 보실 수 있습니다.'
+            : '문의하실 때 접수번호를 알려 주세요.')+'</p>'+
+          (a && a.on ? '<a class="btn btn-o btn-full" href="/my?claim='+encodeURIComponent(o.no)+'">로그인하고 이 신청 가져오기</a>' : ''))+
+      (o.left > 0
+        ? '<p class="qd-how qd-left">담아 두신 서비스가 <b>'+o.left+'개</b> 더 있습니다. 한 신청에 서비스 하나라 따로 신청해 주세요.</p>'+
+          '<button type="button" class="btn btn-o btn-full qd-new" onclick="quoteNew()">남은 서비스 이어서 신청하기</button>'
+        : '<button type="button" class="btn btn-o btn-full qd-new" onclick="quoteNew()">새로 작성하기</button>')+
+    '</div>'+
+  '</section>';
+}
+/* 새로 작성하기 — ⚠️ 이전 접수번호 · 사진 결과를 새 신청에 쓰지 않게 **화면을 새로 그립니다**
+   (폼을 다시 펴면 옮겨 간 사진 칸 · 결과가 남습니다). 고르신 서비스 바구니는 접수 때 이미 비웠습니다. */
+/* 보낸 뒤 바구니에 남는 수 — 보낸 서비스 하나를 뺀 것 (2026-12-02) */
+function qLeftAfter(body){
+  var sent = body && body.items && body.items[0] ? body.items[0].id : "";
+  var L = (typeof amPickGet === "function") ? amPickGet() : [];
+  return L.filter(function(x){ return x !== sent; }).length;
+}
+window.quoteNew = function(){
+  var close = nowQS("mode") === "close";
+  var left = (typeof amPickGet === "function") ? amPickGet() : [];
+  /* 남은 서비스가 있으면 그것을 들고 갑니다 (첫 번째가 골라진 채로 · 쪽은 그대로) */
+  var u = left.length
+    ? (close ? "/quote?mode=close&sv=" + encodeURIComponent(left.join(","))
+             : (typeof amPickQuoteTo === "function" ? amPickQuoteTo(nowQS("side") || "start") : "/quote"))
+    : location.pathname + (close ? "?mode=close" : "");
+  if(typeof go === "function") go(u); else location.href = u;
+  try{ window.scrollTo(0, 0); }catch(e){}
+};
+
 window.amCopy = function(btn){
   var t = btn.getAttribute("data-copy") || "";
   function done(){ toast("복사했습니다"); }
@@ -995,7 +1324,29 @@ var INTAKE_USE = [
   ["/stores",    "store",  "매장 매물 보기",   "올라온 매물이 있으면 조건으로 걸러 봅니다"],
   ["/faq",       "info",   "자주 묻는 질문",   "비용 · 연락처 전달 · 진행 방법에 대한 답"]
 ];
+/* 2026-12-03 — /intake?f=<양식> : 매물 등록(sell) · 업체 입점(join) · 매장 정리 상담(close) 은
+   **그 양식의 접수 상태**를 보여 줍니다 (전에는 어느 단추로 오든 견적 기준이라, 매물 등록 안내를 누른
+   분이 "견적 접수를 받지 않습니다" 를 봤습니다). 열려 있으면 그 양식으로 바로 갑니다. */
+var INTAKE_FORM = {
+  quote:{ h:"견적 접수 안내", what:"견적 접수", go:"/quote", btn:"견적 신청하기",
+          on:"필요한 서비스와 지역을 한 번만 적어 보내시면 운영자가 확인합니다. 신청은 무료입니다." },
+  close:{ h:"매장 정리 상담 접수 안내", what:"매장 정리 상담(철거 · 원상복구 · 집기 처분) 접수", go:"/quote?mode=close", btn:"정리 상담 신청하기",
+          on:"철거 · 원상복구 · 집기 처분 가운데 필요한 것을 골라 보내시면 운영자가 확인합니다." },
+  sell: { h:"매물 등록 접수 안내", what:"매장 매물 등록 접수", go:"/sell", btn:"매장 매물 등록하기",
+          on:"조건과 사진을 보내시면 본사가 확인한 뒤 공개합니다. 보내신 직후에는 '검수 대기' 이고 아직 공개되지 않습니다." },
+  sellA:{ h:"집기 팔기 접수 안내", what:"시설 · 집기 등록 접수", go:"/sell?t=asset", btn:"집기 팔기",
+          on:"품목 · 상태 · 사진을 보내시면 본사가 확인한 뒤 공개합니다. 보내신 직후에는 '검수 대기' 이고 아직 공개되지 않습니다." },
+  join: { h:"업체 입점 접수 안내", what:"업체 입점 신청 접수", go:"/join", btn:"입점 신청하기",
+          on:"상호 · 연락처 · 하는 일을 보내시면 운영자가 확인하고 연락드립니다." }
+};
+function intakeForm(){
+  var f = String(nowQS("f") || "quote");
+  if(!INTAKE_FORM[f] || f === "sellA") f = "quote";
+  return { f:f, k:(f === "sell" && nowQS("t") === "asset") ? "sellA" : f };
+}
 function PageIntake(){
+  var F = intakeForm(), T = INTAKE_FORM[F.k];
+  if(F.f !== "quote") return PageIntakeForm(F, T);
   var cards = INTAKE_USE.map(function(x){
     return '<li><a class="itk-c" href="'+esc(x[0])+'">'+
       '<span class="itk-i" aria-hidden="true">'+icon(x[1],24)+'</span>'+
@@ -1020,9 +1371,27 @@ function PageIntake(){
     '<ul class="itk-g">'+cards+'</ul>'+
   '</div></section>';
 }
+function PageIntakeForm(F, T){
+  return PgHero({ kicker:"접수 안내", h1:T.h, tight:true,
+                  lead:T.what + "을 지금 받고 있는지 알려 드립니다. 다른 접수(견적 · 매물 · 입점)는 따로 열고 닫습니다." })+
+  '<section class="sec sec-white"><div class="w w-narrow itk" data-itk-form="'+esc(F.f)+'">'+
+    '<div class="itk-st itk-off" data-intake="off" role="status">'+
+      '<h2>현재 '+esc(T.what)+'을 받지 않습니다.</h2>'+
+      '<p>지금 양식을 보내셔도 접수되지 않습니다. 재개 일정은 아직 정해지지 않았습니다.</p>'+
+      '<p class="itk-n">이 안내는 '+esc(T.what)+' 기준입니다.</p>'+
+    '</div>'+
+    '<div class="itk-st itk-on" data-intake="on" role="status" hidden>'+
+      '<h2>지금 '+esc(T.what)+'을 받고 있습니다.</h2>'+
+      '<p>'+esc(T.on)+'</p>'+
+      '<a class="btn btn-ac btn-lg" id="itk-go" href="'+esc(T.go)+'" data-go-form="'+esc(F.f)+'">'+esc(T.btn)+icon("arrow",18)+'</a>'+
+    '</div>'+
+  '</div></section>';
+}
 window.intakePaint = function(){
-  if(typeof window.amQuoteOpen !== "function") return;
-  window.amQuoteOpen().then(function(open){
+  var F = intakeForm();
+  var ask = F.f === "quote" ? window.amQuoteOpen : function(){ return window.amIntakeOpen(F.f); };
+  if(typeof ask !== "function" || typeof window.amIntakeOpen !== "function") return;
+  ask().then(function(open){
     els('[data-intake]').forEach(function(e){
       var mine = e.getAttribute("data-intake") === (open ? "on" : "off");
       if(mine) e.removeAttribute("hidden"); else e.setAttribute("hidden","");
@@ -1078,73 +1447,90 @@ function cqHint(pre, opts){
     (subs.length ? '<b>'+esc(subs.join(" · "))+'</b> 가운데 ' : '')+'필요한 것을 골라 주세요.</span></p>';
 }
 
+var CQ_PH = { "demolish/full":"hero-close", "demolish/partial":"insu-closure", "restore/shop-restore":"kind-take", "asset":"as-fridge", "asset/furniture":"as-fridge" };
 function PageQuoteClose(){
   var SC = window.AM_CLOSE_SCOPE || { gu:[], cats:[] };
   var pre = {};
   String(nowQS("sv") || "").split(",").forEach(function(x){ x = x.trim(); if(x) pre[x] = 1; });
-  var opts = CLOSE_OPTS.map(function(id){ return amPickOne(id); }).filter(Boolean);
+  /* 2026-11-27 대표 지시 — 버튼 넷(전체 철거 · 부분 철거 · 원상복구 · 집기 처분) + '잘 모르겠어요'.
+     ⚠️ 앞 화면에서 다른 정리 서비스(냉장고 · 간판 · 폐기물 · 매장 양도 …)를 고르고 오셨으면
+     그것도 같이 버튼으로 냅니다 — 고르신 것이 조용히 빠지면 안 됩니다. */
+  var MAIN = ["demolish/full","demolish/partial","restore/shop-restore","asset"];
+  var ids = MAIN.slice();
+  Object.keys(pre).forEach(function(k){ if(ids.indexOf(k) < 0 && CLOSE_OPTS.indexOf(k) >= 0) ids.push(k); });
+  var opts = ids.map(function(id){ return amPickOne(id); }).filter(Boolean);
+  /* 2026-12-01 — 분야로만 오셨는데(?sv=restore) 그 분야의 버튼이 **하나뿐**이면 그것을 바로 고릅니다.
+     둘 이상이면(철거 → 전체 · 부분) 아래 cqHint 가 고르시게 안내합니다 — 찍어서 고르지 않습니다. */
+  Object.keys(pre).forEach(function(k){
+    if(k.indexOf("/") >= 0) return;
+    var under = opts.filter(function(sv){ return sv.id.split("/")[0] === k; });
+    /* ⚠️ 분류와 서비스 id 가 같은 것(asset — 집기 처분)은 그대로 둡니다. 전에는 넣자마자 지워서
+       ?sv=asset 으로 오면 아무것도 안 골라진 채 열렸습니다 (2026-12-02 찾음) */
+    if(under.length === 1 && under[0].id !== k){ pre[under[0].id] = 1; delete pre[k]; }
+  });
+  if(opts[3] && opts[3].id === "asset") opts[3] = Object.assign({}, opts[3], { easy:"집기 처분" });
   var ind = nowQS("i");
   var today = new Date(); var iso = today.toISOString().slice(0, 10);
+  /* 2026-12-02 — '집기 팔기' 품목 카드에서 오셨으면(?eq=) 고르신 품목을 집기 처분의 '품목 · 수량' 칸에 미리 적습니다.
+     ⚠️ 서비스는 집기 처분 하나이고 품목은 그 상세입니다. 고치실 수 있게 적어만 둡니다 (수량은 사장님이 덧붙이십니다).
+     ⚠️ 모르는 품목 key 는 버립니다 (주소는 누구나 고쳐 보낼 수 있습니다). */
+  Q_ASK_MEMO = {};
+  var eqN = String(nowQS("eq") || "").split(",").map(function(k){ return typeof aspName === "function" ? aspName(k.trim()) : ""; }).filter(Boolean);
+  if(eqN.length){
+    var aL = askList("asset", "close"), ai = -1;
+    aL.forEach(function(f, i){ if(ai < 0 && f.k === "품목 · 수량") ai = i; });
+    if(ai >= 0) Q_ASK_MEMO["asset:" + ai] = eqN.join(", ");
+  }
+  /* 2026-12-02 — 한 신청에 서비스 하나. 들어오신 것 가운데 **첫 번째**가 골라진 채로 시작합니다. */
+  var preIds = Object.keys(pre).filter(function(k){ return opts.some(function(sv){ return sv.id === k; }); });
+  var pre1 = preIds[0] || "";
   return PgHero({
     kicker:"매장 정리 상담",
-    h1raw:"집기 처분 · 철거 · 원상복구를<br class=\"br-m\"> 한 번에 견적 받아 보세요.",
-    lead:"필요한 것만 고르고 연락처를 남기시면 운영자가 확인하고 맞는 업체를 찾아 연락드립니다. 가입하지 않으셔도 됩니다. 무료입니다.",
+    h1raw:"폐업 · 철거 견적 신청",
+    lead:"필요한 것을 고르고 연락처를 남겨 주세요. 무료입니다.",
+    cls:"pgh-form",
     tight:true
   })+
-  '<section class="sec sec-white"><div class="w form-wrap cq">'+
+  '<section class="sec sec-white sec-form"><div class="w form-wrap cq qf">'+
     '<div class="notice-bad" data-cta="off" data-cta-form="close" role="status"><b>지금은 매장 정리 상담을 받지 않습니다.</b>'+
-      '<p>지금 보내셔도 접수되지 않습니다. 재개 일정은 정해지지 않았습니다. '+
-      '그동안 <a href="/closure">폐업·철거 순서</a>와 '+
+      '<p>적으셔도 보내지지 않습니다. 그동안 <a href="/closure">폐업·철거 순서</a>와 '+
       '<a href="/tools/closecost">폐업 예상비용 계산</a>을 먼저 보실 수 있습니다.</p></div>'+
-    /* ⚠️ flex 칸이라 글을 span 하나로 감쌉니다 — 맨글과 b 를 섞으면 b 가 제 칸이 되어 세로로 쪼개집니다 */
-    '<p class="note-box cq-area">'+icon("mappin",16)+'<span>지금은 <b>'+esc(SC.gu.join(" · "))+
-      '</b>의 매장을 연결해 드립니다. 업체 연결은 운영자가 직접 확인해 진행하고, '+
-      '연결할 업체가 정해지면 어느 업체인지 알려 드린 뒤 연락처 전달 동의를 다시 받습니다.</span></p>'+
-    QSum()+
+    '<p class="note-box cq-area">'+icon("mappin",16)+'<span>지금은 <b>'+esc(SC.gu.join(" · "))+'</b>의 매장을 연결해 드립니다.</span></p>'+
     '<form id="cq-f" onsubmit="return closeSend(event)" novalidate>'+
-      '<div class="qs" id="qs-svc">'+QStepHd("01", "필요한 서비스를 골라 주세요", "여러 개를 함께 고르셔도 한 번에 접수됩니다.")+
-        cqHint(pre, opts)+
-        '<div class="cq-svc" role="group" aria-label="필요한 서비스">'+
-          opts.map(function(sv){
-            var id = "cq-s-" + sv.id.replace(/[^a-z0-9]/gi, "-");
-            return '<label class="cq-k" for="'+id+'"><input type="checkbox" id="'+id+'" name="cq-s" value="'+esc(sv.id)+'"'+
-              (pre[sv.id] ? " checked" : "")+'><span>'+esc(amPickLabel(sv))+'</span></label>';
-          }).join("")+
-        '</div></div>'+
-      '<div class="qs" id="qs-where">'+QStepHd("02", "매장은 어디인가요?", "")+
-        '<div class="f-2">'+
-          '<div class="f-r"><label for="cq-gu">시 · 군 <b>*</b></label>'+
-            '<select class="sel" id="cq-gu" onchange="closeAreaPaint()"><option value="">골라 주세요</option>'+
-              SC.gu.map(function(g){ return '<option value="'+esc(g)+'"'+(nowQS("gu") === g ? " selected" : "")+'>경기 '+esc(g)+'</option>'; }).join("")+
-              '<option value="out">그 밖의 지역</option></select></div>'+
-          '<div class="f-r"><label for="cq-ind">업종 <b>*</b></label>'+IndustrySelect("cq-ind", ind, "", "골라 주세요")+'</div>'+
-        '</div>'+
+      QSvcOne("cq", opts, pre1, preIds.length, pre1 ? "" : cqHint(pre, opts))+
+      QAskStep("cq", pre1 ? amPickOne(pre1) : null, "close",
+        '<label for="cq-when">정리 희망일 <i>(선택)</i></label><input id="cq-when" type="date" min="'+iso+'">')+
+      '<div class="qs" id="qs-where">'+QStepHd("3", "매장 지역", "")+
+        '<div class="f-r"><label for="cq-gu">시 · 군 <b>*</b></label>'+
+          '<select class="sel" id="cq-gu" onchange="closeAreaPaint()"><option value="">골라 주세요</option>'+
+            SC.gu.map(function(g){ return '<option value="'+esc(g)+'"'+(nowQS("gu") === g ? " selected" : "")+'>경기 '+esc(g)+'</option>'; }).join("")+
+            '<option value="out">그 밖의 지역</option></select></div>'+
         '<div class="notice-bad cq-out" id="cq-out" hidden role="status"><b>'+esc(window.AM_CLOSE_OUT_SAY || "")+'</b>'+
           '<p><a href="/closure">폐업·철거 순서</a>와 <a href="/tools/closecost">예상비용 계산</a>은 지역과 상관없이 쓰실 수 있습니다.</p></div>'+
-        '<div class="f-r"><label for="cq-when">정리 희망일 <b>*</b></label>'+
-          '<input id="cq-when" type="date" min="'+iso+'"></div>'+
       '</div>'+
-      '<div class="qs">'+QStepHd("03", "연락처를 남겨 주세요", "")+
+      '<div class="qs">'+QStepHd("4", "이름 · 휴대폰", "")+
         '<div class="f-2">'+
-          '<div class="f-r"><label for="cq-name">성함 <b>*</b></label><input id="cq-name" autocomplete="name"></div>'+
-          '<div class="f-r"><label for="cq-tel">연락처 <b>*</b></label><input id="cq-tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="010-0000-0000"></div>'+
+          '<div class="f-r"><label for="cq-name">이름 <b>*</b></label><input id="cq-name" autocomplete="name"></div>'+
+          '<div class="f-r"><label for="cq-tel">휴대폰 <b>*</b></label><input id="cq-tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="010-0000-0000"></div>'+
         '</div>'+
-        '<div class="f-r"><label for="cq-q">지금 상황 <i>(선택)</i></label>'+
-          '<textarea id="cq-q" rows="4" placeholder="예: 30평 음식점, 다음 달 말 계약 만료. 주방 기기는 팔고 싶고 철거와 원상복구가 필요합니다."></textarea></div>'+
-        '<p class="note">사진은 접수 뒤에 올리실 수 있습니다 (선택).</p>'+
       '</div>'+
-      '<div class="qs">'+QStepHd("04", "확인하고 보내기", "")+
-        AgreeBox("cq-ag","성함 · 연락처 · 업종 · 지역 · 정리 희망일 · 필요한 서비스 · 적어 주신 내용(선택)",
-                 "매장 정리 상담 접수와 업체 연결 안내","접수일로부터 1년")+
-        '<div id="cq-fail"></div>'+
-        '<button class="btn btn-b btn-lg btn-full" id="cq-go" type="submit" disabled data-gate="close">'+
-          '매장 정리 상담 신청하기'+icon("arrow",18)+'</button>'+
-        '<p class="note note-mid">회신 시점과 업체 연결을 약속드리지는 않습니다. 결제는 이 화면에서 하지 않습니다.</p>'+
-      '</div>'+
+      PhotoPick("cq", { say:"철거 · 원상복구할 자리나 처분할 집기 사진이 있으면 견적이 정확해집니다. 없어도 신청할 수 있습니다." })+
+      QMore("cq-more",
+        '<div class="f-r"><label for="cq-ind">업종</label>'+IndustrySelect("cq-ind", ind, "", "골라 주세요")+'</div>'+
+        '<div class="f-r"><label for="cq-q">추가 요청</label>'+
+          '<textarea id="cq-q" rows="4" placeholder="예: 30평 음식점, 다음 달 말 계약 만료. 주방 기기는 팔고 싶습니다."></textarea></div>')+
+      AgreeBox("cq-ag","이름 · 휴대폰 · 지역 · 필요한 서비스 · 적어 주신 추가 정보(선택)",
+               "매장 정리 상담 접수와 업체 연결 안내","접수일로부터 1년")+
+      '<div id="cq-fail"></div>'+
+      '<button class="btn btn-b btn-lg btn-full" id="cq-go" type="submit" disabled data-gate="close">'+
+        '견적 신청하기'+icon("arrow",18)+'</button>'+
+      '<p class="note note-mid">회신 시점과 업체 연결을 약속드리지는 않습니다. 결제는 이 화면에서 하지 않습니다.</p>'+
     '</form>'+
   '</div></section>';
 }
 
+/* 고르신 서비스 '수정' — 목록을 엽니다 */
+window.cqSvcOpen = function(b){ window.qSvcOpen(b, "cq"); };
 /* 지역 밖이면 그 자리에서 말하고 단추를 잠급니다 — ⚠️ 서버도 422 로 막습니다 */
 window.closeAreaPaint = function(){
   var out = $("cq-gu") && $("cq-gu").value === "out";
@@ -1156,36 +1542,41 @@ window.closeAreaPaint = function(){
 window.closeSend = function(ev){
   ev.preventDefault();
   var SC = window.AM_CLOSE_SCOPE || { gu:[] };
-  var ids = [].slice.call(document.querySelectorAll('input[name="cq-s"]:checked')).map(function(x){ return x.value; });
+  var one = qOneSv("cq"), pk = { unsure: one.unsure }, ids = one.sv.map(function(sv){ return sv.id; });
   var gu = $("cq-gu").value;
-  if(!ids.length){ toast("필요한 서비스를 하나 이상 골라 주세요"); return false; }
+  /* 2026-11-27 — 필수는 넷입니다 (서비스 또는 '잘 모르겠어요' · 시군 · 이름 · 휴대폰). 서버도 같은 넷을 봅니다. */
+  if(!ids.length && !pk.unsure){ var g1 = $("cq-svc"); if(g1) g1.removeAttribute("hidden"); toast("필요한 서비스를 하나 골라 주세요"); return false; }
   if(!gu){ toast("시 · 군을 골라 주세요"); $("cq-gu").focus(); return false; }
   if(gu === "out" || SC.gu.indexOf(gu) < 0){ closeAreaPaint(); toast(window.AM_CLOSE_OUT_SAY || ""); return false; }
-  var need = [["cq-ind","업종"],["cq-when","정리 희망일"],["cq-name","성함"],["cq-tel","연락처"]];
+  var need = [["cq-name","이름"],["cq-tel","휴대폰"]];
   for(var i=0;i<need.length;i++){
     if(!$(need[i][0]).value.trim()){ toast(need[i][1]+"을(를) 적어 주세요"); $(need[i][0]).focus(); return false; }
   }
   var tel = $("cq-tel").value.replace(/[^0-9]/g, "");
-  if(tel.length < 9 || tel.length > 11){ toast("연락처를 다시 확인해 주세요"); $("cq-tel").focus(); return false; }
+  if(tel.length < 9 || tel.length > 11){ toast("휴대폰 번호를 다시 확인해 주세요"); $("cq-tel").focus(); return false; }
   if(!$("cq-ag").checked){ toast("개인정보 수집 · 이용 동의가 필요합니다"); return false; }
   var list = ids.map(amPickOne).filter(Boolean);
   var ind = $("cq-ind").value;
+  var names = list.map(amPickLabel);
+  if(pk.unsure) names.push("잘 모르겠어요");
   var body = {
     kind:"quote", form:"close",
     name:$("cq-name").value.trim(), tel:$("cq-tel").value.trim(),
     region:SC.regionName, regionKey:SC.region, gu:gu,
-    side:"close", industry:ind, cat:list[0].id,
-    serviceName:list.map(amPickLabel).join(" · "),
-    q:$("cq-q").value.trim(), wantAt:$("cq-when").value,
-    items:list.map(function(sv){ return { id:sv.id, detail:{} }; }),
+    side:"close", industry:ind, cat:list.length ? list[0].id : "",
+    unsure: pk.unsure === true,
+    serviceName:names.join(" · "),
+    q:$("cq-q").value.trim(), wantAt:qWhen("cq", list[0], "close"),
+    /* 2026-12-01 — 고르신 작업마다 적어 주신 답을 **그 항목에** 담습니다 (전에는 늘 빈 칸이었습니다) */
+    items:quoteItems(list, "close"),
     idem:amIdem("close"),
     detail:amDropEmpty({ "상황":"폐업·철거", "업종":ind ? amIndustryName(ind) : "",
-                         "시군구":gu, "정리 희망일":$("cq-when").value,
-                         "신청 서비스":list.map(amPickLabel).join(" · ") }),
+                         "시군구":gu, "정리 희망일":qWhen("cq", list[0], "close"),
+                         "신청 서비스":names.join(" · ") }),
     src:closeSrc(),
     agree:true
   };
-  return amSend("cq-fail", body, "closeSend", function(){ amIdemClear("close"); });
+  return amSend("cq-fail", body, "closeSend", function(){ amIdemClear("close"); qSentDrop(ids[0] || ""); });
 };
 
 /* 2026-11-26 모바일 시안 §11 — 고르신 **서비스 · 지역 · 업종**을 맨 위에서 한눈에 · 칸마다 '수정' 으로 그 자리로.
@@ -1198,9 +1589,8 @@ window.quoteSumPaint = function(){
   var txt = function(id){ var e = document.getElementById(id); if(!e || !e.value || e.value === "out") return e && e.value === "out" ? "그 밖의 지역" : "";
     var o = e.options ? e.options[e.selectedIndex] : null; return o ? o.textContent.trim() : e.value; };
   var close = !!document.getElementById("cq-f");
-  var sv = close
-    ? [].slice.call(document.querySelectorAll('input[name="cq-s"]:checked')).map(function(i){ var l = i.closest("label"); return l ? l.textContent.trim() : i.value; })
-    : [].slice.call(document.querySelectorAll("#q-svl .qs-n")).map(function(e){ return e.textContent.trim(); });
+  var sv = [].slice.call(document.querySelectorAll('input[name="'+(close ? "cq-s" : "q-s")+'"]:checked'))
+    .map(function(i){ var l = i.closest("label"); return l ? l.textContent.trim() : i.value; });
   var reg = close ? txt("cq-gu") : txt("q-reg");
   var ind = close ? txt("cq-ind") : txt("q-ind");
   var row = function(k, v, to, empty){
@@ -1217,3 +1607,38 @@ if(!window.__qsumWired){ window.__qsumWired = true;
     if(e.target && e.target.closest && e.target.closest("#q-f, #cq-f")) window.quoteSumPaint();
   });
 }
+
+
+/* 2026-12-03 — 매물 상세에서 오신 문의: **어느 매물인지** (번호 · 제목).
+   ⚠️ 주소에서 읽은 값이라 손님이 고칠 수 있습니다 — 운영자가 접수에서 번호로 다시 찾습니다.
+   ⚠️ 번호 꼴(정적 매물 id · 공개 매물 L+12)만 받고, 제목은 80자까지 · esc() 를 거칩니다. */
+function quoteListingId(){
+  var id = String(nowQS("lst") || "").trim();
+  return /^[A-Za-z0-9_-]{2,60}$/.test(id) ? id : "";
+}
+window.quoteListingRef = function(){
+  var id = quoteListingId(); if(!id) return "";
+  var t = String(nowQS("lt") || "").trim().slice(0, 80);
+  return (t ? t + " " : "") + "(매물 " + id + ")";
+};
+window.quoteProviderRef = function(){
+  var id = String(nowQS("pv") || "").trim(); if(!/^[A-Za-z0-9_-]{2,60}$/.test(id)) return "";
+  var n = String(nowQS("pvn") || "").trim().slice(0, 60);
+  return (n ? n + " " : "") + "(업체 " + id + ")";
+};
+function QuoteListingNote(){
+  var pv = quoteProviderRef();
+  if(pv) return '<p class="note qlst" id="q-pv"><b>보고 오신 업체</b> '+esc(pv)+
+    ' <span>· 업체에 연락처를 넘기는 것은 상호를 알려 드리고 다시 동의받은 뒤입니다.</span></p>';
+  var id = quoteListingId(); if(!id) return "";
+  var t = String(nowQS("lt") || "").trim().slice(0, 80);
+  return '<p class="note qlst" id="q-lst"><b>문의 매물</b> '+esc(t || "매물")+' <span>· 매물 번호 '+esc(id)+'</span></p>';
+}
+
+/* 2026-12-03 — 닫힘 안내의 '임시저장 칸으로 가기' : 접힌 '추가 정보' 를 펼치고 그 자리로 */
+window.quoteDraftJump = function(){
+  var box = document.querySelector("#q-f .q-draft"); if(!box) return;
+  var d = box.closest("details"); if(d) d.open = true;
+  box.scrollIntoView({ block:"center" });
+  var b = box.querySelector("button"); if(b) try{ b.focus({ preventScroll:true }); }catch(e){}
+};

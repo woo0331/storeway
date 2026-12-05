@@ -295,7 +295,7 @@ function rqRow(r){
         (day ? '<em class="rq-d">'+esc(day)+'</em>' : '')+
       '</span>'+
     '</button>'+
-    (open ? '<div class="rq-bd">'+ rqOwnerRow(r) + rqContactRow(r) +
+    (open ? '<div class="rq-bd">'+ rqOwnerRow(r) + rqContactRow(r) + rqPhotos(r) + rqListing(r) +
               rqItems(r) + rqMove(r) + rqAsg(r) +
               rqQuotes(r) + rqStaffQuote(r) + rqOutcome(r) +
               rqDueRow(r) + rqNoteRow(r) + rqHistRow(r) +'</div>' : '')+
@@ -315,6 +315,9 @@ window.rqOpen = function(id){
   RQ.noteOf = ""; RQ.notes = null; RQ.nctx = {};
 
   RQ.qctx = {}; RQ.octx = {};
+
+  RQ.lst = null; RQ.lstOf = ""; RQ.lctx = {}; RQ.lstBusy = false;
+  RQ.phOf = "";
   rqDraw();
 };
 
@@ -615,6 +618,8 @@ function rqItemRow(it, r){
   return '<li class="rq-it-i'+(open ? " on" : "")+'">'+
     '<button class="rq-it-b" type="button" onclick="rqItemOpen(\''+esc(it.id)+'\')">'+
       '<span class="rq-it-n">'+esc(rqSvcName(it.service_id))+'</span>'+
+
+        (keys.length ? '<i class="rq-it-a">이 작업에 적은 답 '+esc(keys.length)+'개</i>' : '')+
       '<i class="myq-st myq-'+esc(window.amDealTone ? amDealTone(it.state) : "gray")+
         '">'+esc(st ? st.name : it.state)+'</i>'+
     '</button>'+
@@ -655,7 +660,7 @@ function rqItemForm(it, keys, d, r){
   var P = RQ.provs || [];
   return '<div class="rq-it-f">'+
     (keys.length
-      ? '<dl class="rq-it-d">'+keys.map(function(k){
+      ? '<p class="rq-it-dh">'+esc(rqSvcName(it.service_id))+'에 대해 적어 주신 것</p><dl class="rq-it-d">'+keys.map(function(k){
           return '<dt>'+esc(k)+'</dt><dd>'+esc(d[k])+'</dd>'; }).join("")+'</dl>'
       : '')+
     (P.length
@@ -1802,7 +1807,7 @@ function rqQuotes(r){
 
   var rows = [
     ["금액", function(q){ return q.amount != null ? won(q.amount) + "원" : ""; }],
-    ["VAT", function(q){ return typeof amQuoteVat === "function" ? amQuoteVat(q.vat) : (q.vat || ""); }],
+    ["VAT", function(q){ return typeof amQuoteVat === "function" ? amQuoteVat(q.vat) : (q.vat || "부가세 확인 필요"); }],
     ["작업 범위", function(q){ return q.scope || ""; }],
     ["폐기물 반출", function(q){ return q.waste || ""; }],
     ["원상복구 범위", function(q){ return q.restore || ""; }],
@@ -1843,17 +1848,27 @@ function rqStaffQuote(r){
   if(okSt.indexOf(r.state) < 0) return "";
   var pv = (r.assignment || []).map(function(a){ return a.provider_id; }).filter(Boolean);
   if(!pv.length) return "";
+
+  var got = (RQ.quotes || []).filter(function(q){ return q.request_id === r.id && q.state === "chosen"; })
+    .map(function(q){ return q.provider_id; });
+  pv = pv.filter(function(id){ return got.indexOf(id) < 0; });
+  if(!pv.length)
+    return '<div class="rq-s rq-sq"><h4>받은 견적 적기</h4>'+
+      '<p class="rq-note">고객이 고른 견적은 고칠 수 없습니다. 조건이 바뀌었으면 협의 내용을 메모에 남기고, 계약으로 넘길 때 금액을 적습니다.</p></div>';
   var c = RQ.qctx || (RQ.qctx = {});
-  if(!c.provider) c.provider = pv[0];
+  if(!c.provider || pv.indexOf(c.provider) < 0) c.provider = pv[0];
+  var before = ["assigned","accepted","consult"].indexOf(r.state) >= 0;
   return '<div class="rq-s rq-sq"><h4>받은 견적 적기</h4>'+
-    '<p class="rq-note">업체가 전화 · 문자로 보낸 견적을 같은 칸에 옮겨 적습니다. 적으면 "견적 도착" 으로 넘어가고 기록이 남습니다.</p>'+
+    '<p class="rq-note">업체가 전화 · 문자로 보낸 견적을 같은 칸에 옮겨 적습니다. '+
+      (before ? '적으면 "견적 도착" 으로 넘어가고 기록이 남습니다.' : '적으면 그 업체의 견적이 바뀌고 기록이 남습니다 (상태는 그대로).')+'</p>'+
     '<div class="rq-sq-g">'+
       '<label class="rq-f"><span>업체</span><select class="sel" onchange="rqQctx(\'provider\', this.value)">'+
         pv.map(function(id){ return '<option value="'+esc(id)+'"'+(c.provider === id ? " selected" : "")+'>'+esc(rqPvName(id) || id)+'</option>'; }).join("")+
       '</select></label>'+
-      '<label class="rq-f"><span>VAT</span><select class="sel" onchange="rqQctx(\'vat\', this.value)">'+
-        [["add","별도"],["incl","포함"],["free","면세"]].map(function(v){
-          return '<option value="'+v[0]+'"'+((c.vat || "add") === v[0] ? " selected" : "")+'>'+v[1]+'</option>'; }).join("")+
+
+      '<label class="rq-f"><span>VAT *</span><select class="sel" id="rq-sq-vat" onchange="rqQctx(\'vat\', this.value)">'+
+        [["","골라 주세요 (업체에 확인)"],["add","별도"],["incl","포함"],["free","면세"]].map(function(v){
+          return '<option value="'+v[0]+'"'+((c.vat || "") === v[0] ? " selected" : "")+'>'+v[1]+'</option>'; }).join("")+
       '</select></label>'+
       RQ_QFIELDS.map(function(f){
         var v = c[f[0]] != null ? String(c[f[0]]) : "";
@@ -1862,6 +1877,22 @@ function rqStaffQuote(r){
         return '<label class="rq-f"><span>'+esc(f[1])+'</span><input '+(f[2] === "num" ? 'inputmode="numeric" ' : '')+
           'value="'+esc(v)+'" oninput="rqQctx(\''+f[0]+'\', this.value)"></label>';
       }).join("")+
+    '</div>'+
+
+    '<div class="rq-sq-g">'+
+      '<label class="rq-f"><span>견적 종류</span><select class="sel" onchange="rqQctx(\'kind\', this.value)">'+
+        [["","모름 (업체 확인 필요)"],["est","가견적"],["final","확정 견적"]].map(function(v){
+          return '<option value="'+v[0]+'"'+((c.kind || "") === v[0] ? " selected" : "")+'>'+v[1]+'</option>'; }).join("")+'</select></label>'+
+      '<label class="rq-f"><span>실측</span><select class="sel" onchange="rqQctx(\'site\', this.value)">'+
+        [["","모름 (업체 확인 필요)"],["need","실측 후 확정"],["done","실측함"],["none","실측 없이 산정"]].map(function(v){
+          return '<option value="'+v[0]+'"'+((c.site || "") === v[0] ? " selected" : "")+'>'+v[1]+'</option>'; }).join("")+'</select></label>'+
+      '<label class="rq-f"><span>집기 매입 금액 (원)</span><input inputmode="numeric" value="'+esc(c.buy || "")+'" oninput="rqQctx(\'buy\', this.value)" placeholder="업체가 사 가는 금액 · 없으면 비움"></label>'+
+      '<label class="rq-f"><span>금액을 고친 사유</span><input value="'+esc(c.why || "")+'" oninput="rqQctx(\'why\', this.value)" placeholder="고칠 때만 · 고객에게 보입니다"></label>'+
+      ((r.request_item || []).length > 1
+        ? '<fieldset class="rq-f rq-f-w"><legend>이 견적이 덮는 서비스 (적용 범위)</legend>'+(r.request_item || []).map(function(i){
+            var on = (c.items || []).indexOf(i.service_id) >= 0;
+            return '<label class="rq-k"><input type="checkbox"'+(on ? " checked" : "")+' onchange="rqQitem(\''+esc(i.service_id)+'\', this.checked)"> '+esc(rqSvcName(i.service_id))+'</label>'; }).join("")+'</fieldset>'
+        : '')+
     '</div>'+
     '<button class="btn btn-b" type="button" id="rq-sq-go"'+(RQ.busy ? " disabled" : "")+
       ' onclick="rqQuoteGo(\''+esc(r.id)+'\')">견적 기록하기</button>'+
@@ -1873,14 +1904,45 @@ window.rqQuoteGo = function(id){
   var amt = String(c.amount || "").replace(/[^0-9]/g, "");
   if(!amt){ toast("견적 금액을 숫자로 적어 주세요"); return; }
   if(!String(c.scope || "").trim()){ toast("작업 범위를 적어 주세요"); return; }
-  var data = { amount:Number(amt), vat:c.vat || "add", scope:String(c.scope).trim() };
+  if(["add","incl","free"].indexOf(c.vat) < 0){ toast("부가세를 별도 · 포함 · 면세 중에서 골라 주세요 (업체에 확인)"); return; }
+  var data = { amount:Number(amt), vat:c.vat, scope:String(c.scope).trim() };
   ["waste","restore","excludes","extra","note"].forEach(function(k){
     if(String(c[k] || "").trim()) data[k] = String(c[k]).trim(); });
   var d = String(c.days || "").replace(/[^0-9]/g, "");
   if(d) data.days = Number(d);
-  rqCall("staff_record_quote", { p_request:id, p_provider:c.provider, p_data:data },
-         "견적을 기록했습니다", true);
+
+  var terms = { kind:c.kind || "", site:c.site || "", buy:String(c.buy || "").replace(/[^0-9]/g, ""),
+                why:String(c.why || "").trim() };
+  if(c.items && c.items.length) terms.items = c.items;
+  var hasTerms = terms.kind || terms.site || terms.buy || terms.why || terms.items;
+  if(!hasTerms){
+    rqCall("staff_record_quote", { p_request:id, p_provider:c.provider, p_data:data }, "견적을 기록했습니다", true);
+    return;
+  }
+  var H = Object.assign({ "content-type":"application/json", accept:"application/json" }, window.amAuthHeaders());
+  RQ.busy = true; rqDraw();
+  fetch("/api/deal", { method:"POST", headers:H,
+    body:JSON.stringify({ fn:"staff_record_quote", args:{ p_request:id, p_provider:c.provider, p_data:data } }) })
+    .then(function(r){ return r.json().then(function(d){ return { ok:r.ok, d:d }; }); })
+    .then(function(x){
+      if(!x.ok) throw new Error((x.d && x.d.error) || "처리하지 못했습니다");
+      var qid = x.d && x.d.data;
+      return fetch("/api/deal", { method:"POST", headers:H,
+        body:JSON.stringify({ fn:"set_quote_terms", args:{ p_quote:qid, p_terms:terms } }) })
+        .then(function(r){ return r.json().then(function(d){ return { ok:r.ok, d:d }; }); })
+        .then(function(y){ if(!y.ok) throw new Error("견적은 저장했지만 조건 칸을 저장하지 못했습니다 — " + ((y.d && y.d.error) || "다시 적어 주세요")); });
+    })
+    .then(function(){ RQ.busy = false; rqCall2Done("견적과 조건을 기록했습니다"); })
+    .catch(function(e){ RQ.busy = false; toast((e && e.message) || "처리하지 못했습니다"); rqLoad(); });
 };
+window.rqQitem = function(sid, on){
+  var c = RQ.qctx || (RQ.qctx = {}); var L = c.items || (c.items = []);
+  var i = L.indexOf(sid); if(on && i < 0) L.push(sid); if(!on && i >= 0) L.splice(i, 1);
+};
+function rqCall2Done(say){
+  toast(say);
+  var reopen = RQ.open; RQ.qctx = {}; rqLoad(); RQ.open = reopen;
+}
 
 var RQ_SETTLE = [["pending","정산 확인 전"],["done","정산 확인함"],["none","정산 없음 (취소 · 무상)"]];
 function rqOutcome(r){
@@ -2115,4 +2177,176 @@ window.rqNoteSave = function(id){
   if(kind === "contact" && !c.result){ toast("연락 결과를 골라 주세요"); return; }
   rqCall("add_request_note", { p_request:id, p_kind:kind, p_body:body, p_item:null,
     p_result: kind === "contact" ? c.result : null }, "적었습니다", true);
+};
+
+function rqLstNum(v){ var n = String(v == null ? "" : v).replace(/[^0-9.]/g, ""); return n === "" ? "" : n; }
+function rqLstKey(list, v){
+  v = String(v || "").trim(); if(!v) return "";
+  var hit = (list || []).filter(function(x){ return x.key === v || x.name === v || x.short === v; })[0];
+  return hit ? hit.key : "";
+}
+function rqLstSeed(rq, L){
+  var d = rq.detail || {}, store = rq.cat !== "asset";
+  if(L) return {
+    title:L.title || "", industry:L.industry || "", region:L.region || "", gu:L.gu || "", deal:L.deal || "",
+    pyeong:L.pyeong == null ? "" : L.pyeong, deposit:L.deposit == null ? "" : L.deposit, rent:L.rent == null ? "" : L.rent,
+    premium:L.premium == null ? "" : L.premium, equip_cost:L.equip_cost == null ? "" : L.equip_cost,
+    since:L.since || "", want_at:L.want_at || "", with_equip:!!L.with_equip,
+    item:L.item || "", brand:L.brand || "", year:L.year || "", qty:L.qty || "", price:L.price == null ? "" : L.price,
+    cond:L.cond || "", body:L.body || "",
+    photos:(L.listing_photo || []).map(function(x){ return x.photo_id; }), cover:L.cover_photo || "" };
+  var ind = rqLstKey(window.AM_INDUSTRIES, rq.industry) || rqLstKey(window.AM_INDUSTRIES, d["업종"]);
+  var reg = rqLstKey(window.AM_REGIONS, rq.region);
+  var gu = rq.gu || d["시군구"] || "";
+  var py = rqLstNum(d["평수"]);
+  var title = store
+    ? [gu, py ? py + "평" : "", ind && window.amIndustryName ? amIndustryName(ind) : "", d["거래 방식"] === "임대" ? "임대" : "양도"].filter(Boolean).join(" ")
+    : [d["품목"] || "", d["상태"] ? "(" + d["상태"] + ")" : ""].filter(Boolean).join(" ");
+  var ph = (rq.request_photo || []).map(function(x){ return x.id; });
+  return { title:title.slice(0, 80), industry:ind, region:reg, gu:gu, deal:store ? (d["거래 방식"] === "임대" ? "lease" : "transfer") : "",
+    pyeong:py, deposit:rqLstNum(d["보증금"]), rent:rqLstNum(d["월세"]), premium:rqLstNum(d["권리금"]),
+    equip_cost:rqLstNum(d["시설 인수비"]), since:rqLstNum(d["문 연 해"]), want_at:d["넘기고 싶은 시점"] || "",
+    with_equip:!!d["시설 포함"], item:d["품목"] || "", brand:d["제조사"] || "", year:"", qty:"",
+    price:rqLstNum(d["희망가"]), cond:d["상태"] || "", body:"",
+    photos:ph.slice(), cover:ph[0] || "" };
+}
+function rqListing(r){
+  if(r.form !== "sell") return "";
+  var mine = RQ.lstOf === r.id, D = mine ? RQ.lst : null;
+  var head = '<div class="rq-s rq-lst" id="rq-lst"><h4>매물 공개</h4>';
+  if(!D) return head +
+    '<p class="f-h">사진과 공개 문구를 고른 뒤 공개합니다. 연락처 · 성함 · 상세 주소는 매물에 나가지 않습니다.</p>'+
+    '<button class="btn btn-b" type="button" id="rq-lst-load"'+(RQ.lstBusy ? " disabled" : "")+
+      ' onclick="rqLstLoad(\''+esc(r.id)+'\')">'+(RQ.lstBusy && mine ? "불러오는 중…" : "공개할 내용 불러오기")+'</button></div>';
+  if(D.err) return head + '<p class="f-h" role="alert">'+esc(D.err)+'</p></div>';
+  var rq = D.request, L = D.listing, store = rq.cat !== "asset", c = RQ.lctx;
+  var st = L ? (L.state === "live" ? "공개 중" : "숨김") : "검수 대기 · 아직 공개 전";
+  var fld = function(k, label, type, hint){
+    return '<label class="f-r"><span>'+esc(label)+'</span><input id="rq-l-'+k+'" type="'+(type || "text")+'"'+
+      (type === "number" ? ' inputmode="numeric" min="0"' : ' maxlength="'+(k === "title" ? 80 : 40)+'"')+
+      ' value="'+esc(c[k] == null ? "" : c[k])+'" oninput="rqLset(\''+k+'\', this.value)">'+(hint ? '<em class="f-h">'+esc(hint)+'</em>' : '')+'</label>';
+  };
+  var sel = function(k, label, list){
+    return '<label class="f-r"><span>'+esc(label)+'</span><select id="rq-l-'+k+'" onchange="rqLset(\''+k+'\', this.value)">'+
+      '<option value="">골라 주세요</option>'+(list || []).map(function(x){
+        return '<option value="'+esc(x.key)+'"'+(c[k] === x.key ? " selected" : "")+'>'+esc(x.name)+'</option>'; }).join("")+'</select></label>';
+  };
+  var phs = rq.request_photo || [];
+  return head +
+    '<p class="rq-lst-st"><b id="rq-lst-state">'+esc(st)+'</b>'+
+      (L && L.state === "live" ? ' · <a href="/listing?id='+esc(L.slug)+'" target="_blank" rel="noopener">공개 화면 보기</a>' : '')+'</p>'+
+    '<h5>공개할 사진 · 대표 사진</h5>'+
+    (phs.length ? '<ul class="rq-lst-ph">'+phs.map(function(p, i){
+        var on = (c.photos || []).indexOf(p.id) >= 0;
+        return '<li><span class="rq-lst-im" data-ph="'+esc(p.id)+'"><img alt="첨부 사진 '+(i + 1)+'" id="rq-lph-'+esc(p.id)+'"></span>'+
+          '<label class="ck"><input type="checkbox" class="rq-l-ph" value="'+esc(p.id)+'"'+(on ? " checked" : "")+
+            ' onchange="rqLph(this.value, this.checked)"> 공개</label>'+
+          '<label class="ck"><input type="radio" name="rq-l-cover" value="'+esc(p.id)+'"'+(c.cover === p.id ? " checked" : "")+
+            ' onchange="rqLset(\'cover\', this.value)"> 대표</label></li>'; }).join("")+'</ul>'
+      : '<p class="f-h">첨부 사진이 없습니다 — 사진 없이 공개하면 카드에 사진 칸이 안 나옵니다.</p>')+
+    '<h5>공개 문구</h5>'+
+    '<div class="rq-lst-f">'+
+      fld("title", "제목", "text", "전화번호 · 상호 · 번지는 적지 마세요")+
+      sel("industry", "업종", window.AM_INDUSTRIES)+
+      sel("region", "지역", window.AM_REGIONS)+
+      fld("gu", "시 · 군 · 구")+
+      (store
+        ? '<label class="f-r"><span>거래 방식</span><select id="rq-l-deal" onchange="rqLset(\'deal\', this.value)">'+
+            '<option value="transfer"'+(c.deal !== "lease" ? " selected" : "")+'>매장 양도</option>'+
+            '<option value="lease"'+(c.deal === "lease" ? " selected" : "")+'>임대</option></select></label>'+
+          fld("pyeong", "평수", "number")+fld("deposit", "보증금(만원)", "number")+fld("rent", "월세(만원)", "number")+
+          fld("premium", "권리금(만원)", "number")+fld("equip_cost", "시설 인수비(만원)", "number")+
+          fld("since", "문 연 해", "number")+fld("want_at", "넘기고 싶은 시점")
+        : fld("item", "품목")+fld("brand", "제조사")+fld("price", "희망가(만원)", "number", "비우면 '협의'")+fld("cond", "상태"))+
+      '<label class="f-r"><span>설명</span><textarea id="rq-l-body" maxlength="3000" rows="3" oninput="rqLset(\'body\', this.value)">'+esc(c.body || "")+'</textarea></label>'+
+    '</div>'+
+    '<div class="btn-row">'+
+      '<button class="btn btn-b" type="button" id="rq-lst-pub"'+(RQ.lstBusy ? " disabled" : "")+' onclick="rqLstPub(\''+esc(r.id)+'\')">'+(L ? "고친 내용으로 다시 공개" : "공개하기")+'</button>'+
+      (L ? '<button class="btn btn-o" type="button" id="rq-lst-hide"'+(RQ.lstBusy ? " disabled" : "")+' onclick="rqLstState(\''+esc(r.id)+'\',\''+esc(L.id)+'\',\''+(L.state === "live" ? "hidden" : "live")+'\')">'+
+             (L.state === "live" ? "숨기기" : "다시 공개")+'</button>' : '')+
+    '</div>'+
+    '<p class="f-h" role="status" id="rq-lst-msg">'+esc(RQ.lstMsg || "")+'</p></div>';
+}
+window.rqLset = function(k, v){ RQ.lctx[k] = v; };
+window.rqLph = function(id, on){
+  var a = (RQ.lctx.photos || []).filter(function(x){ return x !== id; });
+  if(on) a.push(id);
+  RQ.lctx.photos = a;
+  if(!on && RQ.lctx.cover === id){ RQ.lctx.cover = a[0] || ""; rqDraw(); rqLstThumbs(); }
+};
+function rqLstThumbs(){
+  var D = RQ.lst; if(!D || !D.request) return;
+  (D.request.request_photo || []).forEach(function(p){
+    var img = document.getElementById("rq-lph-" + p.id); if(!img) return;
+    if(RQ.lthumb && RQ.lthumb[p.id]){ img.src = RQ.lthumb[p.id]; return; }
+    fetch("/api/upload?p=" + encodeURIComponent(p.id), { headers:Object.assign({ accept:"application/json" }, window.amAuthHeaders()) })
+      .then(function(x){ return x.ok ? x.json() : null; })
+      .then(function(j){ if(j && j.url){ RQ.lthumb = RQ.lthumb || {}; RQ.lthumb[p.id] = j.url;
+        var el = document.getElementById("rq-lph-" + p.id); if(el) el.src = j.url; } })
+      .catch(function(){});
+  });
+}
+window.rqLstLoad = function(id){
+  if(RQ.lstBusy) return;
+  RQ.lstBusy = true; RQ.lstOf = id; RQ.lst = null; RQ.lstMsg = ""; rqDraw();
+  fetch("/api/listing?r=" + encodeURIComponent(id), { headers:Object.assign({ accept:"application/json" }, window.amAuthHeaders()) })
+    .then(function(x){ return x.json().catch(function(){ return null; }).then(function(j){ return { ok:x.ok, j:j }; }); })
+    .then(function(x){
+      RQ.lstBusy = false;
+      if(!x.j || x.j.ready === false) RQ.lst = { err:"지금은 매물을 공개할 수 없습니다 (매물 표가 아직 없습니다)." };
+      else if(!x.ok) RQ.lst = { err:(x.j && x.j.error) || "불러오지 못했습니다" };
+      else { RQ.lst = x.j; RQ.lctx = rqLstSeed(x.j.request, x.j.listing); }
+      rqDraw(); rqLstThumbs();
+    })
+    .catch(function(){ RQ.lstBusy = false; RQ.lst = { err:"연결이 끊겼습니다. 잠시 뒤 다시 눌러 주세요." }; rqDraw(); });
+};
+function rqLstPost(body, id){
+  RQ.lstBusy = true; RQ.lstMsg = ""; rqDraw(); rqLstThumbs();
+  return fetch("/api/listing", { method:"POST",
+      headers:Object.assign({ "content-type":"application/json", accept:"application/json" }, window.amAuthHeaders()),
+      body:JSON.stringify(body) })
+    .then(function(x){ return x.json().catch(function(){ return {}; }).then(function(j){ return { ok:x.ok, j:j }; }); })
+    .then(function(x){
+      RQ.lstBusy = false;
+      if(!x.ok){ RQ.lstMsg = (x.j && x.j.error) || "처리하지 못했습니다"; rqDraw(); rqLstThumbs(); return; }
+      toast(body.op === "publish" ? "공개했습니다" : (body.state === "hidden" ? "숨겼습니다" : "다시 공개했습니다"));
+      RQ.lstBusy = false; RQ.lstOf = ""; window.rqLstLoad(id);
+    })
+    .catch(function(){ RQ.lstBusy = false; RQ.lstMsg = "연결이 끊겼습니다. 잠시 뒤 다시 눌러 주세요."; rqDraw(); rqLstThumbs(); });
+}
+window.rqLstPub = function(id){
+  var c = RQ.lctx, ph = (c.photos || []).slice();
+  if(!String(c.title || "").trim()){ RQ.lstMsg = "공개 제목을 적어 주세요"; rqDraw(); rqLstThumbs(); return; }
+  if(ph.length && ph.indexOf(c.cover) < 0){ RQ.lstMsg = "대표 사진을 공개할 사진 가운데서 골라 주세요"; rqDraw(); rqLstThumbs(); return; }
+
+  if(c.cover) ph = [c.cover].concat(ph.filter(function(x){ return x !== c.cover; }));
+  var p = { request:id, title:String(c.title).trim(), photos:ph, cover:ph.length ? c.cover : "" };
+  ["industry","region","gu","deal","pyeong","deposit","rent","premium","equip_cost","since","want_at","item","brand","year","qty","price","cond","body"]
+    .forEach(function(k){ if(c[k] != null && String(c[k]).trim() !== "") p[k] = String(c[k]).trim(); });
+  p.with_equip = !!c.with_equip;
+  rqLstPost({ op:"publish", p:p }, id);
+};
+window.rqLstState = function(rid, lid, st){ rqLstPost({ op:"state", id:lid, state:st, why:st === "hidden" ? "운영자 숨김" : "" }, rid); };
+
+function rqPhotos(r){
+  var L = r.request_photo || [];
+  if(!L.length) return '<div class="rq-s rq-ph-b"><h4>첨부 사진</h4><p class="f-h">첨부된 사진이 없습니다.</p></div>';
+  var on = RQ.phOf === r.id;
+  return '<div class="rq-s rq-ph-b"><h4>첨부 사진 '+L.length+'장</h4>'+
+    (on ? '<ul class="rq-lst-ph">'+L.map(function(p, i){
+        return '<li><span class="rq-lst-im"><img id="rq-ph-'+esc(p.id)+'" alt="첨부 사진 '+(i + 1)+'"></span>'+
+          '<em class="f-h">'+esc(String(p.mime || "").replace("image/", "").toUpperCase())+' · '+esc(Math.round((p.bytes || 0) / 1024))+'KB</em></li>'; }).join("")+'</ul>'
+        : '<button class="btn btn-o" type="button" onclick="rqPhotoOpen(\''+esc(r.id)+'\')">사진 보기</button>')+
+  '</div>';
+}
+window.rqPhotoOpen = function(id){
+  RQ.phOf = id; rqDraw();
+  var r = (RQ.rows || []).filter(function(x){ return x.id === id; })[0]; if(!r) return;
+  (r.request_photo || []).forEach(function(p){
+    fetch("/api/upload?p=" + encodeURIComponent(p.id), { headers:Object.assign({ accept:"application/json" }, window.amAuthHeaders()) })
+      .then(function(x){ return x.ok ? x.json() : null; })
+      .then(function(j){ var el = document.getElementById("rq-ph-" + p.id);
+        if(el && j && j.url) el.src = j.url; else if(el) el.alt = j && j.missing ? "파일이 없습니다" : "불러오지 못했습니다"; })
+      .catch(function(){});
+  });
 };

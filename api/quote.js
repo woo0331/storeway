@@ -44,7 +44,7 @@ const { reqNo, telKey, intakeDup } = require("./_intake.js");
 /* ⚠️ 로그인은 **거들기만** 합니다. 접수는 로그인 없이 들어오는 것이
    맞습니다 — 견적 하나 받으려고 가입하게 만들면 거기서 닫힙니다.
    토큰이 같이 왔을 때만 신청을 그 계정에 이어 둡니다 (§10). */
-const { authReady, bearer, session } = require("./_auth.js");
+const { authReady, bearer, whoami } = require("./_auth.js");
 const { gate, formOf, CLOSED_SAY } = require("./_gate.js");
 const { consentFor } = require("./_consent.js");
 const { runJob } = require("./_notify.js");
@@ -198,6 +198,24 @@ module.exports = async function handler(req, res){
       console.warn("[site] 없는 서비스 id 로 왔습니다 — " + got.bad.join(", "));
       return res.status(400).json({ error: "고르신 서비스를 다시 확인해 주세요" });
     }
+    /* ⚠️⚠️ 2026-12-02 대표 지시 — **한 신청에 서비스 하나**입니다 (일반 견적 · 매장 정리 상담 둘 다).
+       화면은 라디오라 둘을 못 고르지만, 이 주소로 직접 보내면 화면을 거치지 않습니다.
+       ⚠️ 막는 것은 **새 접수**뿐입니다 — 이미 접수된 복수 서비스 건은 DB 에 그대로 있고
+       조회(/api/me · 관리자 접수함)는 항목을 몇 개든 그대로 읽습니다. */
+    if(got.items.length > 1){
+      console.warn("[site] 서비스 " + got.items.length + "개를 한 신청으로 보냈습니다 — 받지 않습니다");
+      return res.status(400).json({ error: "한 신청에는 서비스 하나만 고를 수 있습니다. 하나씩 따로 신청해 주세요" });
+    }
+    /* ⚠️⚠️ 2026-11-28 — **대표 분류(cat)** 를 여기서 정합니다. 전에는 q.cat 을 sos 에서만 채워서
+       견적 · 매장 정리 상담 · 매물 접수가 **전부 cat 이 빈 채로** 저장됐습니다 (화면은 cat 을 보내는데
+       서버가 버렸습니다). 그 바람에 관리자 목록에 분야 이름이 안 나오고, 신청 전체로 배정할 때
+       '하는 일' 로 업체를 못 추렸고, 같은 분야 재접수 표시(near)도 안 걸렸습니다.
+       기준 — ① 고르신 서비스가 있으면 **첫 번째 서비스의 분류** (demolish/full → demolish)
+              ② 없으면 화면이 보낸 cat 의 분류 (매물: transfer · asset / 분야에서 들어온 견적: ?c=)
+              ③ 둘 다 없으면('잘 모르겠어요' 만) 비워 둡니다 — 지어내지 않습니다.
+       ⚠️ 분류 목록(_services.js)에 없는 값은 버립니다. 하위까지 적지 않습니다 — 하위는 항목(request_item)에 있습니다. */
+    const catOf = function(id){ const k = String(id || "").split("/")[0]; return SERVICES.indexOf(k) >= 0 ? k : ""; };
+    q.cat = (q.items.length ? catOf(q.items[0].id) : "") || catOf(clean(b.cat, 60));
     /* 해결 가이드에서 고르신 "업체에 물어볼 것".
        ⚠️ 이건 사장님이 업체에게 **대신 물어봐 달라고 맡기신 것**입니다.
        빠뜨리면 요청은 성공하는데 정작 물어볼 것이 사라집니다. */
@@ -226,16 +244,16 @@ module.exports = async function handler(req, res){
   const isClose = formOf(b) === "close";
   if(isClose){
     if(kind !== "quote") return res.status(400).json({ error: "지금은 받지 않는 양식입니다" });
-    if(!q.items.length) return res.status(400).json({ error: "필요한 서비스를 하나 이상 골라 주세요" });
+    /* 2026-11-27 — '잘 모르겠어요' 만 고르셔도 받습니다 (화면과 같은 규칙) */
+    if(!q.items.length && b.unsure !== true) return res.status(400).json({ error: "필요한 서비스를 하나 이상 골라 주세요" });
     if(q.items.some(function(it){ return !svcOk(it.id); }))
       return res.status(400).json({ error: "매장 정리 상담에서는 양도 · 집기 처분 · 철거 · 원상복구 · 폐기물만 받습니다" });
     if(!inArea(clean(b.regionKey, 20), q.region, clean(b.gu, 40))){
       console.warn("[site] 매장 정리 상담 — 초기 지역 밖 (" + (q.region || "-") + " " + (clean(b.gu, 40) || "-") + ")");
       return res.status(422).json({ error: OUT_SAY, outArea: true });
     }
-    if(!clean(b.industry, 40)) return res.status(400).json({ error: "업종을 골라 주세요" });
-    if(!clean(b.wantAt, 40))   return res.status(400).json({ error: "정리 희망일을 골라 주세요" });
-    if(!q.q) q.q = "매장 정리 상담 — " + q.items.map(function(it){ return it.id; }).join(", ");
+    /* 2026-11-27 대표 지시 — 업종 · 정리 희망일은 '추가 정보(선택)' 로 내려갔습니다. 화면도 막지 않습니다. */
+    if(!q.q) q.q = "매장 정리 상담 — " + (q.items.length ? q.items.map(function(it){ return it.id; }).join(", ") : "서비스는 상담 후 정하기");
   }
 
   /* ── 빠진 것 확인 ─────────────────────────────────────────
@@ -245,8 +263,15 @@ module.exports = async function handler(req, res){
   if(kind === "partner"){
     if(!q.company)         return res.status(400).json({ error: "업체명을 적어 주세요" });
     if(!q.services.length) return res.status(400).json({ error: "어떤 일을 하시는지 골라 주세요" });
-  }else if(!q.q){
-    return res.status(400).json({ error: "어떤 일인지 적어 주세요" });
+  }else{
+    /* 2026-11-27 — 견적 · 매물은 **지역이 필수**입니다 (화면도 막습니다 · 매칭의 첫 조건).
+       내용(q)은 선택이 됐습니다 — 비면 고르신 서비스로 채웁니다. 고르신 것도 내용도 없으면 받지 않습니다. */
+    if(kind === "quote" && !q.region) return res.status(400).json({ error: "지역을 골라 주세요" });
+    if(!q.q && kind === "quote"){
+      const what = q.serviceName || (q.items || []).map(function(it){ return it.id; }).join(", ");
+      if(what) q.q = "견적 요청 — " + what;
+    }
+    if(!q.q) return res.status(400).json({ error: "어떤 일인지 적어 주세요" });
   }
 
   /* ════════════════════════════════════════════════════════════
@@ -284,6 +309,27 @@ module.exports = async function handler(req, res){
      ⚠️ 1시간에 5건을 넘는 것만 막습니다 (공유 IP 가 아니라 연락처 기준 —
      같은 사무실에서 여러 분이 보내셔도 막지 않습니다). 조회가 실패해도
      접수는 막지 않습니다. */
+  /* 로그인하고 넣으셨으면 그 계정에 잇습니다 — 토큰을 Supabase 에 물어 나온
+     값만 씁니다 (요청이 보낸 아이디를 믿지 않습니다).
+     ⚠️⚠️ 2026-11-28 (SW-F65J-ZKVY) — 토큰을 **보냈는데** 확인이 안 되면 **저장하지 않습니다.**
+     전에는 계정 없이 그대로 저장해서, 로그인한 줄 아는 손님의 신청이 모르는 사이
+     비회원 접수가 되었습니다. 토큰을 안 보낸 손님(처음부터 비로그인)은 예전과 같습니다.
+       거절(401 · 403)      → 401 + relogin:true — 화면이 '다시 로그인하고 계속하기' 를 냅니다
+       확인이 늦거나 고장  → 503 — 아직 안 보냈으니 다시 누르시면 됩니다 (자동 비회원 전환 없음)
+     ⚠️ 중복 검사보다 **앞**입니다 — 확인 안 된 요청에 먼저 받은 접수번호를 내주지 않습니다. */
+  let uid = null;
+  if(kind !== "partner" && authReady() && bearer(req)){
+    const who = await whoami(bearer(req));
+    if(who.ok) uid = who.sub;
+    else if(!who.timeout && (who.status === 401 || who.status === 403)){
+      console.warn("[site] 로그인이 풀린 채 보냈습니다 — 저장하지 않고 재로그인을 안내합니다");
+      return res.status(401).json({ error:"로그인이 풀려 아직 보내지 않았습니다. 다시 로그인하고 계속해 주세요.", relogin:true });
+    }else{
+      console.warn("[site] 로그인을 확인하지 못해 아직 저장하지 않았습니다 — " + who.why);
+      return res.status(503).json({ error:"로그인 확인이 늦어 아직 보내지 않았습니다. 잠시 뒤 다시 눌러 주세요." });
+    }
+  }
+
   let near = false;
   if(kind !== "partner"){
     const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
@@ -306,15 +352,6 @@ module.exports = async function handler(req, res){
         return res.status(429).json({ error:dup.say });
       }
     }
-  }
-
-  /* 로그인하고 넣으셨으면 그 계정에 잇습니다 — 토큰을 Supabase 에 물어 나온
-     값만 씁니다 (요청이 보낸 아이디를 믿지 않습니다). */
-  let uid = null;
-  if(kind !== "partner" && authReady() && bearer(req)){
-    const who = await session(req);
-    if(who.ok) uid = who.sub;
-    else console.warn("[site] 로그인을 확인하지 못해 신청을 계정에 잇지 않았습니다 — " + who.why);
   }
 
   const cand = reqNo();
@@ -352,9 +389,18 @@ module.exports = async function handler(req, res){
     res.setHeader("Cache-Control", "no-store");
     return res.status(503).json({ error: "지금 접수하지 못했습니다. 적어 주신 내용은 그대로 두었으니 잠시 뒤 다시 보내 주세요." });
   }
+  /* 2026-11-28 — 완료 화면이 **저장된 실제 상태**를 내도록 그 줄의 상태를 읽어 돌려줍니다.
+     ⚠️ 못 읽으면 상태를 지어내지 않고 비웁니다 (화면은 '접수됨' 줄을 안 그립니다).
+     linked — 로그인한 채로 보내 계정에 이어졌는가 (화면이 '내 신청 보기' 를 낼지 가릅니다). */
+  let stNow = "";
+  if(kind !== "partner"){
+    const rs = await dbSelect("request", "?select=state&no=eq." + encodeURIComponent(got.no) + "&limit=1");
+    if(rs.ok && rs.rows[0]) stNow = String(rs.rows[0].state || "");
+  }
+  const linked = !!uid;
   if(got.dup){
     console.warn("[site] 같은 신청서를 다시 보내셨습니다 — " + got.no);
-    return res.status(200).json({ ok:true, no:got.no, dup:true, say:"이미 접수되었습니다." });
+    return res.status(200).json({ ok:true, no:got.no, dup:true, state:stNow, linked:linked, say:"이미 접수되었습니다." });
   }
 
   /* ②-1 접수 길 · 유입 경로 (0084) — ⚠️ 연락처 · 원문 없이. 실패해도
@@ -377,6 +423,6 @@ module.exports = async function handler(req, res){
     catch(e){ console.error("[site] 알림 작업이 터졌습니다 — " + (e && e.message)); }
   }
 
-  res.status(200).json({ ok:true, no:got.no });
+  res.status(200).json({ ok:true, no:got.no, state:stNow, linked:linked });
 };
 

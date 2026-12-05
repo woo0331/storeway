@@ -38,6 +38,11 @@ const { lookupReady } = require("./_lookup.js");
 /* 2026-11-18 — 카카오 간편 로그인을 화면에 낼 것인가 (true/false 만).
    계정 스위치가 꺼져 있으면 어차피 auth:false 라 단추가 안 나옵니다. */
 const { kakaoOn } = require("./auth.js");
+/* 2026-12-03 — 공개 매물 주소(/api/listing)가 **설정된 배포인가** (true/false 만 · 주소 · 버킷 이름은 안 냅니다).
+   화면이 '주소가 없는 배포'(→ 정적 목록 · 0건이 사실)와 '설정된 주소의 조회 실패'(→ 불러오지 못함)를 가르는 데 씁니다.
+   ⚠️ 이 칸이 없는 옛 배포(운영 main)는 화면이 '주소 없음' 으로 봅니다. */
+const { listingConfigured } = require("./listing.js");
+function listingOn(){ try{ return listingConfigured() === true; }catch(e){ return false; } }
 
 const realHandler = async function handler(req, res){
   if(req.method !== "GET"){
@@ -49,7 +54,7 @@ const realHandler = async function handler(req, res){
   res.setHeader("cache-control", "no-store");
 
   if(!authReady())
-    return res.status(200).json({ auth:false, signedIn:false, intake:intakeState(), lookup:lookupReady(), kakao:kakaoOn() });
+    return res.status(200).json({ auth:false, signedIn:false, intake:intakeState(), lookup:lookupReady(), kakao:kakaoOn(), listing:listingOn() });
 
   /* ⚠️⚠️ **공개 키만 나갑니다** (`publicConf()`). 화면이 Supabase Auth 를
      직접 불러 매직링크를 받으려면 주소와 공개 키가 필요합니다 —
@@ -59,21 +64,25 @@ const realHandler = async function handler(req, res){
   /* 토큰이 없으면 "설정은 됐고 아직 로그인 안 했다" 입니다.
      ⚠️ 이것은 에러가 아닙니다 — 401 로 돌려주면 화면이 깨진 것처럼
      보이고, 손님은 아무 잘못도 하지 않았습니다. */
-  if(!bearer(req))
-    return res.status(200).json({ auth:true, signedIn:false, conf:conf, intake:intakeState(), lookup:lookupReady(), kakao:kakaoOn() });
+  if(!bearer(req)){
+    /* 2026-12-01 시험 전용 단계 표시 (api/_kakao.js trace · preview 에서만) — 로그인 안 된 채로 왔다 */
+    await require("./_kakao.js").trace("sess_anon", "");
+    return res.status(200).json({ auth:true, signedIn:false, conf:conf, intake:intakeState(), lookup:lookupReady(), kakao:kakaoOn(), listing:listingOn() });
+  }
 
   const s = await session(req);
   if(!s.ok){
     /* 토큰이 만료되었거나 로그아웃된 것입니다. 까닭은 운영자용이라
        손님에게는 "로그인 안 됨" 까지만 (절대 규칙 3). */
     if(s.why && s.why !== "no token") console.warn("[session] " + s.why);
-    return res.status(200).json({ auth:true, signedIn:false, conf:conf, intake:intakeState(), lookup:lookupReady(), kakao:kakaoOn() });
+    await require("./_kakao.js").trace("sess_bad", "");
+    return res.status(200).json({ auth:true, signedIn:false, conf:conf, intake:intakeState(), lookup:lookupReady(), kakao:kakaoOn(), listing:listingOn() });
   }
 
   return res.status(200).json({
     auth:true, signedIn:true,
     conf:conf,
-    intake:intakeState(), lookup:lookupReady(), kakao:kakaoOn(),
+    intake:intakeState(), lookup:lookupReady(), kakao:kakaoOn(), listing:listingOn(),
     role:s.role,
     /* ⚠️ 업체 역할일 때만 나갑니다. 다른 역할에 붙여 두면 화면이
        "나는 업체다" 로 읽습니다. */
@@ -90,7 +99,7 @@ const { accountsOpen } = require("./_open.js");
 module.exports = function restorationGate(req, res){
   if(!accountsOpen()){
     res.setHeader("Cache-Control", "no-store");
-    return res.status(200).json({ auth:false, signedIn:false, restoration:true, intake:intakeState(), lookup:lookupReady(), kakao:kakaoOn() });
+    return res.status(200).json({ auth:false, signedIn:false, restoration:true, intake:intakeState(), lookup:lookupReady(), kakao:kakaoOn(), listing:listingOn() });
   }
   return realHandler(req, res);
 };

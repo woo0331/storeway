@@ -1011,3 +1011,22 @@ body.sl-locked{ overflow:hidden; }
 /* 2026-11-19 — 업체 대신 넘긴 기록 표시 (업체 직접 응답과 가릅니다) */
 .rq-hist .rq-proxy{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;
   background:var(--warn-bg);color:var(--warn-dark);font-size:var(--t-cap,13px);font-weight:700}
+
+/* 2026-12-01 — 작업별 답 (폐업 · 일반 견적 items[].detail) */
+.rq-it-a{ font-style:normal; font-weight:500; font-size:var(--t-cap); color:var(--ink2); }
+.rq-it-dh{ margin:0 0 6px; font-size:var(--t-cap); font-weight:700; color:var(--ink2); }
+
+/* 2026-12-03 매물 공개 칸 */
+.rq-lst h5{ margin:14px 0 8px; font-size:var(--t-cap, 13px); }
+.rq-lst-st{ margin:4px 0 8px; }
+.rq-lst-ph{ list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:10px; }
+.rq-lst-ph li{ display:grid; gap:4px; }
+.rq-lst-im{ display:block; aspect-ratio:4/3; background:var(--bg-2, #F5F7F9); border-radius:8px; overflow:hidden; }
+.rq-lst-im img{ width:100%; height:100%; object-fit:cover; display:block; }
+.rq-lst-ph .ck{ display:flex; align-items:center; gap:6px; min-height:40px; }
+.rq-lst-f{ display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:8px 12px; }
+.rq-lst-f .f-r:last-child{ grid-column:1 / -1; }
+.rq-lst textarea{ width:100%; }
+.rq-lst-f .f-r{ display:grid; gap:4px; align-content:start; margin:0; }
+.rq-lst-f .f-r > span{ font-size:var(--t-cap, 13px); font-weight:700; }
+.rq-lst-f .f-r select, .rq-lst-f .f-r input{ width:100%; min-height:44px; box-sizing:border-box; }

@@ -1147,8 +1147,9 @@ const AUDIT = `(() => {
          && document.getElementById("q-ind").value === "cafe"
          && document.getElementById("q-reg").value === "gyeonggi"
          && document.getElementById("q-side").value === "start"],
-    ["/providers/interior?s=duct", "고른 하위 분류 칩이 켜짐",
-      () => !!document.querySelector('.chip.on')],
+    /* 2026-12-02 1차 — 칩 줄이 맨 위 조건 칸의 '필요한 작업' 고르개가 됐습니다 */
+    ["/providers/interior?s=duct", "고른 하위 분류가 조건 칸에 골라져 있음",
+      () => (document.getElementById("fil-s") || {}).value === "duct"],
     ["/assets?i=gym", "업종을 고르면 그 업종 장비 칩이 나옴",
       () => document.getElementById("fil-i").value === "gym"
          && document.body.textContent.indexOf("운동기구") >= 0],
@@ -1482,16 +1483,20 @@ const AUDIT = `(() => {
     if(!document.querySelector(".pg-lead, .pgh-lead")) bad.push("①설명");
     /* ② ③ ④ ⑤ */
     const q = function(sel){ return document.querySelectorAll(sel).length; };
-    if(q(".svp-when > li") !== d.when.length)
-      bad.push("②상황 화면 " + q(".svp-when > li") + " · 데이터 " + d.when.length);
+    /* 2026-12-02 1차 — 업체 화면에서는 ② "이런 때" 가 머리 설명과 같은 말이라 빠지고,
+       ③ 절차 · ④ 비용 · ⑤ FAQ 는 접어서 냅니다 (처음에는 닫혀 있어야 합니다). 백틱 금지. */
+    if(q(".pvs-info details") < 3) bad.push("절차 · 비용 · FAQ 접기 칸");
+    if(q(".pvs-info details[open]")) bad.push("처음부터 펼쳐져 있음");
     if(q(".svp-flow > li") !== d.flow.length)
       bad.push("③절차 화면 " + q(".svp-flow > li") + " · 데이터 " + d.flow.length);
     if(q(".svp-cost > li") !== d.cost.length)
       bad.push("④비용 화면 " + q(".svp-cost > li") + " · 데이터 " + d.cost.length);
     if(q(".svp-when ~ * .faq-i, .faq-i") < d.faq.length) bad.push("⑤FAQ");
     /* ⑥ 견적 · 상담 신청 — 실제로 /quote 로 갑니다 */
-    const cta = document.querySelector(".band-cta a[href^='/quote']");
+    /* ⑥ 견적 신청 — 맨 위 조건 칸 하나입니다 (아래 중복 띠를 걷었습니다) */
+    const cta = document.querySelector(".pvt a[href^='/quote']");
     if(!cta) bad.push("⑥견적 신청");
+    if(document.querySelector("#view .band-cta")) bad.push("아래 견적 띠가 또 있음");
     /* ⚠️⚠️ 금액을 적지 않습니다 — 지역 · 평수 · 업종에 따라 몇 배로
        갈립니다 (절대 규칙 1). 빌드도 막지만 화면에서도 봅니다. */
     const txt = [".svp-when", ".svp-flow", ".svp-cost"].map(function(sel){
@@ -1585,7 +1590,7 @@ const AUDIT = `(() => {
         });
       });
     };
-    document.getElementById("q-what").value = "카페 인테리어";
+    (document.getElementById("q-s-interior") || {}).checked = true;   /* 서비스 하나 — 라디오 (2026-12-02) */
     document.getElementById("q-q").value    = "오래 적은 소중한 내용입니다";
     document.getElementById("q-name").value = "홍길동";
     document.getElementById("q-tel").value  = "010-1234-5678";
@@ -1785,7 +1790,7 @@ const AUDIT = `(() => {
   await f("견적: 동의 없이는 보내지 않는다", "/quote", `
     let sent = false;
     const o = window.fetch; window.fetch = function(){ sent = true; return o.apply(this, arguments); };
-    document.getElementById("q-what").value = "카페 인테리어";
+    (document.getElementById("q-s-interior") || {}).checked = true;   /* 서비스 하나 — 라디오 (2026-12-02) */
     document.getElementById("q-q").value = "30평 신규 오픈입니다";
     document.getElementById("q-name").value = "홍길동";
     document.getElementById("q-tel").value = "010-1234-5678";
@@ -1799,7 +1804,7 @@ const AUDIT = `(() => {
     const o = window.fetch;
     window.fetch = function(u, i){ try{ body = JSON.parse(i.body); }catch(e){}
       return Promise.resolve({ ok:true, json:function(){ return Promise.resolve({}); } }); };
-    document.getElementById("q-what").value = "카페 인테리어";
+    (document.getElementById("q-s-interior") || {}).checked = true;   /* 서비스 하나 — 라디오 (2026-12-02) */
     document.getElementById("q-q").value = "30평 신규 오픈입니다";
     document.getElementById("q-name").value = "홍길동";
     document.getElementById("q-tel").value = "010-1234-5678";
@@ -1973,7 +1978,8 @@ const AUDIT = `(() => {
       sent = true;
       return Promise.resolve({ ok:true, json: function(){ return Promise.resolve({ ok:true }); } });
     };
-    document.getElementById("q-what").value = "카페 인테리어";
+    /* 2026-12-02 — 서비스는 라디오로 하나 고릅니다 (숨은 칸에 글을 넣는 길은 없어졌습니다) */
+    const r0 = document.getElementById("q-s-interior"); if(r0) r0.checked = true;
     document.getElementById("q-q").value    = "25평입니다";
     document.getElementById("q-name").value = "홍길동";
     document.getElementById("q-tel").value  = "010-1234-5678";
@@ -2913,7 +2919,13 @@ const AUDIT = `(() => {
     if(!z) return "0건 안내가 없습니다";
     if(z.textContent.indexOf("조건 때문이 아니라") < 0) return "조건을 걸었는데 전체 0건이라는 말이 없습니다";
     if(!z.querySelector("a[href='/transfer?t=out']")) return "내놓으실 분의 길(양도 준비 안내)이 없습니다";
-    if(!z.querySelector("a[href='/intake'][data-cta-form='sell']")) return "등록이 닫혔을 때의 접수 안내 단추가 없습니다";
+    /* 2026-12-02 2차 — 내놓기 단추는 머리에 **한 번**만 둡니다 (0건 상자에 또 두면 같은 곳으로 가는 단추가 둘).
+       등록이 닫혔을 때의 접수 안내는 그 머리 단추 자리가 받습니다 — 화면 어디에든 하나는 있어야 합니다. 백틱 금지. */
+    /* 2026-12-03 — 그 안내는 **매물 등록의 접수 안내**(/intake?f=sell)로 갑니다. 견적 기준 /intake 로 가면 틀린 안내입니다. 백틱 금지. */
+    const offs = Array.prototype.slice.call(document.querySelectorAll("#view a[href^='/intake'][data-cta-form='sell'], #view a[href^='/intake'][data-go-off='sell']"));
+    if(!offs.length) return "등록이 닫혔을 때의 접수 안내 단추가 없습니다";
+    if(offs.some(function(a){ return a.getAttribute("href").indexOf("f=sell") < 0; })) return "매물 등록 안내가 견적 접수 안내(/intake)로 갑니다";
+    if(z.querySelector("a[href='/sell']")) return "0건 상자에 내놓기 단추가 또 있습니다 (머리와 중복)";
     if(typeof MkZero !== "function") return "MkZero 가 없습니다";
     const box = document.createElement("div");
     box.innerHTML = MkZero({ path:"/stores", loaded:true, total:3, what:"매물" });
@@ -3158,7 +3170,7 @@ const AUDIT = `(() => {
       return "상단 메뉴에 네 카테고리로 가는 길이 없습니다";
     return true;`);
 
-  await f("서비스를 여러 개 고르면 한 신청으로 간다", "/startup", `
+  await f("담아 둔 서비스는 남고 신청은 서비스 하나씩 간다", "/startup", `
     try{ localStorage.removeItem("am.pick.v1"); }catch(e){}
     const cards = document.querySelectorAll("#pick [data-pick]");
     if(cards.length < 6) return "대표 서비스가 여섯이 아닙니다 — " + cards.length;
@@ -3197,31 +3209,36 @@ const AUDIT = `(() => {
     const n2 = document.querySelector("[data-pick-n]");
     if(!n2 || n2.textContent !== "3")
       return "화면을 옮겼다 오니 선택이 사라졌습니다 — " + (n2 && n2.textContent);
-    /* ⑥ 신청 화면이 **그대로 되읽습니다** — 끊기면 두 번 적게 됩니다 */
+    /* ⑥ 신청 화면이 담아 둔 셋을 **고르개**로 되읽고, 첫째가 골라진 채로 섭니다
+       (2026-12-02 — 한 신청에 서비스 하나 · 라디오) */
     const href = document.getElementById("pk-bar-go").getAttribute("href");
     await go(href);
     await new Promise(function(r){ setTimeout(r, 250); });
-    if(document.querySelectorAll("#q-svl > li").length !== 3)
-      return "신청 화면이 고른 셋을 안 읽었습니다";
+    const rad = [].slice.call(document.querySelectorAll('#qs-svc input[name="q-s"]'));
+    if(!rad.length || rad.some(function(e){ return e.type !== "radio"; }))
+      return "서비스 고르개가 하나만 고르는 칸이 아닙니다";
+    for(const id of ids)
+      if(!rad.some(function(e){ return e.value === id; })) return "담아 둔 서비스가 고르개에 없습니다 — " + id;
+    const on = rad.filter(function(e){ return e.checked; });
+    if(on.length !== 1 || on[0].value !== ids[0]) return "첫 서비스가 골라진 채로 시작하지 않습니다 — " + on.map(function(e){ return e.value; }).join(",");
+    if(!document.getElementById("q-more") || document.getElementById("q-more").textContent.indexOf("하나") < 0)
+      return "나머지는 이어서 신청한다는 안내가 없습니다";
     const what = document.getElementById("q-what");
     if(!what || !what.value) return "필요한 일 칸이 비었습니다";
-    /* ⑦ 서비스마다 다른 질문이 **따로** 열립니다 (§5-3) */
-    const asks = [].slice.call(document.querySelectorAll(".rqf"))
-      .map(function(e){ return e.getAttribute("data-svc"); });
-    for(const id of ids)
-      if(asks.indexOf(id) < 0) return "서비스별 질문이 빠졌습니다 — " + id;
-    /* ⑧ 칸 이름이 서비스마다 갈려 있어야 합니다 — 겹치면 뒤엣것이
-       앞엣것의 값을 덮어씁니다 (에러도 안 나고 화면도 멀쩡합니다) */
+    /* ⑦ 고른 **그 서비스의** 질문만 나옵니다 */
+    const asks = function(){ return [].slice.call(document.querySelectorAll(".rqf")).map(function(e){ return e.getAttribute("data-svc"); }); };
+    if(asks().join(",") !== ids[0]) return "고른 서비스의 질문만 나오지 않습니다 — " + asks().join(",");
+    /* ⑧ 칸 이름에 서비스가 붙어 있어야 합니다 */
     const keys = [].slice.call(document.querySelectorAll("[data-rq]"))
       .map(function(e){ return e.getAttribute("data-rq"); });
     if(keys.some(function(k){ return k.indexOf(":") < 0; }))
       return "서비스별 질문의 칸 이름에 서비스가 안 붙었습니다";
-    /* ⑨ 하나를 빼면 신청 화면에서도 빠집니다 (§9-4) */
-    const before = document.querySelectorAll("#q-svl > li").length;
-    document.querySelector('#q-svl button[onclick*="equip"]').click();
-    await new Promise(function(r){ setTimeout(r, 250); });
-    const after = document.querySelectorAll("#q-svl > li").length;
-    if(after !== before - 1) return "빼도 줄이 안 줄었습니다 — " + before + " → " + after;
+    /* ⑨ 다른 것으로 바꾸면 질문도 그것으로 바뀝니다 · 제출 단추는 하나 */
+    const r2 = rad.filter(function(e){ return e.value === "marketing"; })[0];
+    r2.click();
+    await new Promise(function(r){ setTimeout(r, 150); });
+    if(asks().join(",") !== "marketing") return "서비스를 바꿔도 질문이 안 바뀝니다 — " + asks().join(",");
+    if(document.querySelectorAll('#q-f button[type="submit"]').length !== 1) return "제출 단추가 하나가 아닙니다";
     try{ localStorage.removeItem("am.pick.v1"); }catch(e){}
     return true;`);
 
@@ -3277,7 +3294,8 @@ const AUDIT = `(() => {
     /* 2026-11-23 사진형 시안 — 사진 서비스 · 사진 절차 · 사진 배너 · 왜 · 하단 안내 다섯(class kp).
        이용 순서(HallSteps)는 사진 절차와 같은 말이라 내려서 옛 구간은 여덟입니다. */
     const kx = document.querySelectorAll("#view > section.kp").length;
-    if(kx !== 5) return "시안 구간이 다섯이 아닙니다 — " + kx;
+    /* 2026-12-02 2차 — 네 전문관에서 같은 말이던 '왜 이곳인가' 띠를 내려 넷입니다 */
+    if(kx !== 4) return "시안 구간이 넷이 아닙니다 — " + kx;
     /* 2026-11-24 — 고르개 · 바구니 둘이 '여러 서비스 함께 고르기' 하나로 합쳐져 옛 구간은 일곱입니다 */
     /* 2026-11-29 대표 지시 — 하단 '다른 것도 준비하고 계신가요?'(.jyb) 구역이 빠져 옛 구간은 여섯입니다 */
     if(document.querySelector("#view .jyb")) return "하단 '다른 것도 준비하고 계신가요?' 구역이 남아 있습니다";
@@ -3365,8 +3383,9 @@ const AUDIT = `(() => {
     if(href.indexOf("side=ops") < 0) return "신청 주소가 운영 쪽이 아닙니다 — " + href;
     await go(href);
     await new Promise(function(r){ setTimeout(r, 250); });
-    if(document.querySelectorAll("#q-svl > li").length !== 3)
-      return "신청 화면이 고른 셋을 안 읽었습니다";
+    if(document.querySelectorAll('#qs-svc input[name="q-s"]').length < 3 ||
+       document.querySelectorAll('#qs-svc input[name="q-s"]:checked').length !== 1)
+      return "신청 화면이 담아 둔 것을 고르개로 안 읽었습니다 (하나만 골라진 채로)";
     const side = document.getElementById("q-side");
     if(!side || side.value !== "ops")
       return "무엇 때문에 칸이 운영이 아닙니다 — " + (side && side.value);
@@ -4256,14 +4275,14 @@ const AUDIT = `(() => {
        분에게 "여긴 내 자리가 아니네" 가 됩니다. */
     const cls = document.getElementById("view").className;
     if(cls.indexOf("side-") >= 0) return "인수 · 양도 화면이 " + cls + " 로 물들었습니다";
-    /* 2026-11-26 — 두 길은 맨 위 첫 구간(#sit)의 카드 둘입니다 (아래 경로 구간은 탭 없이 메뉴만) */
-    const tabs = [].slice.call(document.querySelectorAll("#sit .sitf-o"));
+    /* 2026-12-02 — 두 길은 맨 위 머리의 단추 둘입니다 (매장 찾기 · 내 매장 내놓기 · 각각 한 번).
+       내놓기는 접수 상태에 따라 열린 쪽 또는 접수 안내 쪽 하나만 보입니다. 백틱 금지. */
+    const tabs = [].slice.call(document.querySelectorAll(".ctop-go a.cg-b"))
+      .filter(function(a){ return a.getClientRects().length; });
     if(tabs.length !== 2) return "두 길이 " + tabs.length + "개입니다";
     const w0 = tabs[0].getBoundingClientRect(), w1 = tabs[1].getBoundingClientRect();
-    if(Math.abs(w0.width - w1.width) > 1)
-      return "두 길의 폭이 " + Math.round(w0.width) + " · " + Math.round(w1.width) + " 로 다릅니다";
-    if(!tabs.some(function(t){ return t.classList.contains("is-on") && t.getAttribute("aria-current") === "true"; }))
-      return "어느 길이 켜졌는지 표가 안 납니다";
+    if(Math.abs(w0.height - w1.height) > 1)
+      return "두 길의 높이가 " + Math.round(w0.height) + " · " + Math.round(w1.height) + " 로 다릅니다";
     /* 걸음이 데이터 개수와 같아야 합니다 */
     const steps = document.querySelectorAll(".pcs > li").length;
     const want  = (window.AM_PROCESS||{})["acq-in"].length;
@@ -4301,35 +4320,19 @@ const AUDIT = `(() => {
     }
     return true;`);
 
-  await f("빈 칸이 읽을 것을 같이 낸다", "/providers/interior", `
-    /* 지시서 §18 — "등록된 업체가 없습니다" 가 화면마다 크게 반복되면
-       손님은 **사이트 전체를 미완성**으로 읽습니다. 기다리는 동안
-       실제로 도움이 되는 글을 같이 냅니다.
-       ⚠️ 업체가 등록되면 이 칸은 사라집니다 — 그때는 건너뜁니다. */
-    /* ⚠️⚠️ **2026-10-06 2차 §8 로 생김새가 바뀌었습니다.** 업체가 0곳인
-       자리는 Empty 가 아니라 EmptyGuide(.emg)를 씁니다 — "없습니다" 를
-       주인공에서 내린 짜임새입니다.
-       ⚠️ 그때 이 검사가 .empty 만 찾고 **없으면 그냥 통과**하고
-       있었습니다. 되돌려 보니 안 잡혀서 알았습니다 — 이 저장소에서
-       "통과만 하고 아무것도 안 잡는 검사" 를 네 번째로 만들 뻔했습니다. */
-    const em = document.querySelector("#view .emg") ||
-               document.querySelector("#view .empty");
-    if(!em) return true;              /* 업체가 등록되면 이 칸이 사라집니다 */
-    const guide = em.classList.contains("emg");
-    const rl = em.querySelector(guide ? ".emg-l a" : ".empty-rl a");
-    if(!rl) return "빈 칸에 읽을 것이 하나도 없습니다";
-    const h = rl.getAttribute("href") || "";
-    if(h.indexOf("/content/") !== 0) return "빈 칸의 글 링크 주소가 이상합니다 — " + h;
-    if(rl.getBoundingClientRect().height < 40) return "빈 칸의 글 링크가 40px 미만입니다";
-    /* ⚠️⚠️ **0 을 숨기지 않습니다.** 주인공에서 내렸을 뿐, 몇 곳인지는
-       그대로 말해야 합니다 — 숨기는 순간 없는 회사를 광고하는 쪽으로
-       한 걸음 가는 것입니다 (절대 규칙 1). */
-    const t = em.textContent || "";
-    if(guide){
-      if(!/[0-9]+곳/.test(t)) return "몇 곳인지 말하는 줄이 사라졌습니다";
-    } else if(t.indexOf("아직 없습니다") < 0){
-      return "0 이라고 말하는 줄이 사라졌습니다";
-    }
+  await f("업체 0곳은 한 줄로 말하고 입점은 목록 아래에 둔다", "/providers/interior", `
+    /* 2026-12-02 1차 — 업체가 없으면 큰 빈 상자 대신 **한 줄**로 말합니다. 0 은 숨기지 않습니다
+       (몇 곳인지 세는 값). 업체 입점 링크는 목록 **아래**입니다. 업체가 등록되면 건너뜁니다. 백틱 금지. */
+    const total = (window.amProviders ? amProviders({ cat:"interior" }) : []).length;
+    if(total) return true;
+    const n = document.querySelector("#view .pvs-none");
+    if(!n) return "업체 0곳인데 안내 줄이 없습니다";
+    if(document.querySelector("#view .emg")) return "큰 빈 상자가 아직 있습니다";
+    if(!/[0-9]+곳/.test(n.textContent)) return "몇 곳인지 말하는 줄이 사라졌습니다";
+    const j = document.querySelector("#view .pvs-join a[href='/join']");
+    if(!j) return "업체 입점 링크가 없습니다";
+    if(!(n.compareDocumentPosition(j) & 4)) return "업체 입점 링크가 목록 위에 있습니다";
+    if(j.getBoundingClientRect().height < 40) return "입점 링크가 40px 미만입니다";
     return true;`);
 
   await f("메인 아이콘이 비지 않고 한 묶음 안에서 겹치지 않는다", "/", `
@@ -4818,31 +4821,30 @@ const AUDIT = `(() => {
     if(!/연락처를 바로 드리지 않습니다/.test(t)) return "연락처를 바로 주는 것처럼 읽힙니다";
     return true;`);
 
-  await f("집기 고르기가 품목 아홉을 고르고 요약에서 해제된다", "/assets?p=pick", `
-    /* 2026-11-24 폐업 → 집기 처분 — 품목은 catalog.js 의 asset 하위 그대로이고 전문관과 같은 바구니입니다.
-       0개면 요약을 숨기고, 고르면 체크와 선택됨 글자가 같이 바뀌고(색만이 아님), 요약의 선택 해제가 뺍니다.
+  await f("집기 매입 상담은 품목을 집기 처분 한 건의 상세로 넘긴다", "/assets?p=pick", `
+    /* 2026-12-02 대표 시안 '집기 팔기' — 품목 카드는 바구니에 안 담기고(서비스는 집기 처분 하나),
+       고른 품목과 지역이 신청 주소(eq · gu)에 실립니다. 체크와 선택됨 글자가 같이 바뀝니다(색만이 아님).
        이 주석에 백틱 금지. */
     try{ localStorage.removeItem("am.pick.v1"); }catch(e){}
-    if(window.pickPaint) pickPaint();
     const h1 = document.querySelectorAll("#view h1");
-    if(h1.length !== 1 || h1[0].textContent.trim() !== "어떤 집기를 정리하시나요?") return "맨 위 제목이 아닙니다";
-    const cat = (window.AM_CATS || []).filter(function(x){ return x.key === "asset"; })[0];
-    const want = cat.items.map(function(i){ return "asset/" + i.key; }).join();
-    const got = [].slice.call(document.querySelectorAll(".asp-x")).map(function(x){ return x.getAttribute("data-pick"); }).join();
-    if(got !== want) return "품목이 서비스 코드와 다릅니다 — " + got;
-    const sum = document.getElementById("asp-sum");
-    if(!sum || sum.offsetParent !== null) return "0개인데 요약이 보입니다";
-    const c0 = document.querySelectorAll(".asp-c")[0];
-    c0.click();
+    if(h1.length !== 1 || h1[0].textContent.trim() !== "어떤 집기를 파시나요?") return "맨 위 제목이 아닙니다";
+    const cards = document.querySelectorAll(".asp-c");
+    if(cards.length !== (window.ASP_ITEMS || []).length || cards.length < 4) return "품목 카드 수가 다릅니다 — " + cards.length;
+    const names = [].slice.call(document.querySelectorAll(".asp-n")).map(function(e){ return e.textContent.trim(); }).join();
+    for(const w of ["냉장 · 냉동고", "커피머신", "테이블 · 의자", "냉난방기"])
+      if(names.indexOf(w) < 0) return "품목 카드에 " + w + " 가 없습니다";
+    cards[0].click(); cards[1].click();
     await new Promise(function(r){ setTimeout(r, 150); });
-    if(amPickGet().join() !== "asset/" + cat.items[0].key) return "카드를 눌러도 안 담깁니다";
-    if(c0.querySelector(".asp-st-on").offsetParent === null) return "선택됨 글자가 안 보입니다";
-    if(sum.offsetParent === null) return "골랐는데 요약이 안 보입니다";
-    const x = document.querySelector("#asp-list .asp-l-x");
-    if(!x || x.textContent.trim() !== "선택 해제") return "요약에 선택 해제가 없습니다";
-    x.click();
-    await new Promise(function(r){ setTimeout(r, 150); });
-    if(amPickGet().length !== 0 || sum.offsetParent !== null) return "선택 해제가 안 뺍니다";
+    if((window.amPickGet ? amPickGet() : []).length !== 0) return "품목이 서비스 바구니에 담겼습니다 (서비스는 집기 처분 하나라야 합니다)";
+    if(cards[0].querySelector(".asp-st-on").offsetParent === null) return "선택됨 글자가 안 보입니다";
+    if(document.getElementById("asp-n").textContent !== "2") return "고른 수가 안 셉니다";
+    const gu = document.getElementById("asp-gu"); gu.value = gu.options[1].value; gu.dispatchEvent(new Event("change"));
+    let to = "";
+    const og = window.go; window.go = function(u){ to = u; };
+    try{ window.aspGo({ preventDefault:function(){} }); } finally { window.go = og; }
+    if(to.indexOf("mode=close") < 0 || to.indexOf("sv=asset&") < 0) return "집기 처분 견적 하나로 가지 않습니다 — " + to;
+    if(to.indexOf("eq=" + encodeURIComponent(ASP_ITEMS[0].k + "," + ASP_ITEMS[1].k)) < 0) return "고른 품목이 안 실립니다 — " + to;
+    if(to.indexOf("gu=" + encodeURIComponent(gu.value)) < 0) return "고른 지역이 안 실립니다 — " + to;
     return true;`);
   await f("시설 상세가 장비 종류를 영문 key 로 내지 않는다", "/assets", `
     /* ⚠️ 포트폴리오가 \`gyeonggi\` 를 그대로 찍었던 것과 같은 사고입니다 */

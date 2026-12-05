@@ -22,7 +22,7 @@
    ════════════════════════════════════════════════════════════════════ */
 
 const { authReady, bearer, session } = require("./_auth.js");
-const { dbSelectAs, dbRpc } = require("./_db.js");
+const { dbSelectAs, dbRpc, dbSelect } = require("./_db.js");
 
 const LIMIT = 50;
 /* 감사 기록은 한 계약에 여러 줄이 쌓입니다 (확정 · 입금 · 환수) —
@@ -79,11 +79,13 @@ const STATE_PICK = "pick,draft,checks,updated_at";
 /* 0084 칸 — 돌리기 전에 배포돼도 안 깨지게 따로 둡니다 (아래 다시 묻기) */
 const S84 = "channel,src,want_at,outcome_why,outcome_on,settle,";
 const Q84 = "waste,restore,extra,src,";
+/* 2026-11-28 초안 0088 — 가견적/확정 · 실측 · 적용 범위 · 집기 매입 (없는 DB 에서는 400 → 빼고 다시 묻습니다) */
+const Q88 = "kind,site,items,buy_amount,";
 
 const PICK = {
   customer:
     "id,no,side,cat,industry,region,gu,state,want_at,created_at," +
-    "assignment(state,created_at,provider(id,name))," + ITEMS_C + "," + PHOTOS,
+    "assignment(state,created_at,provider_id,provider(id,name))," + ITEMS_C + "," + PHOTOS,
   /* ⚠️ 업체에게는 **배정된 항목만** 갑니다 (RLS 의 `item_provider`) —
      같은 신청에 담긴 다른 서비스는 안 보입니다 (제17조). */
   provider:
@@ -429,12 +431,22 @@ const realHandler = async function handler(req, res){
     const qsel = function(p){ return "?select=" + encodeURIComponent(
         s.role === "customer" ? p + ",provider(id,name)" : p) +
       "&order=created_at.desc&limit=" + QUOTE_LIMIT; };
-    let qq = await dbSelectAs(s.token, "quote", qsel(qp));
+    let qq = await dbSelectAs(s.token, "quote", qsel(Q88 + qp));
+    if(!qq.ok && /\b400\b/.test(qq.why || ""))
+      qq = await dbSelectAs(s.token, "quote", qsel(qp));
     /* ⚠️ 0084 전이면 새 견적 칸 없이 다시 묻습니다 (위 접수함과 같은 까닭) */
     if(!qq.ok && /\b400\b/.test(qq.why || ""))
       qq = await dbSelectAs(s.token, "quote", qsel(qp.replace(Q84, "")));
     if(qq.ok) out.quotes = qq.rows;
     else console.warn("[me] quote — " + qq.why);
+    /* 금액 변경 이력 (초안 0088 quote_rev) — 이전 금액을 조용히 덮어쓰지 않습니다. 없는 DB 면 조용히 뺍니다.
+       ⚠️ 누가 고쳤는지 · 내부 메모는 안 가져옵니다 (금액 · 부가세 · 범위 바뀜 · 사유 · 날짜) */
+    if(qq.ok && qq.rows.length){
+      const qr = await dbSelectAs(s.token, "quote_rev",
+        "?select=" + encodeURIComponent("quote_id,old_amount,new_amount,old_vat,new_vat,scope_changed,why,at") +
+        "&order=at.asc&limit=200");
+      if(qr.ok) out.quoteRevs = qr.rows;
+    }
   }
 
   /* ── 신청 한 건의 이력 (§6 "신청 및 변경 이력" · §8) ──────────────
@@ -486,6 +498,29 @@ const realHandler = async function handler(req, res){
       if(!lg.ok) console.warn("[me] note_request_open — " + lg.why);
     }
     else if(!c1.ok) console.warn("[me] request(contact) — " + c1.why);
+  }
+
+  /* ── 2026-12-03 고객에게 **연결된 업체의 상호** ─────────────────────
+     ⚠️⚠️ provider 표의 RLS(provider_public)는 공개(listed) 업체만 고객에게 줍니다.
+       그래서 **배정은 됐는데 공개 목록에 안 낸 업체**면 상호가 null 이 되고,
+       화면은 업체 id(슬러그)를 찍거나 상호 줄을 통째로 뺍니다 — 제17조 재동의는
+       **상호를 알려 드리고** 받는 것이라 그 자리가 비면 안 됩니다.
+     ⚠️ 채우는 대상은 **이 고객의 토큰으로(RLS 를 거쳐) 이미 받은 줄**에 적힌
+       업체 id 뿐입니다 — 배정(is_my_request) · 받은 견적(quote_requester).
+       가져오는 칸은 **id · name 둘**이고 연락처 · 소개 · 배지는 안 갑니다. */
+  if(role === "customer"){
+    const need = new Set();
+    (out.requests || []).forEach(r => (r.assignment || []).forEach(a => { if(a && a.provider_id && !(a.provider && a.provider.name)) need.add(a.provider_id); }));
+    (out.quotes || []).forEach(x => { if(x && x.provider_id && !(x.provider && x.provider.name)) need.add(x.provider_id); });
+    const ids = [...need].filter(v => /^[a-z0-9][a-z0-9-]{0,62}$/.test(v)).slice(0, 50);
+    if(ids.length){
+      const pn = await dbSelect("provider", "?select=id,name&id=in.(" + ids.join(",") + ")");
+      if(pn.ok){
+        const nm = {}; pn.rows.forEach(x => { nm[x.id] = x.name; });
+        (out.requests || []).forEach(r => (r.assignment || []).forEach(a => { if(a && nm[a.provider_id] && !(a.provider && a.provider.name)) a.provider = { id:a.provider_id, name:nm[a.provider_id] }; }));
+        (out.quotes || []).forEach(x => { if(x && nm[x.provider_id] && !(x.provider && x.provider.name)) x.provider = { id:x.provider_id, name:nm[x.provider_id] }; });
+      }else console.warn("[me] provider name — " + pn.why);
+    }
   }
 
   return res.status(200).json(out);

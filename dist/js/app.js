@@ -49,6 +49,8 @@ var META = {
                  "창업과 폐업을 준비하는 사장님이 직접 찾아옵니다. 지역과 전문 분야가 맞는 요청만 받아 보세요. 기본 입점은 무료입니다."],
   "/my":        ["MY",
                  "내 창업 · 내 폐업 진행 상황과 받은 견적, 저장한 업체를 한 화면에서 이어서 하실 수 있습니다."],
+  "/listing":   ["공개 매물",
+                 "본사가 확인하고 공개한 매장 · 시설 매물입니다. 사진은 확인을 거친 것만, 연락처는 문의를 받은 뒤 동의하신 경우에만 오갑니다."],
   "/compare":   ["업체 비교",
                  "고르신 업체를 지역 · 전문분야 · 전문업종 · 평점 · 포트폴리오 · 인증 · 상담 시간으로 나란히 놓고 보십시오. 등록된 값만 냅니다."],
   "/search":    ["통합검색",
@@ -94,7 +96,7 @@ var META = {
                  "어떤 정보를 어떤 목적으로 얼마나 보관하는지, 업체에 연락처를 전달할 때 어떻게 다시 동의를 받는지 적어 두었습니다."]
 };
 
-var NOINDEX = ["/my","/search","/quote","/compare","/sample","/intake"];
+var NOINDEX = ["/my","/search","/quote","/compare","/sample","/intake","/listing"];
 
 function pvDesc(pv){
   var who = [];
@@ -176,6 +178,7 @@ window.routeInfo = function(path){
     "/my":        "my",
     "/search":    "search",
     "/compare":   "compare",
+    "/listing":   "listing",
     "/tools":      "tools",
     "/tools/cost": "tool-cost",
     "/tools/fixed":"tool-fixed",
@@ -445,6 +448,7 @@ function render(){
     case "my":              html = PageMy();                        break;
     case "search":          html = PageSearch();                    break;
     case "compare":         html = PageCompare();                   break;
+    case "listing":         html = PageListing();                   break;
     case "tools":           html = PageTools();                     break;
     case "tool-cost":       html = PageToolCost();                  break;
     case "tool-fixed":      html = PageToolFixed();                 break;
@@ -477,9 +481,12 @@ function render(){
 
   if(nowPath() === "/my" && typeof window.myLoadDb === "function") window.myLoadDb();
   if(nowPath() === "/my" && typeof window.myLkInit === "function") window.myLkInit();
+  if(nowPath() === "/my" && typeof window.myPdInit === "function") window.myPdInit();
   if(nowPath() === "/intake" && typeof window.intakePaint === "function") window.intakePaint();
 
   if(typeof window.hdCtaPaint === "function") window.hdCtaPaint();
+
+  if(typeof window.amPhotoWire === "function") window.amPhotoWire(document.getElementById("view"));
 
   if(typeof window.pickPaint === "function") window.pickPaint();
   if(typeof window.sellProg === "function") window.sellProg();
@@ -490,6 +497,9 @@ function render(){
     window.quoteDraftPaint();
   if(nowPath() === "/quote" && typeof window.quoteSumPaint === "function")
     window.quoteSumPaint();
+
+  if(typeof window.amReloginRestore === "function" && window.amReloginRestore() &&
+     nowPath() === "/quote" && typeof window.quoteSumPaint === "function") window.quoteSumPaint();
   if(!RT.keepScroll) window.scrollTo(0,0);
   RT.keepScroll = false;
   if(RT.focus){

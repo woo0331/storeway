@@ -481,7 +481,7 @@ function OpsIntro(ind){
     h1raw:"지금 운영 중인 매장,<br><em>더 효율적으로</em><br>관리해보세요.",
     /* 2026-11-19 — 접수 상태를 따르는 설명 (닫혀 있으면 "신청" 을 약속하지 않습니다). */
     leadHtml:'<span data-cta="off">인력, 비용, 마케팅, 시설관리까지 고민에 맞는 서비스와 계산도구를 찾아보세요.</span>'+
-             '<span data-cta="on" hidden>인력, 비용, 마케팅, 시설관리까지 필요한 운영 서비스를 찾고 한 번에 신청하세요.</span>',
+             '<span data-cta="on" hidden>인력, 비용, 마케팅, 시설관리까지 필요한 운영 서비스를 찾고 하나씩 신청하세요.</span>',
     quote: quoteTo({ side:"ops", industry:(ind ? ind.key : "") }),
     goName:"무료 상담 신청하기",
     /* 시안의 '운영 진단 받기' — 저희가 진단해 드리는 서비스는 없습니다. 실제로 있는 운영 점검표(체크리스트)로 갑니다 */
@@ -820,7 +820,7 @@ function PageOperation(){
     OpsCheckBand() +
     OpsGuideBand() +
     OpsCalcBand() +
-    KpWhy({ photo:"insu-hero", title:"운영 중 생기는 일, 맡길 곳을 한곳에서", items:KP_WHY }) +
+    /* 2026-12-02 2차 — '왜 이곳인가' 소개 띠는 네 전문관에서 같은 말의 반복이라 내렸습니다 (KpWhy 는 남겨 둡니다). */
     KpCta({ title:"운영 고민, 맞는 업체를 찾아 드립니다",
       lead:"필요한 서비스를 고르거나 상황만 적어 주시면 그 일을 하는 업체를 찾아 드립니다.",
       second:{ href:"/providers", t:"업체 둘러보기" }, quote:quoteTo({ side:"ops", industry:(ind && ind.key) || "" }), goName:"운영 상담 신청하기" }) +
@@ -1028,7 +1028,7 @@ function AcqPrep(ind){
     }).join("")+'</ol>'+
     '<p class="aq-sell" data-cta="on" data-cta-form="sell" hidden>'+icon("info",16)+
       '<span>준비가 됐으면 매물 등록 양식에 적어 보내 주세요. 올리기 전에 한 번 연락드립니다.</span>'+
-      '<a class="btn btn-b" href="/sell">내 매장 내놓기'+icon("arrow",16)+'</a></p>'+
+      '<a class="btn btn-b" href="/sell">내 매물 올리기'+icon("arrow",16)+'</a></p>'+
     '<p class="aq-sell" data-cta="off" data-cta-form="sell">'+icon("info",16)+
       '<span>지금은 매물 등록 접수를 받지 않습니다. 위 자료와 넘기는 순서로 먼저 준비해 두시면, 접수가 열릴 때 바로 내놓으실 수 있습니다.</span>'+
       '<a href="#aq-steps" onclick="return aqJump(\'aq-steps\')">넘기는 순서 보기'+icon("chev",14)+'</a></p>'+
@@ -1091,7 +1091,7 @@ function AcqMarket(t, ind, iq){
     '</div>'+
     (out
       ? '<div class="row-cta">'+
-          '<a class="btn btn-b" href="/sell">내 매장 내놓기'+icon("arrow",16)+'</a>'+
+          '<a class="btn btn-b" href="/sell">내 매물 올리기'+icon("arrow",16)+'</a>'+
           '<a class="btn btn-o" href="/sell?t=asset">시설 · 장비만 내놓기</a>'+
           /* 2026-11-19 — 매물 등록이 닫히면 위 둘이 가려집니다(ctaTagLinks · sell). 그때 할 수 있는 것. */
           '<a class="btn btn-b" href="/content?j=acquisition" data-cta="off" data-cta-form="sell">양도 가이드 보기'+icon("arrow",16)+'</a>'+
@@ -1110,7 +1110,6 @@ function AcqMarket(t, ind, iq){
          ⚠️ 매물은 서버 조회가 아니라 빌드된 데이터(AM_STORES)라 "조회 실패" 상태가 따로 없습니다. */
       : '<p class="aq-zero">'+icon("info",16)+'<span>현재 등록된 매물이 없습니다.</span></p>'+
         '<div class="row-cta"><a class="btn btn-b" href="/content?j=startup&cat=store">인수 계약 가이드'+icon("arrow",16)+'</a>'+
-        '<a class="btn btn-o" href="/tools/premium">권리금 계산</a>'+
         /* 2026-11-25 — 넘기시려는 분의 길도 같은 자리에 (양도 준비 · 같은 화면 t=out) */
         '<a class="btn btn-o" href="/transfer?t=out">양도 준비 보기</a></div>'))+
   '</div></section>';
@@ -1227,14 +1226,17 @@ function PageAcquisition(){
   /* 2026-11-26 모바일 시안 §4 — '매장 찾기 / 내 매장 넘기기' 를 고르면 그 경로가 결과에 바로 섭니다.
      결과에 이미 있는 권리금 계산 띠 · 경로 메뉴(aq-path) · (넘기기면) 매물 건수 띠는 고른 뒤 뺍니다 — 같은 링크가 여섯 번 나왔습니다.
      안 고르면 그대로입니다. */
-  var aqPicked = ["in","out"].indexOf(nowQS("t")) >= 0;
-  return AcqTop(ind) + AcqSit(ind) + AcqKpSvc(ind, iq) + AcqKpRoad(t) + (aqPicked ? "" : AcqKpCalc(t)) +
+  /* 2026-12-02 대표 시안 — '매장 찾기 · 내 매장 내놓기' 는 머리(AcqTop)에 **한 번씩**입니다.
+     바로 아래 '어느 쪽이세요?'(AcqSit)가 같은 두 갈래를 또 물어서 뺐습니다 (함수는 그대로 · 되살리기는 이 줄).
+     그래서 ?t= 로 와도 고른 결과 칸이 없으니 아래 경로 구간을 빼지 않습니다 (aqPicked = false). */
+  var aqPicked = false;
+  return AcqTop(ind) + AcqKpSvc(ind, iq) + AcqKpRoad(t) + (aqPicked ? "" : AcqKpCalc(t)) +
     (aqPicked ? "" : AcqWhich(t, ind, iq, true)) +
     (t === "in" ? (aqPicked ? "" : AcqSearch(ind) + mkt) + sel : AcqPrep(ind) + sel + (aqPicked ? "" : mkt)) +
     AcqProcess(t, ind) + AcqKpPros(ind) +
     ReadBand({ cat:"transfer", side:"both", limit:3,
                title:"인수 · 양도에서 자주 막히는 것" }) +
-    KpWhy({ photo:"home-startup", title:"넘기시는 분과 받으시는 분이 같은 화면을 봅니다", items:KP_WHY }) +
+    /* 2026-12-02 2차 — '왜 이곳인가' 소개 띠는 네 전문관에서 같은 말의 반복이라 내렸습니다 (KpWhy 는 남겨 둡니다). */
     KpCta({ title:t === "out" ? "내 매장, 다음 사장님께 넘기세요" : "좋은 매장, 조건부터 확인하세요",
       lead:t === "out" ? "넘길 때 필요한 서비스를 고르거나 상황만 적어 주시면 함께 정리해 드립니다."
                        : "권리금 · 임대 조건 · 시설 상태를 따져 보고, 계약 전 필요한 전문가를 찾아 드립니다.",

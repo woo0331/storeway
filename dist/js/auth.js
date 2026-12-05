@@ -8,6 +8,22 @@ var AM_AUTH_FLY = null;
 
 function amAuthSave(t){
   try{ localStorage.setItem(AM_AUTH_KEY, JSON.stringify(t)); }catch(e){}
+
+  amAuthLostClear();
+}
+
+var AM_AUTH_LOST_KEY = "am.auth.lost";
+function amAuthLostMark(){
+  AM_AUTH.lost = true; AM_AUTH.signedIn = false;
+  try{ sessionStorage.setItem(AM_AUTH_LOST_KEY, "1"); }catch(e){}
+}
+function amAuthLostClear(){
+  if(typeof AM_AUTH === "object") AM_AUTH.lost = false;
+  try{ sessionStorage.removeItem(AM_AUTH_LOST_KEY); }catch(e){}
+}
+function amAuthLostNow(){
+  if(AM_AUTH.lost) return true;
+  try{ return sessionStorage.getItem(AM_AUTH_LOST_KEY) === "1"; }catch(e){ return false; }
 }
 function amAuthLoad(){
   var t = null;
@@ -21,6 +37,50 @@ function amAuthClear(){
 }
 
 var AM_AUTH_ERR = "";
+var AM_AUTH_WHY = "";
+function amAuthKkResume(){
+  var sp; try{ sp = new URLSearchParams(window.location.search); }catch(e){ return; }
+  if(sp.get("kk") !== "1") return;
+  sp.delete("kk");
+  var p = window.location.pathname + (sp.toString() ? "?" + sp.toString() : "");
+  try{ window.history.replaceState({}, "", p); }catch(e){}
+  if(AM_AUTH.kakao && !AM_AUTH.signedIn) window.amAuthKakao(p);
+}
+
+window.amTraceId = function(){
+  var id = "";
+  try{ id = sessionStorage.getItem("am.tr") || ""; }catch(e){}
+  if(!/^[A-Za-z0-9]{6}$/.test(id)){
+    id = Math.random().toString(36).replace(/[^a-z0-9]/g, "").slice(2, 8);
+    while(id.length < 6) id += "0";
+    try{ sessionStorage.setItem("am.tr", id); }catch(e){}
+  }
+  return id;
+};
+
+window.amTraceLand = function(){
+  try{
+    if(window.__amLand) return; window.__amLand = 1;
+    var ref = "", h = "";
+    try{ ref = document.referrer ? new URL(document.referrer).hostname : ""; }catch(e){}
+    h = window.location.hostname;
+    var from = !ref ? "none" : /kakao\.com$/.test(ref) ? "kakao" : /vercel\.com$/.test(ref) ? "vercel" : ref === h ? "self" : "other";
+    var pth = window.location.pathname;
+    var pg = /^\/my/.test(pth) ? "my" : /^\/quote/.test(pth) ? "quote" : pth === "/" ? "home" : "etc";
+    var q = String(window.location.search || "");
+    var mark = /kk_why=|error=/.test(q) ? "_err" : /[?&]kk=1/.test(q) ? "_kk" : "";
+    var nav = ""; try{ var n = performance.getEntriesByType("navigation")[0]; nav = n && n.type ? "_" + n.type.replace(/[^a-z]/g,"").slice(0,8) : ""; }catch(e){}
+    window.amTrace("land_" + from + "_" + pg + mark + nav + (window.history.length <= 1 ? "_newtab" : ""));
+  }catch(e){}
+};
+window.amTrace = function(step){
+  try{
+    if(!/\.vercel\.app$/.test(window.location.hostname)) return;
+    fetch("/api/auth", { method:"POST", keepalive:true, headers:{ "content-type":"application/json" },
+      body: JSON.stringify({ op:"trace", s:String(step || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 36), id:window.amTraceId() }) })
+      .catch(function(){});
+  }catch(e){}
+};
 function amAuthTakeError(){
   var src = "";
   try{ src = String(window.location.hash || "").replace(/^#/, "") + "&" +
@@ -33,16 +93,22 @@ function amAuthTakeError(){
   });
   if(!q.error && !q.error_description) return;
   AM_AUTH_ERR = (q.error === "access_denied") ? "cancel" : "fail";
+
+  AM_AUTH_WHY = /^[a-z0-9]{2,16}$/.test(q.kk_why || "") ? q.kk_why : "";
+  window.amTrace("ret_err_" + (AM_AUTH_WHY || AM_AUTH_ERR));
   try{
     var keep = String(window.location.search || "").replace(/^\?/, "").split("&").filter(function(kv){
-      return kv && !/^(error|error_code|error_description)=/.test(kv); }).join("&");
+      return kv && !/^(error|error_code|error_description|kk_why)=/.test(kv); }).join("&");
     window.history.replaceState({}, "", window.location.pathname + (keep ? "?" + keep : ""));
   }catch(e){}
 }
+window.amAuthErrClear = function(){ AM_AUTH_ERR = ""; AM_AUTH_WHY = ""; };
 window.amAuthErrSay = function(){
-  var e = AM_AUTH_ERR; AM_AUTH_ERR = "";
+  amAuthTakeError();
+
+  var e = AM_AUTH_ERR, w = AM_AUTH_WHY;
   return e === "cancel" ? "카카오 로그인을 취소하셨습니다."
-       : e === "fail"   ? "로그인하지 못했습니다. 잠시 뒤 다시 시도해 주세요." : "";
+       : e === "fail"   ? "로그인하지 못했습니다. 잠시 뒤 다시 시도해 주세요." + (w ? " (확인 코드: " + w + ")" : "") : "";
 };
 
 window.amAuthNext = function(){
@@ -53,12 +119,15 @@ window.amAuthNext = function(){
 };
 
 window.amAuthKakao = function(path){
-  var p = path || window.amAuthNext() || window.location.pathname;
+
+  var p = path || window.amAuthNext() || (window.location.pathname + window.location.search);
+  window.amTrace("k_click");
   return fetch("/api/auth", { method:"POST", headers:{ "content-type":"application/json" },
-    body: JSON.stringify({ op:"oauth", provider:"kakao", path:p }) })
+    body: JSON.stringify({ op:"oauth", provider:"kakao", path:p, tid:window.amTraceId() }) })
     .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { ok:r.ok, d:d }; }); })
     .then(function(x){
-      if(x.ok && x.d && x.d.url){ window.location.assign(x.d.url); return { ok:true, say:"카카오로 이동합니다…" }; }
+      if(x.ok && x.d && x.d.url){ window.location.assign(x.d.url);
+        return { ok:true, say: x.d.move ? "로그인할 수 있는 주소로 옮겨 갑니다…" : "카카오로 이동합니다…" }; }
       return { ok:false, say:(x.d && x.d.error) || "지금은 카카오로 로그인할 수 없습니다." };
     })
     .catch(function(){ return { ok:false, say:"연결이 끊겼습니다. 잠시 뒤 다시 눌러 주세요." }; });
@@ -130,7 +199,7 @@ function amAuthRefresh(){
     body: JSON.stringify({ op:"refresh", refresh_token: t.refresh_token })
   }).then(function(r){ return r.ok ? r.json() : null; })
     .then(function(d){
-      if(!d || !d.access_token){ amAuthClear(); return false; }
+      if(!d || !d.access_token){ amAuthClear(); amAuthLostMark(); return false; }
       amAuthSave({ access_token:d.access_token,
                    refresh_token:d.refresh_token || t.refresh_token,
                    at: Date.now() + (d.expires_in || 3600) * 1000 });
@@ -148,6 +217,7 @@ function amAuthTakeCookie(){
     body: JSON.stringify({ op:"take" }) })
     .then(function(r){ return r.ok ? r.json() : null; })
     .then(function(d){
+      window.amTrace(d && d.access_token ? "take_ok" : "take_fail");
       if(!d || !d.access_token) return false;
       amAuthSave({ access_token:d.access_token, refresh_token:d.refresh_token || "",
         at: Date.now() + (parseInt(d.expires_in, 10) || 3600) * 1000 });
@@ -159,6 +229,7 @@ window.amAuthAsk = function(force){
   if(AM_AUTH.asked && !force) return Promise.resolve(AM_AUTH);
 
   if(AM_AUTH_FLY && !force) return AM_AUTH_FLY;
+  window.amTraceLand();
   amAuthTakeHash();
   function ask(){
     return fetch("/api/session", { headers: Object.assign(
@@ -183,14 +254,19 @@ window.amAuthAsk = function(force){
       AM_AUTH.intake[k] = !!(d && d.intake && d.intake[k] === true); });
 
     AM_AUTH.lookup = !!(d && d.lookup === true);
+
+    AM_AUTH.listing = !!(d && d.listing === true);
     if(!d){ AM_AUTH.on = false; return AM_AUTH; }
     AM_AUTH.on       = !!d.auth;
     AM_AUTH.kakao    = !!(d.auth && d.kakao === true);
     AM_AUTH.signedIn = !!d.signedIn;
+    window.amTrace("sess_" + (d.signedIn ? "in" : "out") + "_" + (amAuthLoad() ? "tok" : "notok"));
     AM_AUTH.role     = d.role || "";
     AM_AUTH.name     = d.name || "";
     AM_AUTH.provider = d.provider || null;
     AM_AUTH.conf     = d.conf || AM_AUTH.conf;
+
+    amAuthKkResume();
     return AM_AUTH;
   }).catch(function(e){
 
@@ -204,6 +280,30 @@ window.amAuthAsk = function(force){
 };
 
 window.amAuthNow = function(){ return AM_AUTH; };
+
+window.amAuthDrop = function(){
+  amAuthClear(); amAuthLostMark();
+  if(typeof window.amEntryPaint === "function") try{ window.amEntryPaint(AM_AUTH); }catch(e){}
+};
+window.amAuthEnsure = function(){
+  if(!AM_AUTH.on) return Promise.resolve("anon");
+  if(amAuthToken()) return Promise.resolve("ok");
+  var had = AM_AUTH.signedIn || amAuthLostNow();
+  if(amAuthLoad()){
+    return amAuthRefresh().then(function(ok){
+      if(ok){ AM_AUTH.signedIn = true; return "ok"; }
+      amAuthLostMark();
+      if(typeof window.amEntryPaint === "function") try{ window.amEntryPaint(AM_AUTH); }catch(e){}
+      return "lost";
+    });
+  }
+  if(had){
+    amAuthLostMark();
+    if(typeof window.amEntryPaint === "function") try{ window.amEntryPaint(AM_AUTH); }catch(e){}
+    return Promise.resolve("lost");
+  }
+  return Promise.resolve("anon");
+};
 
 window.amAuthSend = function(email){
   var c = AM_AUTH.conf;

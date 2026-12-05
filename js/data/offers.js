@@ -53,7 +53,7 @@
 
 /* 신청 유형 (§5) — 손님이 무엇을 신청하는 것인가 */
 window.AM_OFFER_APPLY = [
-  { key:"quote",   name:"견적 비교",   lead:"조건을 적으시면 여러 곳에서 견적이 옵니다" },
+  { key:"quote",   name:"견적 비교",   lead:"조건을 적어 견적을 요청하는 것" },
   { key:"install", name:"설치 · 개통", lead:"일정을 정해 설치 · 개통까지" },
   { key:"rental",  name:"렌탈 계약",   lead:"월 단위 계약으로 들여놓는 것" },
   { key:"dispose", name:"처분 · 매각", lead:"쓰던 것을 넘기거나 파는 것" }

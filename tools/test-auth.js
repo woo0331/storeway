@@ -682,6 +682,34 @@ console.log("\n── /api/deal — 상태가 바뀌면 운영자에게 한 줄 
   setEnv({});
 }
 
+console.log("\n── /api/listing · /api/session — '주소 없는 배포' 와 '조회 실패' 를 가른다 (2026-12-03)");
+{
+  envAll(); process.env.INTAKE_BUCKET = "intake-test";
+  const Hlist = require(path.join(ROOT, "api", "listing.js"));
+  /* ⚠️⚠️ 전에는 표 확인이 실패하면(DB 무응답 · 5xx) ready:false 로 떨어져 화면이 '0건' 이라고 했습니다 */
+  let r = res();
+  mock([[/\/rest\/v1\/listing/, function(){ return body(503, { message:"upstream down" }); }]]);
+  await Hlist(req({ query:{ kind:"store" } }), r);
+  ok("listing: 설정된 DB 가 503 이면 ready:false 가 아니라 502", r.code === 502 && r.body && r.body.ready === true, [r.code, r.body]);
+  r = res();
+  mock([[/\/rest\/v1\/listing/, function(){ return body(404, { code:"PGRST205", message:"Could not find the table" }); }]]);
+  await Hlist(req({ query:{ kind:"store" } }), r);
+  ok("listing: 초안 표가 없으면 ready:false (공개 기능 꺼짐 · 실패 아님)", r.code === 200 && r.body && r.body.ready === false, [r.code, r.body]);
+  r = res(); mock([]);
+  delete process.env.INTAKE_BUCKET;
+  await Hlist(req({ query:{ kind:"store" } }), r);
+  ok("listing: 버킷 설정이 없으면 ready:false (설정 없음)", r.code === 200 && r.body && r.body.ready === false, [r.code, r.body]);
+  ok("listing: 설정이 없으면 DB 를 두드리지도 않는다", calls.every(c => !/\/rest\/v1\/listing/.test(c.url)), calls.map(c => c.url));
+  r = res(); mock([]);
+  await Hsession(req(), r);
+  ok("session: 버킷이 없으면 listing:false", r.body && r.body.listing === false, r.body);
+  process.env.INTAKE_BUCKET = "intake-test";
+  r = res(); mock([]);
+  await Hsession(req(), r);
+  ok("session: 계정 · DB · 버킷이 다 있으면 listing:true (값은 true/false 만)", r.body && r.body.listing === true && JSON.stringify(r.body).indexOf("intake-test") < 0, r.body);
+  delete process.env.INTAKE_BUCKET;
+}
+
 console.log("\n── /api/me — 역할마다 **어느 칸을** 가져오는가");
 {
   envAll();
@@ -732,6 +760,27 @@ console.log("\n── /api/me — 역할마다 **어느 칸을** 가져오는가
   ok("고객 견적 칸에 비교에 쓰는 것이 다 있다",
      /amount/.test(cqu) && /scope/.test(cqu) && /warranty/.test(cqu), cqu);
   ok("답에 키 · 토큰이 섞이지 않는다", !leaks(r), r.body);
+
+  /* 2026-12-03 — 배정됐지만 공개(listed) 안 한 업체의 **상호** ─────────
+     RLS(provider_public)가 고객에게 공개 업체만 줘서, 배정 업체가 비공개면
+     상호가 null 이었습니다 (화면에는 업체 id 슬러그). 서버가 **이 고객의
+     줄에 이미 적힌 업체 id 만** 이름을 채웁니다 — id · name 둘만. */
+  r = res();
+  mock([USER, ACCT,
+        [/\/rest\/v1\/request/, function(){ return body(200, [{ id:"r1", no:"SW-AAAA-0002",
+           assignment:[{ state:"pending", provider_id:"pv-hid", provider:null }] }]); }],
+        [/\/rest\/v1\/quote/, function(){ return body(200, [{ id:"q1", request_id:"r1", provider_id:"pv-hid", provider:null, amount:1 }]); }],
+        [/\/rest\/v1\/provider\?/, function(){ return body(200, [{ id:"pv-hid", name:"비공개 배정 업체" }]); }]]);
+  await Hme(req({ headers:{ authorization:"Bearer " + TOK } }), r);
+  const pnc = calls.filter(c => /\/rest\/v1\/provider\?/.test(c.url)).map(c => decodeURIComponent(c.url));
+  ok("고객: 비공개 배정 업체의 상호가 배정 줄에 채워진다",
+     r.body && r.body.requests && r.body.requests[0].assignment[0].provider &&
+     r.body.requests[0].assignment[0].provider.name === "비공개 배정 업체", r.body);
+  ok("고객: 같은 업체의 견적에도 상호가 채워진다",
+     r.body && r.body.quotes && r.body.quotes[0].provider && r.body.quotes[0].provider.name === "비공개 배정 업체", r.body && r.body.quotes);
+  ok("고객: 상호 조회는 이 고객 줄에 적힌 id 하나 · id,name 두 칸만",
+     pnc.length === 1 && /select=id,name&/.test(pnc[0]) && /id=in\.\(pv-hid\)$/.test(pnc[0]), pnc);
+  ok("고객: 상호를 채워도 키 · 토큰이 섞이지 않는다", !leaks(r), r.body);
 
   /* 업체 — 연락처가 옵니다 (그게 배정입니다) + 계약 */
   r = res();
@@ -1598,6 +1647,24 @@ console.log("\n── W03 /api/auth — 브라우저 대신 Supabase 로 전함 
   ok("카카오 — 목록 밖 공급자는 거절", r.code === 400, r);
   r = res(); await Hauth(req({ method:"POST", headers:{ origin:"https://evil.example", host:"storeway.co.kr" }, body:{ op:"oauth", provider:"kakao" } }), r);
   ok("카카오 — 다른 출처 403", r.code === 403, r);
+  /* 2026-11-28 — 시험(Preview) 배포별 주소에서는 카카오로 안 보내고 브랜치 주소로 옮긴다 */
+  process.env.VERCEL_ENV = "preview"; process.env.VERCEL_BRANCH_URL = "storeway-git-claude-preview-intake-test-team.vercel.app";
+  const OD = { origin:"https://storeway-abc123-team.vercel.app", host:"storeway-abc123-team.vercel.app" };
+  calls = []; r = res(); await Hauth(req({ method:"POST", headers:OD, body:{ op:"oauth", provider:"kakao", path:"/my?no=SW-AB12-CD34" } }), r);
+  ok("시험 — 배포별 주소면 브랜치 주소로 옮긴다 (카카오 안 감 · 쿠키 없음)", r.code === 200 && r.body.move === true &&
+     r.body.url === "https://storeway-git-claude-preview-intake-test-team.vercel.app/my?no=SW-AB12-CD34&kk=1" && !ckOf(r, "sw_kk") && calls.filter(function(c){ return String(c.url).indexOf("/auth/v1/health?sw_trace=") < 0; }).length === 0, r.body);
+  /* 2026-12-01 — 시험 전용 단계 표시: preview 에서만 · 단계 이름과 임의 번호만 (토큰 · 쿠키 · 코드 없음) */
+  { const tr = calls.filter(function(c){ return String(c.url).indexOf("/auth/v1/health?sw_trace=") >= 0; });
+    ok("시험 — 단계 표시는 이름과 번호만 싣는다", tr.length === 1 && /sw_trace=start_move&sw_id=[A-Za-z0-9]{1,12}$/.test(tr[0].url) &&
+       !/authorization/i.test(JSON.stringify(tr[0].h)), tr.map(function(c){ return c.url.replace(/^https?:\/\/[^/]+/, ""); })); }
+  const OB = { origin:"https://storeway-git-claude-preview-intake-test-team.vercel.app", host:"storeway-git-claude-preview-intake-test-team.vercel.app" };
+  r = res(); await Hauth(req({ method:"POST", headers:OB, body:{ op:"oauth", provider:"kakao", path:"/my" } }), r);
+  ok("시험 — 브랜치 주소면 그대로 카카오 (콜백도 브랜치 주소)", r.code === 200 && !r.body.move &&
+     new URL(r.body.url).searchParams.get("redirect_uri") === "https://storeway-git-claude-preview-intake-test-team.vercel.app/api/auth-kakao", r.body);
+  process.env.VERCEL_ENV = "production";
+  r = res(); await Hauth(req({ method:"POST", headers:O, body:{ op:"oauth", provider:"kakao", path:"/my" } }), r);
+  ok("운영 — 옮기지 않는다 (오늘과 같음)", r.code === 200 && !r.body.move && /kauth\.kakao\.com/.test(r.body.url), r.body);
+  delete process.env.VERCEL_ENV; delete process.env.VERCEL_BRANCH_URL;
 
   /* 콜백 — 정상 */
   const CB = function(q, cookie){ return req({ method:"GET", query:q, headers:{ host:"storeway.co.kr", cookie: cookie || "" } }); };
@@ -1632,9 +1699,12 @@ console.log("\n── W03 /api/auth — 브라우저 대신 Supabase 로 전함 
   /* 가짜 토큰 — Supabase 가 거절하면 로그인 안 됨 */
   kmock({ sbfail:true }); r = res(); await Hcb(CB({ code:"CODE-abcdefgh", state:st1 }, "sw_kk=" + ck1), r);
   ok("콜백 — Supabase 가 토큰을 거절하면 세션 쿠키를 안 만든다", /error=server_error/.test(r.headers.location) && !ckOf(r, "sw_ks"), r.headers);
+  ok("콜백 — 끊긴 자리를 꼬리표로 (supabase · 토큰 · 값 없음)", /&kk_why=supabase$/.test(r.headers.location), r.headers.location);
+  kmock({ kfail:true }); r = res(); await Hcb(CB({ code:"CODE-abcdefgh", state:st1 }, "sw_kk=" + ck1), r);
+  ok("콜백 — 카카오 토큰 교환 실패는 kk_why=token", /&kk_why=token$/.test(r.headers.location) && !ckOf(r, "sw_ks"), r.headers.location);
   /* 사용자가 동의 화면에서 취소 */
   kmock(); r = res(); await Hcb(CB({ error:"access_denied", state:st1 }, "sw_kk=" + ck1), r);
-  ok("콜백 — 취소하면 원래 화면에 ?error=access_denied · 바깥 요청 0", r.headers.location === "https://storeway.co.kr/startup?i=cafe&error=access_denied" && calls.length === 0, r.headers.location);
+  ok("콜백 — 취소하면 원래 화면에 ?error=access_denied · 바깥 요청 0", r.headers.location === "https://storeway.co.kr/startup?i=cafe&error=access_denied&kk_why=kakao" && calls.length === 0, r.headers.location);
   /* 로그에 토큰이 안 남는다 */
   const logs = []; const cw = console.warn, cl = console.log, ce = console.error;
   console.warn = function(){ logs.push([].join.call(arguments, " ")); }; console.error = console.warn;

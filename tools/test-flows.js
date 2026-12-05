@@ -25,10 +25,18 @@ const srv=http.createServer((q,r)=>{let f=decodeURIComponent(q.url.split("?")[0]
  r.writeHead(200,{"content-type":t+"; charset=utf-8"});r.end(b);}catch(e){r.writeHead(404);r.end("x");}});
 const B="http://127.0.0.1:8377";
 let bad=0;
+/* 2026-12-02 — 한 신청에 서비스 하나. 신청 화면은 담아 둔 것을 **고르개(라디오)** 로 되읽고 하나만 골라 둡니다 */
+const qCarried=()=>pg_.evaluate(()=>{
+  const r=[...document.querySelectorAll('#qs-svc input[name="q-s"],#qs-svc input[name="cq-s"]')];
+  let b=[]; try{ const raw=JSON.parse(localStorage.getItem("am.pick.v1")||"null"); b=raw&&raw.ids?raw.ids:(Array.isArray(raw)?raw:[]); }catch(e){}
+  return { radio: r.length>0 && r.every(x=>x.type==="radio"),
+           carried: b.filter(id=>r.some(x=>x.value===id)).length,
+           on: r.filter(x=>x.checked).map(x=>x.value) }; });
+let pg_=null;
 const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); if(!ok) bad++; };
 (async()=>{
  await new Promise(r=>srv.listen(8377,r));
- const br=await chromium.launch(); const pg=await br.newPage({viewport:{width:1440,height:900}});
+ const br=await chromium.launch(); const pg=await br.newPage({viewport:{width:1440,height:900}}); pg_=pg;
  const errs=[]; pg.on("pageerror",e=>errs.push(String(e.message)));
  const txt=()=>pg.evaluate(()=>document.getElementById("view").textContent);
  const url=()=>pg.evaluate(()=>location.pathname+location.search);
@@ -332,8 +340,8 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
  /* ⚠️ 보는 자리가 바뀌었습니다 — 상품 줄(`.qof-l`)이 아니라 **서비스
     줄**(`#q-svl`)입니다. 창업 쪽은 상품 id 가 아니라 **분류 key** 로
     담기기 때문입니다 (§6 "서비스 ID는 기존 서비스 데이터의 고유 ID"). */
- const q3=await pg.evaluate(()=>document.querySelectorAll("#q-svl > li").length);
- say(q3===2,"창업 ⑦ 신청 화면이 담은 둘을 되읽는다","지금 "+q3);
+ const q3=await qCarried();
+ say(q3.radio && q3.carried===2 && q3.on.length===1,"창업 ⑦ 신청 화면이 담은 둘을 고르개로 되읽고 하나만 골라 둔다",JSON.stringify(q3));
  const what=await pg.evaluate(()=>(document.getElementById("q-what")||{}).value||"");
  say(what.indexOf("인터넷")>=0,"창업 ⑧ 필요한 일 칸이 미리 적혀 있다",what);
 
@@ -355,7 +363,8 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
  const okx=await pg.evaluate(()=>document.querySelectorAll("#view > section.kp").length);
  /* 2026-11-24 — 옛 여덟 중 고르개 · 바구니 둘이 '여러 서비스 함께 고르기' 하나로 합쳐져 옛 일곱 */
  /* 2026-11-29 대표 지시 — 하단 '다른 것도 준비하고 계신가요?'(.jyb) 구역이 빠져 옛 일곱이 옛 여섯이 됐습니다 */
- say(osec===11 && osec-okx===6 && !(await pg.evaluate(()=>!!document.querySelector('#view .jyb'))),"운영 ① 열하나 영역이다 (옛 여섯 + 사진형 다섯 · 하단 여정 구역 없음)","지금 "+osec+" · 시안 "+okx);
+ /* 2026-12-02 2차 — 네 전문관에서 같은 말이던 '왜 이곳인가'(KpWhy) 소개 띠를 내려 사진형이 넷 · 모두 열 */
+ say(osec===10 && osec-okx===6 && !(await pg.evaluate(()=>!!document.querySelector('#view .jyb'))),"운영 ① 열 영역이다 (옛 여섯 + 사진형 넷 · 하단 여정 구역 없음)","지금 "+osec+" · 시안 "+okx);
  const ogr=await pg.evaluate(()=>document.querySelectorAll(".opg-c").length);
  say(ogr===8,"운영 ② 대표 여덟이 나온다 (§4-2)","지금 "+ogr);
  await click(".opg-h");
@@ -390,8 +399,8 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
  const ogo=await pickGoAttr("href");
  say(ogo.indexOf("side=ops")>=0,"운영 ⑨ 신청 주소가 운영 쪽이다 (§7)",ogo);
  await pg.goto(B+ogo,{waitUntil:"networkidle"});
- const oq=await pg.evaluate(()=>document.querySelectorAll("#q-svl > li").length);
- say(oq===3,"운영 ⑩ 신청 화면이 고른 셋을 되읽는다 (§7-2)","지금 "+oq);
+ const oq=await qCarried();
+ say(oq.radio && oq.carried===3 && oq.on.length===1,"운영 ⑩ 신청 화면이 고른 셋을 고르개로 되읽고 하나만 골라 둔다 (§7-2)",JSON.stringify(oq));
  const oside=await pg.evaluate(()=>(document.getElementById("q-side")||{}).value||"");
  say(oside==="ops","운영 ⑪ 무엇 때문에 = 운영 (§7-2)",oside);
 
@@ -445,8 +454,8 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
      "A① 인테리어 하나를 고르면 1 로 센다");
  await pickGo();
  say(/^\/quote/.test(await url()),"A② 신청 화면으로 간다",await url());
- say(await pg.evaluate(()=>document.querySelectorAll("#q-svl > li").length)===1,
-     "A③ 고른 하나가 그대로 적혀 있다");
+ say((await qCarried()).on.join(",")==="interior",
+     "A③ 고른 하나가 골라진 채로 있다");
  await pg.selectOption("#q-reg","gyeonggi");
  await pg.fill("#q-name","홍길동"); await pg.fill("#q-tel","010-1234-5678");
  await pg.evaluate(()=>document.querySelectorAll("details.q-more").forEach(d=>d.open=true)); /* 2026-11-27 — 추가 정보(선택)가 접혀 있습니다 */ await pg.fill("#q-q","20평 카페 인테리어입니다");
@@ -524,14 +533,15 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
  say(await pg.evaluate(()=>document.querySelectorAll("#pk-list > li").length)===3,
      "B① 셋이 한 바구니에 담긴다");
  await pickGo();
- say(await pg.evaluate(()=>document.querySelectorAll("#q-svl > li").length)===3,
-     "B② 신청 화면이 셋을 되읽는다");
+ { const qb=await qCarried();
+ say(qb.radio && qb.carried===3 && qb.on.join(",")==="interior",
+     "B② 신청 화면이 셋을 고르개로 되읽고 첫째만 골라 둔다", JSON.stringify(qb)); }
  /* ⚠️⚠️ **공통 정보는 한 번만** (§5-4) — 성함 · 연락처 칸이 하나여야 합니다 */
  say(await pg.evaluate(()=>document.querySelectorAll("#q-name").length)===1 &&
      await pg.evaluate(()=>document.querySelectorAll("#q-tel").length)===1,
      "B③ 공통 칸은 한 벌뿐이다 (같은 것을 세 번 안 묻습니다)");
- say(await pg.evaluate(()=>document.querySelectorAll(".rqf").length)===3,
-     "B④ 서비스마다 다른 질문만 따로 열린다");
+ say(await pg.evaluate(()=>[...document.querySelectorAll(".rqf")].map(e=>e.getAttribute("data-svc")).join(","))==="interior",
+     "B④ 고른 서비스의 질문만 열린다");
  await pg.selectOption("#q-reg","gyeonggi");
  await pg.fill("#q-name","홍길동"); await pg.fill("#q-tel","010-1234-5678");
  await pg.evaluate(()=>document.querySelectorAll("details.q-more").forEach(d=>d.open=true)); /* 2026-11-27 — 추가 정보(선택)가 접혀 있습니다 */ await pg.fill("#q-q","카페 하나 엽니다"); await pg.check("#q-ag");
@@ -541,9 +551,9 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
    window.quoteSend(new Event("submit"));
    window.amSend=real; return got;
  });
- say(!!bodyB && bodyB.items.length===3,"B⑤ 신청서 하나에 항목 셋으로 간다",
+ say(!!bodyB && bodyB.items.length===1,"B⑤ 한 신청서에는 항목 하나만 간다 (한 신청에 서비스 하나)",
      bodyB && bodyB.items.length);
- say(!!bodyB && bodyB.items.map(x=>x.id).join(",")==="interior,equip,it",
+ say(!!bodyB && bodyB.items.map(x=>x.id).join(",")==="interior",
      "B⑥ 항목 id 가 분류 key 다 (이름이 아닙니다)",
      bodyB && bodyB.items.map(x=>x.id).join(","));
 
@@ -557,8 +567,8 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
      "C② 개인정보는 브라우저에 안 담긴다");
  await pg.goto(B+"/content",{waitUntil:"networkidle"});
  await pg.goto(B+"/quote?side=start",{waitUntil:"networkidle"});
- say(await pg.evaluate(()=>document.querySelectorAll("#q-svl > li").length)===3,
-     "C③ 다시 와도 고른 셋이 살아 있다");
+ say((await qCarried()).carried===3,
+     "C③ 다시 와도 담은 셋이 살아 있다");
  await pg.evaluate(()=>window.quoteDraftLoad());
  say(await pg.evaluate(()=>document.getElementById("q-gu").value)==="안양시",
      "C④ 저장한 조건을 불러온다");
@@ -603,7 +613,7 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
  /* ⚠️ 뒤로 가기 — 적은 값이 남아 있어야 합니다 (§9-4) */
  await pg.goto(B+"/startup",{waitUntil:"networkidle"});
  await pg.goBack({waitUntil:"networkidle"});
- say(await pg.evaluate(()=>document.querySelectorAll("#q-svl > li").length)>=1,
+ say((await qCarried()).on.length===1,
      "D④ 뒤로 와도 고른 것이 남아 있다");
 
  /* ── E. 처음 오신 분이 설명 없이 할 수 있는가 ─────────────────── */
@@ -679,7 +689,7 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
    if(isClose){
      say(/^\/quote/.test(await url()), no+"④ 신청 화면으로 간다", await url());
      const cn = await pg.evaluate(()=>document.querySelectorAll('input[name="cq-s"]:checked').length);
-     say(cn === want, no+"⑤⑥ 매장 정리 상담 양식에 고른 "+want+"개가 체크되어 있다", String(cn));
+     say(cn === 1, no+"⑤⑥ 매장 정리 상담 양식에 고른 것 가운데 하나가 골라져 있다 (한 신청에 하나)", String(cn));
      await pg.evaluate(()=>document.querySelectorAll("details.q-more").forEach(d=>d.open=true)); /* 2026-11-27 — 추가 정보(선택)가 접혀 있습니다 */ await pg.selectOption("#cq-gu","안양시"); await pg.selectOption("#cq-ind","restaurant");
      await pg.fill("#cq-when","2026-12-30");
      await pg.fill("#cq-name","홍길동"); await pg.fill("#cq-tel","010-1234-5678");
@@ -690,7 +700,7 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
        window.closeSend(new Event("submit"));
        window.amSend=real; return got;
      });
-     say(!!cb && cb.form === "close" && cb.items.length === want, no+"⑦ 한 신청서에 항목 "+want+"개 (form close)", cb && cb.items && cb.items.length);
+     say(!!cb && cb.form === "close" && cb.items.length === 1, no+"⑦ 한 신청서에 항목 1개 (form close)", cb && cb.items && cb.items.length);
      say(!!cb && cb.side === "close" && cb.gu === "안양시" && cb.regionKey === "gyeonggi", no+"⑧ 보낼 쪽 · 지역", cb && [cb.side, cb.gu]);
      say(cb && cb.detail && cb.detail["상황"] === "폐업·철거", no+"⑨ 접수 글의 상황 칸이 폐업·철거 다", cb && cb.detail);
      await pg.evaluate(()=>{ try{ localStorage.clear(); }catch(e){} });
@@ -699,10 +709,10 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
    say(/^\/quote/.test(await url()), no+"④ 신청 화면으로 간다", await url());
    const got = await pg.evaluate(()=>({
      side: (document.getElementById("q-side")||{}).value||"",
-     n: document.querySelectorAll("#q-svl > li").length
    }));
+   const qc = await qCarried();
    say(got.side === side, no+"⑤ 신청 화면이 "+side+" 쪽으로 열린다", got.side);
-   say(got.n === want, no+"⑥ 고른 "+want+"개가 그대로 적혀 있다", String(got.n));
+   say(qc.carried === want && qc.on.length === 1, no+"⑥ 담은 "+want+"개가 고르개에 있고 하나만 골라져 있다", JSON.stringify(qc));
    /* ③ 보낼 몸통 — ⚠️ 실제로 보내지 않습니다 (운영자에게 시험 접수가
       갑니다). 항목이 하나로 묶여 가는지와 상황 칸이 맞는지를 봅니다. */
    await pg.selectOption("#q-reg","gyeonggi");
@@ -715,8 +725,8 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
      window.quoteSend(new Event("submit"));
      window.amSend=real; return got;
    });
-   say(!!body && body.items && body.items.length === want,
-       no+"⑦ 한 신청서에 항목 "+want+"개로 간다",
+   say(!!body && body.items && body.items.length === 1,
+       no+"⑦ 한 신청서에 항목 1개로 간다 (한 신청에 서비스 하나)",
        body && body.items ? body.items.length+"개" : "안 보냈습니다");
    say(!!body && body.side === side, no+"⑧ 보낼 쪽이 "+side+" 다", body && body.side);
    /* ⚠️⚠️ **접수 글의 "상황" 칸** — 전에 close 가 아니면 전부
@@ -849,16 +859,9 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
    await pg.waitForTimeout(400);
    /* 2026-11-26 모바일 시안 §4 — '내 매장 넘기기' 를 고르면(?t=out) 경로 메뉴(.aq-m)는 내려가고
       **그 결과(#sit-res)** 가 그 쪽 길을 냅니다 — 내놓기(/sell)가 먼저 · 매장 찾기(/stores)는 섞이지 않음 */
-   if(q === "?t=out"){
-     const o = await pg.evaluate(()=>{ const r = document.getElementById("sit-res");
-       if(!r) return null;
-       const hs = [].slice.call(r.querySelectorAll("a[href]")).map(a=>a.getAttribute("href"));
-       return { t:(r.querySelector("h2,h3") || {}).textContent || "", sell:hs.some(h=>h.indexOf("/sell")===0),
-                stores:hs.some(h=>h.indexOf("/stores")===0), menu:document.querySelectorAll(".aq-m").length }; });
-     say(!!o && /넘기기/.test(o.t) && o.sell && !o.stores && o.menu === 0,
-         "4 양도양수?t=out — 그 쪽 길(내놓기)이 결과에 먼저 · 매장 찾기는 섞이지 않음 · 경로 메뉴 반복 없음", JSON.stringify(o));
-     continue;
-   }
+   /* 2026-12-02 대표 시안 — '매장 찾기 · 내 매장 내놓기' 는 머리에 **한 번씩**이라 아래 '어느 쪽이세요?'(#sit) 를 뺐습니다.
+      ?t= 로 와도 경로 메뉴(.aq-m)가 그 쪽 차례로 섭니다. */
+   say(await pg.evaluate(()=>!document.getElementById("sit")), "4 양도양수"+(q||"(인수)")+" — 같은 두 갈래를 아래에서 또 묻지 않는다");
    const m = await pg.evaluate(()=>
      [].slice.call(document.querySelectorAll(".aq-m b")).map(b=>b.textContent.trim()));
    say(m[0] === want, "4 양도양수"+(q||"(인수)")+" — 그 쪽 메뉴가 먼저 온다", m.join(" · "));
@@ -1033,15 +1036,17 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
    const q=s=>document.querySelector(s);
    const cta=[...document.querySelectorAll(".pgh .btn")].map(b=>b.getAttribute("href")||"");
    const chips=[...document.querySelectorAll(".join-cat .chip")];
-   return { cta, form:!!q("#join-form"), fields:!!q("#join-fields"),
+   const ff=q("#join-f input"); const fy=ff?Math.round(ff.getBoundingClientRect().top+scrollY):99999;
+   return { cta, form:!!q("#join-form"), fields:!!q("#join-fields"), fy,
      fold:!!q(".jn-fold-w .fld-b"),
      chipAll:chips.length, chipVis:chips.filter(c=>c.offsetParent).length,
      names:[...document.querySelectorAll(".join-cat > b")].filter(b=>b.offsetParent).length,
      faqOpen:document.querySelectorAll(".faq-a:not([hidden])").length,
      faqAll:document.querySelectorAll(".faq-a").length };
  });
- say(jn.cta.indexOf("#join-form")>=0 && jn.form,
-     "/join 히어로에서 신청 폼으로 바로 간다", jn.cta.join(" "));
+ /* 2026-12-03 — 폼이 머리 바로 아래 (첫 입력칸이 첫 화면 근처) */
+ say(jn.form && jn.fy < 1400,
+     "/join 첫 입력칸이 머리 바로 아래 (첫 화면 근처)", "첫 입력칸 y="+jn.fy);
  say(jn.fold && jn.chipVis===0 && jn.chipAll>50,
      "입점 분야 칩이 접혀 있다 (DOM 에는 그대로)", "보임 "+jn.chipVis+"/"+jn.chipAll);
  say(jn.names>=10, "접혀도 분야 이름은 보인다", jn.names+"개");
@@ -1333,6 +1338,31 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
        errs.join(" | "));
    }
    await cx.close();
+ }
+
+ /* ══ 【18】 2026-12-03 — 매물 목록: '공개 데이터 주소가 없는 배포' 와 '설정된 주소의 실제 조회 실패' 를 가른다 ══
+    ① /api/session 에 listing:true 가 없으면(운영 main · 정적 검사) 404 · HTML = 정적 목록 · 0건이 사실
+    ② listing:true 인데 404 · 502 · 끊김이면 '불러오지 못했습니다' — '전체 0건' · '0건' 숫자를 적지 않습니다 */
+ console.log("\n【18】 매물 목록 — 주소 없는 배포 vs 실제 조회 실패");
+ for (const P of ["/stores", "/assets"]){
+   for (const c of [
+     { n:"주소 없는 배포 · 404", conf:false, st:404, want:"zero" },
+     { n:"설정된 주소 · 404",    conf:true,  st:404, want:"fail" },
+     { n:"설정된 주소 · 502",    conf:true,  st:502, want:"fail" },
+     { n:"설정된 주소 · ready:false(꺼짐)", conf:true, st:200, want:"zero" } ]){
+     const cx = await br.newContext({ viewport:{ width:390, height:844 } }); const p6 = await cx.newPage();
+     await p6.route("**/api/session", r => r.fulfill({ status:200, contentType:"application/json",
+       body:JSON.stringify(Object.assign({ auth:false, signedIn:false, intake:{} }, c.conf ? { listing:true } : {})) }));
+     await p6.route(/\/api\/listing\?kind=/, r => r.fulfill(c.st === 200
+       ? { status:200, contentType:"application/json", body:'{"ready":false}' }
+       : { status:c.st, contentType:"text/plain", body:"x" }));
+     await p6.goto(B + P, { waitUntil:"networkidle" }); await p6.waitForTimeout(600);
+     const v = await p6.evaluate(() => { const t = document.getElementById("view").innerText;
+       return { fail:t.indexOf("불러오지 못했습니다") >= 0, zero0:/전체 0건/.test(t), cnt:((document.querySelector("#view .fil-n") || {}).textContent || "").trim() }; });
+     const good = c.want === "fail" ? (v.fail && !v.zero0 && v.cnt.indexOf("0건") < 0) : (!v.fail && v.cnt.indexOf("0건") === 0);
+     say(good, P + " · " + c.n + " → " + (c.want === "fail" ? "불러오지 못함 (0건 아님)" : "0건이 사실"), JSON.stringify(v));
+     await cx.close();
+   }
  }
 
  await br.close(); srv.close(); process.exit(bad?1:0);
