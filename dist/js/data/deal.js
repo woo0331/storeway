@@ -186,7 +186,8 @@ window.AM_DEAL_STAGE = [
   { key:"unassigned", name:"미배정" },
   { key:"contact",    name:"연락 대기" },
   { key:"vendor",     name:"업체 응답 대기" },
-  { key:"quoted",     name:"견적 도착" },
+
+  { key:"quoted",     name:"견적 · 협의" },
   { key:"signed",     name:"계약" },
   { key:"closed",     name:"종료" }
 ];
@@ -248,8 +249,14 @@ window.amApplyTone = function(key){
 
 window.amQuoteVat = function(key){
   if(key === "incl") return "부가세 포함";
+  if(key === "add")  return "부가세 별도";
   if(key === "free") return "면세";
-  return "부가세 별도";
+  return "부가세 확인 필요";
+};
+
+window.amQuoteVatTag = function(key){
+  var k = (key === "incl" || key === "add" || key === "free") ? key : "ask";
+  return '<span class="vat-tag vat-'+k+'">'+window.amQuoteVat(key)+'</span>';
 };
 
 window.AM_SIDES = [
@@ -297,4 +304,30 @@ window.amReqTally = function(reqState, items){
   });
   t.phase = t.total === 0 ? "none" : t.open > 0 ? "open" : t.hold > 0 ? "hold" : t.done > 0 ? "done" : "lost";
   return t;
+};
+
+window.AM_CUST_VIEW = {
+  new:      { name:"접수됨",         tone:"on",   next:"운영자가 신청 내용을 확인하고 있습니다." },
+  check:    { name:"내용 확인 중",   tone:"on",   next:"적어 주신 내용을 확인한 뒤 조건에 맞는 업체를 찾습니다." },
+  wait:     { name:"업체 답변 대기", tone:"on",   next:"업체가 내용을 보고 견적을 준비하면 여기에 나옵니다." },
+  quote:    { name:"견적 도착",     tone:"warn", next:"받은 견적을 확인하고 고르실 수 있습니다." },
+
+  picked:   { name:"견적 선택함",   tone:"on",   next:"고르신 견적을 업체에 전달했습니다. 업체와 조건을 맞춘 뒤 계약으로 넘어갑니다." },
+
+  nego:     { name:"조건 협의 중", tone:"on",   next:"업체와 금액 · 범위 · 일정을 맞추고 있습니다. 아직 계약 전입니다." },
+  signed:   { name:"계약 완료",     tone:"ok",   next:"계약이 체결되었습니다. 일정은 업체와 직접 맞추십니다." },
+  done:     { name:"작업 완료",     tone:"ok",   next:"작업이 끝났습니다." },
+  hold:     { name:"잠시 멈춤",     tone:"warn", next:"진행을 잠시 멈췄습니다. 다시 시작하시려면 문의해 주세요." },
+  lost:     { name:"종료",          tone:"gray", next:"이 신청은 종료되었습니다." }
+};
+window.amCustView = function(state, visibleQuotes, picked){
+  var k = String(state || "");
+  var g = { new:"new", check:"check", assigned:"wait", accepted:"wait", consult:"wait",
+            quoted:"quote", nego:"nego", signed:"signed", done:"done", fee_wait:"done", fee_done:"done",
+            hold:"hold", lost:"lost" }[k];
+  if((g === "quote" || g === "nego") && !(visibleQuotes > 0)) g = "wait";
+  if(g === "quote" && picked === true) g = "picked";
+  if(!g){ return { key:k, name:(typeof amDealStName === "function" ? amDealStName(k) : k) || "확인 중", tone:"gray", next:"" }; }
+  var v = window.AM_CUST_VIEW[g];
+  return { key:g, name:v.name, tone:v.tone, next:v.next };
 };

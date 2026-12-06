@@ -210,6 +210,20 @@ window.amIntakeOpen = function(form){
     return !!(a && a.intake && a.intake[form] === true); }, function(){ return false; });
 };
 
+window.amIntakeHref = function(f, href){
+  f = f || "quote";
+  if(f === "quote") return "/intake";
+  var asset = f === "sell" && (/[?&]t=asset/.test(String(href || "")) ||
+              (typeof nowPath === "function" && nowPath() === "/assets"));
+  return "/intake?f=" + f + (asset ? "&t=asset" : "");
+};
+function intakeLinksFix(){
+  els('#view a[href="/intake"], #pk-bar a[href="/intake"]').forEach(function(a){
+    var c = a.closest("[data-cta-form],[data-go-form],[data-go-off]");
+    var f = c ? (c.getAttribute("data-cta-form") || c.getAttribute("data-go-form") || c.getAttribute("data-go-off")) : "quote";
+    if(f !== "quote") a.setAttribute("href", amIntakeHref(f));
+  });
+}
 function ctaTagLinks(){
   var cats = (window.AM_CLOSE_SCOPE && AM_CLOSE_SCOPE.cats) || [];
   els('#view a.btn[href^="/quote"], #view a.btn[href^="/sell"], #view a.btn[href^="/join"]').forEach(function(a){
@@ -238,7 +252,7 @@ function ctaTagLinks(){
       var o = document.createElement("a");
 
       o.className = "btn btn-o go-off" + (/\bbtn-lg\b/.test(a.className) ? " btn-lg" : "");
-      o.setAttribute("href", "/intake");
+      o.setAttribute("href", amIntakeHref(f, h));
       o.setAttribute("data-go-off", f);
       o.textContent = (GO_OFF_SAY[f] || GO_OFF_SAY.quote) + " · 안내 보기";
       a.parentNode.insertBefore(o, a.nextSibling);
@@ -249,6 +263,7 @@ var GO_OFF_SAY = { quote:"견적 접수 중단", close:"상담 접수 중단", s
 window.hdCtaPaint = hdCtaPaint;
 function hdCtaPaint(){
   ctaTagLinks();
+  intakeLinksFix();
 
   var forms = { quote:1, close:1, sell:1, join:1 };
   els('[data-cta],[data-gate]').forEach(function(a){
@@ -458,7 +473,7 @@ function Footer(){
   var band = '<div class="ft-band"><div class="w ft-bw">'+
 
     '<p class="ft-bb"><span class="ft-bb-i" aria-hidden="true">'+brandMark("ft")+'</span><span class="ft-bb-t"><b>'+esc(brandName())+'</b><span>'+esc(brandSub())+'</span></span></p>'+
-    [["layers","한 번에 여러 서비스","필요한 서비스를 골라 한 번에 신청"],
+    [["layers","필요한 서비스 고르기","고른 서비스를 하나씩 이어서 신청"],
      ["calc","계산도구 · 가이드","비용과 준비 순서를 미리 확인"],
      ["users","창업부터 폐업까지","단계마다 필요한 서비스를 한곳에서"]].map(function(x){
       return '<p class="ft-bi">'+icon(x[0],26)+'<span><b>'+esc(x[1])+'</b><i>'+esc(x[2])+'</i></span></p>';

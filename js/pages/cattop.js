@@ -16,6 +16,8 @@ function StartTop(ind){
   return CatTop({ side:"start", photo:"insu-startup", ic:"store", h1:"창업 준비",
     sub:"내 가게 창업, 처음부터 차근차근",
     a1:{ href:"/tools/cost" + iq, t:"창업비 계산", ic:"calc" },
+    /* ⚠️ 2026-12-02 — 아래 줄 '전체 업종에서 찾기' 와 같은 곳이지만 **폰에서는 그 줄이 접혀** 이 단추가 업종 고르기로 가는
+       유일한 길입니다 (check.js 가 지킵니다). 체크리스트는 바로 아래 구간과 사진 절차 구간이 받습니다. */
     a2:{ href:ok ? "/startup/" + encodeURIComponent(ind) : "#st-ig", t:ok ? amIndustryName(ind) + " 준비" : "업종별 준비", ic:"check" },
     body:ctRows(rows) });
 }
@@ -54,7 +56,7 @@ function AcqTop(ind){
   return CatTop({ side:"transfer", photo:"insu-transfer", ic:"handover", h1:"매장 양도양수",
     sub:"좋은 매장을 잇고, 새로운 기회를 만들어요",
     a1:{ href:"/stores" + (ik ? "?i=" + encodeURIComponent(ik) : ""), t:"매장 찾기", ic:"search" },
-    a2:{ href:"/sell", t:"내 매장 내놓기", ic:"store", form:"sell", off:"매장 내놓기 접수 안내" },
+    a2:{ href:"/sell", t:"내 매물 올리기", ic:"store", form:"sell", off:"매물 등록 안내" },
     body:form + '<p class="cg-sub"><a href="/tools/premium">'+icon("calc",18)+'<span>권리금 계산 — 보증금 · 월세 · 권리금</span>'+icon("chev",16)+'</a></p>' });
 }
 /* ⚠️ 고르신 조건을 그대로 매물 목록 주소로 (빈 값은 안 싣습니다 — 안 고른 것을 고른 것처럼 만들지 않습니다) */

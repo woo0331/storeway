@@ -264,23 +264,29 @@ const ADM_DEAL = [
       { auth:true, signedIn:true, role:"customer" },
       { auth:true, signedIn:true, role:"customer",
         requests:CUST_RQ, quotes:CUST_Q, state:null });
-    const t = await dbTxt(pg);
-    ok("신청 두 줄이 그려진다", (await n(pg, ".myq-l > .myq")) === 2);
-    ok("접수번호가 보인다", !!t && t.includes("SW-AB12-CD34"));
+    let t = await dbTxt(pg);
+    /* 2026-11-28 간소화 — 목록은 서비스명 · 신청일 · 진행 상태만. 접수번호 · 업체 · 견적은 상세에서 */
+    ok("내 정보 — 계정의 표시 이름 + 작은 로그아웃", !!t && t.includes("내 정보") &&
+        (await n(pg, ".my-me .my-out-b[onclick='mySignOut()']")) === 1 && (await n(pg, ".my-out")) === 0);
+    ok("신청 두 줄이 최신순으로 그려진다", (await n(pg, ".my-rows > .my-row")) === 2 &&
+        (await pg.evaluate(() => document.querySelector(".my-rows > .my-row .my-row-s").textContent)).length > 0 &&
+        (await pg.evaluate(() => document.querySelector(".my-rows > .my-row a").getAttribute("href"))) === "/my?no=SW-EF56-GH78");
+    ok("목록에는 접수번호 · 업체 상호 · 견적 카드가 없다", !!t && !t.includes("SW-AB12-CD34") &&
+        (await n(pg, ".myq-pv")) === 0 && (await n(pg, ".myqt-c")) === 0, String(t).slice(0, 200));
+    ok("'견적 보기' 는 볼 수 있는 견적이 있는 줄에만", (await n(pg, ".my-row-q")) === 1);
     ok("상태 딱지가 이름으로 나온다 (영어가 아님)",
-        !!t && t.includes("견적 전달") && !t.includes("quoted"));
-    /* ⚠️⚠️ 배정된 줄에만 업체 상호 — 정해지기 전에 적으면 정해지지도
-       않은 곳을 알려 주는 것입니다 (제17조 제2항) */
-    ok("배정된 줄에 업체 상호가 보인다", (await n(pg, ".myq-pv")) === 1,
-        "줄 둘 중 하나여야 합니다");
-    ok("배정 전인 줄에는 상호가 없다", (await pg.evaluate(() =>
-        document.querySelectorAll(".myq-l > .myq")[1].querySelectorAll(".myq-pv").length)) === 0);
-    /* 견적 비교 */
-    ok("받은 견적 둘이 나란히 놓인다", (await n(pg, ".myqt-c")) === 2);
-    ok("업체 상호 · 금액 · 범위가 보인다",
+        !!t && (t.includes("견적 도착") || t.includes("업체 답변 대기")) && !t.includes("quoted"));
+    ok("목록에 수수료 · 정산 · 계약이 없다", !!t && !t.includes("수수료") && !t.includes("정산") && !t.includes("내 계약"));
+    /* 상세 — 접수번호 · 배정된 업체 · 견적 */
+    await pg.goto(base + "/my?no=SW-AB12-CD34", { waitUntil:"networkidle" }); await pg.waitForTimeout(420);
+    t = await dbTxt(pg);
+    ok("상세: 접수번호가 보인다", !!t && t.includes("SW-AB12-CD34"));
+    ok("상세: 배정된 줄에 업체 상호", (await n(pg, "#myrd .myq-pv")) === 1 && t.includes("가나다 인테리어"));
+    ok("상세: 받은 견적 둘이 나란히 놓인다", (await n(pg, ".myqt-c")) === 2);
+    ok("상세: 업체 상호 · 금액 · 범위가 보인다",
         !!t && t.includes("가나다 인테리어") && t.includes("4,200,000") &&
         t.includes("철거 · 바닥 · 전기 · 도장"));
-    ok("고르는 단추가 견적마다 있다",
+    ok("상세: 고르는 단추가 견적마다 있다",
         (await n(pg, ".myqt-c button[onclick^='myqPick']")) === 2);
     /* ⚠️⚠️ 금액순으로 줄 세우지 않습니다 — 줄을 세우면 그 순서가 곧
        추천이 됩니다 (약관 제6조 제4항 · "최저가" 는 금지 문구) */
@@ -292,14 +298,11 @@ const ADM_DEAL = [
         !!t && t.includes("금액순으로 줄 세우지 않습니다"));
     ok("'가장 저렴한' · '최저가' 딱지가 없다",
         !!t && !t.includes("가장 저렴") && !t.includes("최저가"));
-    /* ⚠️⚠️ **핵심** — 우리와 업체 사이의 돈이 고객 화면에 보이면
-       자기가 내는 돈으로 읽힙니다. api/me.js 가 묻지도 않습니다. */
     ok("수수료 · 정산 · 계약 구간이 아예 없다",
-        !!t && !t.includes("수수료") && !t.includes("정산") &&
-        !t.includes("내 계약"),
-        (t || "").slice(0, 0) + "보이면 안 되는 말이 있습니다");
-    ok("나가는 길(나가기)이 같이 있다",
-        (await n(pg, ".my-out button[onclick='mySignOut()']")) === 1);
+        !!t && !t.includes("수수료") && !t.includes("정산") && !t.includes("내 계약"));
+    /* 배정 전 신청의 상세에는 상호가 없다 */
+    await pg.goto(base + "/my?no=SW-EF56-GH78", { waitUntil:"networkidle" }); await pg.waitForTimeout(420);
+    ok("배정 전인 신청 상세에는 상호가 없다", (await n(pg, "#myrd .myq-pv")) === 0);
     ok("JS 에러 0", errs.length === 0, errs.join(" | "));
     await ctx.close();
   }
@@ -417,7 +420,7 @@ const ADM_DEAL = [
     const { ctx, pg, errs } = await openMy(
       { auth:true, signedIn:true, role:"customer" },
       { auth:true, signedIn:true, role:"customer",
-        requests:CUST_RQ, quotes:q, state:null });
+        requests:CUST_RQ, quotes:q, state:null }, { path:"/my?no=SW-AB12-CD34" });
     const t = await dbTxt(pg);
     ok("고르는 단추가 하나도 없다",
         (await n(pg, "button[onclick^='myqPick']")) === 0);
@@ -860,21 +863,31 @@ const ADM_DEAL = [
     });
     await pg.waitForTimeout(500);
     ok("버킷이 있으면 사진 칸이 그려진다", (await n(pg, "#zz-ph .phup")) === 1);
-    ok("고르개가 받는 형식을 accept 에도 적는다",
-        (await pg.getAttribute("#phup-f", "accept")) ===
-          "image/jpeg,image/png,image/webp,application/pdf");
+    /* 2026-11-27 — 갤럭시 · 아이폰 둘 다 앨범과 파일 양쪽에서 */
+    ok("'앨범에서 선택' 은 사진 고르개 (accept image/*)",
+        (await pg.getAttribute("#pp-after-a", "accept")) === "image/*");
+    ok("'파일에서 선택' 은 파일 고르개 (확장자 · HEIC · PDF 를 같이)",
+        /\.heic/.test(await pg.getAttribute("#pp-after-f", "accept")) &&
+        /application\/pdf/.test(await pg.getAttribute("#pp-after-f", "accept")));
+    ok("카메라 촬영만 열리게 하지 않는다 (capture 속성 없음)",
+        (await n(pg, "#zz-ph input[capture]")) === 0);
+    ok("단추 둘이 다 보인다 (앨범 · 파일)",
+        (await pg.evaluate(() => [].map.call(document.querySelectorAll("#zz-ph .phup-b"), e => e.textContent.trim()).join("|"))) === "앨범에서 선택|파일에서 선택");
     ok("무엇이 어디로 가는지 적는다 (배정된 업체와 담당자만)",
         (await pg.evaluate(() => document.querySelector("#zz-ph .note").textContent))
           .includes("배정된 업체와 저희 담당자만"));
 
-    /* 한 장 올립니다 — ⚠️ 이름에 성함이 들어간 흔한 꼴로 */
-    await pg.setInputFiles("#phup-f", {
-      name:"김사장_주방.jpg", mimeType:"image/jpeg",
-      buffer: Buffer.from("zz") });
-    await pg.waitForTimeout(600);
+    /* 한 장 — ⚠️ 이름에 성함이 들어간 흔한 꼴로 · 고르면 먼저 미리보기 */
+    const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==", "base64");
+    await pg.setInputFiles("#pp-after-a", { name:"김사장_주방.jpg", mimeType:"image/jpeg", buffer: png });
+    await pg.waitForTimeout(400);
+    ok("고르면 바로 올리지 않고 미리보기로 쌓인다", slot.length === 0 && (await n(pg, "#zz-ph [data-ph-list] li .phup-th img")) === 1);
+    ok("올리기 단추에 장수가 적힌다", /1장 올리기/.test(await pg.textContent("#zz-ph [data-ph-retry]")));
+    await pg.click("#zz-ph [data-ph-retry]");
+    await pg.waitForTimeout(700);
     ok("올라간 뒤에만 '올렸습니다' 라고 말한다",
-        (await n(pg, "#phup-l li.is-ok")) === 1,
-        await pg.evaluate(() => (document.querySelector("#phup-l li") || {}).textContent));
+        (await n(pg, "#zz-ph [data-ph-list] li.is-ok")) === 1,
+        await pg.evaluate(() => (document.querySelector("#zz-ph [data-ph-list] li") || {}).textContent));
     ok("파일이 서명된 주소로 바로 간다 (우리 함수를 안 지납니다)",
         put.length === 1 && put[0].m === "PUT" && put[0].ct === "image/jpeg",
         JSON.stringify(put));
@@ -887,37 +900,51 @@ const ADM_DEAL = [
     ok("고르신 이름은 화면에만 보인다 (esc 를 지나서)",
         (await pg.evaluate(() => document.querySelector(".phup-n").textContent))
           === "김사장_주방.jpg");
+    ok("올라간 것은 빼기 단추가 없다 (올린 뒤 빼는 길은 로그인한 분만)",
+        (await n(pg, "#zz-ph [data-ph-list] li.is-ok .phup-x")) === 0);
 
     /* 상한 셋 — ⚠️ 서버에 보내기 전에 화면이 먼저 막습니다 */
     const before = slot.length;
-    await pg.setInputFiles("#phup-f", {
-      name:"x.txt", mimeType:"text/plain", buffer: Buffer.from("zz") });
+    await pg.setInputFiles("#pp-after-f", { name:"x.txt", mimeType:"text/plain", buffer: Buffer.from("zz") });
     await pg.waitForTimeout(300);
     ok("형식이 아닌 것은 화면이 먼저 막는다",
-        (await pg.evaluate(() => [].some.call(
-          document.querySelectorAll("#phup-l li.is-bad"),
-          e => /이 형식은 올릴 수 없습니다/.test(e.textContent)))) &&
-        slot.length === before);
-    await pg.setInputFiles("#phup-f", {
-      name:"big.jpg", mimeType:"image/jpeg",
-      buffer: Buffer.alloc(8388609) });
+        (await pg.evaluate(() => [].some.call(document.querySelectorAll("#zz-ph [data-ph-list] li.is-bad"),
+          e => /이 형식은 올릴 수 없습니다/.test(e.textContent)))) && slot.length === before);
+    await pg.setInputFiles("#pp-after-a", { name:"big.jpg", mimeType:"image/jpeg", buffer: Buffer.alloc(8388609) });
     await pg.waitForTimeout(300);
     ok("8MB 를 넘으면 화면이 먼저 막는다",
-        (await pg.evaluate(() => [].some.call(
-          document.querySelectorAll("#phup-l li.is-bad"),
-          e => /8MB 를 넘습니다/.test(e.textContent)))) &&
-        slot.length === before);
-    /* 다섯 장 — ⚠️ 상한이 없으면 접수 하나로 버킷을 채웁니다 */
-    await pg.setInputFiles("#phup-f", [1,2,3,4,5].map(i => ({
-      name:"a" + i + ".jpg", mimeType:"image/jpeg", buffer: Buffer.from("zz") })));
-    await pg.waitForTimeout(1200);
-    ok("다섯 장까지만 올라간다",
-        (await n(pg, "#phup-l li.is-ok")) === 5,
-        "올라간 장수: " + (await n(pg, "#phup-l li.is-ok")));
-    ok("여섯째부터 까닭을 적는다",
-        (await pg.evaluate(() => [].some.call(
-          document.querySelectorAll("#phup-l li.is-bad"),
+        (await pg.evaluate(() => [].some.call(document.querySelectorAll("#zz-ph [data-ph-list] li.is-bad"),
+          e => /8MB 를 넘습니다/.test(e.textContent)))) && slot.length === before);
+    /* 갤럭시 '내 파일' 은 type 을 비워 줄 때가 있습니다 — 확장자로 알아봅니다 */
+    await pg.setInputFiles("#pp-after-f", { name:"도면.pdf", mimeType:"", buffer: Buffer.from("%PDF-1.4") });
+    await pg.waitForTimeout(300);
+    ok("type 이 빈 파일도 확장자로 알아본다 (PDF)",
+        (await pg.evaluate(() => [].some.call(document.querySelectorAll("#zz-ph [data-ph-list] li:not(.is-bad)"),
+          e => /도면\.pdf/.test(e.textContent)))));
+    /* HEIC — 실제 HEIC 파일. ⚠️ 크로미움은 못 읽어서 안내로 떨어지는 것이 맞습니다 */
+    await pg.setInputFiles("#pp-after-f", { name:"IMG_0001.HEIC", mimeType:"image/heic",
+      buffer: require("fs").readFileSync(require("path").join(__dirname, "fixtures-test.heic")) });
+    await pg.waitForTimeout(900);
+    ok("HEIC 는 읽을 수 있으면 JPG 로 바꾸고 · 못 읽으면 올리지 않고 JPG 안내를 낸다",
+        (await pg.evaluate(() => [].some.call(document.querySelectorAll("#zz-ph [data-ph-list] li"),
+          e => /IMG_0001/.test(e.textContent) && (/JPG 로 바꿈/.test(e.textContent) ||
+               (e.classList.contains("is-bad") && /JPG 로 저장한 뒤/.test(e.textContent)))))) && slot.length === before);
+    /* 빼기 — 올리기 전에 × 로 */
+    const xb = await n(pg, "#zz-ph [data-ph-list] li");
+    await pg.click("#zz-ph [data-ph-list] li:last-child .phup-x");
+    await pg.waitForTimeout(200);
+    ok("올리기 전에 × 로 한 장씩 뺀다", (await n(pg, "#zz-ph [data-ph-list] li")) === xb - 1);
+    /* 앨범 · 파일 섞어 다섯 장까지 — 이미 올린 1 + PDF 1 + 앨범 2 + 파일 2 = 6 → 여섯째는 밀림 */
+    await pg.setInputFiles("#pp-after-a", [1,2].map(i => ({ name:"a" + i + ".jpg", mimeType:"image/jpeg", buffer: png })));
+    await pg.setInputFiles("#pp-after-f", [3,4].map(i => ({ name:"f" + i + ".png", mimeType:"image/png", buffer: png })));
+    await pg.waitForTimeout(500);
+    ok("앨범 · 파일을 섞어 여섯째부터 '다섯 장까지입니다'",
+        (await pg.evaluate(() => [].some.call(document.querySelectorAll("#zz-ph [data-ph-list] li.is-bad"),
           e => /다섯 장까지입니다/.test(e.textContent)))));
+    await pg.click("#zz-ph [data-ph-retry]");
+    await pg.waitForTimeout(1500);
+    ok("다섯 장까지만 올라간다",
+        (await n(pg, "#zz-ph [data-ph-list] li.is-ok")) === 5, "올라간 장수: " + (await n(pg, "#zz-ph [data-ph-list] li.is-ok")));
     ok("JS 에러 0", errs.length === 0, errs.join(" | "));
     await ctx.close();
   }
@@ -941,15 +968,71 @@ const ADM_DEAL = [
       amPhotoAfter(box, "SW-AAAA-0001", "010-9999-9999");
     });
     await pg.waitForTimeout(500);
-    await pg.setInputFiles("#phup-f", {
+    await pg.setInputFiles("#pp-after-a", {
       name:"a.jpg", mimeType:"image/jpeg", buffer: Buffer.from("zz") });
+    await pg.waitForTimeout(300);
+    await pg.click("#zz-ph [data-ph-retry]");
     await pg.waitForTimeout(600);
-    ok("'올렸습니다' 가 안 뜬다", (await n(pg, "#phup-l li.is-ok")) === 0);
+    ok("'올렸습니다' 가 안 뜬다", (await n(pg, "#zz-ph [data-ph-list] li.is-ok")) === 0);
     /* ⚠️ 서버가 돌려준 까닭을 그대로 보여 줍니다 — 손님이 무엇을
        하셔야 하는지가 "지금 안 됩니다" 와 다릅니다 */
     ok("서버가 돌려준 까닭을 그대로 적는다",
-        (await pg.evaluate(() => document.querySelector("#phup-l li").textContent))
+        (await pg.evaluate(() => document.querySelector("#zz-ph [data-ph-list] li").textContent))
           .includes("접수번호와 연락처를 확인해 주세요"));
+    ok("JS 에러 0", errs.length === 0, errs.join(" | "));
+    await ctx.close();
+  }
+
+  console.log("\n⑧-3 작성 화면에서 고르고 — 제출하면 같이 · 일부 실패는 실패한 것만 다시");
+  {
+    const ctx = await br.newContext({ viewport:{ width:390, height:844 } });
+    const pg = await ctx.newPage();
+    const errs = []; pg.on("pageerror", e => errs.push(String(e)));
+    let slot = 0, put = 0;
+    await pg.route("**/api/session**", r => r.fulfill({ status:200, contentType:"application/json",
+      body: JSON.stringify({ auth:true, signedIn:false, kakao:true, intake:{ quote:true, close:true, sell:true, join:true } }) }));
+    await pg.route("**/api/upload", r => {
+      if (r.request().method() === "GET")
+        return r.fulfill({ status:200, contentType:"application/json", body: JSON.stringify({ up:true }) });
+      slot++;
+      if (slot === 2) return r.fulfill({ status:503, contentType:"application/json", body: JSON.stringify({ error:"잠시 뒤 다시 올려 주세요" }) });
+      r.fulfill({ status:200, contentType:"application/json", body: JSON.stringify({ url:"https://zz.example/sign/" + slot, id:"p" + slot }) });
+    });
+    await pg.route("https://zz.example/**", r => { put++; r.fulfill({ status:200, body:"" }); });
+    await pg.route("**/api/quote", r => r.fulfill({ status:200, contentType:"application/json", body: JSON.stringify({ ok:true, no:"SW-AAAA-0002" }) }));
+    /* 2026-12-02 — 한 신청에 서비스 하나: 서비스 상세에서 하나를 들고 오는 길 */
+    await pg.goto(base + "/quote?mode=close&sv=demolish/full", { waitUntil:"networkidle" });
+    await pg.evaluate(() => { WOW_BIZ.sosReady = true; hdCtaPaint(); });
+    await pg.waitForTimeout(400);
+    ok("앞에서 고른 서비스는 다시 고르게 하지 않는다 (고른 것 + 수정)",
+        (await n(pg, ".cq-got-l li")) === 1 && (await pg.evaluate(() => document.getElementById("cq-svc").hidden &&
+          document.querySelector('input[name="cq-s"]:checked').value === "demolish/full")));
+    /* 2026-11-27 시안 순서 — 서비스 → 지역 → 이름 · 휴대폰 → **사진** → 추가 정보(접힘) → 동의 → 신청 */
+    ok("'사진 추가 (선택)' 이 처음부터 보이고 연락처 다음 · 추가 정보 · 제출 단추보다 앞에 있다",
+        await pg.evaluate(() => { const ph = document.querySelector("#cq-f .phup-form"), go = document.getElementById("cq-go");
+          const tel = document.getElementById("cq-tel"), more = document.getElementById("cq-more");
+          const before = (a, b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+          return !!ph && !ph.hidden && /사진 추가/.test(ph.textContent) && before(tel, ph) && before(ph, more) && before(ph, go); }));
+    const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==", "base64");
+    await pg.setInputFiles("#pp-cq-a", [1,2].map(i => ({ name:"a" + i + ".png", mimeType:"image/png", buffer: png })));
+    await pg.setInputFiles("#pp-cq-f", { name:"f1.png", mimeType:"image/png", buffer: png });
+    await pg.waitForTimeout(300);
+    ok("고르면 썸네일과 'n/5장' 이 바로 보인다",
+        (await pg.textContent("#cq-f [data-ph-cnt]")) === "3/5장" && (await n(pg, "#cq-f [data-ph-list] img")) === 3);
+    ok("고르기만 해서는 올라가지 않는다", slot === 0);
+    await pg.evaluate(()=>document.querySelectorAll("details.q-more").forEach(d=>d.open=true)); /* 2026-11-27 — 추가 정보(선택)가 접혀 있습니다 */ await pg.selectOption("#cq-gu", "안양시"); await pg.selectOption("#cq-ind", { index:1 });
+    await pg.fill("#cq-when", "2030-01-01"); await pg.fill("#cq-name", "시험"); await pg.fill("#cq-tel", "010-1111-2222");
+    await pg.check("#cq-ag");
+    await pg.click("#cq-go");
+    await pg.waitForTimeout(1200);
+    ok("제출하면 접수번호가 남고 사진이 그 번호로 올라간다",
+        /SW-AAAA-0002/.test(await pg.textContent("#cq-fail")) && put === 2);
+    ok("일부가 실패하면 실패한 것만 '다시 올리기' 로 남는다",
+        (await n(pg, "#cq-fail li.is-ok")) === 2 && (await n(pg, "#cq-fail li.is-fail")) === 1 &&
+        !(await pg.evaluate(() => document.querySelector("#cq-fail [data-ph-retry]").hidden)));
+    await pg.click("#cq-fail [data-ph-retry]");
+    await pg.waitForTimeout(600);
+    ok("다시 올리면 실패한 것만 올라간다 (성공한 것을 또 안 올림)", put === 3 && (await n(pg, "#cq-fail li.is-ok")) === 3);
     ok("JS 에러 0", errs.length === 0, errs.join(" | "));
     await ctx.close();
   }
@@ -961,7 +1044,7 @@ const ADM_DEAL = [
       { auth:true, signedIn:true, role:"customer" },
       { auth:true, signedIn:true, role:"customer",
         requests:CUST_RQ, quotes:CUST_Q, state:null },
-      { viewport:{ width:390, height:844 } });
+      { viewport:{ width:390, height:844 }, path:"/my?no=SW-AB12-CD34" });
     const w = await pg.evaluate(() => ({
       doc:document.documentElement.scrollWidth, win:window.innerWidth }));
     ok("가로 스크롤이 없다", w.doc <= w.win + 1, JSON.stringify(w));
@@ -1139,12 +1222,12 @@ const ADM_DEAL = [
       await pg.route("**/api/session", r => r.fulfill({ status:200, contentType:"application/json",
         body: JSON.stringify({ auth:false, signedIn:false, lookup:false, intake:{ quote:false } }) }));
       await pg.goto(base + "/my", { waitUntil:"networkidle" }); await pg.waitForTimeout(400);
-      const st = await pg.evaluate(() => ({
-        hs: [].slice.call(document.querySelectorAll("#view .my-area-hd h2")).map(h => h.textContent.trim()),
-        off: !!document.querySelector('#my-lk [data-lk="off"]'), form: !!document.querySelector("#my-lk form") }));
-      ok(W + "px 닫힘 — 두 영역 제목이 갈려 있다",
-         st.hs.indexOf("본인 확인 후 조회하는 신청 내역") >= 0 && st.hs.indexOf("이 브라우저에 저장한 준비 기록") >= 0, JSON.stringify(st.hs));
-      ok(W + "px 닫힘 — 열리지 않았다는 사실만 · 폼 없음", st.off && !st.form, JSON.stringify(st));
+      const st = await pg.evaluate(() => { const sec = document.getElementById("my-lk-sec");
+        return { hid: !sec || sec.hidden, h: sec ? sec.getBoundingClientRect().height : 0,
+          txt: document.getElementById("view").innerText, form: !!document.querySelector("#my-lk form") }; });
+      /* 2026-11-28 간소화 — 열리지 않은 조회 안내 · 브라우저 준비 기록을 기본 화면에 깔지 않습니다 */
+      ok(W + "px 닫힘 — 조회 구역째 안 보임 (닫힘 안내도 없음)", st.hid && st.h === 0 && !/아직 열리지 않았습니다/.test(st.txt) && !st.form, JSON.stringify(st).slice(0, 200));
+      ok(W + "px 닫힘 — 기본 화면에 준비 기록 · 상황 칸 · 지우기 없음", !/이 브라우저에 저장한 준비 기록|지금 어느 쪽이세요|내 기록 전부 지우기/.test(st.txt), JSON.stringify(st.txt).slice(0, 200));
       ok(W + "px 닫힘 — JS 에러 0", errs.length === 0, errs.join(" | "));
       await ctx.close();
     }
@@ -1321,6 +1404,59 @@ const ADM_DEAL = [
     ok(tok ? "로그인 — /api/quote 에 Authorization: Bearer 가 실린다" : "비로그인 — Authorization 을 안 보낸다",
        hdr !== null && (tok ? a === "Bearer " + tok : a === ""), JSON.stringify(a));
     await cx.close();
+  }
+
+  /* ══ 2026-11-28 시험 카카오 로그인 — 옮겨 온 길(?kk=1) · 실패 꼬리표 ══ */
+  console.log("\n⑭ 카카오 로그인 — 브랜치 주소로 옮겨 온 뒤 바로 이어 감 · 실패 확인 코드");
+  for (const sc of ["kk", "why"]) {
+    const ctx = await br.newContext({ viewport:{ width:390, height:844 } }); const pg = await ctx.newPage(); const posts = [];
+    await pg.route("**/api/session**", r => r.fulfill({ contentType:"application/json", body: JSON.stringify({ auth:true, signedIn:false, kakao:true, conf:{ url:"https://x.supabase.co", anon:"a" } }) }));
+    await pg.route("**/api/me**", r => r.fulfill({ contentType:"application/json", body: JSON.stringify({ auth:true, signedIn:false }) }));
+    await pg.route("**/api/auth", r => { const b = r.request().postDataJSON(); posts.push(b); r.fulfill({ contentType:"application/json", body: JSON.stringify(b.op === "oauth" ? { url: base + "/__kakao" } : { error:"x" }) }); });
+    await pg.goto(base + (sc === "kk" ? "/my?no=SW-AB12-CD34&kk=1" : "/my?error=server_error&kk_why=tokenkoe006"), { waitUntil:"networkidle" }); await pg.waitForTimeout(500);
+    if (sc === "kk") {
+      const o = posts.find(b => b.op === "oauth");
+      ok("?kk=1 로 오면 누르지 않아도 카카오로 이어 간다 · 돌아갈 자리에서 kk 를 뺀다", !!o && o.path === "/my?no=SW-AB12-CD34" && /\/__kakao$/.test(pg.url()), [o, pg.url()]);
+    } else {
+      const v = await pg.evaluate(() => ({ t: document.getElementById("view").innerText, u: location.search }));
+      ok("실패 꼬리표가 확인 코드로 보이고 주소에서 치운다 · 저절로 카카오로 가지 않는다",
+         /로그인하지 못했습니다[^\n]*확인 코드: tokenkoe006/.test(v.t) && v.u === "" && !posts.some(b => b.op === "oauth"), v);
+    }
+    await ctx.close();
+  }
+
+  /* ══ 2026-11-28 고객 '내 계정' 간소화 ════════════════════════════ */
+  console.log("\n⑬ 내 계정 간소화 — 0건 · 오류 · 기본 화면에서 뺀 것");
+  for (const W of [390, 1440]) {
+    { /* 신청 0건 — '내 신청' 구역째 없음 · 신청 권유 · 빈 카드 없음 */
+      const { ctx, pg, errs } = await openMy({ auth:true, signedIn:true, role:"customer", name:"김검수" },
+        { auth:true, signedIn:true, role:"customer", name:"김검수", requests:[], quotes:[] }, { viewport:{ width:W, height:844 } });
+      const v = await pg.evaluate(() => ({ t: document.getElementById("view").innerText,
+        h1: (document.querySelector("#view h1") || {}).textContent || "", reqs: document.querySelectorAll(".my-reqs, .my-row, .empty").length,
+        cta: document.querySelectorAll('#my-db a[href^="/quote"]').length, me: !!document.querySelector(".my-me") }));
+      ok(W + "px 0건 — 제목 '내 계정' · 내 정보(이름) · 로그아웃", v.h1.trim() === "내 계정" && v.me && v.t.includes("김검수") && v.t.includes("로그아웃"), v.t.slice(0, 120));
+      ok(W + "px 0건 — '내 신청' 구역 · 빈 카드 · 신청 권유가 없다", v.reqs === 0 && v.cta === 0 && !v.t.includes("내 신청") && !v.t.includes("아직 넣으신"), v.t.slice(0, 160));
+      ok(W + "px 0건 — 기본 화면에서 뺀 것이 안 보인다", !/지금 어느 쪽이세요|이 브라우저에 저장한 준비 기록|저장한 업체|사장님 도구|받은 제안|내 기록 전부 지우기|본인 확인 조회는 아직|상품 올리기/.test(v.t), v.t.slice(0, 200));
+      ok(W + "px 0건 — '이전 신청 가져오기' 는 작은 텍스트 링크(접힘)", (await pg.evaluate(() => { const d = document.querySelector(".my-claim"); return !!d && !d.open && getComputedStyle(d).backgroundColor === "rgba(0, 0, 0, 0)"; })));
+      ok(W + "px 0건 — 가로 넘침 없음 · JS 에러 0", (await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0 && errs.length === 0, errs.join(" | "));
+      await ctx.close(); }
+    { /* 오류 — 0건으로 읽지 않고 짧은 안내 + 다시 시도 */
+      const ctx = await br.newContext({ viewport:{ width:W, height:844 } }); const pg = await ctx.newPage(); let calls = 0;
+      await pg.addInitScript(() => localStorage.setItem("am.auth.v1", JSON.stringify({ access_token:"TOK", refresh_token:"R", at: Date.now() + 3e6 })));
+      await pg.route("**/api/session", r => r.fulfill({ status:200, contentType:"application/json", body: JSON.stringify({ auth:true, signedIn:true, kakao:true, role:"customer" }) }));
+      await pg.route("**/api/me**", r => { calls++; r.fulfill({ status:502, contentType:"application/json", body:"{}" }); });
+      await pg.goto(base + "/my", { waitUntil:"networkidle" }); await pg.waitForTimeout(400);
+      const v = await pg.evaluate(() => ({ t:(document.getElementById("my-db") || {}).innerText || "", btn: !!document.querySelector(".my-err button") }));
+      ok(W + "px 오류 — '불러오지 못했습니다' + 다시 시도 (0건 처리 아님)", /불러오지 못했습니다/.test(v.t) && v.btn && !/내 정보|아직/.test(v.t), v.t);
+      await pg.click(".my-err button"); await pg.waitForTimeout(400);
+      ok(W + "px 오류 — 다시 시도가 실제로 다시 묻는다", calls >= 2, calls);
+      await ctx.close(); }
+    { /* 예전 기록은 지우지 않았다 — 직접 주소(/my?v=records)로만 */
+      const { ctx, pg } = await openMy({ auth:false, signedIn:false }, { auth:false, signedIn:false },
+        { viewport:{ width:W, height:844 }, path:"/my?v=records", before:() => localStorage.setItem("am.profile.v1", JSON.stringify({ side:"close", industry:"cafe" })) });
+      const v = await pg.evaluate(() => ({ side:(document.getElementById("my-side") || {}).value, keep: localStorage.getItem("am.profile.v1") }));
+      ok(W + "px 예전 준비 기록은 지우지 않고 /my?v=records 에 그대로", v.side === "close" && /cafe/.test(v.keep || ""), v);
+      await ctx.close(); }
   }
 
   await br.close(); srv.close();

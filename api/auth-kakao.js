@@ -44,10 +44,19 @@ module.exports = async function handler(req, res){
   const q = req.query || {};
   const box = K.open(K.cookies(req)[K.C_STATE]);
   const back = (box && box.o ? box.o : "") + (box && box.p ? box.p : "/my");
-  function fail(code, why){
+  const tid = (box && box.t) || "";
+  /* 시험 전용 단계 표시 (api/_kakao.js trace) — 콜백까지 왔는가 · state 쿠키가 왔는가 · 카카오가 무엇을 돌려줬는가 */
+  await K.trace("cb_in_" + (box ? "box" : "nobox") + "_" + (q.error ? "err" : q.code ? "code" : "none"), tid);
+  async function fail(code, why){
     console.warn("[auth-kakao] 로그인 실패 — " + why);         /* ⚠️ 종류만 · 값은 안 찍음 */
+    /* 2026-11-28 — 어디서 끊겼는지를 **꼬리표 하나**로 화면에 (토큰 · 코드 · 키 없음).
+       화면이 "(확인 코드: …)" 로 보여 주고 주소에서 치웁니다. */
+    const tag = /설정/.test(why) ? "off" : /state/.test(why) ? "state" : /취소|거절/.test(why) ? "kakao"
+      : /코드 꼴/.test(why) ? "code" : /토큰 교환/.test(why) ? ("token" + ((why.match(/KOE[0-9]{3}/) || [""])[0].toLowerCase()))
+      : /nonce/.test(why) ? "nonce" : /Supabase/.test(why) ? "supabase" : "etc";
     const sep = back.indexOf("?") >= 0 ? "&" : "?";
-    return go(res, back + sep + "error=" + encodeURIComponent(code), [drop]);
+    await K.trace("cb_fail_" + tag, tid);
+    return go(res, back + sep + "error=" + encodeURIComponent(code) + "&kk_why=" + tag, [drop]);
   }
   if(!K.oidcReady() || !authReady()) return fail("server_error", "설정이 꺼져 있음");
   if(!box) return fail("server_error", "state 쿠키 없음 · 위조 · 재사용");
@@ -88,8 +97,9 @@ module.exports = async function handler(req, res){
 
   /* 5. 세션은 한 번만 읽히는 쿠키로 — 주소에는 아무것도 안 붙입니다 */
   const sess = K.seal({ a:sb.data.access_token, r:sb.data.refresh_token || "",
-    e:sb.data.expires_in || 3600, x:Date.now() + K.TAKE_TTL });
+    e:sb.data.expires_in || 3600, x:Date.now() + K.TAKE_TTL, t:tid });
   const age = Math.floor(K.TAKE_TTL / 1000);
+  await K.trace("cb_ok", tid);
   return go(res, back, [drop,
     K.setCookie(K.C_SESS, sess, { path:"/api/auth", age:age, http:true }),
     K.setCookie(K.C_FLAG, "1", { path:"/", age:age, http:false })]);

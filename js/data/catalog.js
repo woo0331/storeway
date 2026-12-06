@@ -326,7 +326,7 @@ window.AM_CLOSE_CATS = [
 
   { key:"demolish", name:"철거", icon:"hammer", tone:"t9", kind:"provider",
     lead:"뜯어내는 일",
-    desc:"지역 · 평수 · 업종 · 사진을 올리면 여러 곳에서 견적이 옵니다.",
+    desc:"무엇을 뜯어내는지 · 평수 · 반출 조건에 따라 금액이 갈립니다.",
     items:[
       { key:"full",     name:"전체철거" },  { key:"partial", name:"부분철거" },
       { key:"kitchen",  name:"주방철거" },  { key:"sign",    name:"간판철거" },

@@ -147,7 +147,14 @@ function pickPad(){
   document.documentElement.style.setProperty("--pk-bar-h", Math.round(h) + "px");
 }
 
+function amPickAutoSide(side){
+  if(side !== "auto") return side;
+  var cats = (window.AM_CLOSE_SCOPE && AM_CLOSE_SCOPE.cats) || [], ids = amPickGet();
+  return (ids.length && cats.length && ids.every(function(id){ return cats.indexOf(String(id).split("/")[0]) >= 0; }))
+    ? "close" : "start";
+}
 window.amPickGoForm = function(side){
+  side = amPickAutoSide(side);
   if(side !== "close") return "quote";
   var cats = (window.AM_CLOSE_SCOPE && AM_CLOSE_SCOPE.cats) || [];
   if(!cats.length) return "quote";
@@ -156,6 +163,7 @@ window.amPickGoForm = function(side){
     ? "close" : "quote";
 };
 window.amPickQuoteTo = function(side){
+  side = amPickAutoSide(side);
   var ids = amPickGet();
   if(window.amPickGoForm(side) === "close")
     return "/quote?mode=close&from=closure-pick" +
@@ -247,7 +255,7 @@ window.PickBasket = function(side){
     '<div class="sec-hd sec-hd-c">'+
       '<p class="eyebrow">선택한 서비스</p>'+
       '<h2>고르신 서비스 <b data-pick-n>'+n+'</b>개</h2>'+
-      '<p>필요한 것을 모두 고르셨으면 아래에서 한 번에 신청하세요. '+
+      '<p>한 신청에 서비스 하나입니다. 첫 서비스부터 신청하시고, 남은 서비스는 완료 화면에서 이어서 신청하세요. '+
         '서비스마다 업체는 따로 연결해 드립니다.</p>'+
     '</div>'+
     '<div class="pkb-box">'+

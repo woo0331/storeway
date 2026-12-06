@@ -80,7 +80,7 @@ window.WOW_BIZ = {
      말합니다 (`/api/admin-health` 를 실시간으로 읽습니다). */
   // 2026-11-17 복구 준비: 현재 접수처와 DB의 소유·분리 상태를 검증하기 전까지 접수 안내를 닫습니다.
   // 이 UI 설정은 서버 쓰기 차단 장치가 아닙니다. 복구 문서의 배포 제한을 함께 지켜야 합니다.
-  sosReady:       false,
+  sosReady:       true,   /* 2026-12-03 운영 출시 — 화면 쪽 스위치입니다. 단추는 이것과 양식별 서버 게이트(STOREWAY_INTAKE_OPEN)가 둘 다 켜져야 열립니다 (amIntakeOpen). 환경변수가 비어 있으면 네 양식 모두 닫힌 채입니다. 실제로 여닫는 것은 환경변수입니다 — docs/RELEASE-INTAKE-2026-12-03.md */
   // 2026-11-18 W01 ⑥ — 견적 양식의 "진행 상황을 메일로" 상자. 이메일 칸과 실제 발송
   // (RESEND_API_KEY · CUSTOMER_EMAIL_FROM)이 확인되기 전에는 false — 약속만 하는 칸을 만들지 않습니다.
   mailNotifyReady: false,

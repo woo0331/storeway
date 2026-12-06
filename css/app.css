@@ -1209,6 +1209,13 @@ input:focus-visible,textarea:focus-visible,.sel:focus-visible,select:focus-visib
   .hd-lgn{ padding:0 8px; }
   .hd-lgn-t{ white-space:normal; width:4.6em; text-align:center; line-height:1.2; word-break:keep-all; }
 }
+/* 2026-12-02 — 340px 아래(320 폰)는 두 줄로 접어도 헤더가 339px 이라 **가로로 6px 넘쳤습니다** (시험판 · 카카오 켜진 곳).
+   사람 아이콘만 보이게 줄이고 글자는 화면에서만 숨깁니다 — 읽어 주는 프로그램은 그대로 '로그인 및 회원가입' 을 읽습니다. */
+@media (max-width:340px){
+  .hd-lgn{ position:relative; width:44px; padding:0; justify-content:center; }
+  .hd-lgn > svg{ display:block; }
+  .hd-lgn-t{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+}
 
 /* ⚠️⚠️ 2026-11-30 PC 헤더 — 로고와 소개 문구는 한 덩어리 · 메뉴와 양쪽 24px 이상.
    ① 로고(.hd-lg)는 줄지 않습니다 (flex:none). 메뉴 칸 양쪽 안쪽 여백 4px + 헤더 간격 20px = 24px.

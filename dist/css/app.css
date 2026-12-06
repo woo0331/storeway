@@ -741,6 +741,12 @@ input:focus-visible,textarea:focus-visible,.sel:focus-visible,select:focus-visib
   .hd-lgn-t{ white-space:normal; width:4.6em; text-align:center; line-height:1.2; word-break:keep-all; }
 }
 
+@media (max-width:340px){
+  .hd-lgn{ position:relative; width:44px; padding:0; justify-content:center; }
+  .hd-lgn > svg{ display:block; }
+  .hd-lgn-t{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+}
+
 .hd .w-wide.hd-in{ max-width:1680px; }
 .hd .hd-lg{ flex:none; }
 .hd .gnb{ padding:0 4px; }

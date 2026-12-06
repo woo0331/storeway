@@ -48,8 +48,8 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
 
 <link rel="stylesheet" href="/dist/css/tokens.css?v=ef7d8102">
-<link rel="stylesheet" href="/dist/css/app.css?v=cc7edd7e">
-<link rel="stylesheet" href="/dist/css/pages.css?v=d41dce53">
+<link rel="stylesheet" href="/dist/css/app.css?v=8f78dcaa">
+<link rel="stylesheet" href="/dist/css/pages.css?v=271a1fa3">
 
 <!-- ⚠️ 이 사이 줄은 `node build-pages.js` 가 씁니다. 손으로 고치지
      마세요 — 다음에 돌릴 때 덮어써집니다. 내용은 js/data/faq.js 와
@@ -77,11 +77,11 @@
      스크립트가 통째로 404 가 됩니다. -->
 <script defer src="/dist/js/data/korean.js?v=122651cb"></script>
 <script defer src="/dist/js/data/brand.js?v=a5fbabc5"></script>
-<script defer src="/dist/js/data/site.js?v=c763545a"></script>
+<script defer src="/dist/js/data/site.js?v=2b40c4b4"></script>
 <script defer src="/dist/js/data/regions.js?v=b7a0090c"></script>
 <script defer src="/dist/js/data/industries.js?v=103f2861"></script>
 <script defer src="/dist/js/data/indgroups.js?v=87b19790"></script>
-<script defer src="/dist/js/data/catalog.js?v=d4687cec"></script>
+<script defer src="/dist/js/data/catalog.js?v=6c091f5e"></script>
 <script defer src="/dist/js/data/lifecycle.js?v=12b75dbc"></script>
 <script defer src="/dist/js/data/journey.js?v=08986372"></script>
 <script defer src="/dist/js/data/franchise.js?v=08e81b83"></script>
@@ -98,19 +98,19 @@
 <script defer src="/dist/js/data/join.js?v=7b6f178a"></script>
 <!-- 서비스마다 다르게 묻는 칸 (2026-10-08 수익형 플랫폼 지시서 6절).
      catalog 의 분류 key 를 쓰므로 그 뒤입니다. -->
-<script defer src="/dist/js/data/reqforms.js?v=c967e2e2"></script>
+<script defer src="/dist/js/data/reqforms.js?v=0003e18b"></script>
 <!-- ⚠️⚠️ 신청 상태 열셋 (2026-10-09 §8-3 — 보류 포함).
      전에는 일부러 안 실었습니다 ("화면이 아직 안 읽습니다") —
      이제 `/my` 의 신청 내역이 상태 이름과 색을 **여기서** 가져옵니다.
      ⚠️ 안 실으면 딱지가 전부 회색이 되고 상태가 영어로 나옵니다
      (찍어 보고 알았습니다 — 에러도 안 나고 빌드도 통과했습니다).
      ⚠️ `fee.js` 는 그대로 안 실었습니다 — 수수료는 고객 화면에 안 나갑니다. -->
-<script defer src="/dist/js/data/deal.js?v=b79b21b8"></script>
+<script defer src="/dist/js/data/deal.js?v=dd726b5a"></script>
 <!-- 운영 서비스관 여섯 묶음 (2026-10-09 최종 통합 지시서 §5).
      ⚠️ catalog 의 분류 · 하위 key 를 가리키므로 **그 뒤**입니다. -->
 <script defer src="/dist/js/data/opsvc.js?v=649a7308"></script>
 <!-- 창업 · 폐업 패키지 (§4-4 · §6-4) — offers 의 상품 id 를 쓰므로 그 뒤 -->
-<script defer src="/dist/js/data/offers.js?v=92a08469"></script>
+<script defer src="/dist/js/data/offers.js?v=4913fea9"></script>
 <script defer src="/dist/js/data/packages.js?v=5c5708c9"></script>
 <script defer src="/dist/js/data/halls.js?v=a0c688ab"></script>
 <!-- 고를 수 있는 서비스 (2026-10-17 창업 준비 전문관 §12 · §2-B).
@@ -125,41 +125,41 @@
 <script defer src="/dist/js/data/opscheck.js?v=f6f63146"></script>
 
 <script defer src="/dist/js/components/base.js?v=9938af96"></script>
-<script defer src="/dist/js/components/ui.js?v=d34d4e78"></script>
+<script defer src="/dist/js/components/ui.js?v=0fc925c6"></script>
 <!-- 선택한 서비스 (2026-10-17 창업 준비 전문관 §3 · §4-1).
      ⚠️ ui.js 의 amGet/amSet 과 svcpick.js 를 읽으므로 **그 뒤**입니다.
      ⚠️⚠️ 담는 것은 서비스 id 뿐입니다 — 성함 · 연락처를 담지 않습니다. -->
-<script defer src="/dist/js/pick.js?v=7fd2a73b"></script>
+<script defer src="/dist/js/pick.js?v=5dab1633"></script>
 <!-- 로그인 (Supabase Auth) — ⚠️ 설정 전에는 /api/session 이 auth:false 라
      화면이 그 구간째 안 그립니다. 아무것에도 의존하지 않습니다. -->
-<script defer src="/dist/js/auth.js?v=2147dfbb"></script>
+<script defer src="/dist/js/auth.js?v=f5445fb8"></script>
 <!-- ⚠️ auth.js 다음입니다 — 로그인 상태를 보고 켜집니다.
      꺼져 있으면 fetch 를 한 번도 안 보냅니다 (js/state.js 머리말) -->
 <script defer src="/dist/js/state.js?v=95e250a7"></script>
-<script defer src="/dist/js/photo.js?v=fb4d7968"></script>
-<script defer src="/dist/js/components/chrome.js?v=d35801fe"></script>
+<script defer src="/dist/js/photo.js?v=ad641abb"></script>
+<script defer src="/dist/js/components/chrome.js?v=15693ff6"></script>
 
-<script defer src="/dist/js/pages/home.js?v=8a0d02f6"></script>
-<script defer src="/dist/js/pages/journey.js?v=b7b40d5a"></script>
-<script defer src="/dist/js/pages/flow.js?v=18248b3d"></script>
-<script defer src="/dist/js/pages/cattop.js?v=8c109354"></script>
-<script defer src="/dist/js/pages/providers.js?v=3c17ecec"></script>
+<script defer src="/dist/js/pages/home.js?v=79b75c7e"></script>
+<script defer src="/dist/js/pages/journey.js?v=a001e0e1"></script>
+<script defer src="/dist/js/pages/flow.js?v=78b0f152"></script>
+<script defer src="/dist/js/pages/cattop.js?v=7e8265b8"></script>
+<script defer src="/dist/js/pages/providers.js?v=5d30a250"></script>
 <script defer src="/dist/js/pages/franchise.js?v=b20bd800"></script>
-<script defer src="/dist/js/pages/market.js?v=0fe1c04e"></script>
-<script defer src="/dist/js/pages/quote.js?v=7dbec0d6"></script>
+<script defer src="/dist/js/pages/market.js?v=94827e39"></script>
+<script defer src="/dist/js/pages/quote.js?v=50393173"></script>
 <script defer src="/dist/js/pages/info.js?v=9a6ff71a"></script>
 <script defer src="/dist/js/pages/tools.js?v=41f339c4"></script>
-<script defer src="/dist/js/pages/my.js?v=8e0f336e"></script>
-<script defer src="/dist/js/pages/search.js?v=3f6545d0"></script>
+<script defer src="/dist/js/pages/my.js?v=0b944857"></script>
+<script defer src="/dist/js/pages/search.js?v=9f6b8892"></script>
 <script defer src="/dist/js/pages/legal.js?v=0792185d"></script>
 
-<script defer src="/dist/js/app.js?v=349fa858"></script>
+<script defer src="/dist/js/app.js?v=30f33592"></script>
 
 <div id="chrome-t"></div>
 <!-- ⚠️ crawl:start / crawl:end 표시를 지우지 마세요. build-pages.js 가
      이 사이에 **크롤러가 읽을 본문**을 써 넣습니다. 메인은 원본이라
      shell() 이 손대지 않아서, 한동안 여기가 빈 칸으로 나갔습니다. -->
-<main id="view"><!-- crawl:start --><div class="pre w"><h1>창업부터 폐업까지</h1><p>창업 준비부터 매장 운영, 양도양수, 폐업·철거까지. 자영업의 모든 순간을 연결하는 인수인계.</p><p>창업 · 운영 · 양도양수 · 폐업까지. 자영업의 모든 순간을 연결합니다. 창업 준비부터 매장 운영, 양도양수, 폐업 · 철거까지 필요한 서비스와 정보를 한곳에서 찾으세요.</p><ul><li>창업 준비 — 새로운 시작을 준비하시나요? 업종 선택부터 상권 · 인테리어 · 설비 · 비용과 절차까지, 오픈에 필요한 준비를 순서대로 안내합니다.</li><li>폐업 · 철거 — 매장 정리를 고민하시나요? 철거 전에 양도 가능성부터 확인하고, 원상복구 · 집기 처분 · 세무 정리까지 마무리 순서를 안내합니다.</li></ul><p>통합 검색 — 분야를 고르고 필요한 서비스를 검색해 보세요. 이렇게 찾아보세요: 인테리어 · 철거 · 권리금 · 원상복구 · POS · 폐업신고.</p><ul><li>매장 운영 — 비용 · 홍보 · 시설 · 인력</li><li>매장 양도양수 — 매장 찾기 · 내 매장 넘기기</li></ul><h2>필요한 서비스를 단계별로 찾아보세요</h2><ul><li>창업 준비 — 상권 · 인테리어 · 인허가 · 자금</li><li>매장 운영 — POS · 세무 · 청소 · 유지보수</li><li>매장 양도양수 — 매물 찾기 · 내 매장 넘기기 · 권리금</li><li>폐업 · 철거 — 철거 · 원상복구 · 시설 처분 · 신고</li></ul><h2>업종별 서비스 탐색</h2><p>업종을 고르시면 그 업종에서 먼저 챙길 서비스와 준비 순서를 보여 드립니다.</p><ul><li>음식점 — 한식 · 중식 · 일식 · 양식 · 분식 · 고깃집</li><li>카페 · 디저트 — 카페 · 베이커리 · 디저트 · 브런치</li><li>주점 · 바 — 호프 · 이자카야 · 와인바 · 칵테일바</li><li>미용 · 헤어 — 미용실 · 헤어샵 · 바버샵 · 두피관리</li><li>네일 · 뷰티 — 네일 · 속눈썹 · 왁싱 · 피부관리</li><li>헬스 · PT — 헬스장 · PT샵 · 필라테스 · 요가</li><li>학원 · 교육 — 교습소 · 공부방 · 예체능 · 직업교육</li><li>반려동물 — 펫샵 · 애견미용 · 애견호텔 · 동물병원</li><li>소매 · 편의점 — 편의점 · 마트 · 전문소매 · 잡화</li><li>무인매장 — 무인카페 · 무인점포 · 스터디카페 · 셀프세탁</li><li>숙박 — 모텔 · 펜션 · 게스트하우스 · 공유숙박</li><li>전체 업종 보기</li></ul><h2>새로운 매장을 찾거나, 운영 중인 매장을 넘기고 싶으신가요?</h2><p>매장 양도양수 — 지역 · 업종 · 보증금으로 매물을 찾고, 권리금과 계약 순서까지 미리 확인하세요. 현재 등록된 매물이 없습니다. 매물 찾기 · 내 매장 넘기기 · 권리금 계산.</p><h2>매장 운영에 필요한 모든 서비스</h2><p>문을 연 뒤에도 필요한 일은 계속됩니다. 인테리어부터 시설 · 장비, POS, 세무, 청소, 유지보수까지 분야별로 찾아보세요.</p><ul><li>인테리어</li><li>시설 · 장비</li><li>POS · 매장 시스템</li><li>세무 · 회계</li><li>청소 · 방역</li><li>유지보수 · 수리</li></ul><h2>서비스 바로 찾기</h2><ul><li>인테리어·시공 — 설계 · 전기 · 배관</li><li>시설·장비 — 업종별 장비 · 매장 설비</li><li>POS·매장 시스템 — 키오스크 · 인터넷</li><li>세무·노무·행정 — 세무사 · 노무사</li><li>직원 채용 — 정직원 · 아르바이트</li><li>홍보·디자인 — 로고 · 메뉴판</li><li>철거 — 전체철거 · 부분철거</li><li>원상복구 — 바닥 · 벽 · 설비</li><li>전체 보기</li></ul><h2>인수인계 이용 방법</h2><p>간단한 절차로 필요한 서비스를 전문가와 연결해 드립니다. 업체가 정해지면 상호를 알리고 연락처 전달 동의를 다시 받습니다.</p><ul><li>01 서비스 선택 — 필요한 서비스를 고르세요.</li><li>02 정보 입력 — 지역 · 업종 · 필요한 일을 한 번만 적습니다.</li><li>03 상담 진행 — 운영자가 내용을 확인하고 연락드립니다.</li><li>04 업체 연결 — 업체가 정해지면 상호를 알리고 연락처 전달 동의를 다시 받습니다.</li></ul><p>지금은 신청 접수를 잠시 받지 않고 있습니다. 필요한 서비스와 준비 순서는 그대로 보실 수 있습니다. 접수 안내 보기.</p></div><!-- crawl:end --></main>
+<main id="view"><!-- crawl:start --><div class="pre w"><h1>창업부터 폐업까지</h1><p>창업 준비부터 매장 운영, 양도양수, 폐업·철거까지. 자영업의 모든 순간을 연결하는 인수인계.</p><p>창업 · 운영 · 양도양수 · 폐업까지. 자영업의 모든 순간을 연결합니다. 창업 준비부터 매장 운영, 양도양수, 폐업 · 철거까지 필요한 서비스와 정보를 한곳에서 찾으세요.</p><ul><li>창업 준비 — 새로운 시작을 준비하시나요? 업종 선택부터 상권 · 인테리어 · 설비 · 비용과 절차까지, 오픈에 필요한 준비를 순서대로 안내합니다.</li><li>폐업 · 철거 — 매장 정리를 고민하시나요? 철거 전에 양도 가능성부터 확인하고, 원상복구 · 집기 처분 · 세무 정리까지 마무리 순서를 안내합니다.</li></ul><p>통합 검색 — 분야를 고르고 필요한 서비스를 검색해 보세요. 이렇게 찾아보세요: 인테리어 · 철거 · 권리금 · 원상복구 · POS · 폐업신고.</p><ul><li>매장 운영 — 비용 · 홍보 · 시설 · 인력</li><li>매장 양도양수 — 매장 찾기 · 내 매장 넘기기</li></ul><h2>필요한 서비스를 단계별로 찾아보세요</h2><ul><li>창업 준비 — 상권 · 인테리어 · 인허가 · 자금</li><li>매장 운영 — POS · 세무 · 청소 · 유지보수</li><li>매장 양도양수 — 매물 찾기 · 내 매장 넘기기 · 권리금</li><li>폐업 · 철거 — 철거 · 원상복구 · 시설 처분 · 신고</li></ul><h2>업종별 서비스 탐색</h2><p>업종을 고르시면 그 업종에서 먼저 챙길 서비스와 준비 순서를 보여 드립니다.</p><ul><li>음식점 — 한식 · 중식 · 일식 · 양식 · 분식 · 고깃집</li><li>카페 · 디저트 — 카페 · 베이커리 · 디저트 · 브런치</li><li>주점 · 바 — 호프 · 이자카야 · 와인바 · 칵테일바</li><li>미용 · 헤어 — 미용실 · 헤어샵 · 바버샵 · 두피관리</li><li>네일 · 뷰티 — 네일 · 속눈썹 · 왁싱 · 피부관리</li><li>헬스 · PT — 헬스장 · PT샵 · 필라테스 · 요가</li><li>학원 · 교육 — 교습소 · 공부방 · 예체능 · 직업교육</li><li>반려동물 — 펫샵 · 애견미용 · 애견호텔 · 동물병원</li><li>소매 · 편의점 — 편의점 · 마트 · 전문소매 · 잡화</li><li>무인매장 — 무인카페 · 무인점포 · 스터디카페 · 셀프세탁</li><li>숙박 — 모텔 · 펜션 · 게스트하우스 · 공유숙박</li><li>전체 업종 보기</li></ul><h2>새로운 매장을 찾거나, 운영 중인 매장을 넘기고 싶으신가요?</h2><p>매장 양도양수 — 지역 · 업종 · 보증금으로 매물을 찾고, 권리금과 계약 순서까지 미리 확인하세요. 현재 등록된 매물이 없습니다. 매물 찾기 · 내 매장 넘기기 · 권리금 계산.</p><h2>매장 운영에 필요한 모든 서비스</h2><p>문을 연 뒤에도 필요한 일은 계속됩니다. 인테리어부터 시설 · 장비, POS, 세무, 청소, 유지보수까지 분야별로 찾아보세요.</p><ul><li>인테리어</li><li>시설 · 장비</li><li>POS · 매장 시스템</li><li>세무 · 회계</li><li>청소 · 방역</li><li>유지보수 · 수리</li></ul><h2>서비스 바로 찾기</h2><ul><li>인테리어·시공 — 설계 · 전기 · 배관</li><li>시설·장비 — 업종별 장비 · 매장 설비</li><li>POS·매장 시스템 — 키오스크 · 인터넷</li><li>세무·노무·행정 — 세무사 · 노무사</li><li>직원 채용 — 정직원 · 아르바이트</li><li>홍보·디자인 — 로고 · 메뉴판</li><li>철거 — 전체철거 · 부분철거</li><li>원상복구 — 바닥 · 벽 · 설비</li><li>전체 보기</li></ul><h2>인수인계 이용 방법</h2><p>간단한 절차로 필요한 서비스를 전문가와 연결해 드립니다. 업체가 정해지면 상호를 알리고 연락처 전달 동의를 다시 받습니다.</p><ul><li>01 서비스 선택 — 필요한 서비스를 고르세요.</li><li>02 정보 입력 — 지역 · 업종 · 필요한 일을 한 번만 적습니다.</li><li>03 상담 진행 — 운영자가 내용을 확인하고 연락드립니다.</li><li>04 업체 연결 — 업체가 정해지면 상호를 알리고 연락처 전달 동의를 다시 받습니다.</li></ul><p>한 번만 적어 보내시면 운영자가 확인하고 연락드립니다. 상담 신청하기.</p></div><!-- crawl:end --></main>
 <div id="chrome-b"></div>
 </body>
 </html>

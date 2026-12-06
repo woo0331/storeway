@@ -12,6 +12,8 @@ function PageStores(){
             withEquip:eq };
   (window.AM_STORE_RANGES||[]).forEach(function(g){ if(rng[g.key]) f[g.key] = rng[g.key]; });
 
+  mkLiveLoad("store");
+  var lvS = (window.AM_LIVE || {}).store;
   var loaded = (typeof amStores === "function") && Array.isArray(window.AM_STORES);
   var list = loaded ? amStores(f) : [];
 
@@ -22,39 +24,49 @@ function PageStores(){
     h1raw:"매장 매물 찾기",
     lead:"지역 · 업종 · 평수 · 보증금 · 월세 · 권리금 · 영업기간으로 찾습니다. 시설을 그대로 인수할 수 있는 매장만 따로 보실 수도 있습니다.",
     tight:true,
-    cta:'<a class="btn btn-o btn-lg" href="/sell">내 매장 내놓기'+icon("arrow",18)+'</a>'
+    cta:'<a class="btn btn-o btn-lg" href="/sell">내 매물 올리기'+icon("arrow",18)+'</a>'
   })+
   '<section class="sec sec-white"><div class="w">'+
-    mkHead(list.length, total, loaded, "매물")+
+    mkHead(list.length, total, loaded && lvS !== "fail" && lvS !== "wait", "매물")+
 
-    '<div class="fil fil-wrap"><span class="fil-ic" aria-hidden="true">'+icon("sliders",18)+'</span>'+
-      IndustrySelect("fil-i", ind, "mkGo('/stores')")+
-      RegionSelect("fil-r", reg, "mkGo('/stores')")+
-      '<select class="sel" id="fil-kd" aria-label="거래 방식" onchange="mkGo(\'/stores\')">'+
+    (function(){
+      var R = window.AM_STORE_RANGES || [];
+      var dpG = R.filter(function(g){ return g.key === "dp"; })[0];
+      var more = R.filter(function(g){ return g.key !== "dp"; });
+      var on = (kd ? 1 : 0) + (eq ? 1 : 0) + (pk ? 1 : 0) + more.filter(function(g){ return rng[g.key]; }).length;
+      return '<div class="fil fil-wrap mk-fil-b"><span class="fil-ic" aria-hidden="true">'+icon("sliders",18)+'</span>'+
+        RegionSelect("fil-r", reg, "mkGo('/stores')")+
+        IndustrySelect("fil-i", ind, "mkGo('/stores')")+
+        (dpG ? mkRangeSel(dpG, rng.dp, "/stores") : '')+
+        mkCount(list.length, all.length, "store")+
+      '</div>'+
+      '<details class="mk-fil-more"'+(on ? ' open' : '')+'><summary>상세 조건'+(on ? ' <b>'+on+'개 적용 중</b>' : '')+icon("chev",16)+'</summary>'+
+        '<div class="fil fil-wrap">'+
+        '<select class="sel" id="fil-kd" aria-label="거래 방식" onchange="mkGo(\'/stores\')">'+
 
-        '<option value="">거래 전체</option>'+
-        '<option value="transfer"'+(kd==="transfer"?" selected":"")+'>매장 양도</option>'+
-        '<option value="lease"'+(kd==="lease"?" selected":"")+'>신규 임대</option>'+
-      '</select>'+
-      (window.AM_STORE_RANGES||[]).map(function(g){
-        return mkRangeSel(g, rng[g.key], "/stores"); }).join("")+
-      mkCk("eq", "시설 포함", eq, "/stores")+
-      mkCk("pk", "주차 가능", pk, "/stores")+
-      mkCount(list.length, all.length)+
-    '</div>'+
+          '<option value="">거래 전체</option>'+
+          '<option value="transfer"'+(kd==="transfer"?" selected":"")+'>매장 양도</option>'+
+          '<option value="lease"'+(kd==="lease"?" selected":"")+'>신규 임대</option>'+
+        '</select>'+
+        more.map(function(g){ return mkRangeSel(g, rng[g.key], "/stores"); }).join("")+
+        mkCk("eq", "시설 포함", eq, "/stores")+
+        mkCk("pk", "주차 가능", pk, "/stores")+
+      '</div></details>';
+    })()+
+    (list.length ? mkLiveFail("store") : "")+
     (list.length
       ? '<div class="mk-g">'+list.slice(0, amShown(list.length)).map(StoreCard).join("")+'</div>'+
         MoreBtn(list.length)
+      : lvS === "wait" ? mkLiveWait("store")
 
-      : MkZero({ path:"/stores", loaded:loaded, total:total, what:"매물", icon:"key",
+      : MkZero({ path:"/stores", loaded:loaded && lvS !== "fail", live:"store", total:total, what:"매물", icon:"key",
           note:"매물에 적힌 값은 올리신 사장님이 적으신 값입니다.",
           reads: amContentsFor({ cat:"store", side:"start", industry:ind, limit:3 }),
           readTitle:"자리를 보러 가시기 전에",
-          buy:'<a class="btn btn-b" href="'+esc(quoteTo({side:"start",industry:ind,region:reg}))+'">'+
-              '찾는 조건 남기기'+icon("arrow",16)+'</a>'+
-              '<a class="btn btn-o" href="/content?j=startup&amp;cat=store">인수 계약 가이드</a>'+
+
+          buy:'<a class="btn btn-b" href="/content?j=startup&amp;cat=store">인수 계약 가이드</a>'+
               '<a class="btn btn-o" href="/tools/premium">권리금 계산하기</a>',
-          sell:"/sell", sellName:"내 매장 내놓기" }))+
+          sell:"" }))+
   '</div></section>'+
   BridgeNote()+
 
@@ -64,17 +76,17 @@ function PageStores(){
 
 function StoreCard(s){
 
-  var meta = [amIndustryName(s.industry), amRegionName(s.region, s.gu)].filter(Boolean);
+  var meta = [amRegionName(s.region, s.gu), amIndustryName(s.industry)].filter(Boolean);
   var m = [];
-  if(s.pyeong)  m.push(s.pyeong+"평");
-  if(s.deposit != null) m.push("보증 "+won(s.deposit)+"만");
-  if(s.rent    != null) m.push("월 "+won(s.rent)+"만");
-  if(s.premium != null) m.push("권리 "+won(s.premium)+"만");
+  if(s.pyeong)  m.push("면적 "+s.pyeong+"평");
+  if(s.deposit != null) m.push("보증금 "+won(s.deposit)+"만원");
+  if(s.rent    != null) m.push("월세 "+won(s.rent)+"만원");
+  if(s.premium != null) m.push("권리금 "+won(s.premium)+"만원");
 
   var ph = (s.images||[]).length
     ? '<img class="ph" src="'+esc(s.images[0])+'" alt="'+esc(s.title)+'" loading="lazy" decoding="async">'
     : "";
-  return '<a class="mk'+(ph ? "" : " nph")+'" href="/s/'+esc(s.id)+'">'+
+  return '<a class="mk'+(ph ? "" : " nph")+'" href="'+esc(mkHref(s, "s"))+'">'+
     (ph ? '<span class="mk-ph">'+ph+'</span>' : '')+
     '<span class="mk-b">'+
       (meta.length || s.withEquip
@@ -113,67 +125,80 @@ function aspFace(L, name){
     ? iconArt(L.ia, 72) : icon(L.ic || "box", 56);
   return '<span class="asp-ic" aria-hidden="true">'+art+'</span>';
 }
+
+window.ASP_ITEMS = [
+  { k:"fridge",  n:"냉장 · 냉동고",   ph:"as-fridge",     ic:"snow",     d:"업소용 냉장고 · 냉동고 · 쇼케이스" },
+  { k:"coffee",  n:"커피머신",        ph:"as-espresso",   ic:"cup",      d:"에스프레소 머신 · 그라인더" },
+  { k:"table",   n:"테이블 · 의자",   ph:"as-furniture",  ia:"sofa",     d:"테이블 · 의자 · 소파 · 진열장" },
+  { k:"aircon",  n:"냉난방기",        ic:"snow",                         d:"천장형 · 스탠드 에어컨 · 온풍기" },
+  { k:"kitchen", n:"주방기기",        ph:"svc-equip",     ia:"kitchen",  d:"가스레인지 · 오븐 · 튀김기 · 작업대" },
+  { k:"pos",     n:"POS · 키오스크",  ph:"kp-op-svc-pos", ia:"pos",      d:"계산대 단말 · 무인 주문기" },
+  { k:"fitness", n:"운동기구",        ph:"as-fitness",    ic:"dumbbell", d:"러닝머신 · 웨이트 기구" },
+  { k:"salon",   n:"미용기기",        ph:"as-salon-eq",   ic:"scissors", d:"미용 의자 · 샴푸대 · 드라이어" },
+  { k:"etc",     n:"그 밖의 집기",    ph:"as-biz-eq",     ia:"equip",    d:"그 밖의 업소용 기계 · 설비" }
+];
+window.aspName = function(k){ var x = (window.ASP_ITEMS || []).filter(function(i){ return i.k === k; })[0]; return x ? x.n : ""; };
 function AssetPickBand(top){
-  var items = aspItems();
-  if(!items.length) return "";
+  var items = window.ASP_ITEMS || [];
+  var SC = window.AM_CLOSE_SCOPE || { gu:[] };
   var H = top ? "h1" : "h2";
   var cards = items.map(function(s){
-    var id = s.id;
-    return '<li><label class="asp-c">'+
-      '<input class="asp-x" type="checkbox" data-pick="'+esc(id)+'" '+
-        'onchange="pickToggle(\''+esc(id)+'\', this)"'+(amPickHas(id) ? " checked" : "")+'>'+
-      '<span class="asp-ph">'+aspFace(s.look, s.name)+'</span>'+
-      '<span class="asp-tx"><b class="asp-n">'+esc(s.name)+'</b>'+
-        (s.look.d ? '<span class="asp-d">'+esc(s.look.d)+'</span>' : '')+'</span>'+
+    var fid = "asp-" + s.k;
+    return '<li><label class="asp-c" for="'+fid+'">'+
+      '<input class="asp-x" type="checkbox" id="'+fid+'" name="asp-i" value="'+esc(s.k)+'" onchange="aspPaint()">'+
+      '<span class="asp-ph">'+aspFace({ ph:s.ph, ia:s.ia, ic:s.ic }, s.n)+'</span>'+
+      '<span class="asp-tx"><b class="asp-n">'+esc(s.n)+'</b>'+
+        (s.d ? '<span class="asp-d">'+esc(s.d)+'</span>' : '')+'</span>'+
       '<span class="asp-st" aria-hidden="true">'+
         '<span class="asp-st-off">'+icon("plus",18)+'고르기</span>'+
         '<span class="asp-st-on">'+icon("check",18)+'선택됨</span></span>'+
     '</label></li>';
   }).join("");
   return '<section class="sec sec-ivory asp" id="as-pick"><div class="w">'+
-    '<div class="sec-hd"><p class="eyebrow">폐업 · 집기 처분</p>'+
-      '<'+H+'>어떤 집기를 정리하시나요?</'+H+'>'+
-      '<p>정리하실 품목을 모두 고르세요. 카드를 누르면 고르고, 다시 누르면 해제됩니다.</p></div>'+
+    '<div class="sec-hd"><p class="eyebrow">매입 상담 신청</p>'+
+      '<'+H+'>어떤 집기를 파시나요?</'+H+'>'+
+      '<p>파실 품목을 모두 고르시고 매장 지역을 골라 주세요. 고르신 것은 <b>집기 처분 견적 한 건</b>의 품목으로 신청서에 그대로 적힙니다.</p></div>'+
 
     '<p class="asp-closed" data-cta="off" data-cta-form="close">'+icon("info",18)+
-      '<span>지금은 집기 처분 신청을 받지 않습니다. 고르신 품목은 이 기기에 남고, '+
-      '접수가 열리면 그대로 신청하실 수 있습니다.</span></p>'+
+      '<span>지금은 매입 상담(집기 처분) 신청을 받지 않습니다. 품목은 둘러보실 수 있지만 신청은 접수가 열린 뒤에 하실 수 있습니다.</span></p>'+
     '<ul class="asp-g">'+cards+'</ul>'+
-    '<p class="asp-note">'+icon("info",14)+' 품목 사진은 고르기 쉽게 붙인 안내 사진이며 실제 매물이 아닙니다. '+
-      '실제로 올라온 시설 · 집기는 아래 목록에 사장님이 올리신 사진으로 나옵니다.</p>'+
-
-    '<div class="asp-sum" id="asp-sum" hidden>'+
-      '<p class="asp-sum-t">고르신 집기 <b id="asp-n">0</b>개</p>'+
-      '<ul class="asp-l" id="asp-list"></ul>'+
-      '<p class="asp-oth" id="asp-oth" hidden></p>'+
+    '<p class="asp-note">'+icon("info",14)+' 품목 사진은 고르기 쉽게 붙인 안내 사진이며 실제 매물이 아닙니다.</p>'+
+    '<div class="asp-sum" id="asp-sum">'+
+      '<p class="asp-sum-t">고르신 품목 <b id="asp-n">0</b>개 <span class="asp-sum-l" id="asp-list"></span></p>'+
+      '<div class="f-r asp-gu"><label for="asp-gu">매장 지역 <b>*</b></label>'+
+        '<select class="sel" id="asp-gu" onchange="aspPaint()"><option value="">골라 주세요</option>'+
+          SC.gu.map(function(g){ return '<option value="'+esc(g)+'">경기 '+esc(g)+'</option>'; }).join("")+
+          '<option value="out">그 밖의 지역</option></select></div>'+
+      '<p class="notice-bad asp-out" id="asp-out" hidden role="status">'+esc(window.AM_CLOSE_OUT_SAY || "")+'</p>'+
       '<div class="asp-go">'+
-        '<a class="btn btn-b btn-lg" href="/quote?mode=close" data-pick-go="close"><span>견적 신청하기</span>'+icon("arrow",18)+'</a>'+
-        '<a class="btn btn-b btn-lg pk-closed" href="/intake" data-pick-closed="close" data-go-form="close">접수 안내 보기'+icon("arrow",18)+'</a>'+
+        '<a class="btn btn-b btn-lg" id="asp-go" href="/quote?mode=close&amp;sv=asset" data-cta="on" data-cta-form="close" hidden onclick="return aspGo(event)"><span>고른 품목으로 상담 신청</span>'+icon("arrow",18)+'</a>'+
+        '<a class="btn btn-b btn-lg" href="/intake" data-cta="off" data-cta-form="close">접수 안내 보기'+icon("arrow",18)+'</a>'+
         '<a class="btn btn-o btn-lg" href="/tools/closecost">폐업 예상비용 계산</a>'+
       '</div>'+
     '</div>'+
   '</div></section>';
 }
 
+function aspSel(){
+  return [].slice.call(document.querySelectorAll('input[name="asp-i"]:checked')).map(function(x){ return x.value; });
+}
 window.aspPaint = function(){
-  var box = document.getElementById("asp-sum");
-  if(!box) return;
-  var ids = amPickGet();
-  var mine = ids.filter(function(id){ return String(id).indexOf("asset/") === 0; });
-  var oth = ids.length - mine.length;
-  box.hidden = mine.length === 0;
-  var n = document.getElementById("asp-n"); if(n) n.textContent = String(mine.length);
-  var names = {}; aspItems().forEach(function(s){ names[s.id] = s.name; });
-  var list = document.getElementById("asp-list");
-  if(list) list.innerHTML = mine.map(function(id){
-    var nm = names[id] || ((amPickOne(id) || {}).name || id);
-    return '<li><span class="asp-l-n">'+icon("check",16)+esc(nm)+'</span>'+
-      '<button type="button" class="asp-l-x" onclick="pickDel(\''+esc(id)+'\')" '+
-        'aria-label="'+esc(nm)+' 선택 해제">선택 해제</button></li>';
-  }).join("");
-  var o = document.getElementById("asp-oth");
-  if(o){ o.hidden = !oth;
-    o.textContent = oth ? "다른 분야에서 고르신 " + oth + "개도 신청에 함께 담깁니다." : ""; }
+  var ks = aspSel();
+  var n = document.getElementById("asp-n"); if(n) n.textContent = String(ks.length);
+  var l = document.getElementById("asp-list"); if(l) l.textContent = ks.length ? "— " + ks.map(aspName).join(" · ") : "";
+  var gu = document.getElementById("asp-gu"), out = gu && gu.value === "out";
+  var o = document.getElementById("asp-out"); if(o){ if(out) o.removeAttribute("hidden"); else o.setAttribute("hidden", ""); }
+  var b = document.getElementById("asp-go"); if(b) b.setAttribute("aria-disabled", (out || !ks.length || !gu || !gu.value) ? "true" : "false");
+};
+
+window.aspGo = function(e){
+  var ks = aspSel(), gu = (document.getElementById("asp-gu") || {}).value || "";
+  if(!ks.length){ if(e) e.preventDefault(); toast("파실 품목을 하나 이상 골라 주세요"); return false; }
+  if(!gu){ if(e) e.preventDefault(); toast("매장 지역을 골라 주세요"); var g = document.getElementById("asp-gu"); if(g) g.focus(); return false; }
+  if(gu === "out"){ if(e) e.preventDefault(); toast(window.AM_CLOSE_OUT_SAY || ""); return false; }
+  if(e) e.preventDefault();
+  go("/quote?mode=close&from=assets-pick&sv=asset&gu=" + encodeURIComponent(gu) + "&eq=" + encodeURIComponent(ks.join(",")));
+  return false;
 };
 
 function PageAssets(){
@@ -184,20 +209,21 @@ function PageAssets(){
                         deal:dl||null, pr:pr||null });
   var all  = amAssets(base);
   var indObj = ind ? amIndustry(ind) : null;
+  mkLiveLoad("asset");
 
   var pickTop = nowQS("p") === "pick";
+
   return (pickTop ? AssetPickBand(true) : PgHero({
     kicker:"시설 · 집기 · 재고",
-    h1raw:"한 사장님의 끝이<br class=\"br-m\"> <em>다른 사장님의 시작</em>이 됩니다.",
-    lead:"정리하시는 사장님이 내놓은 주방장비 · 커피머신 · 가구 · POS · 운동기구 · 미용기기와 남은 재고입니다. 개별로도, 일괄로도, 시설 전체 인수로도 거래하실 수 있습니다.",
+    h1raw:"시설 · 집기",
+    lead:"카페 · 식당 · 매장에서 쓰던 시설 · 집기를 둘러보세요. 파실 때는 아래 단추 하나로 등록 화면에 갑니다.",
     tight:true,
 
-    cta:'<a class="btn btn-b btn-lg" href="#as-list" onclick="return hhJump(\'as-list\')">'+icon("search",18)+' 집기 찾기</a>'+
-        '<a class="btn btn-o btn-lg" href="/sell?t=asset" onclick="return hhJump(\'as-pick\')">내 집기 정리하기'+icon("arrow",18)+'</a>'
-  }) + AssetPickBand(false))+
+    cta:'<a class="btn btn-o btn-lg" href="/sell?t=asset">집기 팔기'+icon("arrow",18)+'</a>'
+  }))+
   '<section class="sec sec-white" id="as-list"><div class="w">'+
     (pickTop ? '<div class="sec-hd"><p class="eyebrow">시설 · 집기 · 재고</p><h2>올라와 있는 시설 · 집기</h2></div>' : '')+
-    mkHead(list.length, amAssets({}).length, true, "시설 · 집기")+
+    mkHead(list.length, amAssets({}).length, ["fail","wait"].indexOf((window.AM_LIVE || {}).asset) < 0, "시설 · 집기")+
     (indObj && indObj.equip.length ? '<ul class="chip-g chip-g-fil">'+
       '<li><a class="chip'+(sub?"":" on")+'" href="'+esc(mkKeep("/assets",{s:""}))+'">전체</a></li>'+
       indObj.equip.map(function(e){
@@ -223,19 +249,21 @@ function PageAssets(){
           return '<option value="'+esc(o.k)+'"'+(pr===o.k?" selected":"")+'>'+
             esc(o.name)+'</option>'; }).join("")+
       '</select>'+
-      mkCount(list.length, all.length)+
+      mkCount(list.length, all.length, "asset")+
     '</div>'+
+    (list.length ? mkLiveFail("asset") : "")+
     (list.length
       ? '<div class="mk-g">'+list.slice(0, amShown(list.length)).map(AssetCard).join("")+'</div>'+
         MoreBtn(list.length)
-      : MkZero({ path:"/assets", keepQ:(pickTop ? "p=pick" : ""),
-          loaded:(typeof amAssets === "function") && Array.isArray(window.AM_ASSETS),
+      : (window.AM_LIVE || {}).asset === "wait" ? mkLiveWait("asset")
+      : MkZero({ path:"/assets", keepQ:(pickTop ? "p=pick" : ""), live:"asset",
+          loaded:(typeof amAssets === "function") && Array.isArray(window.AM_ASSETS) && (window.AM_LIVE || {}).asset !== "fail",
           total:(typeof amAssets === "function") ? amAssets({}).length : 0, what:"시설 · 집기", icon:"box",
           reads: amContentsFor({ cat:"asset", side:"close", industry:ind, limit:3 }),
           readTitle:"장비를 사고 넘기기 전에",
-          buy:'<a class="btn btn-b" href="'+esc(quoteTo({side:"start",industry:ind,region:reg}))+'">'+
-              '찾는 조건 남기기'+icon("arrow",16)+'</a>',
-          sell:"/sell?t=asset", sellName:"내 시설 내놓기" }))+
+
+          buy:'',
+          sell:"" }))+
   '</div></section>'+
   BridgeNote()+
   ReadBand({ cat:"asset", side:"close", industry:ind,
@@ -251,7 +279,7 @@ function AssetCard(a){
   var ph = (a.images||[]).length
     ? '<img class="ph" src="'+esc(a.images[0])+'" alt="'+esc(a.title)+'" loading="lazy" decoding="async">'
     : "";
-  return '<a class="mk'+(ph ? "" : " nph")+'" href="/a/'+esc(a.id)+'">'+
+  return '<a class="mk'+(ph ? "" : " nph")+'" href="'+esc(mkHref(a, "a"))+'">'+
     (ph ? '<span class="mk-ph">'+ph+'</span>' : '')+
     '<span class="mk-b">'+
       (meta.length || deal
@@ -310,7 +338,10 @@ function mkHead(shown, total, loaded, what){
     : (shown === total ? what+" "+total+"건" : "조건에 맞는 "+what+" "+shown+"건 · 전체 "+total+"건");
   return '<p class="mk-head" role="status">'+icon("search",16)+'<b>'+esc(t)+'</b></p>';
 }
-function mkCount(shown, all){
+function mkCount(shown, all, live){
+
+  var lv = live ? (window.AM_LIVE || {})[live] : "";
+  if(!shown && (lv === "wait" || lv === "fail")) return '<span class="fil-n">—</span>';
   return '<span class="fil-n">'+shown+'건'+
     (all > shown ? '<em class="fil-off">거르개로 '+(all - shown)+'건 숨김</em>' : '')+
   '</span>';
@@ -348,7 +379,7 @@ window.MkZero = function(o){
     a.href = mkJoinQ(a.href, o.keepQ); return a; });
   if(!o.loaded) return Empty({ icon:"info", title:"매물 정보를 불러오지 못했습니다",
       text:"잠시 뒤 다시 불러와 주세요. 등록된 매물이 없다는 뜻이 아닙니다.",
-      cta:'<button class="btn btn-b" type="button" onclick="location.reload()">다시 불러오기'+icon("arrow",16)+'</button>'+
+      cta:'<button class="btn btn-b" type="button" onclick="'+(o.live ? 'mkLiveRetry(\''+o.live+'\')' : 'location.reload()')+'">다시 불러오기'+icon("arrow",16)+'</button>'+
           '<a class="btn btn-o" href="/transfer">양도양수 안내 보기</a>' });
   var chips = on.length
     ? '<div class="mkz-on"><p class="mkz-h">걸어 두신 조건 '+on.length+'개 — 눌러서 하나씩 풀 수 있습니다</p><ul class="chip-g">'+
@@ -360,18 +391,21 @@ window.MkZero = function(o){
       text:"조건을 바꾸거나 초기화해서 다시 찾아보세요. 지금 올라온 "+J("은는")+" 전체 "+o.total+"건입니다."+
            (o.note ? " "+o.note : ""),
       cta: chips + reset })+'</div>';
+
+  var reset0 = on.length ? '<a class="btn btn-b" data-keep href="'+esc(mkJoinQ(o.path, o.keepQ))+'">조건 초기화'+icon("arrow",16)+'</a>' : "";
   return '<div class="mkz">'+Empty({ icon:o.icon || "key", title:"현재 등록된 "+J("이가")+" 없습니다",
       text:(on.length ? "걸어 두신 조건 때문이 아니라, 지금 올라온 "+J("이가")+" 전체 0건입니다. " : "")+
            "없는 매물을 지어내지 않습니다. 올라오면 이 목록에 나옵니다 (따로 알려 드리는 기능은 아직 없습니다).",
       reads:o.reads, readTitle:o.readTitle,
-      cta:(o.buy || "")+
+      cta:reset0+(o.buy || "")+
 
+          (!o.sell ? '<a class="btn btn-o" href="/transfer?t=out">양도 준비 안내 보기</a>' :
           '<p class="mkz-sell">'+icon("store",16)+'<span>'+
             ctaPair("sell", "매장 · 시설을 내놓으시려면 아래에서 등록을 신청하실 수 있습니다. 넘기기 전에 맞출 것은 양도 준비 안내에 있습니다.",
                             "지금은 매물 등록 접수를 받지 않습니다. 내놓으시려는 분은 접수 안내와 양도 준비 안내를 먼저 보세요.")+'</span></p>'+
           '<a class="btn btn-o" href="'+esc(o.sell)+'">'+esc(o.sellName)+'</a>'+
           '<a class="btn btn-o" href="/intake" data-cta="off" data-cta-form="sell">접수 안내 보기</a>'+
-          '<a class="btn btn-o" href="/transfer?t=out">양도 준비 안내 보기</a>' })+'</div>';
+          '<a class="btn btn-o" href="/transfer?t=out">양도 준비 안내 보기</a>') })+'</div>';
 };
 
 function BridgeNote(){
@@ -420,7 +454,8 @@ function PageStoreOne(s){
 
   var mine = (window.AM_ASSETS || []).filter(function(x){
     return x.storeId === s.id; });
-  var q = quoteTo({ cat:"store", side:"start", industry:s.industry, region:s.region });
+  var q = quoteTo({ cat:"store", side:"start", industry:s.industry, region:s.region,
+                    lst:s.id, lt:s.title });
   return PgHero({
     crumb: Crumb([["매장 인수","/stores"],[s.title]]),
     kicker: meta.join(" · "),
@@ -472,9 +507,7 @@ function PageStoreOne(s){
   '</div></section>'+
   ReadBand({ cat:"store", side:"start", industry:s.industry,
              title:"계약 전에 확인하실 것" })+
-  '<div class="sticky-cta">'+
-    '<a class="btn btn-b" href="'+esc(q)+'">이 매장 문의하기</a>'+
-  '</div>';
+'';
 }
 
 function PageAssetOne(a){
@@ -491,7 +524,8 @@ function PageAssetOne(a){
     ? (window.AM_ASSETS||[]).filter(function(x){
         return x.storeId === a.storeId && x.id !== a.id; })
     : [];
-  var q = quoteTo({ cat:"asset", side:"start", industry:a.industry, region:a.region });
+  var q = quoteTo({ cat:"asset", side:"start", industry:a.industry, region:a.region,
+                    lst:a.id, lt:a.title });
   return PgHero({
     crumb: Crumb([["시설 · 집기","/assets"],[a.title]]),
     kicker: meta.join(" · "),
@@ -534,9 +568,7 @@ function PageAssetOne(a){
   '</div></section>'+
   ReadBand({ cat:"asset", side:"close", industry:a.industry,
              title:"넘기기 전에 알아 두면" })+
-  '<div class="sticky-cta">'+
-    '<a class="btn btn-b" href="'+esc(q)+'">이 시설 문의하기</a>'+
-  '</div>';
+'';
 }
 
 var SELL_TABS = [
@@ -546,17 +578,18 @@ var SELL_TABS = [
 
 var SELL_PH = { store:"kp-tr-svc-sell", asset:"as-fridge" };
 function sellTabs(t){
-  return '<nav class="sl-tab" aria-label="무엇을 내놓으시나요">'+
-    SELL_TABS.map(function(x){
-      var on = x.k === t;
-      return '<a class="sl-tc'+(on ? " on" : "")+'" href="/sell?t='+x.k+'"'+(on ? ' aria-current="page"' : "")+'>'+
-        '<span class="sl-tph" aria-hidden="true">'+picBox(SELL_PH[x.k], x.k === "store" ? "store" : "equip", "(max-width:600px) 44vw, 320px")+'</span>'+
-        '<span class="sl-ttx"><b>'+esc(x.name)+'</b><i>'+esc(x.lead)+'</i></span>'+
-        (on ? '<em class="swt-on">'+icon("check",14)+'선택됨</em>' : '')+
-      '</a>'; }).join("")+
-  '</nav>'+
-  '<p class="sl-tnote">사진은 이해를 돕는 연출 사진이며 실제 매물이 아닙니다.</p>';
+  return upTabs(t === "store" ? "store" : "asset");
 }
+
+window.upTabs = function(k){
+
+  var T = [["store","매장","/sell","insu-transfer"],["asset","집기","/sell?t=asset","as-espresso"],["product","상품","/my?v=product","service-inventory"]];
+  return '<nav class="up-tab" aria-label="무엇을 올리시나요">'+T.map(function(x){
+    var on = x[0] === k, ph = typeof hasPhoto === "function" && hasPhoto(x[3]);
+    return '<a class="up-tc'+(on ? " on" : "")+'" href="'+x[2]+'"'+(on ? ' aria-current="page"' : '')+'>'+
+      (ph ? '<span class="up-tp" aria-hidden="true">'+photoBox(x[3], "", true, "120px")+'</span>' : '')+
+      '<b>'+x[1]+'</b>'+(on ? '<em class="up-on" aria-hidden="true">'+icon("check",14)+'</em>' : '')+'</a>'; }).join("")+'</nav>';
+};
 
 window.sellProg = function(){
   var f = document.getElementById("sl-f"), out = document.getElementById("sl-prog");
@@ -571,8 +604,67 @@ window.sellProg = function(){
   var t = out.querySelector("em"); if(t) t.textContent = done === req.length ? "필수 항목을 모두 적으셨습니다" : "* 표시 항목을 적어 주세요";
 };
 
+var SL_STATE = ["거의 새것", "사용감 조금", "사용감 많음", "고장 · 부품용"];
+function PageSellAsset(){
+  var ind = nowQS("i"), reg = nowQS("r");
+
+  return PgHero({ kicker:"매물 내놓기", h1raw:"집기 팔기",
+    lead:"사진과 집기 이름, 상태, 가격만 적어 주세요. 운영자가 확인한 뒤 올립니다. 무료입니다.", cls:"pgh-form", tight:true })+
+  '<section class="sec sec-white sec-form"><div class="w form-wrap qf">'+
+    sellTabs("asset")+
+    '<div class="notice-bad" data-cta="off" data-cta-form="sell"><b>지금은 이 양식으로 접수하지 못합니다.</b>'+
+      '<p>적으셔도 보내지지 않습니다. 그동안 <a href="/assets">지금 나와 있는 시설 · 집기</a>를 보실 수 있습니다.</p></div>'+
+    '<form id="sl-f" onsubmit="return sellSend(event)" data-sl="asset">'+
+      PhotoPick("sl", { say:"앞면과 명판(제조사 · 모델이 적힌 스티커)을 찍어 주시면 확인이 빨라집니다. 없어도 등록하실 수 있습니다." })+
+      '<div class="f-r"><label for="sl-item">집기 이름 <b>*</b></label>'+
+        '<input id="sl-item" required placeholder="예: 4도어 냉장고 / 에스프레소 머신 2그룹"></div>'+
+      '<div class="f-2">'+
+        '<div class="f-r"><label for="sl-state">상태 <b>*</b></label>'+
+          '<select class="sel" id="sl-state"><option value="">골라 주세요</option>'+
+            SL_STATE.map(function(x){ return '<option>'+esc(x)+'</option>'; }).join("")+'</select></div>'+
+        '<div class="f-r"><label for="sl-price">희망 가격 (만원)</label>'+
+          '<input id="sl-price" inputmode="numeric" placeholder="비워 두면 협의"></div>'+
+      '</div>'+
+      '<div class="f-2">'+
+        '<div class="f-r"><label for="sl-reg">거래 지역 <b>*</b></label>'+
+          RegionSelect("sl-reg", reg, "", "지역을 골라 주세요")+'</div>'+
+        '<div class="f-r"><label for="sl-gu">시 · 군 · 구 <i>(선택)</i></label>'+
+          '<input id="sl-gu" autocomplete="address-level2" placeholder="예: 안양시"></div>'+
+      '</div>'+
+      '<div class="f-2">'+
+        '<div class="f-r"><label for="sl-name">이름 <b>*</b></label>'+
+          '<input id="sl-name" required autocomplete="name"></div>'+
+        '<div class="f-r"><label for="sl-tel">휴대폰 <b>*</b></label>'+
+          '<input id="sl-tel" type="tel" required autocomplete="tel" inputmode="tel" placeholder="010-0000-0000"></div>'+
+      '</div>'+
+      QMore("sl-more",
+        '<div class="f-2">'+
+          '<div class="f-r"><label for="sl-brand">제조사</label><input id="sl-brand" placeholder="예: 라마르조코"></div>'+
+          '<div class="f-r"><label for="sl-model">모델명</label><input id="sl-model" placeholder="명판에 적힌 이름"></div>'+
+        '</div>'+
+        '<div class="f-2">'+
+          '<div class="f-r"><label for="sl-age">사용 기간</label><input id="sl-age" placeholder="예: 3년"></div>'+
+          '<div class="f-r"><label for="sl-size">크기</label><input id="sl-size" placeholder="예: 가로 120 · 깊이 80 cm"></div>'+
+        '</div>'+
+        '<div class="f-2">'+
+          '<div class="f-r"><label for="sl-out">반출 조건</label><input id="sl-out" placeholder="예: 직접 가져가셔야 함 / 3층 계단"></div>'+
+          '<div class="f-r"><label for="sl-ind">쓰던 업종</label>'+IndustrySelect("sl-ind", ind, "", "골라 주세요")+'</div>'+
+        '</div>'+
+        '<div class="f-r"><label for="sl-q">더 전하실 것</label>'+
+          '<textarea id="sl-q" rows="3" placeholder="보실 수 있는 시간 등"></textarea></div>')+
+      AgreeBox("sl-ag","성함 · 연락처 · 업종 · 지역 · 적어 주신 매물 조건과 설명",
+               "매물 등록 확인과 문의 전달","등록을 내리신 날로부터 1년")+
+      '<p class="note note-mid">이름 · 휴대폰과 번지 주소는 매물에 나가지 않습니다. 지역은 시 · 군 · 구까지만 올립니다.</p>'+
+      '<div id="sl-fail"></div>'+
+      '<button class="btn btn-b btn-lg btn-full" type="submit" disabled data-gate="sell">'+
+        '집기 등록하기'+icon("arrow",18)+'</button>'+
+    '</form>'+
+  '</div></section>';
+}
+
 function PageSell(){
   var t = nowQS("t") === "asset" ? "asset" : "store";
+  if(t === "asset") return PageSellAsset();
   var ind = nowQS("i"), reg = nowQS("r");
   var ready = !!(window.WOW_BIZ && WOW_BIZ.sosReady);
   var isStore = t === "store";
@@ -640,19 +732,21 @@ function PageSell(){
         '<input id="sl-state" placeholder="예: 정기 점검 받아 왔습니다 / 한 군데 찍힘"></div>';
 
   return PgHero({
-    kicker:"매물 내놓기",
-    h1raw:"내놓으시는 것이<br class=\"br-m\"> 다음 사장님의 시작이 됩니다.",
-    lead:"매장 · 시설 · 장비를 내놓을 때 적는 양식입니다. 접수가 열려 있으면 적어 주신 조건 그대로 올리고, 보시려는 분의 문의를 전달합니다. 무료입니다.",
+
+    kicker:"매장 매물",
+    h1raw:"내 매물 올리기",
+    lead:"매장 정보와 사진을 보내 주시면 본사가 확인한 뒤 공개합니다. 보내신 직후에는 '검수 대기'이고 아직 공개되지 않습니다. 무료입니다.",
+    cls:"pgh-form",
     tight:true
   })+
-  '<section class="sec sec-white"><div class="w form-wrap">'+
+  '<section class="sec sec-white sec-form"><div class="w form-wrap">'+
     sellTabs(t)+
 
     sellPrep(t)+
 
     (
-      '<div class="notice-bad" data-cta="off" data-cta-form="sell"><b>지금은 이 양식으로 접수하지 못합니다.</b>'+
-        '<p>접수처 설정이 끝나면 바로 열립니다. 그동안에는 '+
+      '<div class="notice-bad" data-cta="off" data-cta-form="sell"><b>지금은 매물 등록을 받지 않습니다.</b>'+
+        '<p>보내셔도 접수되지 않습니다. 재개 일정은 정해지지 않았습니다. 그동안에는 '+
         '<a href="/stores">지금 나와 있는 매장</a>이나 '+
         '<a href="/closure">폐업·철거에 필요한 것</a>을 먼저 '+
         '보실 수 있습니다.</p></div>')+
@@ -675,7 +769,7 @@ function PageSell(){
         '<div class="f-r"><label for="sl-reg">지역 <b>*</b></label>'+
           RegionSelect("sl-reg", reg, "", "지역을 골라 주세요")+'</div>'+
       '</div>'+
-      '<div class="f-r"><label for="sl-gu">시 · 군 · 구</label>'+
+      '<div class="f-r"><label for="sl-gu">시 · 군 · 구 <i>(선택)</i></label>'+
         '<input id="sl-gu" autocomplete="address-level2" placeholder="예: 안양시">'+
         '<span class="f-h">번지까지는 적지 마세요. 화면에는 시 · 군 · 구까지만 나갑니다.</span></div>'+
 
@@ -684,9 +778,8 @@ function PageSell(){
       '<div class="f-r"><label for="sl-q">설명 <b>*</b></label>'+
         '<textarea id="sl-q" rows="6" required '+
           'placeholder="상태와 넘기시는 까닭, 보실 수 있는 시간을 적어 주세요. 양식이 없어도 됩니다."></textarea></div>'+
-      '<div class="f-r"><label for="sl-img">사진 주소</label>'+
-        '<input id="sl-img" placeholder="공유 링크가 있으면 붙여 주세요 (선택)">'+
-        '<span class="f-h">파일을 받아 둘 곳이 아직 없어서 주소로 받습니다.</span></div>'+
+
+      PhotoPick("sl", { say:"매장 · 홀 · 주방 · 외관이나 장비 앞면 · 명판을 찍어 주시면 검수가 빨라집니다. 없어도 올리실 수 있습니다. 공개할 사진은 본사가 확인한 뒤 고릅니다." })+
 
       '<div class="f-2">'+
         '<div class="f-r"><label for="sl-name">성함 <b>*</b></label>'+
@@ -700,7 +793,7 @@ function PageSell(){
                "매물 등록 확인과 문의 전달","등록을 내리신 날로부터 1년")+
       '<div id="sl-fail"></div>'+
       '<button class="btn btn-b btn-lg btn-full" type="submit"'+' disabled data-gate="sell"'+'>'+
-        (isStore ? "매장 내놓기" : "시설 · 장비 내놓기")+icon("arrow",18)+'</button>'+
+        (isStore ? "내 매물 올리기" : "시설 · 장비 내놓기")+icon("arrow",18)+'</button>'+
       '<p class="note note-mid">내리고 싶으시면 같은 연락처로 말씀해 주세요. '+
         '오래된 매물을 그대로 두지 않습니다 — 올린 날짜를 화면에 같이 냅니다.</p>'+
     '</form>'+
@@ -715,14 +808,17 @@ window.sellSend = function(ev){
   if(!$("sl-ag").checked){ toast("개인정보 수집 · 이용 동의가 필요합니다"); return false; }
   var isStore = !$("sl-item");
 
-  var need = [["sl-ind","업종"],["sl-reg","지역"],
-              ["sl-q","설명"],["sl-name","성함"],["sl-tel","연락처"]];
-  if(!isStore) need.unshift(["sl-item","무엇을 내놓으시는지"]);
+  var need = isStore
+    ? [["sl-ind","업종"],["sl-reg","지역"],["sl-q","설명"],["sl-name","성함"],["sl-tel","연락처"]]
+
+    : [["sl-item","집기 이름"],["sl-state","상태"],["sl-reg","거래 지역"],["sl-name","이름"],["sl-tel","휴대폰"]];
   for(var i=0;i<need.length;i++){
     if(!$(need[i][0]).value.trim()){
       toast(need[i][1]+"을(를) 적어 주세요"); $(need[i][0]).focus(); return false; }
   }
   var v = function(id){ var e = $(id); return e ? e.value.trim() : ""; };
+  var tdig = v("sl-tel").replace(/[^0-9]/g, "");
+  if(tdig.length < 9 || tdig.length > 11){ toast("휴대폰 번호를 다시 확인해 주세요"); $("sl-tel").focus(); return false; }
   var ind = v("sl-ind"), reg = v("sl-reg");
   var detail = isStore
     ? { "거래 방식": $("sl-kind").value === "lease" ? "임대" : "매장 양도",
@@ -732,11 +828,10 @@ window.sellSend = function(ev){
         "시설 포함": $("sl-eq").checked ? "그대로 두고 갑니다" : "",
         "문 연 해": v("sl-since"), "넘기고 싶은 시점": v("sl-want"),
         "월 매출(사장님이 적으신 값)": v("sl-sales"), "사진 주소": v("sl-img") }
-    : { "품목": v("sl-item"),
-        "거래 단위": { single:"낱개", bulk:"묶음", all:"시설 전체" }[$("sl-deal").value] || "",
+    : { "품목": v("sl-item"), "상태": v("sl-state"), "희망가": v("sl-price"),
         "업종": ind ? amIndustryName(ind) : "", "시군구": v("sl-gu"),
-        "제조사": v("sl-brand"), "연식": v("sl-year"), "수량": v("sl-cnt"),
-        "희망가": v("sl-price"), "상태": v("sl-state"), "사진 주소": v("sl-img") };
+        "제조사": v("sl-brand"), "모델명": v("sl-model"), "사용 기간": v("sl-age"),
+        "크기": v("sl-size"), "반출 조건": v("sl-out") };
 
   detail = amDropEmpty(detail);
 
@@ -750,7 +845,7 @@ window.sellSend = function(ev){
     tel:   v("sl-tel"),
     region: reg ? amRegionName(reg) : "",
     service: "", serviceName: isStore ? "매장 내놓기" : "시설 · 장비 내놓기",
-    q: v("sl-q"),
+    q: v("sl-q") || (isStore ? "" : "집기 내놓기 — " + v("sl-item") + (v("sl-state") ? " (" + v("sl-state") + ")" : "")),
     budget: "",
     detail: detail,
     agree: true
@@ -763,17 +858,106 @@ window.sellSend = function(ev){
 var SELL_PREP = {
   store:["임대차 계약서 — 보증금 · 월세 · 남은 계약 기간을 볼 수 있게",
          "사업자등록증 — 업종 · 문 연 해를 확인합니다",
-         "매장 사진 몇 장 — 홀 · 주방 · 외관 (사진 주소로 받습니다)",
+         "매장 사진 몇 장 — 홀 · 주방 · 외관 (사진 첨부로 받습니다)",
          "넘길 시설 · 장비 목록 — 두고 가실 것과 가져가실 것",
          "(선택) 최근 매출 자료 — 적으시면 '사장님이 적으신 값' 으로 밝혀 올립니다"],
   asset:["품목 · 제조사 · 연식 — 명판 사진이 있으면 가장 정확합니다",
          "수량과 상태 — 정상 작동 여부 · 수리 이력",
-         "사진 몇 장 — 앞면 · 명판 · 놓인 자리 (사진 주소로 받습니다)",
+         "사진 몇 장 — 앞면 · 명판 · 놓인 자리 (사진 첨부로 받습니다)",
          "희망가 — 정하지 않으셨으면 비워 두셔도 됩니다",
          "떼어 가는 날 — 철거 · 원상복구 일정과 겹치는지"]
 };
 function sellPrep(t){
   var L = SELL_PREP[t] || SELL_PREP.store;
-  return '<div class="sl-prep"><p class="sl-prep-h">'+icon("listck",18)+'<b>'+(t === "asset" ? "시설 · 장비" : "매장 · 점포")+' — 미리 챙겨 두시면 빠릅니다</b></p>'+
-    '<ul>'+L.map(function(x){ return '<li>'+icon("check",14)+'<span>'+esc(x)+'</span></li>'; }).join("")+'</ul></div>';
+
+  return '<details class="sl-prep"><summary class="sl-prep-h">'+icon("listck",18)+'<b>'+(t === "asset" ? "시설 · 장비" : "매장 · 점포")+' — 미리 챙겨 두시면 빠릅니다</b>'+icon("chev",16)+'</summary>'+
+    '<ul>'+L.map(function(x){ return '<li>'+icon("check",14)+'<span>'+esc(x)+'</span></li>'; }).join("")+'</ul></details>';
+}
+
+function mkHref(x, kind){ return x.live ? "/listing?id=" + encodeURIComponent(x.id) : "/" + kind + "/" + encodeURIComponent(x.id); }
+function mkFromLive(L){
+  var at = L.published_at ? String(L.published_at).slice(0, 10) : "";
+  if(L.kind === "asset") return { id:L.slug, live:true, cat:"asset", sub:L.item || "", industry:L.industry || "",
+    region:L.region || "", gu:L.gu || "", title:L.title, brand:L.brand || "", year:L.year || null, count:L.qty || null,
+    price:L.price != null ? L.price : null, deal:L.deal || "", state:L.cond || "", text:L.body || "", images:L.images || [], at:at };
+  return { id:L.slug, live:true, kind:L.deal || "", industry:L.industry || "", region:L.region || "", gu:L.gu || "",
+    pyeong:L.pyeong != null ? Number(L.pyeong) : null, deposit:L.deposit, rent:L.rent, premium:L.premium,
+    equipCost:L.equip_cost, since:L.since || null, wantAt:L.want_at || "", withEquip:!!L.with_equip,
+    sales:L.sales != null ? L.sales : null, title:L.title, text:L.body || "", images:L.images || [], at:at };
+}
+window.AM_LIVE = window.AM_LIVE || {};
+window.mkLiveLoad = function(kind){
+  if(window.AM_LIVE[kind]) return;
+  window.AM_LIVE[kind] = "wait";
+  var arr = kind === "asset" ? "AM_ASSETS" : "AM_STORES";
+  var path = nowPath();
+
+  var redraw = function(){ if(nowPath() === path && typeof window.rerender === "function") window.rerender(true); };
+  var sess = (typeof window.amAuthAsk === "function") ? window.amAuthAsk().catch(function(){ return {}; }) : Promise.resolve({});
+  sess.then(function(a){
+    var expect = !!(a && a.listing === true);
+    var ctl = (typeof AbortController === "function") ? new AbortController() : null;
+    var tm = setTimeout(function(){ if(ctl) ctl.abort(); }, 10000);
+    return fetch("/api/listing?kind=" + kind, { headers:{ "accept":"application/json" }, signal: ctl ? ctl.signal : undefined })
+      .then(function(r){
+        clearTimeout(tm);
+        var json = /json/i.test(r.headers.get("content-type") || "");
+        if(r.status === 404 || (r.ok && !json)){
+          if(expect) throw new Error("listing address missing " + r.status);
+          return null;
+        }
+        if(!r.ok) throw new Error("http " + r.status);
+        return r.json();
+      }, function(e){ clearTimeout(tm); throw e; });
+  })
+  .then(function(d){
+    window.AM_LIVE[kind] = "done";
+    if(d && d.ready && Array.isArray(d.listings) && Array.isArray(window[arr])){
+      var have = {}; window[arr].forEach(function(x){ have[x.id] = 1; });
+      var add = d.listings.map(mkFromLive).filter(function(x){ return !have[x.id]; });
+      if(add.length) Array.prototype.push.apply(window[arr], add);
+    }
+    redraw();
+  })
+  .catch(function(e){ window.AM_LIVE[kind] = "fail";
+    try{ console.warn("[listing] " + kind + " — " + (e && e.message)); }catch(_){}
+    redraw(); });
+};
+
+function mkLiveWait(kind){
+  return (window.AM_LIVE || {})[kind] === "wait"
+    ? '<p class="note mk-live-wait" role="status">공개 매물을 확인하고 있습니다…</p>' : "";
+}
+
+function mkLiveFail(kind){
+  if((window.AM_LIVE || {})[kind] !== "fail") return "";
+  return '<p class="notice-bad mk-live-fail" role="status">공개 매물을 불러오지 못했습니다. 지금 보이는 목록이 전부가 아닐 수 있습니다.'+
+    ' <button class="btn btn-o" type="button" onclick="mkLiveRetry(\''+kind+'\')">다시 불러오기</button></p>';
+}
+window.mkLiveRetry = function(kind){ window.AM_LIVE[kind] = ""; mkLiveLoad(kind); if(typeof window.rerender === "function") window.rerender(true); };
+
+window.AM_LISTING = window.AM_LISTING || {};
+function PageListing(){
+  var id = String(nowQS("id") || "").trim();
+  var got = window.AM_LISTING[id];
+  if(got && got.item) return got.item.cat === "asset" ? PageAssetOne(got.item) : PageStoreOne(got.item);
+  if(got && got.gone) return PgHero({ crumb: Crumb([["매장 매물","/stores"],["매물"]]), h1:"이 매물은 지금 볼 수 없습니다", tight:true })+
+    '<section class="sec sec-white"><div class="w">'+
+      '<p class="note" id="lst-gone">내려갔거나 아직 공개 전인 매물입니다. 다른 매물을 찾아보세요.</p>'+
+      '<div class="btn-row"><a class="btn btn-b" href="/stores">매장 매물 보기</a><a class="btn btn-o" href="/assets">시설 · 집기 보기</a></div>'+
+    '</div></section>';
+  if(!got){
+    window.AM_LISTING[id] = { wait:true };
+    var path = nowPath() + location.search;
+    fetch("/api/listing?id=" + encodeURIComponent(id), { headers:{ "accept":"application/json" } })
+      .then(function(r){ return r.json().catch(function(){ return null; }); })
+      .then(function(d){
+        window.AM_LISTING[id] = (d && d.listing) ? { item: mkFromLive(d.listing) } : { gone:true };
+        if(nowPath() + location.search === path && typeof window.rerender === "function") window.rerender(true);
+      })
+      .catch(function(){ window.AM_LISTING[id] = { gone:true };
+        if(nowPath() + location.search === path && typeof window.rerender === "function") window.rerender(true); });
+  }
+
+  return '<section class="sec sec-white"><div class="w"><p class="note" id="lst-wait" aria-live="polite">매물을 불러오는 중입니다.</p></div></section>';
 }
