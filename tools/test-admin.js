@@ -669,6 +669,89 @@ function ok(name, cond, extra) {
      **화면이 무엇을 보내고 무엇을 보여 주는가**입니다.
      ⚠️ 가로채는 쪽도 `move_state` 와 **같은 말로** 거절합니다 — 다른
      말로 거절하면 화면이 엉뚱한 안내를 해도 통과합니다. */
+  /* ── 2026-12-07 — /admin 카카오 로그인 단추 (운영 관리자는 이메일 없는 카카오 계정) ── */
+  console.log("\n▶ /admin 카카오 로그인 — 단추 · 돌아올 곳 /admin · 이메일 링크 유지 · 권한은 서버");
+  {
+    const S = o => r => r.fulfill({ status:200, contentType:"application/json", body: JSON.stringify(o) });
+    const CONF = { url:"https://proj.supabase.co", anonKey:"ANON-TEST" };
+    /* ① 카카오가 켜진 배포 · 로그인 전 */
+    let { pg, ctx, errs } = await fresh(1440, 900);
+    const sentA = [];
+    await pg.route("**/api/session", S({ auth:true, signedIn:false, kakao:true, conf:CONF }));
+    await pg.route("**/api/auth", r => { sentA.push(JSON.parse(r.request().postData() || "{}"));
+      return r.fulfill({ status:200, contentType:"application/json", body: JSON.stringify({ url: base + "/index.html#kk-test" }) }); });
+    await pg.goto(base + "/admin.html", { waitUntil:"networkidle" });
+    await pg.waitForSelector("#rq .rq-kakao", { timeout:5000 }).catch(()=>{});
+    const kb = await pg.$("#rq .rq-kakao");
+    ok("로그인 전 · 카카오 켜짐 → '카카오로 로그인' 단추가 있다", !!kb);
+    ok("이메일 링크 로그인은 그대로 있다", !!(await pg.$("#rq #rq-em")));
+    const kh = kb ? await kb.evaluate(e => e.getBoundingClientRect().height) : 0;
+    ok("단추 누름 높이 44px 이상", kh >= 44, String(kh));
+    if (kb) { await kb.click(); await pg.waitForURL(u => String(u).indexOf("kk-test") >= 0, { timeout:5000 }).catch(()=>{}); }
+    ok("누르면 기존 흐름(op:oauth · provider kakao)으로 보낸다",
+      sentA.length === 1 && sentA[0].op === "oauth" && sentA[0].provider === "kakao", JSON.stringify(sentA));
+    ok("돌아올 곳은 /admin 이다", !!sentA[0] && sentA[0].path === "/admin", JSON.stringify(sentA[0]));
+    ok("서버가 준 카카오 주소로 이동한다", String(pg.url()).indexOf("kk-test") >= 0, pg.url());
+    ok("JS 에러 없음 (카카오 켜짐 · 로그인 전)", errs.length === 0, errs.join(" | "));
+    await ctx.close();
+
+    /* ② 카카오가 꺼진 배포 → 누를 때마다 실패하는 단추를 내지 않는다 */
+    ({ pg, ctx, errs } = await fresh(1440, 900));
+    await pg.route("**/api/session", S({ auth:true, signedIn:false, kakao:false, conf:CONF }));
+    await pg.goto(base + "/admin.html", { waitUntil:"networkidle" });
+    await pg.waitForSelector("#rq #rq-em", { timeout:5000 }).catch(()=>{});
+    ok("카카오 꺼짐 → 카카오 단추 없음 · 이메일 칸만",
+      !(await pg.$("#rq .rq-kakao")) && !!(await pg.$("#rq #rq-em")));
+    await ctx.close();
+
+    /* ③ 카카오에서 취소하고 돌아온 경우 → 사람 말로 알린다 */
+    ({ pg, ctx, errs } = await fresh(1440, 900));
+    await pg.route("**/api/session", S({ auth:true, signedIn:false, kakao:true, conf:CONF }));
+    await pg.goto(base + "/admin.html?error=access_denied&error_description=cancel", { waitUntil:"networkidle" });
+    await pg.waitForSelector("#rq .rq-kakao", { timeout:5000 }).catch(()=>{});
+    const say = await pg.$eval("#rq-kk-n", e => e.textContent.trim()).catch(()=>"");
+    ok("카카오 취소 후 돌아오면 그 자리에 까닭을 적는다", say.length > 0, say);
+    ok("주소창의 오류 글은 치운다", String(pg.url()).indexOf("error=") < 0, pg.url());
+    await ctx.close();
+
+    /* ④ 카카오로 들어왔지만 고객 계정 → 목록 대신 권한 없음 (권한은 서버가 정함) */
+    ({ pg, ctx, errs } = await fresh(1440, 900));
+    let meAsked = 0;
+    await pg.route("**/api/session", S({ auth:true, signedIn:true, kakao:true, role:"customer", name:"",
+      provider:"kakao", conf:CONF }));
+    await pg.route("**/api/me**", r => { meAsked++; return r.fulfill({ status:200, contentType:"application/json", body:"{}" }); });
+    await pg.goto(base + "/admin.html", { waitUntil:"networkidle" });
+    await pg.waitForTimeout(300);
+    const t4 = await pg.$eval("#rq", e => e.textContent).catch(()=>"");
+    ok("고객 계정 → 카카오 단추 · 목록 없음 · 권한 없음 안내",
+      !(await pg.$("#rq .rq-kakao")) && !(await pg.$("#rq .rq-r")) && /권한/.test(t4), t4.slice(0, 80));
+    ok("고객 계정이면 목록을 묻지도 않는다", meAsked === 0, String(meAsked));
+    await ctx.close();
+
+    /* ⑤ 카카오 관리자 → 목록 → 상세 */
+    ({ pg, ctx, errs } = await fresh(1440, 1200));
+    await pg.route("**/api/session", S({ auth:true, signedIn:true, kakao:true, role:"admin", name:"",
+      provider:"kakao", conf:CONF }));
+    await pg.route("**/api/me**", S({ auth:true, signedIn:true, role:"admin",
+      requests:[{ id:"b0000000-0000-0000-0000-000000000001", no:"SW-KKAD-0001", side:"close", cat:"demolish",
+        region:"경기", gu:"안양시", state:"new", channel:"close", created_at:"2026-12-06T15:40:00+00:00", assignment:[] }],
+      providers:[], quotes:[], deals:[], fees:[] }));
+    await pg.goto(base + "/admin.html", { waitUntil:"networkidle" });
+    await pg.waitForSelector("#rq .rq-s-rq .rq-r", { timeout:5000 }).catch(()=>{});
+    const rows = await pg.$$("#rq .rq-s-rq .rq-r");
+    ok("카카오 관리자 → 접수 목록 1줄 · 카카오 단추 없음",
+      rows.length === 1 && !(await pg.$("#rq .rq-kakao")), String(rows.length));
+    const no5 = rows[0] ? await rows[0].evaluate(e => e.textContent) : "";
+    ok("목록에 접수번호", no5.indexOf("SW-KKAD-0001") >= 0);
+    const h0 = await pg.$eval("#rq .rq-s-rq", e => e.textContent.length).catch(()=>0);
+    if (rows[0]) { await rows[0].click(); await pg.waitForTimeout(400); }
+    const h1 = await pg.$eval("#rq .rq-s-rq", e => e.textContent).catch(()=>"");
+    ok("줄을 누르면 상세가 열린다 (다음 상태 · 연락처 보기)",
+      h1.length > h0 && /다음 상태/.test(h1) && /연락처 보기/.test(h1), String(h0) + "→" + h1.length);
+    ok("JS 에러 없음 (카카오 관리자)", errs.length === 0, errs.join(" | "));
+    await ctx.close();
+  }
+
   console.log("\n로그인하면 — 접수 목록 · 상태 변경 · 배정");
   /* ── 2026-11-18 STOREWAY 1차 — 운영 단계 여섯 · 견적 비교 · 견적 기록 · 결과 ── */
   console.log("\n▶ 매장 정리 상담 — 운영 단계 · 견적 비교 · 견적 기록 · 결과");

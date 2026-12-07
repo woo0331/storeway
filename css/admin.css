@@ -1030,3 +1030,10 @@ body.sl-locked{ overflow:hidden; }
 .rq-lst-f .f-r{ display:grid; gap:4px; align-content:start; margin:0; }
 .rq-lst-f .f-r > span{ font-size:var(--t-cap, 13px); font-weight:700; }
 .rq-lst-f .f-r select, .rq-lst-f .f-r input{ width:100%; min-height:44px; box-sizing:border-box; }
+
+/* 2026-12-07 — /admin 카카오 로그인 (js/intake.js rqSignIn) · /my 의 .my-kakao 와 같은 색 */
+.rq-kk{ margin:0 0 6px; }
+.rq-kakao, .rq-kakao:visited{ background:#FEE500; border-color:#FEE500; color:#191600; font-weight:800;
+  min-height:48px; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
+.rq-kakao:hover{ background:#F5DC00; border-color:#F5DC00; color:#191600; }
+.rq-or{ margin:10px 0 6px; font-size:13px; color:var(--ink2); }

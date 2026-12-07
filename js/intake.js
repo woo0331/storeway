@@ -103,7 +103,23 @@ function rqBody(){
    ⚠️ 비밀번호를 받지 않습니다 — 받으면 저장 · 재설정 · 유출 대비가
    전부 따라옵니다. 메일로 온 링크를 누르면 끝입니다. */
 function rqSignIn(){
-  return '<p class="ad-lead">접수를 보려면 <b>로그인</b>하셔야 합니다. '+
+  /* 2026-12-07 — 운영 관리자는 **이메일이 없는 카카오 계정**이라, 이메일 링크만 있으면
+     /admin 안에서 관리자로 들어올 길이 없었습니다. /my 의 "카카오로 시작하기" 와
+     **같은 흐름**(amAuthKakao · api/auth op:oauth · /api/auth-kakao 콜백)을 쓰고,
+     돌아오는 곳만 /admin 으로 정합니다.
+     ⚠️ 서버가 카카오를 켜 두었을 때(/api/session 의 kakao:true)만 단추를 냅니다 —
+     꺼진 배포에서 단추를 내면 누를 때마다 실패하는 단추입니다.
+     ⚠️ 권한은 여기서 정하지 않습니다 — 로그인 뒤 서버가 토큰으로 DB 의 역할을 읽고,
+     staff · admin 이 아니면 rqNoRole() 이 그대로 막습니다. */
+  var kk = !!(window.amAuthNow && amAuthNow().kakao);
+  var es = (kk && window.amAuthErrSay) ? amAuthErrSay() : "";
+  return (kk ?
+    '<div class="rq-kk">'+
+      '<button class="btn btn-lg rq-kakao" type="button" onclick="rqKakao()">'+icon("chat",18)+' 카카오로 로그인</button>'+
+      '<p class="rq-in-n'+(es ? " bad" : "")+'" id="rq-kk-n">'+esc(es)+'</p>'+
+    '</div>'+
+    '<p class="rq-or">또는 메일 링크로</p>' : '')+
+    '<p class="ad-lead">접수를 보려면 <b>로그인</b>하셔야 합니다. '+
       '비밀번호는 받지 않습니다 — 적어 주신 메일로 <b>한 번 쓰는 링크</b>를 '+
       '보내 드리고, 그 링크를 누르면 들어옵니다.</p>'+
     '<form class="rq-in" onsubmit="return rqSend(event)">'+
@@ -119,6 +135,18 @@ function rqSignIn(){
       '<p class="rq-in-n" id="rq-em-n"></p>'+
     '</form>';
 }
+
+window.rqKakao = function(){
+  var n = $("rq-kk-n");
+  if(typeof window.amAuthKakao !== "function") return;
+  if(window.amAuthErrClear) amAuthErrClear();
+  if(n){ n.className = "rq-in-n"; n.textContent = "카카오로 이동합니다…"; }
+  /* ⚠️ 돌아올 곳을 /admin 으로 못박습니다 — 안 주면 amAuthNext() · 지금 경로를 쓰는데,
+     /admin?next=… 처럼 다른 곳이 실리면 관리자가 엉뚱한 화면으로 돌아갑니다. */
+  window.amAuthKakao("/admin").then(function(r){
+    if(!r.ok && n){ n.className = "rq-in-n bad"; n.textContent = r.say; }
+  });
+};
 
 window.rqSend = function(ev){
   if(ev && ev.preventDefault) ev.preventDefault();

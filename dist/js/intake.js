@@ -37,7 +37,16 @@ function rqBody(){
 }
 
 function rqSignIn(){
-  return '<p class="ad-lead">접수를 보려면 <b>로그인</b>하셔야 합니다. '+
+
+  var kk = !!(window.amAuthNow && amAuthNow().kakao);
+  var es = (kk && window.amAuthErrSay) ? amAuthErrSay() : "";
+  return (kk ?
+    '<div class="rq-kk">'+
+      '<button class="btn btn-lg rq-kakao" type="button" onclick="rqKakao()">'+icon("chat",18)+' 카카오로 로그인</button>'+
+      '<p class="rq-in-n'+(es ? " bad" : "")+'" id="rq-kk-n">'+esc(es)+'</p>'+
+    '</div>'+
+    '<p class="rq-or">또는 메일 링크로</p>' : '')+
+    '<p class="ad-lead">접수를 보려면 <b>로그인</b>하셔야 합니다. '+
       '비밀번호는 받지 않습니다 — 적어 주신 메일로 <b>한 번 쓰는 링크</b>를 '+
       '보내 드리고, 그 링크를 누르면 들어옵니다.</p>'+
     '<form class="rq-in" onsubmit="return rqSend(event)">'+
@@ -53,6 +62,17 @@ function rqSignIn(){
       '<p class="rq-in-n" id="rq-em-n"></p>'+
     '</form>';
 }
+
+window.rqKakao = function(){
+  var n = $("rq-kk-n");
+  if(typeof window.amAuthKakao !== "function") return;
+  if(window.amAuthErrClear) amAuthErrClear();
+  if(n){ n.className = "rq-in-n"; n.textContent = "카카오로 이동합니다…"; }
+
+  window.amAuthKakao("/admin").then(function(r){
+    if(!r.ok && n){ n.className = "rq-in-n bad"; n.textContent = r.say; }
+  });
+};
 
 window.rqSend = function(ev){
   if(ev && ev.preventDefault) ev.preventDefault();
