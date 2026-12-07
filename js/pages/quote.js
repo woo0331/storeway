@@ -642,6 +642,7 @@ function PageQuote(){
     QuoteOfferBand()+
     QuoteListingNote()+
     '<form id="q-f" onsubmit="return quoteSend(event)">'+
+      QSum()+
       '<input type="hidden" id="q-side" value="'+esc(side)+'">'+
       '<input type="hidden" id="q-what" value="'+esc(what)+'">'+
 
@@ -1108,7 +1109,7 @@ function amSendNow(failId, body, again, done){
       var isQuote = !!(body && body.kind === "quote" && body.form !== "sell");
       if(isQuote && box){
         box.innerHTML = QuoteDone({ no:no, dup:dup, state:(x.j && x.j.state) || "", linked:!!(x.j && x.j.linked),
-                                    left:qLeftAfter(body) });
+                                    left:qLeftAfter(body), service:body.detail && body.detail["신청 서비스"] || body.serviceName });
         var phBox = box.querySelector("[data-qd-ph]");
         var phOn = (typeof amPhotoSubmit === "function") ? amPhotoSubmit(frm, phBox, no, (body && body.tel) || "") : false;
         /* 사진 없이 내셨으면 사진 자리째 뺍니다 (빈 칸 · 오류를 안 띄웁니다) */
@@ -1251,6 +1252,7 @@ function QuoteDone(o){
     '<h2 class="qd-h" id="qd-h" tabindex="-1" data-qd-h>'+icon("check",22)+
       (o.dup ? '이미 접수된 신청입니다' : '견적 신청이 접수됐습니다')+'</h2>'+
     (o.no ? '<div class="qd-no"><span>접수번호</span><b>'+esc(o.no)+'</b>'+(mine ? copyBtn("btn-o btn-sm") : '')+'</div>' : '')+
+    (o.service ? '<div class="qd-st"><span>신청한 서비스</span><strong>'+esc(o.service)+'</strong></div>' : '')+
     (cv ? '<div class="qd-st"><span>현재 상태</span><em class="myq-st myq-'+esc(cv.tone)+'">'+esc(cv.name)+'</em></div>' : '')+
     '<div class="qd-ph" data-qd-ph></div>'+
     '<p class="qd-next">'+esc(cv ? cv.next : "운영자가 내용을 확인한 뒤 연락드립니다.")+
@@ -1512,6 +1514,7 @@ function PageQuoteClose(){
       '<a href="/tools/closecost">폐업 예상비용 계산</a>을 먼저 보실 수 있습니다.</p></div>'+
     '<p class="note-box cq-area">'+icon("mappin",16)+'<span>지금은 <b>'+esc(SC.gu.join(" · "))+'</b>의 매장을 연결해 드립니다.</span></p>'+
     '<form id="cq-f" onsubmit="return closeSend(event)" novalidate>'+
+      QSum()+
       QSvcOne("cq", opts, pre1, preIds.length, pre1 ? "" : cqHint(pre, opts))+
       QAskStep("cq", pre1 ? amPickOne(pre1) : null, "close",
         '<label for="cq-when">정리 희망일 <i>(선택)</i></label><input id="cq-when" type="date" min="'+iso+'">')+
@@ -1604,18 +1607,29 @@ window.quoteSumPaint = function(){
   var txt = function(id){ var e = document.getElementById(id); if(!e || !e.value || e.value === "out") return e && e.value === "out" ? "그 밖의 지역" : "";
     var o = e.options ? e.options[e.selectedIndex] : null; return o ? o.textContent.trim() : e.value; };
   var close = !!document.getElementById("cq-f");
-  var sv = [].slice.call(document.querySelectorAll('input[name="'+(close ? "cq-s" : "q-s")+'"]:checked'))
-    .map(function(i){ var l = i.closest("label"); return l ? l.textContent.trim() : i.value; });
+  var selected = qOneSv(close ? "cq" : "q");
+  var service = selected.sv.length ? amPickLabel(selected.sv[0]) :
+    (selected.unsure ? "상담 후 정하기" : "");
   var reg = close ? txt("cq-gu") : txt("q-reg");
   var ind = close ? txt("cq-ind") : txt("q-ind");
   var row = function(k, v, to, empty){
     return '<li><span class="qsum-k">'+esc(k)+'</span><span class="qsum-v'+(v ? "" : " qsum-e")+'">'+esc(v || empty)+'</span>'+
-      '<a class="qsum-x" href="#'+to+'" onclick="return hhJump(\''+to+'\')">수정</a></li>';
+      '<a class="qsum-x" href="#'+to+'" onclick="return qSumEdit(\''+to+'\')">수정</a></li>';
   };
   box.innerHTML = '<p class="qsum-h">고르신 내용</p><ul>'+
-    row("서비스", sv.length ? sv.join(" · ") : "", "qs-svc", "아직 안 고르셨어요")+
+    row("서비스", service, "qs-svc", "아직 안 고르셨어요")+
     row("지역", reg, "qs-where", "아직 안 고르셨어요")+
-    row("업종", ind, "qs-where", "아직 안 고르셨어요")+'</ul>';
+    row("업종", ind, close ? "cq-ind" : "q-ind", "아직 안 고르셨어요")+'</ul>';
+};
+window.qSumEdit = function(id){
+  var target = document.getElementById(id);
+  var folded = target && target.closest("details");
+  if(folded) folded.open = true;
+  if(id === "qs-svc" && target){
+    var toggle = target.querySelector('[aria-expanded="false"][aria-controls]');
+    if(toggle) toggle.click();
+  }
+  return hhJump(id);
 };
 if(!window.__qsumWired){ window.__qsumWired = true;
   document.addEventListener("change", function(e){
