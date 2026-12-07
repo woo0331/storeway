@@ -522,7 +522,7 @@ function PageQuote(){
       QNotifyBox()+
       '<div id="q-fail"></div>'+
       '<button class="btn btn-b btn-lg btn-full" type="submit" disabled data-gate="quote">'+
-        '<span id="q-go-t">견적 신청하기</span>'+icon("arrow",18)+'</button>'+
+        '<span id="q-go-t">'+(categoryQuoteEmbedded(nowPath()) ? "신청 완료" : "견적 신청하기")+'</span>'+icon("arrow",18)+'</button>'+
       QuoteStage()+
     '</form>'+
   '</div></section>'+
@@ -1207,7 +1207,7 @@ function PageQuoteClose(){
                "매장 정리 상담 접수와 업체 연결 안내","접수일로부터 1년")+
       '<div id="cq-fail"></div>'+
       '<button class="btn btn-b btn-lg btn-full" id="cq-go" type="submit" disabled data-gate="close">'+
-        '견적 신청하기'+icon("arrow",18)+'</button>'+
+        (categoryQuoteEmbedded(nowPath()) ? "신청 완료" : "견적 신청하기")+icon("arrow",18)+'</button>'+
       '<p class="note note-mid">회신 시점과 업체 연결을 약속드리지는 않습니다. 결제는 이 화면에서 하지 않습니다.</p>'+
     '</form>'+
   '</div></section>';
