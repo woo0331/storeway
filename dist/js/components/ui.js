@@ -296,8 +296,9 @@ window.CatBar = function(side, o){
   return '<div class="cat-bar" data-catbar="'+esc(side)+'">'+
     '<p class="cat-bar-t"><span data-go-form="'+B.f+'">'+esc(B.tOn)+'</span>'+
       '<span data-go-off="'+B.f+'">'+esc(CAT_BAR_OFF[B.f])+'</span></p>'+
-    '<a class="btn btn-b" href="'+esc(to)+'" data-go-form="'+B.f+'">'+esc(B.on)+'</a>'+
-    '<a class="btn btn-o" href="'+esc(off)+'" data-go-off="'+B.f+'">접수 안내 보기</a>'+
+    '<a class="btn btn-b" href="'+esc(to)+'" data-go-form="'+B.f+'" data-category-quote="'+esc(to)+'">'+esc(B.on)+'</a>'+
+    '<a class="btn btn-o" href="'+esc(off)+'" data-go-off="'+B.f+'" data-category-quote="'+esc(to)+'">상담 신청서 보기</a>'+
+    '<button type="button" class="btn btn-b category-quote-resume" data-category-quote="'+esc(to)+'">신청 창 다시 열기</button>'+
   '</div>';
 };
 

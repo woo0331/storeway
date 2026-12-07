@@ -10248,3 +10248,39 @@ details.sl-prep[open] > ul{ padding-bottom:16px; }
   body:has(#view .cat-bar):not(:has(#pk-bar:not([hidden]))){
     padding-bottom:calc(var(--mnav-h) + 112px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* The dialog lives outside #view, so closing it preserves the mounted form. */
+.cat-bar .category-quote-resume{ display:none; }
+.has-category-quote .cat-bar > :not(.category-quote-resume){ display:none !important; }
+.has-category-quote .cat-bar .category-quote-resume{ display:inline-flex; }
+#category-quote{
+  position:fixed; inset:auto 0 0; margin:0 auto; padding:0;
+  box-sizing:border-box; border:1px solid var(--line); border-radius:20px 20px 0 0;
+  width:min(100%, 720px); max-width:none; height:min(84dvh, 850px); max-height:none;
+  background:var(--surface); color:var(--ink); overflow:hidden;
+}
+#category-quote[open]{ display:grid; grid-template-rows:auto minmax(0, 1fr); }
+#category-quote::backdrop{ background:rgba(29,22,17,.55); }
+html:has(#category-quote[open]){ overflow:hidden; }
+.category-quote-head{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:8px 16px; border-bottom:1px solid var(--line);
+}
+.category-quote-head .btn{ min-height:44px; }
+#category-quote iframe{ display:block; width:100%; height:100%; border:0; }
+.category-quote-embedded #chrome-t,
+.category-quote-embedded #chrome-b,
+.category-quote-embedded #pk-bar{ display:none !important; }
+.category-quote-embedded body{ padding-bottom:0; }
+.category-quote-embedded #view form button[type="submit"][data-gate]{
+  position:sticky; bottom:0; z-index:3;
+  min-height:48px; box-shadow:0 0 0 8px var(--surface);
+}
+@media (max-width:900px){
+  .has-category-quote body:has(#pk-bar:not([hidden])) .cat-bar{
+    display:grid; bottom:calc(var(--mnav-h) + env(safe-area-inset-bottom, 0px) + var(--pk-bar-h, 0px));
+  }
+  .has-category-quote body:has(#view .cat-bar):has(#pk-bar:not([hidden])){
+    padding-bottom:calc(var(--mnav-h) + 112px + env(safe-area-inset-bottom, 0px) + var(--pk-bar-h, 0px));
+  }
+}

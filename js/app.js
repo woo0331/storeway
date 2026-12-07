@@ -402,6 +402,11 @@ window.routeInfo = function(path){
    ⚠️ location.href 를 쓰면 페이지가 통째로 새로 뜹니다. */
 window.go = function(url, opt){
   opt = opt || {};
+  if(categoryQuoteEmbedded(nowPath()) && /^\/quote(?:[?#]|$)/.test(url)){
+    var embedded = new URL(url, location.origin);
+    embedded.searchParams.set("panel", "1");
+    url = embedded.pathname + embedded.search + embedded.hash;
+  }
   if(opt.keepScroll) RT.keepScroll = true;
   /* 2026-11-26 — 상황 카드를 누르면 다시 그린 뒤 결과로 내려갑니다 (data-focus) */
   /* 2026-11-26 — 다른 화면(홈 등)에서 상황을 고른 채 들어오면(예: /transfer?t=out · /closure?w=fast)
@@ -423,11 +428,43 @@ window.go = function(url, opt){
   render();
 };
 
+/* 신청서를 한 번만 열어 둡니다. 카테고리 렌더링은 #view 만 교체합니다. */
+function openCategoryQuote(href){
+  var dialog = document.getElementById("category-quote");
+  if(!dialog){
+    var url = new URL(href, location.origin);
+    if(url.origin !== location.origin || url.pathname !== "/quote") return;
+    url.searchParams.set("panel", "1");
+
+    dialog = document.createElement("dialog");
+    dialog.id = "category-quote";
+    dialog.setAttribute("aria-labelledby", "category-quote-title");
+    dialog.innerHTML = '<header class="category-quote-head">'+
+      '<strong id="category-quote-title">상담 신청</strong>'+
+      '<form method="dialog"><button class="btn btn-o" autofocus>접기</button></form></header>'+
+      '<iframe title="상담 신청서"></iframe>';
+    dialog.querySelector("iframe").src = url.pathname + url.search;
+    document.body.appendChild(dialog);
+    document.documentElement.classList.add("has-category-quote");
+  }
+  if(!dialog.open) dialog.showModal();
+}
+
+function categoryQuoteEmbedded(path){
+  return path === "/quote" && window.parent !== window && nowQS("panel") === "1";
+}
+
 /* 사이트 안 링크는 새로고침 없이 넘깁니다.
    ⚠️ 새 탭 · 다운로드 · 외부 링크 · /api · tel: · mailto: 는 안 건드립니다. */
 document.addEventListener("click", function(ev){
   if(ev.defaultPrevented || ev.button !== 0) return;
   if(ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+  var trigger = ev.target.closest && ev.target.closest("[data-category-quote]");
+  if(trigger){
+    ev.preventDefault();
+    openCategoryQuote(trigger.getAttribute("data-category-quote"));
+    return;
+  }
   var a = ev.target.closest && ev.target.closest("a[href]");
   if(!a) return;
   if(a.target && a.target !== "_self") return;
@@ -436,6 +473,11 @@ document.addEventListener("click", function(ev){
   if(!/^\//.test(href)) return;
   if(/^\/api\//.test(href)) return;
   ev.preventDefault();
+  if(categoryQuoteEmbedded(nowPath()) && !/^\/quote(?:[?#]|$)/.test(href)){
+    window.parent.document.getElementById("category-quote").close();
+    window.parent.go(href);
+    return;
+  }
   if(href === location.pathname + location.search) return;
   /* ⚠️ "더 보기"(`data-keep`)는 **스크롤을 지킵니다.** 목록을 늘리는
      것인데 맨 위로 올라가면 방금 보던 자리를 잃고, 그러면 한 번 더
@@ -565,6 +607,7 @@ function render(){
   var path = nowPath();
   var r = routeInfo(path, {});
   if(!r.ok) return notFound(path);
+  document.documentElement.classList.toggle("category-quote-embedded", categoryQuoteEmbedded(path));
 
   var html;
   switch(r.view){
