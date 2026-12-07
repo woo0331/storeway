@@ -366,6 +366,39 @@ function StartupIndustryWay(ind, current){
     }).join("")+'</nav>';
 }
 
+function StartupIndustryServices(ind){
+  var services = amPickTop("startup", ind.key).slice(0, 4);
+  return '<form class="simple-start-service" onsubmit="return startupIndustryQuote(event)" onchange="startupIndustrySelect(event)">'+
+    '<fieldset><legend>어떤 서비스가 필요하세요?</legend><div class="simple-start-options">'+
+    services.map(function(sv){
+      var query = quoteTo({ side:"start", industry:ind.key, region:nowQS("r"),
+        cat:sv.id.split("/")[0], sub:sv.id.split("/")[1] || "" });
+      return '<label><input type="radio" name="service" value="'+esc(query)+'" required>'+
+        '<span>'+esc(amPickLabel(sv))+'</span></label>';
+    }).join("")+'</div></fieldset>'+
+    '<button class="btn btn-b btn-lg simple-start-submit" type="submit">선택한 서비스로 상담 신청</button>'+
+    '<button class="btn btn-b btn-lg simple-start-resume" type="button" data-category-quote="/quote">작성 중인 신청 창 열기</button>'+
+  '</form>';
+}
+window.startupIndustrySelect = function(event){
+  var input = event.target;
+  if(input.name !== "service" || !input.checked) return;
+  var links = document.querySelectorAll('.cat-bar[data-catbar="start"] a[data-category-quote]');
+  Array.prototype.forEach.call(links, function(link){
+    link.setAttribute("data-category-quote", input.value);
+    if(link.hasAttribute("data-go-form")){
+      link.href = input.value;
+      link.textContent = "선택한 서비스로 상담 신청";
+    }
+  });
+};
+window.startupIndustryQuote = function(event){
+  event.preventDefault();
+  var selected = event.currentTarget.querySelector('input[name="service"]:checked');
+  if(selected) openCategoryQuote(selected.value);
+  return false;
+};
+
 function PageStartupIndustry(ind){
   var way = startWay(), key = way === "take" ? "acq-in" : "startup";
   var from = startFrom(key), steps = amProcess(key).slice(from, from + 3);
@@ -377,20 +410,20 @@ function PageStartupIndustry(ind){
     cls:"pgh-form",
     crumb:Crumb([["창업 준비","/startup"],[ind.name]]),
     h1raw:esc(ind.name)+(way === "take" ? " 매장 인수" : " 창업 준비"),
-    lead:"지금 할 일부터 확인해 보세요.",
-    cta:'<a class="btn btn-b btn-lg" href="'+esc(quoteTo({industry:ind.key,side:"start",region:vals.r}))+'">무료 상담 신청</a>'+
-        '<a class="btn btn-o btn-lg" href="'+esc(second)+'">'+(way === "take" ? "매물 보기" : "창업비 계산")+'</a>'
   })+
   '<section class="sec sec-white simple-start-core"><div class="w">'+
-    StartupIndustryWay(ind, way)+
-    '<h2>먼저 할 일</h2>'+
-    '<ol class="simple-start-steps" start="'+(from + 1)+'">'+steps.map(function(step){
-      return '<li><strong>'+esc(step.name)+'</strong><span>'+esc(step.lead || "")+'</span></li>';
-    }).join("")+'</ol>'+
+    StartupIndustryServices(ind)+
+    '<p class="simple-start-tool"><a href="'+esc(second)+'">'+(way === "take" ? "매물 보기" : "창업비 계산")+'</a></p>'+
   '</div></section>'+
   '<div class="w simple-start-more">'+
-    StartDetailFold("전체 준비 순서", ProcessBand({key:key,title:"전체 준비 순서",
-      industry:ind.key, tone:"sec-white", from:from, cta:startCalcCta(ind)}), false)+
+    StartDetailFold("아직 뭘 골라야 할지 모르겠어요",
+      StartupIndustryWay(ind, way)+
+      '<ol class="simple-start-steps" start="'+(from + 1)+'">'+steps.map(function(step){
+        return '<li><strong>'+esc(step.name)+'</strong></li>';
+      }).join("")+'</ol>'+
+      StartDetailFold("전체 준비 순서", ProcessBand({key:key,title:"전체 준비 순서",
+        industry:ind.key, tone:"sec-white", from:from, cta:startCalcCta(ind)}), false),
+      way === "take")+
     StartDetailFold("내 조건으로 준비 순서 보기", StartAskBand(ind), hasConditions)+
     StartDetailFold("장비와 필요한 서비스",
       (ind.equip && ind.equip.length ? EquipBand(ind) : "")+StepBand(ind)+

@@ -8029,3 +8029,23 @@ html:has(#category-quote[open]){ overflow:hidden; }
 .simple-start-fold[open] > summary{ border-bottom:1px solid var(--line); }
 .simple-start-fold[open] > summary svg{ transform:rotate(180deg); }
 .simple-start-fold > .sec{ padding-block:24px; }
+.simple-start-service fieldset{ margin:0 0 14px; padding:0; border:0; min-inline-size:0; }
+.simple-start-service legend{ font-size:clamp(20px,3vw,26px); font-weight:800; margin-bottom:12px; padding:0; }
+.simple-start-options{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.simple-start-options label{
+  display:flex; align-items:center; min-height:54px; gap:8px; padding:8px 10px;
+  border:1px solid var(--line); border-radius:12px; cursor:pointer;
+  font-weight:650; background:var(--surface);
+}
+.simple-start-options label:has(:checked){ border-color:#654633; background:#f4ede3; }
+.simple-start-options input{ margin:0; flex:none; accent-color:#654633; }
+.simple-start-tool{ margin:14px 0 0; }
+.simple-start-tool a{ text-decoration:underline; text-underline-offset:4px; }
+.simple-start-service .simple-start-resume,.has-category-quote .simple-start-service .simple-start-submit{ display:none; }
+.has-category-quote .simple-start-service .simple-start-resume{ display:inline-flex; }
+.simple-start-fold > .simple-start-ways,.simple-start-fold > .simple-start-steps{ margin:12px 16px; }
+.simple-start-fold > .simple-start-fold{ margin:12px 16px; }
+@media (max-width:900px){
+  body:has(.simple-start-service) .simple-start-service .simple-start-submit,
+  body:has(.simple-start-service) .simple-start-service .simple-start-resume{ display:none; }
+}
