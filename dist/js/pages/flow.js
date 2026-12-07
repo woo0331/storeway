@@ -8,16 +8,19 @@ function PageStartup(){
   var top = amPickTop("startup", ind), rest = amPickRest("startup", ind);
 
   var stPicked = ["new","take"].indexOf(nowQS("how")) >= 0;
-  return StartTop(ind) + StartSit(ind) + StartKpSvc(ind) + StartKpRoad(ind) + (stPicked ? "" : StartKpCalc(ind)) + StartKpInd() +
-
-    HallPickFold({ side:"start", path:(nowQS("p") === "pick" ? "pick" : ""),
-      body:StartPickBody(top, rest, ind), packKeys:["open", "build"] }) +
-    StartGuideBand(ind) +
-
-    KpCta({ title:"창업 준비, 어디서부터 시작할지 고민되세요?",
-      lead:"업종 · 지역 · 예산을 알려 주시면 필요한 서비스를 함께 정리해 드립니다.",
-      second:{ href:"/faq", t:"자주 묻는 질문" }, quote:quoteTo({ side:"start", industry:ind || "" }), goName:"무료 상담 신청하기" }) +
-
+  return StartTop(ind) + StartKpInd() +
+    '<div class="w simple-start-more">'+
+      StartDetailFold("내 상황에 맞게 준비하기", StartSit(ind), stPicked)+
+      StartDetailFold("서비스와 진행 순서", StartKpSvc(ind)+StartKpRoad(ind)+(stPicked ? "" : StartKpCalc(ind)), false)+
+      StartDetailFold("여러 서비스 함께 고르기",
+        HallPickFold({ side:"start", path:(nowQS("p") === "pick" ? "pick" : ""),
+          body:StartPickBody(top, rest, ind), packKeys:["open", "build"] }),
+        nowQS("p") === "pick")+
+      StartDetailFold("가이드와 자주 묻는 질문", StartGuideBand(ind), false)+
+    '</div>'+
+    KpCta({ title:"창업 상담이 필요하세요?",
+      lead:"업종과 필요한 서비스를 알려 주세요.",
+      second:{ href:"/faq", t:"자주 묻는 질문" }, quote:quoteTo({ side:"start", industry:ind || "" }), goName:"무료 상담 신청하기" })+
     PickBar();
 }
 
@@ -344,49 +347,56 @@ function StartApplyBand(){
   '</div></section>';
 }
 
+function StartDetailFold(title, body, open){
+  if(!body) return "";
+  return '<details class="simple-start-fold"'+(open ? ' open' : '')+'>'+
+    '<summary>'+esc(title)+icon("chevd",18)+'</summary>'+body+'</details>';
+}
+
+function StartupIndustryWay(ind, current){
+  var base = "/startup/" + encodeURIComponent(ind.key);
+  return '<nav class="simple-start-ways" aria-label="창업 방식">'+
+    [{ key:"new", name:"새로 창업" }, { key:"take", name:"기존 매장 인수" }].map(function(item){
+      var q = new URLSearchParams();
+      if(item.key === "take") q.set("how", "take");
+      ["r","b","st","when"].forEach(function(k){ var value = nowQS(k); if(value) q.set(k, value); });
+      var dest = base + (q.toString() ? "?" + q : "");
+      return '<a class="btn '+(item.key === current ? 'btn-b' : 'btn-o')+'" href="'+esc(dest)+'"'+
+        (item.key === current ? ' aria-current="page"' : '')+'>'+esc(item.name)+'</a>';
+    }).join("")+'</nav>';
+}
+
 function PageStartupIndustry(ind){
-  var cats = amCatsFor(ind.key, "start");
-  var fcat = amFranchiseCat(ind.key);
-
-  return PgHero({ cls:"pgh-m-sm",
-    crumb: Crumb([["창업","/startup"],[ind.name]]),
-    kicker:"START · " + ind.name,
-
-    h1raw:esc(ind.name)+" 창업을<br class=\"br-m\"> 준비하고 계시네요.",
-
-    photo:picKey("ind", ind.key),
-    lead:"지금부터 필요한 순서입니다. 걸음마다 꼭 확인할 것과 맡길 곳을 같이 보여 드립니다.",
-    cta:'<a class="btn btn-b btn-lg" href="'+esc(quoteTo({industry:ind.key,side:"start"}))+'">'+
-        '한 번에 견적 요청'+icon("arrow",18)+'</a>'+
-        '<a class="btn btn-o btn-lg" href="/stores?i='+encodeURIComponent(ind.key)+'">'+
-        ind.name+' 점포 보기</a>'
+  var way = startWay(), key = way === "take" ? "acq-in" : "startup";
+  var from = startFrom(key), steps = amProcess(key).slice(from, from + 3);
+  var vals = startAskVals(), fcat = amFranchiseCat(ind.key);
+  var hasConditions = Object.keys(vals).some(function(k){ return !!vals[k]; });
+  var calc = "/tools/cost?i=" + encodeURIComponent(ind.key);
+  var second = way === "take" ? "/stores?i=" + encodeURIComponent(ind.key) : calc;
+  return PgHero({
+    cls:"pgh-form",
+    crumb:Crumb([["창업 준비","/startup"],[ind.name]]),
+    h1raw:esc(ind.name)+(way === "take" ? " 매장 인수" : " 창업 준비"),
+    lead:"지금 할 일부터 확인해 보세요.",
+    cta:'<a class="btn btn-b btn-lg" href="'+esc(quoteTo({industry:ind.key,side:"start",region:vals.r}))+'">무료 상담 신청</a>'+
+        '<a class="btn btn-o btn-lg" href="'+esc(second)+'">'+(way === "take" ? "매물 보기" : "창업비 계산")+'</a>'
   })+
-
-  StartWayBand(ind)+
-
-  (startWay() === "take"
-    ? ProcessBand({ key:"acq-in", kicker:"TAKE OVER PROCESS",
-        title:ind.name+" 매장 인수, 무엇부터 하나요?",
-        lead:amProcess("acq-in").length+"걸음입니다. 권리금과 시설이 같이 오는지, "+
-             "임대차가 승계되는지가 금액을 가릅니다.",
-        industry:ind.key, tone:"sec-gray", first:3, from:startFrom("acq-in"), cta:startCalcCta(ind),
-        note:"매물에 적힌 평수 · 보증금 · 월세 · 권리금 · 매출은 올리신 "+
-             "사장님이 적으신 값이고, 저희가 확인하거나 보증하는 값이 아닙니다." })
-    : ProcessBand({ key:"startup", kicker:"STARTUP PROCESS",
-        title:ind.name+" 창업, 무엇부터 하나요?",
-
-        lead:amProcess("startup").length+"걸음입니다. 걸음마다 "+ind.name+
-             "에 맞는 업체 · 장비 · 글로 바로 넘어갑니다.",
-        industry:ind.key, tone:"sec-gray", first:3, from:startFrom("startup"), cta:startCalcCta(ind) }))+
-
-  StartAskBand(ind)+
-  (ind.equip && ind.equip.length ? EquipBand(ind) : "")+
-  StepBand(ind)+
-  (fcat ? FranchiseHint(fcat, ind) : "")+
-  BridgeFor(ind, "start")+
-  ReadBand({ side:"start", industry:ind.key,
-             title:"창업에서 자주 막히는 것" })+
-  StartupHelpBand();
+  '<section class="sec sec-white simple-start-core"><div class="w">'+
+    StartupIndustryWay(ind, way)+
+    '<h2>먼저 할 일</h2>'+
+    '<ol class="simple-start-steps" start="'+(from + 1)+'">'+steps.map(function(step){
+      return '<li><strong>'+esc(step.name)+'</strong><span>'+esc(step.lead || "")+'</span></li>';
+    }).join("")+'</ol>'+
+  '</div></section>'+
+  '<div class="w simple-start-more">'+
+    StartDetailFold("전체 준비 순서", ProcessBand({key:key,title:"전체 준비 순서",
+      industry:ind.key, tone:"sec-white", from:from, cta:startCalcCta(ind)}), false)+
+    StartDetailFold("내 조건으로 준비 순서 보기", StartAskBand(ind), hasConditions)+
+    StartDetailFold("장비와 필요한 서비스",
+      (ind.equip && ind.equip.length ? EquipBand(ind) : "")+StepBand(ind)+
+      (fcat ? FranchiseHint(fcat, ind) : "")+BridgeFor(ind, "start"), false)+
+    StartDetailFold("자주 묻는 내용", ReadBand({side:"start",industry:ind.key,title:"창업에서 자주 막히는 것"})+StartupHelpBand(), false)+
+  '</div>';
 }
 
 function startWay(){ return nowQS("how") === "take" ? "take" : "new"; }
