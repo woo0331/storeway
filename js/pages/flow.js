@@ -69,21 +69,19 @@ function PageStartup(){
   /* 2026-11-26 모바일 시안 §2 — 신규/인수를 고르면 결과에 이미 창업비(또는 신규 vs 인수) 계산이 첫 행동으로 나옵니다.
      바로 아래 계산 띠가 같은 말을 되풀이하지 않게, 고른 뒤에는 띠를 뺍니다 (안 고르면 그대로). */
   var stPicked = ["new","take"].indexOf(nowQS("how")) >= 0;
-  return StartTop(ind) + StartSit(ind) + StartKpSvc(ind) + StartKpRoad(ind) + (stPicked ? "" : StartKpCalc(ind)) + StartKpInd() +
-    /* 2026-11-24 하단 간소화 — 고르개 · 바구니 · 묶음을 '여러 서비스 함께 고르기' 한 구역(기본 접힘)으로.
-       옛 StartPickBand · PickBasket · PackPickBand · StartApplyBand 는 지우지 않았습니다 (되살리기는 이 줄).
-       STEP 02(StartApplyBand)의 신청 · 접수 안내는 이 구역의 요약(고른 것이 있을 때)과 아래 KpCta 가 받습니다. */
-    HallPickFold({ side:"start", path:(nowQS("p") === "pick" ? "pick" : ""),
-      body:StartPickBody(top, rest, ind), packKeys:["open", "build"] }) +
-    StartGuideBand(ind) +
-    /* 2026-11-20 — 아래쪽 계산도구 구간(HallCalcBand)은 위 '창업 비용 계산기' 와 같은 소개의 반복이라
-       내렸습니다. 그 구간에만 있던 신규vs인수 · 권리금 · 임대료 비율은 계산기 아래 '다른 계산도구' 줄로 옮겼습니다. */
-    /* 2026-12-02 2차 — '왜 이곳인가' 소개 띠는 네 전문관에서 같은 말의 반복이라 내렸습니다 (KpWhy 는 남겨 둡니다). */
-    KpCta({ title:"창업 준비, 어디서부터 시작할지 고민되세요?",
-      lead:"업종 · 지역 · 예산을 알려 주시면 필요한 서비스를 함께 정리해 드립니다.",
-      second:{ href:"/faq", t:"자주 묻는 질문" }, quote:quoteTo({ side:"start", industry:ind || "" }), goName:"무료 상담 신청하기" }) +
-    /* 2026-11-29 대표 지시 — 하단 '다른 것도 준비하고 계신가요?'(JourneyBand · WHAT DO YOU NEED) 구역을 이 카테고리에서 뺐습니다.
-       카테고리 이동은 상단 메뉴가 받습니다. 대체 링크는 넣지 않습니다. 함수(JourneyBand)는 남겨 둡니다. */
+  return StartTop(ind) + StartKpInd() +
+    '<div class="w simple-start-more">'+
+      StartDetailFold("내 상황에 맞게 준비하기", StartSit(ind), stPicked)+
+      StartDetailFold("서비스와 진행 순서", StartKpSvc(ind)+StartKpRoad(ind)+(stPicked ? "" : StartKpCalc(ind)), false)+
+      StartDetailFold("여러 서비스 함께 고르기",
+        HallPickFold({ side:"start", path:(nowQS("p") === "pick" ? "pick" : ""),
+          body:StartPickBody(top, rest, ind), packKeys:["open", "build"] }),
+        nowQS("p") === "pick")+
+      StartDetailFold("가이드와 자주 묻는 질문", StartGuideBand(ind), false)+
+    '</div>'+
+    KpCta({ title:"창업 상담이 필요하세요?",
+      lead:"업종과 필요한 서비스를 알려 주세요.",
+      second:{ href:"/faq", t:"자주 묻는 질문" }, quote:quoteTo({ side:"start", industry:ind || "" }), goName:"무료 상담 신청하기" })+
     PickBar();
 }
 
@@ -547,63 +545,98 @@ function StartApplyBand(){
 }
 
 /* ── /startup/:industry — 그 업종의 창업 전부 ────────────────────── */
+function StartDetailFold(title, body, open){
+  if(!body) return "";
+  return '<details class="simple-start-fold"'+(open ? ' open' : '')+'>'+
+    '<summary>'+esc(title)+icon("chevd",18)+'</summary>'+body+'</details>';
+}
+
+function StartupIndustryWay(ind, current){
+  var base = "/startup/" + encodeURIComponent(ind.key);
+  return '<nav class="simple-start-ways" aria-label="창업 방식">'+
+    [{ key:"new", name:"새로 창업" }, { key:"take", name:"기존 매장 인수" }].map(function(item){
+      var q = new URLSearchParams();
+      if(item.key === "take") q.set("how", "take");
+      ["r","b","st","when"].forEach(function(k){ var value = nowQS(k); if(value) q.set(k, value); });
+      var dest = base + (q.toString() ? "?" + q : "");
+      return '<a class="btn '+(item.key === current ? 'btn-b' : 'btn-o')+'" href="'+esc(dest)+'"'+
+        (item.key === current ? ' aria-current="page"' : '')+'>'+esc(item.name)+'</a>';
+    }).join("")+'</nav>';
+}
+
+function CategoryServices(side, services, industry){
+  var close = side === "close";
+  return '<form class="simple-start-service" data-service-side="'+esc(side)+'" '+
+    'onsubmit="return startupIndustryQuote(event)" onchange="startupIndustrySelect(event)">'+
+    '<fieldset><legend>어떤 서비스가 필요하세요?</legend><div class="simple-start-options">'+
+    services.map(function(service){
+      var id = service[0], parts = id.split("/");
+      var query = close
+        ? "/quote?mode=close&sv="+encodeURIComponent(id)+(industry ? "&i="+encodeURIComponent(industry) : "")
+        : quoteTo({side:side,industry:industry,region:nowQS("r"),cat:parts[0],sub:parts[1] || ""});
+      return '<label><input type="radio" name="service" value="'+esc(query)+'" required>'+
+        '<span>'+esc(service[1])+'</span></label>';
+    }).join("")+'</div></fieldset>'+
+    '<button class="btn btn-b btn-lg simple-start-submit" type="submit">선택한 서비스로 상담 신청</button>'+
+    '<button class="btn btn-b btn-lg simple-start-resume" type="button" data-category-quote="/quote">작성 중인 신청 창 열기</button>'+
+  '</form>';
+}
+function StartupIndustryServices(ind){
+  return CategoryServices("start", amPickTop("startup", ind.key).slice(0, 4).map(function(sv){
+    return [sv.id, amPickLabel(sv)];
+  }), ind.key);
+}
+window.startupIndustrySelect = function(event){
+  var input = event.target;
+  if(input.name !== "service" || !input.checked) return;
+  var side = event.currentTarget.getAttribute("data-service-side");
+  var links = document.querySelectorAll('.cat-bar[data-catbar="'+side+'"] a[data-category-quote]');
+  Array.prototype.forEach.call(links, function(link){
+    link.setAttribute("data-category-quote", input.value);
+    if(link.hasAttribute("data-go-form")){
+      link.href = input.value;
+      link.textContent = "선택한 서비스로 상담 신청";
+    }
+  });
+};
+window.startupIndustryQuote = function(event){
+  event.preventDefault();
+  var selected = event.currentTarget.querySelector('input[name="service"]:checked');
+  if(selected) openCategoryQuote(selected.value);
+  return false;
+};
+
 function PageStartupIndustry(ind){
-  var cats = amCatsFor(ind.key, "start");
-  var fcat = amFranchiseCat(ind.key);       /* 같은 key 면 그 분류로 보냅니다 */
-  /* 2026-11-26 모바일 — 머리를 줄이고(pgh-m-sm · 폰에서 사진 · 설명 · 두 번째 단추 접음) 고르기 → 준비 순서 · 창업비 계산 → 묻는 것 넷 차례 */
-  return PgHero({ cls:"pgh-m-sm",
-    crumb: Crumb([["창업","/startup"],[ind.name]]),
-    kicker:"START · " + ind.name,
-    /* ⚠️ 2026-10-06 2차 §5 — 상황과 업종을 고르고 도착하는 **맞춤 결과
-       화면**입니다. 머리말이 "무엇을 고르셨는지" 를 되읽어 주어야
-       손님이 "내 자리에 왔다" 를 압니다. */
-    h1raw:esc(ind.name)+" 창업을<br class=\"br-m\"> 준비하고 계시네요.",
-    /* 2026-11-25 — 업종 사진 띠 (AM_PIC_IND · 없으면 띠를 안 그립니다) */
-    photo:picKey("ind", ind.key),
-    lead:"지금부터 필요한 순서입니다. 걸음마다 꼭 확인할 것과 맡길 곳을 같이 보여 드립니다.",
-    cta:'<a class="btn btn-b btn-lg" href="'+esc(quoteTo({industry:ind.key,side:"start"}))+'">'+
-        '한 번에 견적 요청'+icon("arrow",18)+'</a>'+
-        '<a class="btn btn-o btn-lg" href="/stores?i='+encodeURIComponent(ind.key)+'">'+
-        ind.name+' 점포 보기</a>'
+  var way = startWay(), key = way === "take" ? "acq-in" : "startup";
+  var from = startFrom(key), steps = amProcess(key).slice(from, from + 3);
+  var vals = startAskVals(), fcat = amFranchiseCat(ind.key);
+  var hasConditions = Object.keys(vals).some(function(k){ return !!vals[k]; });
+  var calc = "/tools/cost?i=" + encodeURIComponent(ind.key);
+  var second = way === "take" ? "/stores?i=" + encodeURIComponent(ind.key) : calc;
+  return PgHero({
+    cls:"pgh-form",
+    crumb:Crumb([["창업 준비","/startup"],[ind.name]]),
+    h1raw:esc(ind.name)+(way === "take" ? " 매장 인수" : " 창업 준비"),
   })+
-  /* ⚠️⚠️ **순서가 맨 앞입니다** (2026-10-06 2차 §5 — "단순 카드 나열이
-     아니라 실제 준비 순서가 되어야 한다"). 전에는 장비 구간이 먼저
-     였는데, 그러면 "무엇부터 하나" 로 들어오신 분이 **물건 목록**을
-     먼저 봅니다. 장비는 바로 아래에 그대로 둡니다 — 업종이 갈리는
-     것을 보여 주는 자리라 지우지 않습니다 (§1 · §12). */
-  StartWayBand(ind)+
-  /* ⚠️⚠️ **2026-10-08 지시서 §13 STEP 02 · §15** — 같은 업종이어도
-     **새로 만드는 분과 있던 가게를 받는 분은 순서가 다릅니다.** 전에는
-     창업 화면이 신규 기준 하나뿐이라, 인수를 보고 계신 분은 상권부터
-     다시 읽어야 했습니다. 지금은 위에서 고르시면 **이 순서가 통째로
-     바뀝니다** (새 화면을 만들지 않고 AM_PROCESS 를 바꿔 끼웁니다).
-     ⚠️ 고르신 것은 주소(?how=)에 실립니다 — 뒤로 가기 · 새로고침 ·
-     링크 공유에 살아남습니다. */
-  (startWay() === "take"
-    ? ProcessBand({ key:"acq-in", kicker:"TAKE OVER PROCESS",
-        title:ind.name+" 매장 인수, 무엇부터 하나요?",
-        lead:amProcess("acq-in").length+"걸음입니다. 권리금과 시설이 같이 오는지, "+
-             "임대차가 승계되는지가 금액을 가릅니다.",
-        industry:ind.key, tone:"sec-gray", first:3, from:startFrom("acq-in"), cta:startCalcCta(ind),
-        note:"매물에 적힌 평수 · 보증금 · 월세 · 권리금 · 매출은 올리신 "+
-             "사장님이 적으신 값이고, 저희가 확인하거나 보증하는 값이 아닙니다." })
-    : ProcessBand({ key:"startup", kicker:"STARTUP PROCESS",
-        title:ind.name+" 창업, 무엇부터 하나요?",
-        /* ⚠️ 걸음 수를 손으로 적지 마세요 — 열둘이던 때 적어 둔 "열두
-           걸음" 이 열넷이 된 뒤에도 그대로 남아 있었습니다. 세는 값입니다. */
-        lead:amProcess("startup").length+"걸음입니다. 걸음마다 "+ind.name+
-             "에 맞는 업체 · 장비 · 글로 바로 넘어갑니다.",
-        industry:ind.key, tone:"sec-gray", first:3, from:startFrom("startup"), cta:startCalcCta(ind) }))+
-  /* 2026-10-09 PART 4 — 묻는 것 넷 (지역 · 예산 · 준비 단계 · 개업 시기)
-     2026-11-26 — 준비 순서 **아래**로 옮겼습니다 (폰에서 다음 행동이 3화면 아래였습니다). 고르시면 위 순서가 그 걸음부터 바뀝니다. */
-  StartAskBand(ind)+
-  (ind.equip && ind.equip.length ? EquipBand(ind) : "")+
-  StepBand(ind)+
-  (fcat ? FranchiseHint(fcat, ind) : "")+
-  BridgeFor(ind, "start")+
-  ReadBand({ side:"start", industry:ind.key,
-             title:"창업에서 자주 막히는 것" })+
-  StartupHelpBand();
+  '<section class="sec sec-white simple-start-core"><div class="w">'+
+    StartupIndustryServices(ind)+
+    '<p class="simple-start-tool"><a href="'+esc(second)+'">'+(way === "take" ? "매물 보기" : "창업비 계산")+'</a></p>'+
+  '</div></section>'+
+  '<div class="w simple-start-more">'+
+    StartDetailFold("아직 뭘 골라야 할지 모르겠어요",
+      StartupIndustryWay(ind, way)+
+      '<ol class="simple-start-steps" start="'+(from + 1)+'">'+steps.map(function(step){
+        return '<li><strong>'+esc(step.name)+'</strong></li>';
+      }).join("")+'</ol>'+
+      StartDetailFold("전체 준비 순서", ProcessBand({key:key,title:"전체 준비 순서",
+        industry:ind.key, tone:"sec-white", from:from, cta:startCalcCta(ind)}), false),
+      way === "take")+
+    StartDetailFold("내 조건으로 준비 순서 보기", StartAskBand(ind), hasConditions)+
+    StartDetailFold("장비와 필요한 서비스",
+      (ind.equip && ind.equip.length ? EquipBand(ind) : "")+StepBand(ind)+
+      (fcat ? FranchiseHint(fcat, ind) : "")+BridgeFor(ind, "start"), false)+
+    StartDetailFold("자주 묻는 내용", ReadBand({side:"start",industry:ind.key,title:"창업에서 자주 막히는 것"})+StartupHelpBand(), false)+
+  '</div>';
 }
 
 /* ── 어떻게 시작할 계획이세요? (2026-10-08 §13 STEP 02) ───────────
@@ -960,20 +993,18 @@ function PageClosure(){
   /* 2026-11-26 모바일 사용성 개편 — 머리 바로 아래가 상황 넷(CloseSit)입니다. 사진 서비스 · 절차 · 계산은 그 아래. */
   /* 2026-11-26 모바일 시안 §5 — 상황을 고르면 결과에 비용 계산 · 체크리스트가 이미 있어서 아래 계산 띠는 뺍니다 */
   var clPicked = ["pass","money","fast","lost"].indexOf(nowQS("w")) >= 0;
-  return CloseTop() + CloseSit() + CloseKpSvc() + CloseKpRoad() + (clPicked ? "" : CloseKpCalc()) +
-    ClosureFlow(path, true) + ClosureDemoBand() +
-    sel+
-    ClosureMoreBand()+
-    /* ⑥ 가이드 — ⚠️ 맞는 글이 없으면 `ReadBand()` 가 구간째 뺍니다 (절대 규칙 2). */
-    ReadBand({ side:"close", limit:4,
-               title:"정리하기 전에 알아 두면 좋은 것" })+ CloseKpSupport() +
-    /* 2026-12-02 2차 — '왜 이곳인가' 소개 띠는 네 전문관에서 같은 말의 반복이라 내렸습니다 (KpWhy 는 남겨 둡니다). */
-    KpCta({ title:"매장 정리, 어디서부터 시작할지 고민되세요?",
-      lead:"상황만 적어 주시면 넘길 수 있는 것부터 철거 · 원상복구까지 함께 정리해 드립니다.",
-      second:{ href:"/faq", t:"자주 묻는 질문" }, quote:"/quote?mode=close&from=closure-cta", ctaForm:"close", goName:"매장 정리 상담 신청하기" }) +
-    /* 2026-11-29 대표 지시 — 하단 '다른 것도 준비하고 계신가요?'(JourneyBand · WHAT DO YOU NEED) 구역을 이 카테고리에서 뺐습니다.
-       카테고리 이동은 상단 메뉴가 받습니다. 대체 링크는 넣지 않습니다. 함수(JourneyBand)는 남겨 둡니다. */
-    PickBar("close");
+  return PgHero({h1raw:"폐업 · 철거", cls:"pgh-form", tight:true})+
+    '<section class="sec sec-white simple-start-core" id="cg-close-pick"><div class="w">'+
+      CategoryServices("close", [["demolish/full","철거"],["restore/shop-restore","원상복구"],
+        ["asset/furniture","집기 처분"],["waste/biz-waste","폐기물 처리"]])+
+      '<p class="simple-start-tool"><a href="/tools/closecost">폐업비 계산</a></p>'+
+    '</div></section>'+
+    '<div class="w simple-start-more">'+
+      StartDetailFold("아직 뭘 골라야 할지 모르겠어요", CloseSit()+ClosureFlow(path, true), clPicked || path === "all")+
+      StartDetailFold("다른 작업 고르기", sel, path === "pick")+
+      StartDetailFold("업종별 정리 · 체크리스트", ClosureMoreBand()+ClosureDemoBand()+CloseKpCalc(), false)+
+      StartDetailFold("가이드 · 지원사업", ReadBand({side:"close",limit:4,title:"폐업 가이드"})+CloseKpSupport(), false)+
+    '</div>'+PickBar("close");
 }
 
 /* ── 여러 서비스 함께 고르기 (2026-11-24 /closure 하단 간소화) ───────────────
