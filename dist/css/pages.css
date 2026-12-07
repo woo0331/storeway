@@ -7961,3 +7961,16 @@ details.sl-prep[open] > ul{ padding-bottom:16px; }
 @media (max-width:600px){
   .myqc > .myqc-tot{ grid-template-columns:minmax(0,1fr); gap:4px; }
 }
+
+.cat-bar{ display:none; }
+@media (max-width:900px){
+  .cat-bar{ display:grid; gap:6px; position:fixed; left:0; right:0; z-index:54;
+    bottom:calc(var(--mnav-h) + env(safe-area-inset-bottom, 0px));
+    padding:10px var(--s4) 12px; background:var(--surface);
+    border-top:1px solid var(--line); box-shadow:0 -6px 18px rgba(40,29,23,.08); }
+  .cat-bar-t{ margin:0; font-size:var(--t-cap); font-weight:700; color:var(--ink2); text-align:center; }
+  .cat-bar .btn{ width:100%; min-height:48px; justify-content:center; }
+  body:has(#pk-bar:not([hidden])) .cat-bar{ display:none; }
+  body:has(#view .cat-bar):not(:has(#pk-bar:not([hidden]))){
+    padding-bottom:calc(var(--mnav-h) + 112px + env(safe-area-inset-bottom, 0px)); }
+}

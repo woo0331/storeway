@@ -1356,11 +1356,20 @@ function PageIntake(){
   return PgHero({ kicker:"접수 안내", h1:"견적 접수 안내", tight:true,
                   lead:"지금 견적 접수를 받고 있는지, 그리고 지금 바로 쓰실 수 있는 기능을 안내합니다." })+
   '<section class="sec sec-white"><div class="w w-narrow itk">'+
+    /* 2026-12-07 — 폐업·철거 상담(close)은 일반 견적과 **따로** 엽니다. 이 화면이 견적 기준
+       닫힘만 말하고 있어서, close 가 열려 있는데도 손님이 폐업·철거 신청서를 못 찾았습니다.
+       열려 있으면 **맨 위에** 그 길을 냅니다 (intakePaint 가 amIntakeOpen("close") 로 켭니다).
+       ⚠️ 기본은 숨김 — 못 읽으면 없는 길을 내지 않습니다. */
+    '<div class="itk-st itk-on itk-close" data-intake-close role="status" hidden>'+
+      '<h2>폐업 · 철거 상담 접수 중</h2>'+
+      '<p>철거 · 원상복구 · 집기 처분 가운데 필요한 것을 골라 보내시면 운영자가 확인합니다. 신청은 무료입니다.</p>'+
+      '<a class="btn btn-ac btn-lg" href="/quote?mode=close&amp;from=intake" data-go-form="close">무료 상담 신청'+icon("arrow",18)+'</a>'+
+    '</div>'+
     '<div class="itk-st itk-off" data-intake="off" role="status">'+
-      '<h2>현재 견적 접수를 받지 않습니다.</h2>'+
-      '<p>지금 신청서를 보내셔도 접수되지 않습니다. 재개 일정은 아직 정해지지 않았습니다. '+
+      '<h2>현재 일반 견적 접수를 받지 않습니다.</h2>'+
+      '<p>일반 견적(창업 · 운영 · 양도양수)은 지금 신청서를 보내셔도 접수되지 않습니다. 재개 일정은 아직 정해지지 않았습니다. '+
         '접수가 열리면 화면 위쪽 단추가 <b>견적 신청</b>으로 바뀝니다.</p>'+
-      '<p class="itk-n">이 안내는 견적 접수 기준입니다. 매물 등록 · 업체 입점은 각 화면에서 따로 안내합니다.</p>'+
+      '<p class="itk-n">이 안내는 일반 견적 접수 기준입니다. 폐업 · 철거 상담 · 매물 등록 · 업체 입점은 따로 열고 닫습니다.</p>'+
     '</div>'+
     '<div class="itk-st itk-on" data-intake="on" role="status" hidden>'+
       '<h2>지금 견적 접수를 받고 있습니다.</h2>'+
@@ -1395,6 +1404,12 @@ window.intakePaint = function(){
     els('[data-intake]').forEach(function(e){
       var mine = e.getAttribute("data-intake") === (open ? "on" : "off");
       if(mine) e.removeAttribute("hidden"); else e.setAttribute("hidden","");
+    });
+  });
+  /* 공통 접수 안내(견적 기준)에서만 — 폐업·철거 상담이 열려 있으면 그 길을 맨 위에 냅니다 */
+  if(F.f === "quote") window.amIntakeOpen("close").then(function(open){
+    els('[data-intake-close]').forEach(function(e){
+      if(open) e.removeAttribute("hidden"); else e.setAttribute("hidden","");
     });
   });
 };

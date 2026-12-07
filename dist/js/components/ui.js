@@ -280,6 +280,27 @@ window.saveToggle = function(id){
   rerender(true);
 };
 
+var CAT_BAR = {
+  start:    { f:"quote", on:"창업 견적 · 상담 신청", tOn:"창업 준비 견적 접수 중" },
+  ops:      { f:"quote", on:"운영 견적 · 상담 신청", tOn:"매장 운영 견적 접수 중" },
+  transfer: { f:"quote", on:"양도양수 상담 신청",   tOn:"양도양수 상담 접수 중" },
+  close:    { f:"close", on:"무료 상담 신청",       tOn:"폐업 · 철거 상담 접수 중" }
+};
+var CAT_BAR_OFF = { quote:"지금은 일반 견적 접수를 받지 않습니다", close:"지금은 폐업 · 철거 상담을 받지 않습니다" };
+window.CatBar = function(side, o){
+  var B = CAT_BAR[side]; if(!B) return "";
+  o = o || {};
+  var to = B.f === "close" ? "/quote?mode=close&from=bar-" + (o.from || "closure")
+                           : quoteTo({ side:side, industry:o.industry });
+  var off = typeof amIntakeHref === "function" ? amIntakeHref(B.f) : "/intake";
+  return '<div class="cat-bar" data-catbar="'+esc(side)+'">'+
+    '<p class="cat-bar-t"><span data-go-form="'+B.f+'">'+esc(B.tOn)+'</span>'+
+      '<span data-go-off="'+B.f+'">'+esc(CAT_BAR_OFF[B.f])+'</span></p>'+
+    '<a class="btn btn-b" href="'+esc(to)+'" data-go-form="'+B.f+'">'+esc(B.on)+'</a>'+
+    '<a class="btn btn-o" href="'+esc(off)+'" data-go-off="'+B.f+'">접수 안내 보기</a>'+
+  '</div>';
+};
+
 window.quoteTo = function(o){
   o = o || {};
   var q = [];
