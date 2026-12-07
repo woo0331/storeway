@@ -720,7 +720,8 @@ window.joinSend = function(ev){
 window.amSend = function(failId, body, again, done, anonOk){
   var btn = document.querySelector("#"+failId+" ~ button") ||
             document.querySelector("form button[type=submit]");
-  if(btn){ btn.disabled = true; btn.textContent = "보내는 중…"; }
+  if(btn){ btn.disabled = true; btn.textContent = "보내는 중…"; btn.dataset.sending = "1"; }
+  panelQuotePaint();
   if(anonOk || typeof window.amAuthEnsure !== "function" || !body || body.kind !== "quote")
     return amSendNow(failId, body, again, done);
   window.amAuthEnsure().then(function(st){
@@ -760,11 +761,15 @@ function amReloginAsk(failId, body, again, done, btn){
 }
 
 var AM_RL_KEY = "am.relogin.v1";
+function reloginFieldPrivate(e){
+  return /^(?:name|tel)$/i.test(e.autocomplete || "") ||
+    /(?:^|[-_])(?:name|tel|phone|email)$/i.test(e.id || e.name || "");
+}
 function amReloginKeep(f){
   if(!f) return;
   var keep = [];
   [].slice.call(f.querySelectorAll("input, select, textarea")).forEach(function(e){
-    if(e.type === "file" || e.type === "password" || e.type === "submit" || e.type === "button") return;
+    if(reloginFieldPrivate(e) || e.type === "file" || e.type === "password" || e.type === "submit" || e.type === "button") return;
     var k = e.id ? "#" + e.id : (e.name ? "@" + e.name + "=" + e.value : "");
     if(!k) return;
     keep.push([k, (e.type === "checkbox" || e.type === "radio") ? (e.checked ? 1 : 0) : String(e.value)]);
@@ -788,7 +793,7 @@ window.amReloginRestore = function(){
     if(k.charAt(0) === "#") e = document.getElementById(k.slice(1));
     else { var i = k.indexOf("="), nm = k.slice(1, i), val = k.slice(i + 1);
       e = [].slice.call(document.getElementsByName(nm)).filter(function(x){ return x.value === val; })[0] || null; }
-    if(!e) return;
+    if(!e || reloginFieldPrivate(e)) return;
     if(e.type === "checkbox" || e.type === "radio"){ if(e.checked !== !!v){ e.checked = !!v; n++; } }
     else if(e.value !== v){ e.value = v; n++; }
     if(n){ var dt = e.closest && e.closest("details"); if(dt && v) dt.open = true; }
@@ -844,7 +849,7 @@ function amSendNow(failId, body, again, done){
       var isQuote = !!(body && body.kind === "quote" && body.form !== "sell");
       if(isQuote && box){
         box.innerHTML = QuoteDone({ no:no, dup:dup, state:(x.j && x.j.state) || "", linked:!!(x.j && x.j.linked),
-                                    left:qLeftAfter(body) });
+                                    left:qLeftAfter(body), service:body.detail && body.detail["신청 서비스"] || body.serviceName });
         var phBox = box.querySelector("[data-qd-ph]");
         var phOn = (typeof amPhotoSubmit === "function") ? amPhotoSubmit(frm, phBox, no, (body && body.tel) || "") : false;
 
@@ -891,11 +896,13 @@ function amSendNow(failId, body, again, done){
       }
 
       if(typeof done === "function"){ try{ done(); }catch(e){} }
-      if(btn){ btn.disabled = false; btn.textContent = "다시 보내기"; }
+      if(btn){ delete btn.dataset.sending; btn.disabled = false; btn.textContent = "다시 보내기"; }
+      panelQuotePaint();
     })
     .catch(function(e){
       clearTimeout(late);
 
+      if(btn) delete btn.dataset.sending;
       if(e && e.relogin){
         if(typeof window.amAuthDrop === "function") window.amAuthDrop();
         amReloginAsk(failId, body, again, done, btn);
@@ -908,6 +915,7 @@ function amSendNow(failId, body, again, done){
       else why = "인터넷 연결이 끊겼거나 서버에 닿지 못했습니다. " +
                  "잠시 뒤 다시 눌러 주세요.";
       sendFail(failId, again, body, why);
+      panelQuotePaint();
     });
   return false;
 };
@@ -959,6 +967,7 @@ function QuoteDone(o){
     '<h2 class="qd-h" id="qd-h" tabindex="-1" data-qd-h>'+icon("check",22)+
       (o.dup ? '이미 접수된 신청입니다' : '견적 신청이 접수됐습니다')+'</h2>'+
     (o.no ? '<div class="qd-no"><span>접수번호</span><b>'+esc(o.no)+'</b>'+(mine ? copyBtn("btn-o btn-sm") : '')+'</div>' : '')+
+    (o.service ? '<div class="qd-st"><span>신청한 서비스</span><strong>'+esc(o.service)+'</strong></div>' : '')+
     (cv ? '<div class="qd-st"><span>현재 상태</span><em class="myq-st myq-'+esc(cv.tone)+'">'+esc(cv.name)+'</em></div>' : '')+
     '<div class="qd-ph" data-qd-ph></div>'+
     '<p class="qd-next">'+esc(cv ? cv.next : "운영자가 내용을 확인한 뒤 연락드립니다.")+
@@ -1261,6 +1270,92 @@ window.closeSend = function(ev){
   };
   return amSend("cq-fail", body, "closeSend", function(){ amIdemClear("close"); qSentDrop(ids[0] || ""); });
 };
+
+function panelQuoteForm(){
+  if(!categoryQuoteEmbedded(nowPath())) return null;
+  return $("cq-f") || $("q-f");
+}
+
+window.panelQuoteInit = function(){
+  var f = panelQuoteForm();
+  if(!f) return;
+  var pfx = f.id === "cq-f" ? "cq" : "q";
+  var group = f.querySelector(".q-more-b");
+  if(group){
+    f.querySelector("summary").textContent = "더 적기";
+    var ask = $("qs-"+pfx+"-ask"), photo = f.querySelector("[data-ph]");
+    if(photo) group.prepend(photo);
+    if(ask) group.prepend(ask);
+    var notify = $("q-nt");
+    if(notify && notify.closest("label")) group.appendChild(notify.closest("label"));
+  }
+  var side = pfx === "cq" ? "close" : (($("q-side") || {}).value || "start");
+  var line = document.createElement("p");
+  line.className = "panel-quote-category";
+  line.textContent = amSideName(side);
+  f.prepend(line);
+  var status = document.createElement("p");
+  status.className = "panel-quote-status";
+  status.setAttribute("aria-live", "polite");
+  line.after(status);
+  var submit = f.querySelector("button[data-gate]");
+  var reason = document.createElement("p");
+  reason.className = "panel-quote-reason";
+  reason.setAttribute("aria-live", "polite");
+  submit.before(reason);
+  submit.setAttribute("aria-describedby", "panel-quote-reason");
+  reason.id = "panel-quote-reason";
+  submit.textContent = "신청하기";
+  panelQuotePaint();
+};
+
+function panelQuotePaint(){
+  var f = panelQuoteForm();
+  if(!f) return;
+  var close = f.id === "cq-f", pfx = close ? "cq" : "q";
+  var side = close ? "close" : (($("q-side") || {}).value || "start");
+  var val = function(s){ var el = $(s); return el ? el.value.trim() : ""; };
+  var selected = qOneSv(pfx), region = close ? AM_CLOSE_SCOPE.region : val("q-reg");
+  var city = val(pfx+"-gu"), tel = val(pfx+"-tel").replace(/[^0-9]/g, "");
+  var open = document.documentElement.classList.contains(close ? "iq-close" : "iq-quote");
+  var reason = !open ? "지금은 이 상담을 받지 않습니다." :
+    (!selected.sv.length && !selected.unsure && (close || !quoteOfferNames())) ? "필요한 서비스를 골라 주세요." :
+    (close && city === "out") ? "폐업·철거 상담은 안양·군포·의왕만 접수합니다." :
+    (close ? !city : !region) ? "지역을 골라 주세요." :
+    !val(pfx+"-name") ? "이름을 적어 주세요." :
+    (tel.length < 9 || tel.length > 11) ? "휴대폰 번호를 확인해 주세요." :
+    !$(pfx+"-ag").checked ? "개인정보 수집·이용에 동의해 주세요." : "";
+  var submit = f.querySelector("button[data-gate]");
+  var pending = submit.dataset.sending === "1";
+  submit.disabled = !!reason || pending;
+  var note = f.querySelector(".panel-quote-reason");
+  if(note && note.textContent !== reason) note.textContent = reason;
+  var status = f.querySelector(".panel-quote-status");
+  var statusLabel = open ? "접수 중" : "접수 중단";
+  if(status && status.textContent !== statusLabel) status.textContent = statusLabel;
+  var dirty = Array.prototype.some.call(f.elements, function(e){
+    if(e.name === pfx+"-s" || e.type === "hidden") return false;
+    if(e.type === "file") return !!(e.files && e.files.length);
+    if(e.type === "radio" || e.type === "checkbox") return e.checked !== e.defaultChecked;
+    if(e.tagName === "SELECT") return Array.prototype.some.call(e.options, function(opt, i){
+      return opt.selected !== (opt.defaultSelected || (!e.querySelector("option[selected]") && i === 0));
+    });
+    return (e.tagName === "INPUT" || e.tagName === "TEXTAREA") && e.value !== e.defaultValue;
+  });
+  var photo = f.querySelector("[data-ph]");
+  if(typeof window.parent.categoryQuoteState === "function")
+    window.parent.categoryQuoteState(window, {
+      label:selected.sv.length ? amPickLabel(selected.sv[0]) : amSideName(side),
+      dirty:dirty || !!(photo && photo.__ph && photo.__ph.items && photo.__ph.items.length),
+      done:f.hidden, pending:pending, region:region, city:city
+    });
+}
+["input","change"].forEach(function(type){
+  document.addEventListener(type, function(event){
+    var f = panelQuoteForm();
+    if(f && f.contains(event.target)) panelQuotePaint();
+  });
+});
 
 function QSum(){
   return '<div class="qsum" id="qsum" aria-live="polite"></div>';

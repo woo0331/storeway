@@ -336,26 +336,86 @@ window.go = function(url, opt){
   render();
 };
 
-function openCategoryQuote(href){
+function categoryQuoteTarget(href){
+  var url = new URL(href, location.origin);
+  if(url.origin !== location.origin || url.pathname !== "/quote") return null;
+  url.searchParams.set("panel", "1");
+  return url;
+}
+function categoryQuoteKey(url){
+  return ["mode","side","c","s","sv","i"].map(function(k){ return url.searchParams.get(k) || ""; }).join("|");
+}
+function categoryQuoteCarryRegion(url, state){
+  if(!state || !state.region) return;
+  var close = url.searchParams.get("mode") === "close", scope = window.AM_CLOSE_SCOPE;
+  if(close){
+    var city = String(state.city || "").replace(/\s/g, "");
+    if(scope && state.region === scope.region && scope.gu.indexOf(city) >= 0) url.searchParams.set("gu", city);
+  }else if(!url.searchParams.has("r")) url.searchParams.set("r", state.region);
+}
+function openCategoryQuote(href, resume){
+  var url = categoryQuoteTarget(href);
+  if(!url) return;
   var dialog = document.getElementById("category-quote");
   if(!dialog){
-    var url = new URL(href, location.origin);
-    if(url.origin !== location.origin || url.pathname !== "/quote") return;
-    url.searchParams.set("panel", "1");
-
     dialog = document.createElement("dialog");
     dialog.id = "category-quote";
     dialog.setAttribute("aria-labelledby", "category-quote-title");
     dialog.innerHTML = '<header class="category-quote-head">'+
       '<strong id="category-quote-title">상담 신청</strong>'+
       '<form method="dialog"><button class="btn btn-o" autofocus>접기</button></form></header>'+
-      '<iframe title="상담 신청서"></iframe>';
-    dialog.querySelector("iframe").src = url.pathname + url.search;
+      '<div class="category-quote-choice" hidden></div><iframe title="상담 신청서"></iframe>';
     document.body.appendChild(dialog);
-    document.documentElement.classList.add("has-category-quote");
+    dialog.addEventListener("close", function(){ if(!dialog.open) categoryQuoteChoose(dialog, false); });
+  }
+  var frame = dialog.querySelector("iframe");
+  var nextKey = categoryQuoteKey(url), state = dialog.quoteState;
+  if(!resume && state && state.pending){
+    categoryQuoteChoose(dialog, false);
+  }else if(!resume && dialog.quoteKey !== nextKey && state && state.dirty && !state.done){
+    var choice = dialog.querySelector(".category-quote-choice");
+    var pick = url.searchParams.get("sv") || [url.searchParams.get("c"),url.searchParams.get("s")].filter(Boolean).join("/");
+    var service = pick && amPickOne(pick);
+    var side = url.searchParams.get("mode") === "close" ? "close" : (url.searchParams.get("side") || "start");
+    choice.innerHTML = '<button type="button" class="btn btn-b">'+esc(state.label)+' 이어서 쓰기</button>'+
+      '<button type="button" class="btn btn-o">'+esc(service ? amPickLabel(service) : amSideName(side))+' 새로 신청</button>';
+    choice.firstChild.onclick = function(){ categoryQuoteChoose(dialog, false); frame.focus(); };
+    choice.lastChild.onclick = function(){ categoryQuoteLoad(dialog, url, state); };
+    categoryQuoteChoose(dialog, true);
+  }else if(!dialog.quoteKey || (!resume && (dialog.quoteKey !== nextKey || (state && state.done)))){
+    categoryQuoteLoad(dialog, url, state && !state.done ? state : null);
   }
   if(!dialog.open) dialog.showModal();
+  if(!frame.hidden && dialog.quoteKey) document.documentElement.classList.toggle("has-category-quote", !(dialog.quoteState && dialog.quoteState.done));
+  if(frame.hidden) dialog.querySelector(".category-quote-choice button").focus();
 }
+function categoryQuoteChoose(dialog, show){
+  dialog.querySelector(".category-quote-choice").hidden = !show;
+  dialog.querySelector("iframe").hidden = show;
+}
+function categoryQuoteLoad(dialog, url, state){
+  categoryQuoteCarryRegion(url, state);
+  dialog.quoteKey = categoryQuoteKey(url);
+  dialog.quoteState = null;
+  categoryQuoteChoose(dialog, false);
+  dialog.querySelector("iframe").src = url.pathname + url.search;
+  document.documentElement.classList.add("has-category-quote");
+  categoryQuoteResumePaint();
+}
+function categoryQuoteResumePaint(){
+  var dialog = document.getElementById("category-quote");
+  var state = dialog && dialog.quoteState;
+  els(".category-quote-resume").forEach(function(button){
+    button.textContent = state && state.dirty && !state.done ? "작성 중 · "+state.label+" 이어서 쓰기" : "신청 창 다시 열기";
+  });
+}
+window.categoryQuoteState = function(frameWindow, state){
+  var dialog = document.getElementById("category-quote");
+  if(!dialog || dialog.querySelector("iframe").contentWindow !== frameWindow) return;
+  dialog.quoteState = state;
+  document.documentElement.classList.toggle("has-category-quote", !state.done);
+  categoryQuoteResumePaint();
+};
 
 function categoryQuoteEmbedded(path){
   return path === "/quote" && window.parent !== window && nowQS("panel") === "1";
@@ -367,7 +427,8 @@ document.addEventListener("click", function(ev){
   var trigger = ev.target.closest && ev.target.closest("[data-category-quote]");
   if(trigger){
     ev.preventDefault();
-    openCategoryQuote(trigger.getAttribute("data-category-quote"));
+    openCategoryQuote(trigger.getAttribute("data-category-quote"),
+      trigger.classList.contains("category-quote-resume") || trigger.classList.contains("simple-start-resume"));
     return;
   }
   var a = ev.target.closest && ev.target.closest("a[href]");
@@ -381,6 +442,11 @@ document.addEventListener("click", function(ev){
   if(categoryQuoteEmbedded(nowPath()) && !/^\/quote(?:[?#]|$)/.test(href)){
     window.parent.document.getElementById("category-quote").close();
     window.parent.go(href);
+    return;
+  }
+  if(nowPath() !== "/quote" && /^\/quote(?:[?#]|$)/.test(href) &&
+     a.classList.contains("btn") && window.matchMedia("(max-width:900px)").matches){
+    openCategoryQuote(href);
     return;
   }
   if(href === location.pathname + location.search) return;
@@ -523,6 +589,7 @@ function render(){
   document.documentElement.classList.toggle("ivh", nowPath() === "/");
   $("view").className = sideOf(r);
   $("view").innerHTML = html;
+  categoryQuoteResumePaint();
   paintTones();
   paintMeta(r);
   paintChrome();
@@ -533,6 +600,7 @@ function render(){
   if(nowPath() === "/my" && typeof window.myPdInit === "function") window.myPdInit();
   if(nowPath() === "/intake" && typeof window.intakePaint === "function") window.intakePaint();
 
+  if(typeof window.panelQuoteInit === "function" && categoryQuoteEmbedded(path)) window.panelQuoteInit();
   if(typeof window.hdCtaPaint === "function") window.hdCtaPaint();
 
   if(typeof window.amPhotoWire === "function") window.amPhotoWire(document.getElementById("view"));

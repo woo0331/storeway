@@ -10284,3 +10284,20 @@ html:has(#category-quote[open]){ overflow:hidden; }
     padding-bottom:calc(var(--mnav-h) + 112px + env(safe-area-inset-bottom, 0px) + var(--pk-bar-h, 0px));
   }
 }
+
+html:has(#category-quote[open]) #mnav,
+html:has(#category-quote[open]) .cat-bar,
+html:has(#category-quote[open]) #pk-bar{ visibility:hidden; }
+#category-quote .category-quote-choice{ padding:16px; display:grid; align-content:start; gap:10px; }
+#category-quote [hidden]{ display:none !important; }
+#category-quote:has(.category-quote-choice:not([hidden])){ height:auto; }
+.category-quote-embedded #view > .pgh,
+.category-quote-embedded #view > .sec:not(.sec-form),
+.category-quote-embedded .cq-area{ display:none; }
+.category-quote-embedded .sec-form{ padding-top:14px; }
+.panel-quote-category,.panel-quote-status{ margin:0 0 8px; color:var(--ink2); font-size:var(--t-sm); }
+.panel-quote-reason{
+  margin:0; padding:5px 8px; position:sticky; bottom:48px; z-index:3;
+  background:var(--surface); font-size:var(--t-sm); color:var(--ink2); text-align:center;
+}
+.panel-quote-reason:empty{ display:none; }

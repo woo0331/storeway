@@ -281,6 +281,7 @@ function hdCtaPaint(){
                                 document.getElementById("cq-gu").value === "out");
       });
       document.documentElement.classList.toggle("iq-" + f, !!open);
+      if(typeof window.panelQuotePaint === "function") window.panelQuotePaint();
     });
   });
 }
