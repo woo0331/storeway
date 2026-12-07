@@ -582,19 +582,20 @@ function PageOperation(){
   var ind = (typeof amIndustry === "function") ? amIndustry(nowQS("i")) : null;
 
   var opPicked = ["cost","mkt","fix","hr"].indexOf(nowQS("need")) >= 0;
-  return OpsTop(ind) + OpsSit(ind) + OpsKpSvc(ind) + OpsKpRoad() + (opPicked ? "" : OpsKpDiag()) +
-
-    HallPickFold({ side:"ops", path:(nowQS("p") === "pick" ? "pick" : ""),
-      body:PickGroupBody("operation", "ops", { noAside:true }), packKeys:["run"] }) +
-    OpsCheckBand() +
-    OpsGuideBand() +
-    OpsCalcBand() +
-
-    KpCta({ title:"운영 고민, 맞는 업체를 찾아 드립니다",
-      lead:"필요한 서비스를 고르거나 상황만 적어 주시면 그 일을 하는 업체를 찾아 드립니다.",
-      second:{ href:"/providers", t:"업체 둘러보기" }, quote:quoteTo({ side:"ops", industry:(ind && ind.key) || "" }), goName:"운영 상담 신청하기" }) +
-
-    PickBar("ops");
+  var picking = nowQS("p") === "pick";
+  return PgHero({h1raw:"매장 운영",cls:"pgh-form",tight:true})+
+    '<section class="sec sec-white simple-start-core"><div class="w">'+
+      CategoryServices("ops", [["it/pos","POS · 결제"],["admin/tax-agent","세무 · 회계"],
+        ["repair","시설 · 장비 수리"],["staff","직원 채용"]], ind && ind.key)+
+      '<p class="simple-start-tool"><a href="/providers?j=operation">운영 업체 찾기</a></p>'+
+    '</div></section>'+
+    '<div class="w simple-start-more">'+
+      StartDetailFold("아직 뭘 골라야 할지 모르겠어요", OpsSit(ind), opPicked)+
+      StartDetailFold("다른 서비스 고르기", HallPickFold({side:"ops",path:picking ? "pick" : "",
+        body:PickGroupBody("operation","ops",{noAside:true}),packKeys:["run"]}), picking)+
+      StartDetailFold("운영 점검 · 계산 도구", OpsCheckBand()+OpsCalcBand(), nowQS("panel") === "check" || location.hash === "#ops-check")+
+      StartDetailFold("운영 가이드", OpsGuideBand(), false)+
+    '</div>'+PickBar("ops");
 }
 
 var AQ_CALC      = ["premium", "vs", "rent"];
@@ -899,21 +900,22 @@ function PageAcquisition(){
     body:PickGroupBody("transfer", "transfer", { noAside:true }), packKeys:[] });
   var mkt = AcqMarket(t, ind, iq);
 
-  var aqPicked = false;
-  return AcqTop(ind) + AcqKpSvc(ind, iq) + AcqKpRoad(t) + (aqPicked ? "" : AcqKpCalc(t)) +
-    (aqPicked ? "" : AcqWhich(t, ind, iq, true)) +
-    (t === "in" ? (aqPicked ? "" : AcqSearch(ind) + mkt) + sel : AcqPrep(ind) + sel + (aqPicked ? "" : mkt)) +
-    AcqProcess(t, ind) + AcqKpPros(ind) +
-    ReadBand({ cat:"transfer", side:"both", limit:3,
-               title:"인수 · 양도에서 자주 막히는 것" }) +
-
-    KpCta({ title:t === "out" ? "내 매장, 다음 사장님께 넘기세요" : "좋은 매장, 조건부터 확인하세요",
-      lead:t === "out" ? "넘길 때 필요한 서비스를 고르거나 상황만 적어 주시면 함께 정리해 드립니다."
-                       : "권리금 · 임대 조건 · 시설 상태를 따져 보고, 계약 전 필요한 전문가를 찾아 드립니다.",
-      second:t === "out" ? { href:"/sell", t:"매물 등록 안내" } : { href:"/stores", t:"매물 보러 가기" },
-      quote:quoteTo({ side:"transfer", cat:"transfer" }), goName:"양도양수 상담 신청하기" }) +
-
-    PickBar("transfer");
+  return PgHero({h1raw:"매장 양도양수",cls:"pgh-form",tight:true})+
+    '<section class="sec sec-white simple-start-core"><div class="w">'+
+      CategoryServices("transfer", [["transfer/store-transfer","매장 양도·인수 상담"],["transfer/premium","권리금 상담"],
+        ["law/lease","임대차 계약 검토"],["asset/furniture","시설 · 집기 인계"]], ind && ind.key)+
+      '<p class="simple-start-tool"><a href="/stores'+esc(iq)+'">매물 보기</a> · '+
+        '<a href="/sell" data-cta="on" data-cta-form="sell" hidden>내 매물 올리기</a>'+
+        '<a href="/intake?f=sell" data-cta="off" data-cta-form="sell">매물 등록 안내</a></p>'+
+    '</div></section>'+
+    '<div class="w simple-start-more">'+
+      StartDetailFold("조건으로 매물 찾기", AcqSearch(ind)+mkt, false)+
+      StartDetailFold("거래 순서 · 준비 사항", AcqWhich(t,ind,iq,true)+
+        (t === "out" ? AcqPrep(ind) : "")+AcqProcess(t,ind), !!nowQS("t"))+
+      StartDetailFold("다른 서비스 고르기", sel, nowQS("p") === "pick")+
+      StartDetailFold("가이드 · 권리금 계산", AcqKpCalc(t)+AcqKpPros(ind)+
+        ReadBand({cat:"transfer",side:"both",limit:3,title:"양도양수 가이드"}), false)+
+    '</div>'+PickBar("transfer");
 }
 
 function jSitIds(L){ return (L || []).filter(function(x){ return typeof amPickOne === "function" && amPickOne(x); }); }

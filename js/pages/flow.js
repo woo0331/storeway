@@ -564,24 +564,33 @@ function StartupIndustryWay(ind, current){
     }).join("")+'</nav>';
 }
 
-function StartupIndustryServices(ind){
-  var services = amPickTop("startup", ind.key).slice(0, 4);
-  return '<form class="simple-start-service" onsubmit="return startupIndustryQuote(event)" onchange="startupIndustrySelect(event)">'+
+function CategoryServices(side, services, industry){
+  var close = side === "close";
+  return '<form class="simple-start-service" data-service-side="'+esc(side)+'" '+
+    'onsubmit="return startupIndustryQuote(event)" onchange="startupIndustrySelect(event)">'+
     '<fieldset><legend>어떤 서비스가 필요하세요?</legend><div class="simple-start-options">'+
-    services.map(function(sv){
-      var query = quoteTo({ side:"start", industry:ind.key, region:nowQS("r"),
-        cat:sv.id.split("/")[0], sub:sv.id.split("/")[1] || "" });
+    services.map(function(service){
+      var id = service[0], parts = id.split("/");
+      var query = close
+        ? "/quote?mode=close&sv="+encodeURIComponent(id)+(industry ? "&i="+encodeURIComponent(industry) : "")
+        : quoteTo({side:side,industry:industry,region:nowQS("r"),cat:parts[0],sub:parts[1] || ""});
       return '<label><input type="radio" name="service" value="'+esc(query)+'" required>'+
-        '<span>'+esc(amPickLabel(sv))+'</span></label>';
+        '<span>'+esc(service[1])+'</span></label>';
     }).join("")+'</div></fieldset>'+
     '<button class="btn btn-b btn-lg simple-start-submit" type="submit">선택한 서비스로 상담 신청</button>'+
     '<button class="btn btn-b btn-lg simple-start-resume" type="button" data-category-quote="/quote">작성 중인 신청 창 열기</button>'+
   '</form>';
 }
+function StartupIndustryServices(ind){
+  return CategoryServices("start", amPickTop("startup", ind.key).slice(0, 4).map(function(sv){
+    return [sv.id, amPickLabel(sv)];
+  }), ind.key);
+}
 window.startupIndustrySelect = function(event){
   var input = event.target;
   if(input.name !== "service" || !input.checked) return;
-  var links = document.querySelectorAll('.cat-bar[data-catbar="start"] a[data-category-quote]');
+  var side = event.currentTarget.getAttribute("data-service-side");
+  var links = document.querySelectorAll('.cat-bar[data-catbar="'+side+'"] a[data-category-quote]');
   Array.prototype.forEach.call(links, function(link){
     link.setAttribute("data-category-quote", input.value);
     if(link.hasAttribute("data-go-form")){
@@ -984,20 +993,18 @@ function PageClosure(){
   /* 2026-11-26 모바일 사용성 개편 — 머리 바로 아래가 상황 넷(CloseSit)입니다. 사진 서비스 · 절차 · 계산은 그 아래. */
   /* 2026-11-26 모바일 시안 §5 — 상황을 고르면 결과에 비용 계산 · 체크리스트가 이미 있어서 아래 계산 띠는 뺍니다 */
   var clPicked = ["pass","money","fast","lost"].indexOf(nowQS("w")) >= 0;
-  return CloseTop() + CloseSit() + CloseKpSvc() + CloseKpRoad() + (clPicked ? "" : CloseKpCalc()) +
-    ClosureFlow(path, true) + ClosureDemoBand() +
-    sel+
-    ClosureMoreBand()+
-    /* ⑥ 가이드 — ⚠️ 맞는 글이 없으면 `ReadBand()` 가 구간째 뺍니다 (절대 규칙 2). */
-    ReadBand({ side:"close", limit:4,
-               title:"정리하기 전에 알아 두면 좋은 것" })+ CloseKpSupport() +
-    /* 2026-12-02 2차 — '왜 이곳인가' 소개 띠는 네 전문관에서 같은 말의 반복이라 내렸습니다 (KpWhy 는 남겨 둡니다). */
-    KpCta({ title:"매장 정리, 어디서부터 시작할지 고민되세요?",
-      lead:"상황만 적어 주시면 넘길 수 있는 것부터 철거 · 원상복구까지 함께 정리해 드립니다.",
-      second:{ href:"/faq", t:"자주 묻는 질문" }, quote:"/quote?mode=close&from=closure-cta", ctaForm:"close", goName:"매장 정리 상담 신청하기" }) +
-    /* 2026-11-29 대표 지시 — 하단 '다른 것도 준비하고 계신가요?'(JourneyBand · WHAT DO YOU NEED) 구역을 이 카테고리에서 뺐습니다.
-       카테고리 이동은 상단 메뉴가 받습니다. 대체 링크는 넣지 않습니다. 함수(JourneyBand)는 남겨 둡니다. */
-    PickBar("close");
+  return PgHero({h1raw:"폐업 · 철거", cls:"pgh-form", tight:true})+
+    '<section class="sec sec-white simple-start-core" id="cg-close-pick"><div class="w">'+
+      CategoryServices("close", [["demolish/full","철거"],["restore/shop-restore","원상복구"],
+        ["asset/furniture","집기 처분"],["waste/biz-waste","폐기물 처리"]])+
+      '<p class="simple-start-tool"><a href="/tools/closecost">폐업비 계산</a></p>'+
+    '</div></section>'+
+    '<div class="w simple-start-more">'+
+      StartDetailFold("아직 뭘 골라야 할지 모르겠어요", CloseSit()+ClosureFlow(path, true), clPicked || path === "all")+
+      StartDetailFold("다른 작업 고르기", sel, path === "pick")+
+      StartDetailFold("업종별 정리 · 체크리스트", ClosureMoreBand()+ClosureDemoBand()+CloseKpCalc(), false)+
+      StartDetailFold("가이드 · 지원사업", ReadBand({side:"close",limit:4,title:"폐업 가이드"})+CloseKpSupport(), false)+
+    '</div>'+PickBar("close");
 }
 
 /* ── 여러 서비스 함께 고르기 (2026-11-24 /closure 하단 간소화) ───────────────
