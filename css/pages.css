@@ -10231,3 +10231,20 @@ details.sl-prep[open] > ul{ padding-bottom:16px; }
 @media (max-width:600px){
   .myqc > .myqc-tot{ grid-template-columns:minmax(0,1fr); gap:4px; }
 }
+
+/* ════════ 2026-12-07 카테고리 폰 하단 고정 단추 (CatBar · js/components/ui.js) ════════
+   ⚠️ 900px 아래에서만 섭니다 — 넓은 화면은 본문의 단추가 받습니다.
+   ⚠️ 서비스를 고르신 뒤의 띠(#pk-bar)가 보이면 이 띠는 접습니다 (신청 단추가 둘이면 어느 것이 진짜인지 흐려집니다).
+   ⚠️ 글 · 단추의 열림/닫힘은 html.iq-<양식> 이 가립니다 (css/app.css · data-go-form / data-go-off). */
+.cat-bar{ display:none; }
+@media (max-width:900px){
+  .cat-bar{ display:grid; gap:6px; position:fixed; left:0; right:0; z-index:54;
+    bottom:calc(var(--mnav-h) + env(safe-area-inset-bottom, 0px));
+    padding:10px var(--s4) 12px; background:var(--surface);
+    border-top:1px solid var(--line); box-shadow:0 -6px 18px rgba(40,29,23,.08); }
+  .cat-bar-t{ margin:0; font-size:var(--t-cap); font-weight:700; color:var(--ink2); text-align:center; }
+  .cat-bar .btn{ width:100%; min-height:48px; justify-content:center; }
+  body:has(#pk-bar:not([hidden])) .cat-bar{ display:none; }
+  body:has(#view .cat-bar):not(:has(#pk-bar:not([hidden]))){
+    padding-bottom:calc(var(--mnav-h) + 112px + env(safe-area-inset-bottom, 0px)); }
+}

@@ -619,6 +619,13 @@ function render(){
     case "privacy":         html = PagePrivacy();                   break;
     default:                return notFound(path);
   }
+  /* 2026-12-07 — 카테고리 네 화면(+ 업종 화면)에 폰 하단 고정 단추 (ui.js 의 CatBar · 900px 아래만) */
+  if(typeof window.CatBar === "function"){
+    var cb = { startup:["start"], startupIndustry:["start",{industry:r.industry && r.industry.key}],
+               operation:["ops"], acquisition:["transfer"],
+               closure:["close"], closureIndustry:["close",{from:"closure-ind"}] }[r.view];
+    if(cb) html += CatBar(cb[0], cb[1]);
+  }
 
   /* ⚠️ 창업 쪽 화면은 초록, 폐업 쪽 화면은 주황으로 **통째로** 물들입니다.
      규칙을 수십 개 고치는 대신 `--blue` 계열 변수를 이 안에서만 다시

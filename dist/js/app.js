@@ -471,6 +471,13 @@ function render(){
     default:                return notFound(path);
   }
 
+  if(typeof window.CatBar === "function"){
+    var cb = { startup:["start"], startupIndustry:["start",{industry:r.industry && r.industry.key}],
+               operation:["ops"], acquisition:["transfer"],
+               closure:["close"], closureIndustry:["close",{from:"closure-ind"}] }[r.view];
+    if(cb) html += CatBar(cb[0], cb[1]);
+  }
+
   document.documentElement.classList.toggle("ivh", nowPath() === "/");
   $("view").className = sideOf(r);
   $("view").innerHTML = html;

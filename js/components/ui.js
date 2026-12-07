@@ -425,6 +425,33 @@ window.saveToggle = function(id){
   rerender(true);
 };
 
+/* 2026-12-07 — 카테고리 네 화면의 **폰 하단 고정 단추** (CatBar).
+   그 화면의 접수 상태에 맞춰 글과 길이 바뀝니다 — 열려 있으면 신청서로,
+   닫혀 있으면 그 양식의 접수 안내로. 새 상태값을 만들지 않습니다:
+   data-go-form / data-go-off 짝을 css/app.css 의 html.iq-<양식> 이 가립니다.
+   ⚠️ 폐업·철거 화면은 일반 견적(quote)이 아니라 close 양식입니다.
+   ⚠️ 서비스를 고르신 뒤의 띠(#pk-bar)가 보이면 이 띠는 접습니다 (단추 둘이 겹치지 않게). */
+var CAT_BAR = {
+  start:    { f:"quote", on:"창업 견적 · 상담 신청", tOn:"창업 준비 견적 접수 중" },
+  ops:      { f:"quote", on:"운영 견적 · 상담 신청", tOn:"매장 운영 견적 접수 중" },
+  transfer: { f:"quote", on:"양도양수 상담 신청",   tOn:"양도양수 상담 접수 중" },
+  close:    { f:"close", on:"무료 상담 신청",       tOn:"폐업 · 철거 상담 접수 중" }
+};
+var CAT_BAR_OFF = { quote:"지금은 일반 견적 접수를 받지 않습니다", close:"지금은 폐업 · 철거 상담을 받지 않습니다" };
+window.CatBar = function(side, o){
+  var B = CAT_BAR[side]; if(!B) return "";
+  o = o || {};
+  var to = B.f === "close" ? "/quote?mode=close&from=bar-" + (o.from || "closure")
+                           : quoteTo({ side:side, industry:o.industry });
+  var off = typeof amIntakeHref === "function" ? amIntakeHref(B.f) : "/intake";
+  return '<div class="cat-bar" data-catbar="'+esc(side)+'">'+
+    '<p class="cat-bar-t"><span data-go-form="'+B.f+'">'+esc(B.tOn)+'</span>'+
+      '<span data-go-off="'+B.f+'">'+esc(CAT_BAR_OFF[B.f])+'</span></p>'+
+    '<a class="btn btn-b" href="'+esc(to)+'" data-go-form="'+B.f+'">'+esc(B.on)+'</a>'+
+    '<a class="btn btn-o" href="'+esc(off)+'" data-go-off="'+B.f+'">접수 안내 보기</a>'+
+  '</div>';
+};
+
 /* 견적 요청으로 넘기는 단추 — 조건을 주소에 실어 보냅니다.
    ⚠️ 끊기면 손님은 같은 것을 두 번 적게 되고 거기서 닫습니다. */
 window.quoteTo = function(o){
