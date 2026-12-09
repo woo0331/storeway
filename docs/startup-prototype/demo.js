@@ -37,6 +37,7 @@ const entryView=new URLSearchParams(location.search).get('view')==='main'?'marke
 const maintenance=['냉장고 수리','POS 점검·교체','장비 렌탈·약정 확인','인터넷 이전 설치','정기 청소·방역'];
 const all=[...new Set([...maintenance,...Object.values(common).flatMap(split),...industries.flatMap(i=>i.slice(3).flatMap(split))])];
 let industry=null,stage='모르는 상태예요',filter='전체',last='home',mode='quote';
+let activeServiceGroup='';
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const btn=(action,label,extra='',style='')=>`<button type="button" data-action="${action}" ${extra} class="${style}">${label}</button>`;
 const chips=()=>[...cart].map(x=>`<span class="tag">${esc(x)}</span>`).join(' ');
@@ -160,18 +161,41 @@ function catalog(name){
  </form></section>`);
 }
 function bar(){return `<div class="bar"><strong id="count" aria-live="polite">${cart.size}개 선택</strong>${btn('quote','견적 신청으로',cart.size?'':'disabled','primary')}</div>`;}
+const unique=entries=>[...new Set(entries)];
+function industryGroups(){
+ const [,,,setup,equip,operate]=industry;
+ const sections={
+  place:{label:'점포·인허가',entries:split(common['점포·인허가'])},
+  work:{label:'공사·설치',entries:unique([...split(setup),...split(common['공사·인테리어'])])},
+  equipment:{label:'집기·장비',entries:split(equip)},
+  systems:{label:'인터넷·결제',entries:split(common['인터넷·결제·보안'])},
+  launch:{label:'오픈·운영',entries:unique([...split(operate),...split(common['오픈·운영 준비'])])}
+ };
+ const keys=stage==='계약했어요'?['work','equipment','systems','place','launch']:Object.keys(sections);
+ return keys.map(key=>({key,...sections[key]}));
+}
+function serviceTabs(sections){
+ return `<nav class="service-tabs" aria-label="준비 서비스 분류">${sections.map(({key,label,entries})=>{
+   const count=entries.filter(name=>cart.has(name)).length;
+   return btn('service-group',`${label}<span class="tab-count" data-count-group="${key}" ${count?'':'hidden'}>${count}</span>`,
+     `data-value="${key}" aria-pressed="${key===activeServiceGroup}" aria-controls="industry-services"`);
+ }).join('')}</nav>`;
+}
+function serviceTiles({label,entries}){
+ return `<section class="group service-group"><div class="equipment-heading"><h2>${label}</h2><p>견적에 담을 항목을 골라주세요.</p></div>
+ <div class="service-grid">${entries.map(choice).join('')}</div></section>`;
+}
 function detail(scroll=true){
-const [name,,check,setup,equip,operate]=industry;
-const property=group('점포·인허가',split(common['점포·인허가']));
-const essentials=group('업종별 공사·설치',split(setup))+equipmentGroup('업종별 집기·장비',split(equip));
-show(`${btn('industries','← 업종 목록')}<h1>${esc(name)} 창업 준비</h1>
-<label class="field">점포는 정하셨나요?<select id="stage">${['모르는 상태예요','아직 찾는 중이에요','계약했어요'].map(x=>`<option ${x===stage?'selected':''}>${x}</option>`).join('')}</select></label>
-<div class="check"><strong>계약·공사 전 확인</strong><p>${esc(check)}</p></div>
-${stage==='계약했어요'?essentials+property:property+essentials}
-${group('공통 공사',split(common['공사·인테리어']))}
-${group('인터넷·결제·보안',split(common['인터넷·결제·보안']))}
-${group('오픈·운영 준비',[...new Set([...split(operate),...split(common['오픈·운영 준비'])])])}
-<div class="actions">${btn('consult','무엇부터 할지 모르겠어요 · 창업 상담')}</div>${bar()}`,scroll);
+ const [name,,check]=industry;
+ const sections=industryGroups();
+ const selected=sections.find(section=>section.key===activeServiceGroup)||sections[0];
+ activeServiceGroup=selected.key;
+ show(`<div class="industry-detail">${btn('industries','← 업종 목록')}<h1>${esc(name)} 창업 준비</h1>
+ <div class="industry-intro"><label class="field">점포는 정하셨나요?<select id="stage">${['모르는 상태예요','아직 찾는 중이에요','계약했어요'].map(x=>`<option ${x===stage?'selected':''}>${x}</option>`).join('')}</select></label>
+ <div class="check"><strong>계약·공사 전 확인</strong><p>${esc(check)}</p></div></div>
+ ${serviceTabs(sections)}
+ <div id="industry-services">${selected.key==='equipment'?equipmentGroup('업종별 집기·장비',selected.entries):serviceTiles(selected)}</div>
+ <div class="actions industry-consult">${btn('consult','무엇부터 할지 모르겠어요 · 창업 상담')}</div>${bar()}</div>`,scroll);
 }
 function results(term){
 last='search';currentTerm=term;
@@ -225,7 +249,12 @@ case 'transfer':
 case 'closure':onward(b.dataset.action);break;
 case 'industries': last='industries';categories();break;
 case 'filter':filter=b.dataset.value;categories(false);break;
-case 'industry':industry=industries[Number(b.dataset.index)];last='detail';detail();break;
+case 'industry':industry=industries[Number(b.dataset.index)];activeServiceGroup='';last='detail';detail();break;
+case 'service-group':
+ activeServiceGroup=b.dataset.value;
+ detail(false);
+ app.querySelector('.service-tabs [aria-pressed="true"]')?.focus({preventScroll:true});
+ break;
 case 'search-direct':industry=null;results(b.dataset.value);break;
 case 'equipment-open':catalog(b.dataset.value);break;
 case 'quote':if(cart.size)quote(false);break;
@@ -233,11 +262,19 @@ case 'consult':quote(true);break;
 case 'back':if(last==='detail')detail();else if(last==='search')results(currentTerm);else if(last==='industries')categories();else if(last==='market')market();else if(last==='operation')operation();else home();break;
 }});
 app.addEventListener('change',e=>{
-if(e.target.id==='stage'){stage=e.target.value;detail(false);document.querySelector('#stage').focus();return;}
+if(e.target.id==='stage'){stage=e.target.value;activeServiceGroup='';detail(false);document.querySelector('#stage').focus();return;}
 const x=e.target.dataset.service;if(!x)return;
 if(e.target.checked)cart.add(x);else cart.delete(x);
 document.querySelector('#count').textContent=cart.size+'개 선택';
 document.querySelector('.bar button').disabled=!cart.size;
+if(app.querySelector('.service-tabs')){
+ for(const {key,entries} of industryGroups()){
+  const count=entries.filter(name=>cart.has(name)).length;
+  const badge=app.querySelector(`[data-count-group="${key}"]`);
+  badge.textContent=count;
+  badge.hidden=count===0;
+ }
+}
 });
 app.addEventListener('submit',e=>{
 e.preventDefault();

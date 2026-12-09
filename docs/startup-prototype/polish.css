@@ -142,3 +142,26 @@ button.stage-card{padding:0;overflow:hidden;text-align:left;background:#fffaf3;b
  .market-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
  .market-quick button{text-align:left;padding-left:10px}
 }
+.industry-detail h1{margin-top:15px}
+.industry-intro{display:grid;grid-template-columns:minmax(185px,.7fr) minmax(0,1.3fr);gap:16px;align-items:center;margin:14px 0 23px}
+.industry-intro .field,.industry-intro .check,.industry-intro .check p{margin:0}
+.industry-intro .check{border-radius:0 10px 10px 0}
+.service-tabs{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:0 0 13px;border-bottom:1px solid #e7d8c7}
+.service-tabs button{display:inline-flex;justify-content:center;align-items:center;gap:6px;border-radius:9px;color:#654a38;background:#fffaf3}
+.service-tabs button[aria-pressed=true]{color:#fff8ec;background:#512c1d;border-color:#512c1d}
+.tab-count:not([hidden]){display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 4px;border-radius:6px;background:#efe0ce;color:#512c1d;font-size:11px;line-height:1}
+.service-group,.industry-detail .equipment-group{margin:19px 0}
+.service-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.service-grid .choice{min-height:57px;align-items:center;padding:10px 12px;border:1px solid #e3d5c3;border-radius:11px;background:#fffdf8;font-weight:650;line-height:1.4}
+.service-grid .choice:hover,.service-grid .choice:has(input:checked){background:#f6eadc;border-color:#9b7356}
+.service-grid .choice:focus-within{outline:3px solid #a25e32;outline-offset:2px}
+.industry-consult{margin:18px 0 13px}
+.industry-consult button{background:transparent;font-size:14px;color:#69442f}
+@media(max-width:700px){
+ .industry-intro{grid-template-columns:minmax(0,1fr);gap:9px;margin-bottom:16px}
+ .service-tabs{gap:5px;padding-bottom:10px}
+ .service-tabs button{font-size:13px;padding:7px 9px;min-height:42px}
+ .service-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .service-grid .choice{min-height:52px;padding:8px;font-size:14px;gap:7px}
+ .service-grid .choice input{margin:0}
+}
