@@ -61,3 +61,17 @@ button.text-button:hover{text-decoration:underline;text-underline-offset:4px}
  button.text-button{font-size:13px}
  .consult-banner{align-items:flex-start;flex-direction:column;gap:12px;padding:16px}
 }
+.equipment-heading{margin-bottom:15px}
+.equipment-heading h2{margin-bottom:3px}
+.equipment-heading p{color:#624c3c;font-size:14px;margin:0}
+.equipment-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:stretch}
+.equipment-card{display:flex;flex-direction:column;min-width:0;background:#fffdf8;border:1px solid #e3d5c3;border-radius:13px;overflow:hidden;cursor:pointer}
+.equipment-photo{position:relative;display:block;background:#f3ebe0;aspect-ratio:1.43;overflow:hidden}
+.equipment-photo img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;padding:5px}
+.equipment-label{display:flex;justify-content:space-between;align-items:center;gap:9px;min-height:53px;padding:10px 12px;font-size:15px;font-weight:700;line-height:1.3}
+.equipment-label span{min-width:0;overflow-wrap:anywhere}
+.equipment-label input{flex:none;width:19px;height:19px;accent-color:#512c1d;margin:0}
+.equipment-grid + .equipment-extra{margin-top:10px}
+.equipment-card:hover,.equipment-card:has(input:checked){border-color:#815135;background:#f9ede0}
+.equipment-card:focus-within{outline:3px solid #a25e32;outline-offset:2px}
+@media(max-width:700px){.equipment-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.equipment-label{padding:9px;min-height:48px;font-size:14px}}

@@ -64,11 +64,34 @@ show(`${btn('home','← 창업 준비')}<h1>업종별로 고르기</h1><p>준비
 }
 function choice(x){return `<label class="choice"><input type="checkbox" data-service="${esc(x)}" ${cart.has(x)?'checked':''}>${esc(x)}</label>`;}
 function group(title,entries){return `<section class="group panel"><h2>${title}</h2>${entries.map(choice).join('')}</section>`;}
+const equipmentPhotos = {
+ "불판·화구":"grill","업소용 냉장고":"fridge","식기세척기":"dishwasher",
+ "작업대·싱크":"prep-table","작업대":"prep-table","포장 작업대":"prep-table",
+ "에스프레소 머신":"espresso","그라인더":"grinder","제빙기":"ice-maker",
+ "디저트 쇼케이스":"display-case","진열 냉장고":"display-case",
+ "미용의자·거울":"salon-chair","샴푸대":"shampoo-basin","운동기구":"gym",
+ "책상·의자":"classroom-desk","튀김기":"fryer","피자 오븐":"pizza-oven",
+ "오븐":"pizza-oven","반죽기":"mixer","믹서·발효기":"mixer","진열대":"shelving","선반·포장대":"shelving","키오스크":"kiosk","키오스크·자동판매기":"kiosk",
+ "세탁·건조기":"laundry","업소용 세탁기·건조기":"laundry","침대·침구":"bed",
+ "복합기 렌탈":"printer","미용 테이블·욕조":"grooming-table","필라테스 리포머":"reformer",
+ "촬영 장비":"studio-light","세차기":"pressure-washer"
+};
+const equipmentNames=new Set(industries.flatMap(i=>split(i[4])));
+function equipmentGroup(title, entries){
+ const pictured=entries.filter(name=>equipmentPhotos[name]);
+ const other=entries.filter(name=>!equipmentPhotos[name]);
+ return `<section class="group equipment-group"><div class="equipment-heading"><h2>${title}</h2><p>필요한 장비를 여러 개 선택할 수 있어요.</p></div>
+ ${pictured.length?`<div class="equipment-grid">${pictured.map(name=>`<label class="equipment-card">
+   <span class="equipment-photo"><img src="equipment/${equipmentPhotos[name]}.webp" alt="" loading="lazy" width="288" height="210"></span>
+   <span class="equipment-label"><span>${esc(name)}</span><input type="checkbox" data-service="${esc(name)}" ${cart.has(name)?'checked':''}></span>
+ </label>`).join('')}</div>`:''}
+ ${other.length?`<div class="panel equipment-extra">${other.map(choice).join('')}</div>`:''}</section>`;
+}
 function bar(){return `<div class="bar"><strong id="count" aria-live="polite">${cart.size}개 선택</strong>${btn('quote','견적 신청으로',cart.size?'':'disabled','primary')}</div>`;}
 function detail(scroll=true){
 const [name,,check,setup,equip,operate]=industry;
 const property=group('점포·인허가',split(common['점포·인허가']));
-const essentials=group('업종별 공사·설치',split(setup))+group('업종별 필수 집기',split(equip));
+const essentials=group('업종별 공사·설치',split(setup))+equipmentGroup('업종별 집기·장비',split(equip));
 show(`${btn('industries','← 업종 목록')}<h1>${esc(name)} 창업 준비</h1>
 <label class="field">점포는 정하셨나요?<select id="stage">${['모르는 상태예요','아직 찾는 중이에요','계약했어요'].map(x=>`<option ${x===stage?'selected':''}>${x}</option>`).join('')}</select></label>
 <div class="check"><strong>계약·공사 전 확인</strong><p>${esc(check)}</p></div>
@@ -82,7 +105,9 @@ function results(term){
 last='search';currentTerm=term;
 const normalized=term.replace(/\s/g,'').toLowerCase();
 const hits=all.filter(x=>x.replace(/\s/g,'').toLowerCase().includes(normalized));
-show(`${btn('home','← 창업 준비')}<h1>‘${esc(term)}’ 검색 결과</h1>${hits.length?group('필요한 서비스만 선택',hits):'<p>일치하는 서비스가 없습니다. 업종별 목록에서 찾거나 창업 상담을 선택해 주세요.</p>'}
+const products=hits.filter(x=>equipmentNames.has(x));
+const services=hits.filter(x=>!equipmentNames.has(x));
+show(`${btn('home','← 창업 준비')}<h1>‘${esc(term)}’ 검색 결과</h1>${hits.length?(products.length?equipmentGroup('장비·집기',products):'')+(services.length?group('서비스',services):''):'<p>일치하는 서비스가 없습니다. 업종별 목록에서 찾거나 창업 상담을 선택해 주세요.</p>'}
 <div class="actions">${btn('industries','업종별로 고르기')}${btn('consult','창업 준비 상담')}</div>${bar()}`);
 }
 let currentTerm='';
