@@ -1,0 +1,63 @@
+@font-face{font-family:"IIS Serif";src:url("../../fonts/noto-serif-kr-600-main.woff2") format("woff2");font-weight:600;font-display:swap}
+body{background:#fcf8f1;color:#312218}
+header,main{max-width:1140px}
+header{padding-top:19px;padding-bottom:19px;border-color:#e5d7c7}
+header strong{font-family:"IIS Serif",serif;letter-spacing:-.065em;color:#4b2b19}
+main{padding-top:28px;padding-bottom:54px}
+.hero{display:grid;grid-template-columns:1.03fr 1fr;padding:0;overflow:hidden;border-color:#e7d9c8;background:#f8eee1;min-height:370px;border-radius:24px}
+.hero-copy{padding:clamp(26px,4.6vw,59px)}
+.hero .eyebrow{font-weight:750;color:#774223;margin:0 0 13px;font-size:14px}
+.hero h1{font-family:"IIS Serif",serif;font-weight:600;color:#382315;font-size:clamp(34px,4.8vw,56px);line-height:1.15}
+.hero .lead{color:#624c3c;line-height:1.65;margin:16px 0 21px}
+.hero-photo{background:linear-gradient(90deg,#f8eee1 0%,#f8eee100 23%),url("../../img/home/01_hero_startup-900.webp") 67% center/cover}
+.search{display:flex;align-items:stretch;border:1px solid #cbb39b;background:#fffdf9;border-radius:12px;padding:4px}
+.search input:not([type=checkbox]){min-width:0;flex:1;border:0;border-radius:8px;padding:8px 10px;background:transparent}
+.search button{padding:8px 15px;flex:none;border-radius:8px}
+.quick{display:flex;align-items:center;gap:5px 9px;flex-wrap:wrap;margin-top:10px;color:#624b3a;font-size:13px}
+.quick button{min-height:40px;padding:5px 2px;background:transparent;border-color:transparent;color:#663b25;font-size:14px;text-underline-offset:4px}
+.quick button:hover{text-decoration:underline;border-color:transparent}
+.launch-industries{margin:36px 0 24px}
+.section-heading,.consult-banner{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.section-heading h2,.consult-banner h2{font-size:clamp(22px,3vw,30px);margin:0 0 4px;line-height:1.25}
+.section-heading p,.consult-banner p{color:#624c3c;margin:0}
+button.text-button{background:transparent;border:none;color:#673d26;flex:none;padding:7px 0}
+button.text-button:hover{text-decoration:underline;text-underline-offset:4px}
+.featured-grid{margin-top:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.industry-card{display:grid;grid-template-columns:minmax(0,1fr);padding:0;overflow:hidden;background:#fffdf8;border-color:#e6d9c9;border-radius:14px}
+.industry-photo{display:block;aspect-ratio:1.85;background-color:#efe0d1;background-size:cover;background-position:center;background-repeat:no-repeat}
+.photo-0{background-image:url("industry-0.webp")}
+.photo-1{background-image:url("industry-1.webp")}
+.photo-2{background-image:url("industry-2.webp")}
+.photo-3{background-image:url("industry-3.webp")}
+.photo-4{background-image:url("industry-4.webp")}
+.photo-5{background-image:url("industry-5.webp")}
+.industry-caption{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;padding:13px 16px}
+.industry-card:hover .industry-caption{background:#f8eddf}
+.industry-card strong{font-size:17px;line-height:1.3;letter-spacing:-.03em}
+.industry-card small{grid-column:1/-1;color:#695748;line-height:1.4;overflow-wrap:anywhere}
+.card-arrow{color:#805338}
+.consult-banner{border:1px solid #e8d8c5;background:#f1e3d1;border-radius:16px;padding:20px 24px}
+.consult-banner button{flex:none}
+.panel,.card{background:#fffdf9}
+.group h2{letter-spacing:-.04em}
+.choice:last-child{border-bottom:0}
+.choice:hover,.choice:has(input:checked){background:#f7ecdf;border-radius:7px}
+.bar{box-shadow:0 -4px 20px #4d362512}
+@media(max-width:700px){
+ main{padding-top:15px}
+ .hero{min-height:0;grid-template-columns:minmax(0,1fr)}
+ .hero-photo{grid-row:1;height:clamp(108px,31vw,175px);background:linear-gradient(0deg,#f8eee1 0%,#f8eee100 48%),url("../../img/home/01_hero_startup-900.webp") 70% 57%/cover}
+ .hero-copy{padding:4px 20px 19px}
+ .hero .eyebrow{margin-bottom:7px}
+ .hero .lead{margin:12px 0 15px}
+ .wide-break{display:none}
+ .launch-industries{margin-top:23px}
+ .featured-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .industry-caption{padding:10px 9px;min-height:70px}
+ .industry-card strong{font-size:15px}
+ .industry-card small{font-size:12px}
+ .section-heading{gap:8px}
+ .section-heading p,.consult-banner p{font-size:14px}
+ button.text-button{font-size:13px}
+ .consult-banner{align-items:flex-start;flex-direction:column;gap:12px;padding:16px}
+}

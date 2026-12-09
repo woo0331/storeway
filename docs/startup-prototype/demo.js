@@ -1,0 +1,135 @@
+const industries=[
+ ["고깃집","외식","점포의 덕트 배출 경로·가스·전력·배수를 계약 전에 확인합니다.","덕트·테이블 후드|가스·전기 공사|주방 급배수","불판·화구|업소용 냉장고|식기세척기|테이블·의자","육류 납품|불판 세척·덕트 청소"],
+ ["한식·분식","외식","주방 배기·배수와 식재료 반입 동선을 확인합니다.","주방 후드·배기|가스·전기 공사|주방 급배수","가스레인지|튀김기·떡볶이 조리기|취반기|업소용 냉장고|작업대·싱크|식기세척기","식자재 납품|포장재"],
+ ["치킨·피자","외식","후드·가스·전력과 배달 픽업 동선을 확인합니다.","주방 후드·배기|가스·전기 공사","튀김기|피자 오븐|반죽기|업소용 냉장고|보온기","포장재|배달 주문 연동|폐유 수거"],
+ ["배달 전문·공유주방","외식","영업 신고 조건과 공유 설비 범위, 기사 픽업 위치를 확인합니다.","주방 후드·배기|주방 급배수","조리기기|업소용 냉장고|포장 작업대","주문 통합|메뉴 촬영|포장재|배달 채널 세팅"],
+ ["카페·디저트","식음료","커피머신 전력과 급배수·정수 설비, 바 동선을 확인합니다.","바 급배수|정수 장치|전기 증설","에스프레소 머신|그라인더|제빙기|디저트 쇼케이스|업소용 냉장고","원두·컵 납품|커피머신 정기관리"],
+ ["베이커리","식음료","오븐 열 배출, 전력·가스, 반죽·발효 공간을 확인합니다.","오븐 배기|가스·전기 공사","오븐|믹서·발효기|작업대|업소용 냉장고|디저트 쇼케이스","제과 원부자재|포장재"],
+ ["주점·바","외식","영업 형태에 따른 신고와 방음·환기·소방 조건을 확인합니다.","방음·환기|바 싱크·급배수|음향·조명","제빙기|주류 냉장고|생맥주 설비|글라스·바 도구","주류 공급 상담|메뉴판"],
+ ["미용실·바버숍","미용·서비스","샴푸대 급배수·온수와 시술 동선을 확인합니다.","샴푸대 배관·온수|전기·조명","미용의자·거울|샴푸대|드라이어·열기기|소독기","약제·타월|예약·회원권 관리"],
+ ["네일·피부·속눈썹","미용·서비스","소독 공간, 환기·집진, 업태별 신고 범위를 확인합니다.","환기·집진|시술 조명","네일 테이블|집진기|시술 베드|소독기","시술 소모품|예약·고객 관리"],
+ ["헬스·PT·필라테스","스포츠·교육","바닥 하중·층간소음, 샤워·탈의실과 층고를 확인합니다.","충격 흡수 바닥|전면 거울|샤워실·락커|방음","운동기구|필라테스 리포머|측정 장비","출입·회원권|기구 배송·조립|장비 정기점검"],
+ ["학원·교습소","스포츠·교육","교육시설 등록 조건, 강의실 용도·면적과 피난 동선을 확인합니다.","강의실 칸막이|방음|소방 점검","책상·의자|전자칠판|프로젝터·음향|PC·태블릿","출결·수납|학부모 안내"],
+ ["반려동물 미용·호텔","미용·서비스","영업 형태별 등록, 방음·환기·배수와 격리 공간을 확인합니다.","방음·환기|욕조 배관|격리 공간","미용 테이블·욕조|드라이어|케이지|소독기","예약 관리|위생 소모품"],
+ ["편의점·일반 소매","소매·판매","상품 입고·창고 동선과 냉장 장비 전력을 확인합니다.","전기 증설|카운터 시공","진열대|냉장 쇼케이스·냉동고|바코드 장비","초도 상품|발주·재고 관리"],
+ ["정육·신선식품","소매·판매","판매·가공 방식별 신고와 냉장 보관·세척 공간을 확인합니다.","작업장 배수|저온 저장설비","진열 냉장고|절단기·슬라이서|저울|진공 포장기","원물 납품|냉장 장비 점검"],
+ ["무인매장","소매·판매","운영 시간, 출입·비상 대응과 통신 안정성을 확인합니다.","출입·잠금장치|CCTV·원격 알림","키오스크|자동판매기|진열대|냉장 쇼케이스·냉동고","원격 재고 관리|청소·고장 대응"],
+ ["숙박·펜션","숙박·사무","숙박 운영 가능 여부와 소방·피난, 급탕 조건을 확인합니다.","급탕·냉난방|객실 도어락|소방 점검","침대·침구|세탁·건조기","객실 와이파이|예약 채널|린넨·객실 청소"],
+ ["사무·전문서비스","숙박·사무","회의·상담 공간의 방음과 인터넷 회선, 직종별 개설 요건을 확인합니다.","사무실 네트워크 배선|상담실 방음","사무가구|PC·화상회의|복합기 렌탈","매장 인터넷|전화|문서·출입 보안"],
+ ["온라인몰·도소매","소매·판매","창고·작업실과 입출고 동선, 판매 품목별 신고를 확인합니다.","창고 선반·조명 설치|촬영 공간","포장 작업대|저울·라벨프린터|촬영 장비","쇼핑몰·결제|택배·물류|재고·반품 관리"],
+ ["세탁·코인빨래방","생활서비스","급배수·온수, 건조기 배기와 전력·가스 용량을 확인합니다.","급배수·온수|건조기 배기|가스·전기 공사","업소용 세탁기·건조기|무인결제","세제·소모품|장비 유지보수"],
+ ["자동차 정비·세차","생활서비스","차량 진입 동선, 바닥 하중·폐수와 시설 신고 조건을 확인합니다.","급배수·폐수 설비|리프트 설치|환기","세차기|공구·진단기|리프트","세정제·소모품|폐기물 수거 상담"],
+ ["공방·소규모 가공","생활서비스","작업장 용도, 동력 전기, 집진·환기와 민원 조건을 확인합니다.","동력 전기|집진·환기|작업장 방음","작업대|가공 장비|안전 장비","원부자재 공급|장비 수리|폐기물 수거 상담"],
+ ["사진관·공간대여","생활서비스","층고·방음·차광과 이용 인원·시간을 확인합니다.","방음·차광|촬영 조명 설치","촬영 장비|배경지·스탠드|공간 집기","시간제 예약|출입·결제"],
+ ["기타 업종","생활서비스","준비하는 사업을 알려주시면 용도와 설비 조건부터 함께 확인합니다.","인테리어|전기·조명|급배수·온수|냉난방·환기","업종별 장비 상담|작업대|진열대","정기 납품|예약·고객 관리"]
+];
+const common={
+ "점포·인허가":"상권·입지 상담|점포·상가 찾기|계약 전 시설 확인|업종별 신고·허가 확인|권리금·기존 시설 검토",
+ "공사·인테리어":"인테리어|전기·조명|냉난방·환기|간판·어닝|소방 점검",
+ "인터넷·결제·보안":"매장 인터넷|매장 전화|와이파이|POS·카드단말기|키오스크·테이블오더|CCTV·보안",
+ "오픈·운영 준비":"채용·급여|세무·노무|지도 등록·오픈 홍보|청소·방역|렌탈·구매 비교|배송·설치·유지보수"
+};
+const split=s=>s.split('|');
+const app=document.querySelector('#app');
+const cart=new Set();
+const groups=['전체',...new Set(industries.map(i=>i[1]))];
+const all=[...new Set([...Object.values(common).flatMap(split),...industries.flatMap(i=>i.slice(3).flatMap(split))])];
+let industry=null,stage='모르는 상태예요',filter='전체',last='home',mode='quote';
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const btn=(action,label,extra='',style='')=>`<button type="button" data-action="${action}" ${extra} class="${style}">${label}</button>`;
+const chips=()=>[...cart].map(x=>`<span class="tag">${esc(x)}</span>`).join(' ');
+function show(html,scroll=true){app.innerHTML=html;if(scroll)window.scrollTo(0,0);}
+const featured=[0,4,7,12,9,10];
+const descriptors=["덕트 · 불판 · 냉장고","머신 · 제빙기 · 정수","샴푸대 · 미용의자","진열대 · 냉장 쇼케이스","운동기구 · 락커","책상 · 출결 · 전자칠판"];
+function industryCard(index, description){
+ const position=featured.indexOf(index);
+ const photo=position<0?'':`<span class="industry-photo photo-${position}" aria-hidden="true"></span>`;
+ const caption=`<span class="industry-caption"><strong>${esc(industries[index][0])}</strong><span class="card-arrow" aria-hidden="true">↗</span><small>${esc(description)}</small></span>`;
+ return btn('industry',photo+caption,`data-index="${index}"`,'industry-card');
+}
+function home(){
+last='home';
+show(`<section class="hero"><div class="hero-copy"><p class="eyebrow">창업 준비</p><h1>어떤 가게를<br>준비 중이세요?</h1><p class="lead">업종에 맞는 점포·공사·집기를 찾고,<br class="wide-break"> 필요한 서비스만 한 번에 담아보세요.</p>
+<form id="search" class="search"><label class="sr-only" for="term">서비스 검색</label><input id="term" name="term" placeholder="인터넷, 냉장고, 간판 검색" required><button class="primary">검색</button></form>
+<div class="quick"><span>바로 찾기</span>${btn('search-direct','매장 인터넷','data-value="매장 인터넷"')}${btn('search-direct','냉장고','data-value="냉장고"')}${btn('search-direct','간판','data-value="간판"')}</div>
+</div><div class="hero-photo" aria-hidden="true"></div></section>
+<section class="section launch-industries"><div class="section-heading"><div><h2>어떤 업종인가요?</h2><p>업종을 고르면 필요한 준비 항목이 나와요.</p></div>${btn('industries','전체 업종 보기 <span aria-hidden="true">↗</span>','','text-button')}</div>
+<div class="grid featured-grid">${featured.map((i,j)=>industryCard(i,descriptors[j])).join('')}</div></section>
+<section class="consult-banner"><div><h2>무엇부터 준비할지 막막하세요?</h2><p>점포·예산·오픈 일정에 맞춰 준비 순서를 정리해요.</p></div>${btn('consult','창업 준비 상담 <span aria-hidden="true">→</span>','','primary')}</section>`);
+}
+function categories(scroll=true){
+show(`${btn('home','← 창업 준비')}<h1>업종별로 고르기</h1><p>준비하는 가게를 선택하면 해당 업종의 시설과 장비가 먼저 나옵니다.</p>
+<div class="pills">${groups.map(x=>btn('filter',esc(x),`data-value="${esc(x)}" aria-pressed="${x===filter}"`,x===filter?'primary':'')).join('')}</div>
+<div class="grid">${industries.map((x,i)=>filter==='전체'||x[1]===filter?btn('industry',`${esc(x[0])}<small>${esc(x[2])}</small>`,`data-index="${i}"`):'').join('')}</div>`,scroll);
+}
+function choice(x){return `<label class="choice"><input type="checkbox" data-service="${esc(x)}" ${cart.has(x)?'checked':''}>${esc(x)}</label>`;}
+function group(title,entries){return `<section class="group panel"><h2>${title}</h2>${entries.map(choice).join('')}</section>`;}
+function bar(){return `<div class="bar"><strong id="count" aria-live="polite">${cart.size}개 선택</strong>${btn('quote','견적 신청으로',cart.size?'':'disabled','primary')}</div>`;}
+function detail(scroll=true){
+const [name,,check,setup,equip,operate]=industry;
+const property=group('점포·인허가',split(common['점포·인허가']));
+const essentials=group('업종별 공사·설치',split(setup))+group('업종별 필수 집기',split(equip));
+show(`${btn('industries','← 업종 목록')}<h1>${esc(name)} 창업 준비</h1>
+<label class="field">점포는 정하셨나요?<select id="stage">${['모르는 상태예요','아직 찾는 중이에요','계약했어요'].map(x=>`<option ${x===stage?'selected':''}>${x}</option>`).join('')}</select></label>
+<div class="check"><strong>계약·공사 전 확인</strong><p>${esc(check)}</p></div>
+${stage==='계약했어요'?essentials+property:property+essentials}
+${group('공통 공사',split(common['공사·인테리어']))}
+${group('인터넷·결제·보안',split(common['인터넷·결제·보안']))}
+${group('오픈·운영 준비',[...new Set([...split(operate),...split(common['오픈·운영 준비'])])])}
+<div class="actions">${btn('consult','무엇부터 할지 모르겠어요 · 창업 상담')}</div>${bar()}`,scroll);
+}
+function results(term){
+last='search';currentTerm=term;
+const normalized=term.replace(/\s/g,'').toLowerCase();
+const hits=all.filter(x=>x.replace(/\s/g,'').toLowerCase().includes(normalized));
+show(`${btn('home','← 창업 준비')}<h1>‘${esc(term)}’ 검색 결과</h1>${hits.length?group('필요한 서비스만 선택',hits):'<p>일치하는 서비스가 없습니다. 업종별 목록에서 찾거나 창업 상담을 선택해 주세요.</p>'}
+<div class="actions">${btn('industries','업종별로 고르기')}${btn('consult','창업 준비 상담')}</div>${bar()}`);
+}
+let currentTerm='';
+function quote(consult){
+mode=consult?'consult':'quote';
+const chosen=industry?.[0]||'';
+show(`<div class="request">${btn('back','← 서비스 선택')}<h1>${consult?'창업 준비 상담':'견적 신청'}</h1>
+${consult?'<div class="panel"><h2>상담에서 함께 정리할 것</h2><p>점포 계약 전 확인 사항, 오픈까지의 준비 순서, 예산을 잡아야 할 항목과 먼저 받을 견적을 정리합니다.</p></div>':`<div class="panel"><h2>선택한 품목 ${cart.size}개</h2>${chips()}</div>`}
+<p class="muted section">화면 체험용입니다. 실제 개인정보를 입력하지 마세요. 입력값은 저장·전송되지 않습니다.</p>
+<form id="request"><div class="split">
+<label class="field">업종<select name="industry"><option value="">미정 또는 해당 없음</option>${industries.map(i=>`<option ${i[0]===chosen?'selected':''}>${esc(i[0])}</option>`).join('')}</select></label>
+<label class="field">점포 상태<select name="stage">${['미정','아직 찾는 중이에요','계약했어요'].map(x=>`<option ${x===stage?'selected':''}>${x}</option>`).join('')}</select></label></div>
+<label class="field">희망 지역 또는 매장 주소<input name="address" placeholder="예시: 경기 안양시" required></label>
+<div class="split"><label class="field">희망 오픈일 (선택)<input type="date" name="date"></label>
+<label class="field">예산 범위 (선택)<input name="budget" placeholder="예시: 3,000만 원"></label></div>
+<label class="field">연락처 예시<input name="phone" inputmode="tel" placeholder="예시: 010-0000-0000" required></label>
+${consult?'<label class="field">지금 가장 궁금한 점<textarea name="help" rows="3" placeholder="예: 점포를 계약하기 전에 무엇을 확인해야 하나요?"></textarea></label>':`<details><summary>품목별 조건 추가 (선택)</summary>${[...cart].map(x=>`<label class="field">${esc(x)}<input name="detail" placeholder="예: 설치 날짜, 용량, 구매 또는 렌탈"></label>`).join('')}</details>`}
+<div class="actions"><button class="primary">${consult?'상담 신청 화면 체험':'한 번에 신청하기 · 체험'}</button></div></form></div>`);
+}
+function done(){
+const items=mode==='consult'?['창업 준비 상담']:[...cart];
+show(`<h1>접수 후 화면 예시</h1><p>한 신청에서 품목마다 진행 상태를 확인합니다. 실제 접수나 예약은 생성되지 않았습니다.</p><div class="panel">
+${items.map(x=>`<div class="row"><strong>${esc(x)}</strong><span class="tag">접수 확인 중</span></div>`).join('')}</div>
+<div class="section"><p>업체 연결이 가능하면 업체명과 전달 정보를 안내하고 동의를 받습니다.</p></div><div class="actions">${btn('home','창업 준비 처음으로','','primary')}</div>`);
+}
+app.addEventListener('click',e=>{
+const b=e.target.closest('[data-action]');if(!b)return;
+switch(b.dataset.action){
+case 'home': last='home';industry=null;home();break;
+case 'industries': last='industries';categories();break;
+case 'filter':filter=b.dataset.value;categories(false);break;
+case 'industry':industry=industries[Number(b.dataset.index)];last='detail';detail();break;
+case 'search-direct':industry=null;results(b.dataset.value);break;
+case 'quote':if(cart.size)quote(false);break;
+case 'consult':quote(true);break;
+case 'back':if(last==='detail')detail();else if(last==='search')results(currentTerm);else if(last==='industries')categories();else home();break;
+}});
+app.addEventListener('change',e=>{
+if(e.target.id==='stage'){stage=e.target.value;detail(false);document.querySelector('#stage').focus();return;}
+const x=e.target.dataset.service;if(!x)return;
+if(e.target.checked)cart.add(x);else cart.delete(x);
+document.querySelector('#count').textContent=cart.size+'개 선택';
+document.querySelector('.bar button').disabled=!cart.size;
+});
+app.addEventListener('submit',e=>{
+e.preventDefault();
+if(e.target.id==='search'){industry=null;results(new FormData(e.target).get('term').trim());}
+if(e.target.id==='request')done();
+});
+home();
