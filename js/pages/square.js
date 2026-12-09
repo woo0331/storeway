@@ -1,9 +1,16 @@
 var SQUARE_TABS = { today:"오늘 장사", question:"질문 있어요", review:"써봤어요" };
 
 function HomeSquare(){
-  return '<section class="w square-home"><a href="/square"><div>'+
-    '<h2>사장님 광장</h2><p>오늘 장사 이야기부터 매장 운영 질문까지.</p>'+
-    '<span class="square-button">광장 둘러보기 '+icon("arrow",18)+'</span></div></a></section>';
+  var topics = Object.keys(SQUARE_TABS).map(function(key){
+    return '<a href="/square?tab='+key+'">'+esc(SQUARE_TABS[key])+icon("arrow",16)+'</a>';
+  }).join("");
+  return '<section class="w square-home" aria-labelledby="square-home-title"><div class="square-home-card">'+
+    '<div class="square-home-copy"><span class="square-home-label">'+icon("chat",19)+'자영업자 커뮤니티</span>'+
+    '<h2 id="square-home-title">사장님 광장</h2>'+
+    '<p>오늘 장사는 어땠나요? 장사 고민을 묻고, 다른 사장님의 경험을 들어보세요.</p>'+
+    '<a href="/square" class="square-button">커뮤니티 둘러보기 '+icon("arrow",18)+'</a></div>'+
+    '<nav class="square-home-topics" aria-label="커뮤니티 게시판">'+topics+'</nav>'+
+    '</div></section>';
 }
 
 function PageSquare(){
@@ -61,7 +68,7 @@ function squareList(data, category, offset){
   var poll = data.poll;
   var pollLink = poll && squarePostPath(poll.id);
   var write = '/square?tab='+category+'&write=1';
-  return '<h1>사장님 광장</h1><nav class="square-tabs" aria-label="광장 주제">'+tabBar+'</nav>'+
+  return '<p class="square-community-label">자영업자 커뮤니티</p><h1>사장님 광장</h1><nav class="square-tabs" aria-label="광장 주제">'+tabBar+'</nav>'+
     '<section class="square-poll"><p class="square-kicker">오늘의 투표</p>'+
     (poll ? '<h2><a href="'+pollLink+'">'+esc(poll.title)+'</a></h2>'+
       (poll.pollDate === squareToday() ? '' : '<p>최근 투표 · '+esc(poll.pollDate)+'</p>')+
