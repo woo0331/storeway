@@ -1,15 +1,11 @@
 var SQUARE_TABS = { today:"오늘 장사", question:"질문 있어요", review:"써봤어요" };
 
 function HomeSquare(){
-  var topics = Object.keys(SQUARE_TABS).map(function(key){
-    return '<a href="/square?tab='+key+'">'+esc(SQUARE_TABS[key])+icon("arrow",16)+'</a>';
-  }).join("");
   return '<section class="w square-home" aria-labelledby="square-home-title"><div class="square-home-card">'+
     '<div class="square-home-copy"><span class="square-home-label">'+icon("chat",19)+'자영업자 커뮤니티</span>'+
     '<h2 id="square-home-title">사장님 광장</h2>'+
     '<p>오늘 장사는 어땠나요? 장사 고민을 묻고, 다른 사장님의 경험을 들어보세요.</p>'+
     '<a href="/square" class="square-button">커뮤니티 둘러보기 '+icon("arrow",18)+'</a></div>'+
-    '<nav class="square-home-topics" aria-label="커뮤니티 게시판">'+topics+'</nav>'+
     '</div></section>';
 }
 
