@@ -1,0 +1,37 @@
+const { authReady, bearer } = require('./_auth');
+const { callAs, dbAnonRpc } = require('./_db');
+
+const reads = new Set(['list', 'detail']);
+const writes = new Set(['create', 'edit', 'delete', 'comment', 'vote', 'report', 'hide', 'hideComment', 'reports', 'resolve']);
+
+module.exports = async function square(req, res) {
+  res.setHeader('Cache-Control', 'private, no-store');
+  const fail = (status, message) => res.status(status).json({ message });
+  if (!authReady()) return fail(503, '광장을 연결하는 중입니다. 잠시 뒤 다시 시도해 주세요.');
+
+  const read = req.method === 'GET';
+  if (!read && req.method !== 'POST') {
+    res.setHeader('Allow', 'GET, POST');
+    return fail(405, '지원하지 않는 요청입니다.');
+  }
+
+  const payload = read ? req.query : req.body;
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload) ||
+      !(read ? reads : writes).has(payload.action) || JSON.stringify(payload).length > 15000) {
+    return fail(400, '입력 내용을 확인해 주세요.');
+  }
+  const token = bearer(req);
+  if (!token && !read) return fail(401, '로그인 후 이용해 주세요.');
+  const args = { action: payload.action, payload };
+  const result = token ? await callAs(token, 'POST', '/rpc/owner_square', args) :
+    await dbAnonRpc('owner_square', args);
+  if (!result.ok) {
+    if (result.status === 401) return fail(401, '다시 로그인해 주세요.');
+    if (result.status === 404 && !result.why.includes('PGRST202')) return fail(404, '글이나 신고를 찾을 수 없습니다.');
+    if (result.status === 403) return fail(403, '이 작업을 할 권한이 없습니다.');
+    if (result.status === 400 || result.status === 409) return fail(400, '입력 내용과 글 상태를 확인해 주세요.');
+    return fail(503, '광장을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+  }
+  if (result.data === null) return fail(404, '글이 삭제되었거나 공개 상태가 아닙니다.');
+  return res.status(200).json(result.data);
+};

@@ -10324,3 +10324,66 @@ html:has(#category-quote[open]){ overflow:hidden; }
   body:has(.simple-start-service) .simple-start-service .simple-start-submit,
   body:has(.simple-start-service) .simple-start-service .simple-start-resume{ display:none; }
 }
+
+/* 사장님 광장 */
+.square-surface, .square-home {
+  --square-brown: #512a19;
+  --square-ink: #30190f;
+  --square-line: #e0cdb6;
+  --square-paper: #fbf4ea;
+}
+.square-surface { background: var(--square-paper); color: var(--square-ink); min-height: 68vh; }
+.square { width: min(100% - 32px, 760px); margin: 0 auto; padding: 28px 0 42px; }
+.square-home { margin: 20px auto 32px; }
+.square-home > a {
+  display: flex; align-items: end; min-height: clamp(245px, 36vw, 395px); border-radius: 20px;
+  padding: clamp(22px, 5vw, 54px); color: #fff8eb;
+  background: linear-gradient(90deg, #2d130bd9, #2d130b39 75%),
+    url("/img/home/owner-square.webp") center 49% / cover, #5c3926;
+}
+.square-home h2 { font-size: clamp(29px, 5vw, 48px); line-height: 1.15; margin: 0; color: inherit; }
+.square-home p { margin: 9px 0 20px; color: inherit; }
+.square h1 { font-size: clamp(30px, 5vw, 48px); margin: 12px 0 20px; line-height: 1.18; letter-spacing: -.05em; }
+.square h2 { font-size: clamp(21px, 4vw, 29px); line-height: 1.3; margin: 0; letter-spacing: -.035em; }
+.square p { margin: 8px 0; }
+.square a { color: inherit; }
+.square .square-button, .square-home .square-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 8px 15px; border: 1px solid var(--square-brown);
+  border-radius: 10px; background: var(--square-brown); color: #fffaf3;
+  font: inherit; font-weight: 750; text-align: center; cursor: pointer;
+}
+.square .square-outline { background: transparent; color: var(--square-brown); }
+.square button:disabled { opacity: .55; cursor: wait; }
+.square-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 18px; }
+.square-tabs a { display: grid; place-items: center; min-height: 44px; padding: 5px; border: 1px solid var(--square-line); border-radius: 10px; font-weight: 750; text-align: center; }
+.square-tabs [aria-current] { background: var(--square-brown); color: #fffaf3; border-color: var(--square-brown); }
+.square-poll { border: 1px solid var(--square-line); border-radius: 15px; background: #f2dfc6; padding: clamp(17px,4vw,26px); margin: 0 0 22px; }
+.square .square-kicker { font-weight: 750; margin: 0 0 10px; }
+.square-poll .square-actions { margin-top: 16px; }
+.square-poll .square-button { flex: 1 1 105px; }
+.square-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.square-feed { list-style: none; padding: 0; margin: 0 0 18px; }
+.square-feed li { padding: 14px 0; border-bottom: 1px solid var(--square-line); overflow-wrap: anywhere; }
+.square-feed li > a { display: block; }
+.square-feed li > a strong { display: block; font-size: 18px; margin-bottom: 6px; }
+.square-feed time, .square-meta time { color: #725843; font-size: 13px; }
+.square-tag { display: inline-block; background: #f0dec6; color: #5b301b; border-radius: 8px; padding: 3px 8px; font-size: 13px; font-weight: 700; margin: 0 6px 4px 0; }
+.square-state { border: 1px solid var(--square-line); border-radius: 12px; padding: 20px; }
+.square-article, .square-comments { padding: 14px 0; overflow-wrap: anywhere; }
+.square-article h1 { margin: 8px 0; }
+.square-body { white-space: pre-wrap; line-height: 1.75; margin: 16px 0; }
+.square-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.square-management, .square-comments { margin-top: 16px; border-top: 1px solid var(--square-line); padding-top: 16px; }
+.square-form { display: grid; gap: 12px; margin: 16px 0; }
+.square-form label { display: grid; gap: 5px; min-width: 0; font-weight: 700; }
+.square-form input:not([type="checkbox"]), .square-form select, .square-form textarea {
+  width: 100%; min-width: 0; border: 1px solid var(--square-line); background: #fffaf3;
+  color: var(--square-ink); border-radius: 10px; min-height: 44px; padding: 9px 11px; font: inherit; font-size: 16px;
+}
+.square-form textarea { resize: vertical; }
+.square-form .square-check { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-height: 44px; }
+.square-form details label { margin-top: 10px; }
+.square-fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+#square-status:not(:empty) { border: 1px solid var(--square-line); border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+#square-status .square-button { margin-left: 8px; }

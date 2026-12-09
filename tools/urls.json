@@ -1,6 +1,6 @@
 {
   "note": "있던 주소가 사라지지 않았는지 빌드가 맞춰 보는 목록입니다. 손으로 지우지 마세요 — build-pages.js 의 checkKeepUrls() 주석을 보세요.",
-  "at": "2026-12-03",
+  "at": "2026-12-09",
   "routes": [
     "/",
     "/about",
@@ -139,6 +139,7 @@
     "/sample",
     "/search",
     "/sell",
+    "/square",
     "/startup",
     "/startup/academy",
     "/startup/bar",

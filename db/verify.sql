@@ -20,7 +20,7 @@
 -- ════════════════════════════════════════════════════════════════════
 
 with
-/* ① 판 번호 — 최댓값이 84 이어야 합니다 (0001~0019 + 골프 20~81 + 0082 + 0083 + 0084) */
+/* ① 판 번호 — 최댓값이 90 이어야 합니다 (0001~0019 + 골프 20~81 + 0082~0084 + 0090) */
 v_ver as (
   select coalesce(max(n),0)::int n from schema_version
 ),
@@ -183,7 +183,7 @@ v_rlsfn as (
      and p.proname in ('my_role','my_provider')
 ),
 rows as (
-  select 1 i, '판 번호 (최댓값)'               t, v_ver.n::text   got, '84' want from v_ver
+  select 1 i, '판 번호 (최댓값)'               t, v_ver.n::text   got, '90' want from v_ver
   union all select  2, '표 (public)',              v_tab.n::text,  '22' from v_tab
   union all select  3, '⚠️ RLS 안 켜진 표: ' || v_rls.who, v_rls.n::text, '0' from v_rls
   union all select  4, '신청 상태 (hold 포함: ' ||

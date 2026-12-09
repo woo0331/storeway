@@ -191,11 +191,10 @@ function anonKey(){
   return (typeof k === "string" && k.trim()) ? k.trim() : "";
 }
 
-async function callAs(token, method, pathAndQuery, body, prefer){
+async function callWithPublicKey(token, method, pathAndQuery, body, prefer){
   /* ⚠️ 여기는 service key 가 **필요하지 않습니다** — 주소와 공개 키만
      있으면 그 사람의 토큰으로 읽습니다. dbReady() 를 보면 안 됩니다. */
   if(!base() || !anonKey()) return { ok:false, why:"nowhere" };
-  if(!token)                return { ok:false, why:"no token" };
 
   const ctl = new AbortController();
   const timer = setTimeout(function(){ ctl.abort(); }, DB_TIMEOUT);
@@ -208,9 +207,8 @@ async function callAs(token, method, pathAndQuery, body, prefer){
          꺼집니다 — 바꿔 쓰지 마세요. */
       headers: Object.assign({
         "apikey": anonKey(),
-        "authorization": "Bearer " + token,
         "content-type": "application/json"
-      }, prefer ? { "prefer": prefer } : {}),
+      }, token ? { "authorization": "Bearer " + token } : {}, prefer ? { "prefer": prefer } : {}),
       body: body === undefined ? undefined : JSON.stringify(body)
     });
     const text = await r.text().catch(function(){ return ""; });
@@ -227,6 +225,17 @@ async function callAs(token, method, pathAndQuery, body, prefer){
   }finally{
     clearTimeout(timer);
   }
+}
+
+function callAs(token, method, pathAndQuery, body, prefer){
+  if(!token) return Promise.resolve({ ok:false, why:"no token" });
+  return callWithPublicKey(token, method, pathAndQuery, body, prefer);
+}
+
+function dbAnonRpc(fn, args){
+  const f = safeFn(fn);
+  if(!f) return Promise.resolve({ ok:false, why:"함수 이름이 비었습니다" });
+  return callWithPublicKey("", "POST", "/rpc/" + f, args || {});
 }
 
 /* 그 사람이 볼 수 있는 줄만 (RLS 가 가립니다) */
@@ -251,4 +260,4 @@ async function dbRpc(token, fn, args){
 }
 
 module.exports = { dbReady, dbInsert, dbSelect, dbWhy, safeTable, DB_TIMEOUT,
-                   safeFn, dbSelectAs, dbRpc, callAs, dbCallService, scrubDbErr };
+                   safeFn, dbSelectAs, dbRpc, callAs, dbAnonRpc, dbCallService, scrubDbErr };

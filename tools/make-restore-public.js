@@ -30,7 +30,8 @@ const analytics = `<script>
 window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 window.va('beforeSend', function (event) {
   var url = new URL(event.url, location.origin);
-  if (!/^\\/(?:$|(?:startup|operation|transfer|closure|tools|content|providers)(?:\\/|$))/.test(url.pathname)) return null;
+  if (url.searchParams.has("write") || url.searchParams.has("reports") || url.searchParams.has("edit")) return null;
+  if (!/^\\/(?:$|(?:startup|operation|transfer|closure|tools|content|providers|square)(?:\\/|$))/.test(url.pathname)) return null;
   event.url = url.origin + url.pathname;
   return event;
 });
