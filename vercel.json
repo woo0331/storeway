@@ -48,7 +48,12 @@
       "permanent": true
     }
   ],
-  "rewrites": [],
+  "rewrites": [
+    { "source": "/api/square", "destination": "/api/session?surface=square" },
+    { "source": "/square/post/:id", "destination": "/square" },
+    { "source": "/square/kakao/:id", "destination": "/square" },
+    { "source": "/square/instagram/:id", "destination": "/square" }
+  ],
   "headers": [
     {
       "source": "/(.*)\\.(css|js)",

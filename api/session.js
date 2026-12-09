@@ -97,6 +97,7 @@ const realHandler = async function handler(req, res){
    ⚠️ intake 는 어느 쪽이든 실립니다 — 헤더 CTA 가 읽습니다 (환경변수만 봅니다). */
 const { accountsOpen } = require("./_open.js");
 module.exports = function restorationGate(req, res){
+  if(req.query && req.query.surface === "square") return require("./_square.js")(req, res);
   if(!accountsOpen()){
     res.setHeader("Cache-Control", "no-store");
     return res.status(200).json({ auth:false, signedIn:false, restoration:true, intake:intakeState(), lookup:lookupReady(), kakao:kakaoOn(), listing:listingOn() });

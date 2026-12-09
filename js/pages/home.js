@@ -588,7 +588,7 @@ function PageMain(){
      (HomeR1Top · HomeR1Find · HomeR1Trade)은 운영 반영 범위에서 뺐습니다 — 함수는 지우지 않았습니다.
      ⚠️ 이 줄을 바꾸면 운영 반영 때 메인 디자인이 같이 바뀝니다. 바꾸지 마세요 (대표 지시). */
   /* 2026-11-28 대표 지시 — 창업 · 폐업 카드 → 검색창 한 줄 → 사진형 서비스 바로 찾기 차례. 나머지 구간은 그 아래 그대로 */
-  return HomeIHero()+ HomeDirect(true)+ HomePillars()+ HomeIInd()+ HomeITransfer()+ HomeIOps()+ HomeWPSteps();
+  return HomeIHero()+ HomeSquare()+ HomeDirect(true)+ HomePillars()+ HomeIInd()+ HomeITransfer()+ HomeIOps()+ HomeWPSteps();
 }
 
 

@@ -126,7 +126,7 @@ function allRoutes(W){
      다시 넣으면 **같은 내용이 두 주소로 나가고 구글이 둘 다 무시**합니다. */
   const fixed = ["/", "/startup", "/operation", "/transfer", "/closure",
                  "/providers", "/franchise",
-                 "/stores", "/assets", "/support", "/content",
+                 "/stores", "/assets", "/support", "/content", "/square",
                  "/quote", "/sell", "/join", "/my", "/search", "/compare", "/listing",
                  /* ⚠️ `/sample` 은 NOINDEX 라 sitemap 에 안 들어갑니다 —
                     HTML 은 만들어야 주소를 열 수 있어서 여기에 둡니다 */

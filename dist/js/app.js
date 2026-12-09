@@ -55,6 +55,7 @@ var META = {
                  "고르신 업체를 지역 · 전문분야 · 전문업종 · 평점 · 포트폴리오 · 인증 · 상담 시간으로 나란히 놓고 보십시오. 등록된 값만 냅니다."],
   "/search":    ["통합검색",
                  "업체 · 프랜차이즈 · 매장 · 시설장비 · 정보를 한 번에 찾습니다."],
+  "/square":    ["사장님 광장", "오늘 장사 이야기와 매장 운영 질문을 나누는 사장님 광장"],
   "/tools":     ["사장님 도구",
                  "창업비 정리표 · 월 고정비 · 손익분기 · 인건비율 · 신규 창업과 매장 인수 비교 · 폐업 체크리스트. 전부 무료입니다."],
   "/tools/cost":["창업비 정리표",
@@ -179,6 +180,7 @@ window.routeInfo = function(path){
     "/search":    "search",
     "/compare":   "compare",
     "/listing":   "listing",
+    "/square":     "square",
     "/tools":      "tools",
     "/tools/cost": "tool-cost",
     "/tools/fixed":"tool-fixed",
@@ -199,6 +201,11 @@ window.routeInfo = function(path){
     "/terms":     "terms",
     "/privacy":   "privacy"
   };
+  if(/^\/square\/(?:post|kakao|instagram)\/[0-9a-f-]{36}$/.test(path)){
+    r.view = "square"; r.title = META["/square"][0]; r.desc = META["/square"][1];
+    r.noindex = true;
+    return r;
+  }
   if(VIEW[path]){ r.view = VIEW[path]; return r; }
 
   var mg = /^\/g\/([a-z0-9-]+)$/.exec(path);
@@ -491,6 +498,7 @@ function render(){
     case "search":          html = PageSearch();                    break;
     case "compare":         html = PageCompare();                   break;
     case "listing":         html = PageListing();                   break;
+    case "square":          html = PageSquare();                    break;
     case "tools":           html = PageTools();                     break;
     case "tool-cost":       html = PageToolCost();                  break;
     case "tool-fixed":      html = PageToolFixed();                 break;
@@ -525,6 +533,7 @@ function render(){
   $("view").innerHTML = html;
   paintTones();
   paintMeta(r);
+  if(r.view === "square") squareLoad();
   paintChrome();
   initReveal();
 
