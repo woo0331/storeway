@@ -33,15 +33,27 @@ const split=s=>s.split('|');
 const app=document.querySelector('#app');
 const cart=new Set();
 const groups=['전체',...new Set(industries.map(i=>i[1]))];
-const entryView=new URLSearchParams(location.search).get('view')==='main'?'market':'home';
+const view=new URLSearchParams(location.search).get('view');
+const entryView=view==='main'?'market':view==='review'?'review':'home';
 const maintenance=['냉장고 수리','POS 점검·교체','장비 렌탈·약정 확인','인터넷 이전 설치','정기 청소·방역'];
-const all=[...new Set([...maintenance,...Object.values(common).flatMap(split),...industries.flatMap(i=>i.slice(3).flatMap(split))])];
-let industry=null,stage='모르는 상태예요',filter='전체',last='home',mode='quote';
+const propertyBundle='점포 찾기·계약 전 확인';
+const propertyScopes=split(common['점포·인허가']);
+const selectedPropertyScopes=new Set();
+const all=[...new Set([propertyBundle,...maintenance,...Object.entries(common).filter(([key])=>key!=='점포·인허가').flatMap(([,value])=>split(value)),...industries.flatMap(i=>i.slice(3).flatMap(split))])];
+let industry=null,stage='모르는 상태예요',filter='전체',last='home';
 let activeServiceGroup='';
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const btn=(action,label,extra='',style='')=>`<button type="button" data-action="${action}" ${extra} class="${style}">${label}</button>`;
-const chips=()=>[...cart].map(x=>`<span class="tag">${esc(x)}</span>`).join(' ');
-function show(html,scroll=true){app.innerHTML=html;if(scroll)window.scrollTo(0,0);}
+const chips=items=>items.map(x=>`<span class="tag">${esc(x)}</span>`).join(' ');
+function show(html,scroll=true){
+ app.innerHTML=html;
+ if(scroll)window.scrollTo(0,0);
+}
+function startView(){
+ if(entryView==='review')review();
+ else if(entryView==='market')market();
+ else home();
+}
 const featured=[0,4,7,12,9,10];
 const descriptors=["덕트 · 불판 · 냉장고","머신 · 제빙기 · 정수","샴푸대 · 미용의자","진열대 · 냉장 쇼케이스","운동기구 · 락커","책상 · 출결 · 전자칠판"];
 function industryCard(index, description){
@@ -127,7 +139,8 @@ let catalogItem='';
 function equipmentBrowse(name,body,extra=''){
  return btn('equipment-open',body,`data-value="${esc(name)}" ${extra}`,'equipment-browse');
 }
-function selectedEquipmentText(name){
+function selectedConditions(name){
+ if(name===propertyBundle) return [...selectedPropertyScopes].join(' · ');
  const prefs=equipmentPreferences.get(name);
  return prefs?[prefs.type,prefs.method].filter(Boolean).join(' · '):'';
 }
@@ -162,16 +175,16 @@ function catalog(name){
 }
 function bar(){return `<div class="bar"><strong id="count" aria-live="polite">${cart.size}개 선택</strong>${btn('quote','견적 신청으로',cart.size?'':'disabled','primary')}</div>`;}
 const unique=entries=>[...new Set(entries)];
-function industryGroups(){
- const [,,,setup,equip,operate]=industry;
+function industryGroups(selectedIndustry=industry, selectedStage=stage){
+ const [,,,setup,equip,operate]=selectedIndustry;
  const sections={
-  place:{label:'점포·인허가',entries:split(common['점포·인허가'])},
+  place:{label:'점포·인허가',entries:[propertyBundle]},
   work:{label:'공사·설치',entries:unique([...split(setup),...split(common['공사·인테리어'])])},
   equipment:{label:'집기·장비',entries:split(equip)},
   systems:{label:'인터넷·결제',entries:split(common['인터넷·결제·보안'])},
   launch:{label:'오픈·운영',entries:unique([...split(operate),...split(common['오픈·운영 준비'])])}
  };
- const keys=stage==='계약했어요'?['work','equipment','systems','place','launch']:Object.keys(sections);
+ const keys=selectedStage==='계약했어요'?['work','equipment','systems','place','launch']:Object.keys(sections);
  return keys.map(key=>({key,...sections[key]}));
 }
 function serviceTabs(sections){
@@ -180,6 +193,15 @@ function serviceTabs(sections){
    return btn('service-group',`${label}<span class="tab-count" data-count-group="${key}" ${count?'':'hidden'}>${count}</span>`,
      `data-value="${key}" aria-pressed="${key===activeServiceGroup}" aria-controls="industry-services"`);
  }).join('')}</nav>`;
+}
+function propertyCard(){
+ return `<section class="group panel property-bundle" aria-labelledby="property-bundle-title">
+ <h2 id="property-bundle-title">${propertyBundle}</h2>
+ <p>상권, 매장 조건, 권리금과 신고·허가까지 한 건의 상담으로 요청할 수 있어요.</p>
+ ${choice(propertyBundle)}
+ <details ${selectedPropertyScopes.size?'open':''}><summary>필요한 범위 고르기 (선택)</summary>
+ <div class="service-grid">${propertyScopes.map(name=>`<label class="choice"><input type="checkbox" data-property-scope="${esc(name)}" ${selectedPropertyScopes.has(name)?'checked':''}>${esc(name)}</label>`).join('')}</div>
+ </details></section>`;
 }
 function serviceTiles({label,entries}){
  return `<section class="group service-group"><div class="equipment-heading"><h2>${label}</h2><p>견적에 담을 항목을 골라주세요.</p></div>
@@ -194,24 +216,31 @@ function detail(scroll=true){
  <div class="industry-intro"><label class="field">점포는 정하셨나요?<select id="stage">${['모르는 상태예요','아직 찾는 중이에요','계약했어요'].map(x=>`<option ${x===stage?'selected':''}>${x}</option>`).join('')}</select></label>
  <div class="check"><strong>계약·공사 전 확인</strong><p>${esc(check)}</p></div></div>
  ${serviceTabs(sections)}
- <div id="industry-services">${selected.key==='equipment'?equipmentGroup('업종별 집기·장비',selected.entries):serviceTiles(selected)}</div>
+ <div id="industry-services">${selected.key==='equipment'?equipmentGroup('업종별 집기·장비',selected.entries):selected.key==='place'?propertyCard():serviceTiles(selected)}</div>
  <div class="actions industry-consult">${btn('consult','무엇부터 할지 모르겠어요 · 창업 상담')}</div>${bar()}</div>`,scroll);
 }
 function results(term){
 last='search';currentTerm=term;
 const normalized=term.replace(/\s/g,'').toLowerCase();
-const hits=all.filter(x=>x.replace(/\s/g,'').toLowerCase().includes(normalized));
+const hits=all.filter(x=>x.replace(/\s/g,'').toLowerCase().includes(normalized)||
+ (x===propertyBundle&&propertyScopes.some(scope=>scope.replace(/\s/g,'').includes(normalized))));
 const products=hits.filter(x=>equipmentNames.has(x));
 const services=hits.filter(x=>!equipmentNames.has(x));
-show(`${btn(entryView==='market'?'market':'home',entryView==='market'?'← 메인':'← 창업 준비')}<h1>‘${esc(term)}’ 검색 결과</h1>${hits.length?(products.length?equipmentGroup('장비·집기',products):'')+(services.length?group('서비스',services):''):'<p>일치하는 서비스가 없습니다. 업종별 목록에서 찾거나 창업 상담을 선택해 주세요.</p>'}
+show(`${btn(entryView==='market'?'market':'home',entryView==='market'?'← 메인':'← 창업 준비')}<h1>‘${esc(term)}’ 검색 결과</h1>${hits.length?(products.length?equipmentGroup('장비·집기',products):'')+(services.includes(propertyBundle)?propertyCard():'')+(services.some(x=>x!==propertyBundle)?group('서비스',services.filter(x=>x!==propertyBundle)):''):'<p>일치하는 서비스가 없습니다. 업종별 목록에서 찾거나 창업 상담을 선택해 주세요.</p>'}
 <div class="actions">${btn('industries','업종별로 고르기')}${btn('consult','창업 준비 상담')}</div>${bar()}`);
 }
 let currentTerm='';
-function quote(consult){
-mode=consult?'consult':'quote';
+let activeRequestItems=[];
+let sampleRequest=false;
+function requestCondition(name){
+ return sampleRequest&&name==='업소용 냉장고'?'업소용 4도어 · 구매':selectedConditions(name);
+}
+function quote(consult, sampleSelection){
+sampleRequest=!!sampleSelection;
+activeRequestItems=consult?['창업 준비 상담']:sampleSelection||[...cart];
 const chosen=industry?.[0]||'';
 show(`<div class="request">${btn('back','← 서비스 선택')}<h1>${consult?'창업 준비 상담':'견적 신청'}</h1>
-${consult?'<div class="panel"><h2>상담에서 함께 정리할 것</h2><p>점포 계약 전 확인 사항, 오픈까지의 준비 순서, 예산을 잡아야 할 항목과 먼저 받을 견적을 정리합니다.</p></div>':`<div class="panel"><h2>선택한 품목 ${cart.size}개</h2>${chips()}<ul class="equipment-review">${[...cart].filter(x=>equipmentPreferences.has(x)).map(x=>`<li>${esc(x)} · ${esc(selectedEquipmentText(x))}</li>`).join('')}</ul></div>`}
+${consult?'<div class="panel"><h2>상담에서 함께 정리할 것</h2><p>점포 계약 전 확인 사항, 오픈까지의 준비 순서, 예산을 잡아야 할 항목과 먼저 받을 견적을 정리합니다.</p></div>':`<div class="panel"><h2>선택한 품목 ${activeRequestItems.length}개</h2>${chips(activeRequestItems)}<ul class="equipment-review">${activeRequestItems.filter(x=>requestCondition(x)).map(x=>`<li>${esc(x)} · ${esc(requestCondition(x))}</li>`).join('')}</ul></div>`}
 <p class="muted section">화면 체험용입니다. 실제 개인정보를 입력하지 마세요. 입력값은 저장·전송되지 않습니다.</p>
 <form id="request"><div class="split">
 <label class="field">업종<select name="industry"><option value="">미정 또는 해당 없음</option>${industries.map(i=>`<option ${i[0]===chosen?'selected':''}>${esc(i[0])}</option>`).join('')}</select></label>
@@ -220,11 +249,48 @@ ${consult?'<div class="panel"><h2>상담에서 함께 정리할 것</h2><p>점�
 <div class="split"><label class="field">희망 오픈일 (선택)<input type="date" name="date"></label>
 <label class="field">예산 범위 (선택)<input name="budget" placeholder="예시: 3,000만 원"></label></div>
 <label class="field">연락처 예시<input name="phone" inputmode="tel" placeholder="예시: 010-0000-0000" required></label>
-${consult?'<label class="field">지금 가장 궁금한 점<textarea name="help" rows="3" placeholder="예: 점포를 계약하기 전에 무엇을 확인해야 하나요?"></textarea></label>':`<details><summary>품목별 조건 추가 (선택)</summary>${[...cart].map(x=>`<label class="field">${esc(x)}<input name="detail" placeholder="예: 설치 날짜, 용량, 구매 또는 렌탈"></label>`).join('')}</details>`}
+${consult?'<label class="field">지금 가장 궁금한 점<textarea name="help" rows="3" placeholder="예: 점포를 계약하기 전에 무엇을 확인해야 하나요?"></textarea></label>':`<details><summary>품목별 조건 추가 (선택)</summary>${activeRequestItems.map(x=>`<label class="field">${esc(x)}<input name="detail" placeholder="예: 설치 날짜, 용량, 구매 또는 렌탈"></label>`).join('')}</details>`}
 <div class="actions"><button class="primary">${consult?'상담 신청 화면 체험':'한 번에 신청하기 · 체험'}</button></div></form></div>`);
 }
-function done(){
- const items=mode==='consult'?['창업 준비 상담']:[...cart];
+const sampleItems=['덕트·테이블 후드','업소용 냉장고','매장 인터넷'];
+const screenDirectory=[
+ ['home','창업 준비 첫 화면','서비스 바로 찾기, 대표 업종, 창업 상담'],
+ ['industries','업종 목록','분야별 필터와 전체 23개 업종'],
+ ['sample-industry','업종 상세','고깃집의 점포·공사·장비·인터넷·운영 탭'],
+ ['sample-equipment','장비 유형 비교','냉장고 2도어·4도어·테이블형과 구매·렌탈'],
+ ['sample-single','한 품목 견적','매장 인터넷 한 건을 바로 신청하는 예시'],
+ ['sample-quote','여러 품목 견적','덕트·냉장고·인터넷의 조건과 공통 매장 정보'],
+ ['consult','창업 준비 상담','업종 미정, 지역, 점포, 예산과 고민'],
+ ['sample-progress','견적 진행 화면','한 신청의 품목별 상태와 선택한 조건'],
+ ['operation','매장 운영','수리, 교체, 렌탈 약정, 인터넷 이전'],
+ ['transfer','양도양수 안내','매장과 집기 찾기 연결'],
+ ['closure','폐업·철거 안내','현장 상담과 기존 운영 페이지 연결']
+];
+let reviewQuery='';
+function matchText(text,query){return text.toLowerCase().replace(/\s/g,'').includes(query.toLowerCase().replace(/\s/g,''));}
+function reviewMatches(){
+ const items=all.filter(name=>matchText(name,reviewQuery)||(name===propertyBundle&&propertyScopes.some(x=>matchText(x,reviewQuery))));
+ return items.length?`<ul class="review-services">${items.map(name=>`<li>${btn('review-service',esc(name),`data-value="${esc(name)}"`)}</li>`).join('')}</ul>`:'<p role="status">일치하는 서비스가 없습니다.</p>';
+}
+function review(){
+ last='review';industry=null;
+ show(`<section class="review-intro"><p class="eyebrow">인수인계 리뉴얼 검토</p><h1>창업 준비 전체 화면</h1>
+ <p>화면을 바로 열어보거나, 업종별 준비 목록과 전체 서비스를 살펴보세요. 이 시안에서 입력한 정보는 전송되지 않습니다.</p></section>
+ <section class="section"><h2>화면별로 보기</h2><div class="grid review-grid">
+ ${screenDirectory.map(([action,title,description])=>btn(action,`<strong>${title}</strong><small>${description}</small>`)).join('')}
+ <a class="review-link" href="https://storeway.co.kr/"><strong>현재 운영 메인 ↗</strong><small>기존 인수인계 메인을 그대로 사용합니다.</small></a>
+ <a class="review-link" href="https://storeway.co.kr/square"><strong>사장님 광장 ↗</strong><small>현재 운영 중인 글·댓글·투표</small></a>
+ </div></section>
+ <section class="section"><h2>전체 업종 ${industries.length}개</h2><div class="review-industries">
+ ${industries.map((item,index)=>`<details class="panel"><summary>${esc(item[0])}</summary><p class="muted">${esc(item[2])}</p>
+ <dl>${industryGroups(item).map(({label,entries})=>`<dt>${label}</dt><dd>${entries.map(esc).join(' · ')}</dd>`).join('')}</dl>
+ ${btn('industry','선택 화면 열기',`data-index="${index}"`)}</details>`).join('')}</div></section>
+ <section class="section"><h2>전체 서비스 ${all.length}개</h2><label class="field review-search">서비스 목록에서 찾기<input type="search" id="review-query" value="${esc(reviewQuery)}" placeholder="예: 냉장고, 권리금, 매장 인터넷"></label>
+ <div id="review-services">${reviewMatches()}</div></section>`);
+}
+function sampleQuote(multiple){quote(false,multiple?sampleItems:['매장 인터넷']);}
+function done(sample=false){
+ const items=sample?sampleItems:activeRequestItems;
  const states=[
   ['요청 확인 중','담당자가 선택하신 품목과 희망 일정을 확인하는 단계예요.'],
   ['견적 준비 중','공급 조건과 설치 비용을 비교하는 단계예요.'],
@@ -232,15 +298,22 @@ function done(){
  ];
  show(`<section class="request"><h1>내 견적 진행</h1><p class="muted">접수 후 화면 예시입니다. 실제 상담이나 예약은 생성되지 않았습니다.</p>
  <div class="progress-items">${items.map((name,index)=>{
-  const [status,note]=states[index%states.length];const condition=selectedEquipmentText(name);
+  const [status,note]=states[index%states.length];const condition=sample&&name==='업소용 냉장고'?'업소용 4도어 · 구매':sample?selectedConditions(name):requestCondition(name);
   return `<article class="panel progress-item"><div class="row"><h2>${esc(name)}</h2><span class="tag">${status}</span></div>
     ${condition?`<p class="condition">${esc(condition)}</p>`:''}<p>${note}</p></article>`;
  }).join('')}</div>
- <div class="actions">${btn(entryView==='market'?'market':'home',entryView==='market'?'메인으로 돌아가기':'창업 준비 처음으로','','primary')}</div></section>`);
+ <div class="actions">${btn(entryView,entryView==='market'?'메인으로 돌아가기':entryView==='review'?'전체 화면 보기':'창업 준비 처음으로','','primary')}</div></section>`);
 }
 app.addEventListener('click',e=>{
 const b=e.target.closest('[data-action]');if(!b)return;
 switch(b.dataset.action){
+case 'review':review();break;
+case 'review-service':results(b.dataset.value);break;
+case 'sample-industry':industry=industries[0];activeServiceGroup='';last='detail';detail();break;
+case 'sample-equipment':last='review';catalog('업소용 냉장고');break;
+case 'sample-single':sampleQuote(false);break;
+case 'sample-quote':sampleQuote(true);break;
+case 'sample-progress':done(true);break;
 case 'market':market();break;
 case 'startup':
 case 'home': industry=null;home();break;
@@ -259,12 +332,26 @@ case 'search-direct':industry=null;results(b.dataset.value);break;
 case 'equipment-open':catalog(b.dataset.value);break;
 case 'quote':if(cart.size)quote(false);break;
 case 'consult':quote(true);break;
-case 'back':if(last==='detail')detail();else if(last==='search')results(currentTerm);else if(last==='industries')categories();else if(last==='market')market();else if(last==='operation')operation();else home();break;
+case 'back':if(last==='detail')detail();else if(last==='search')results(currentTerm);else if(last==='industries')categories();else if(last==='market')market();else if(last==='operation')operation();else if(last==='review')review();else home();break;
 }});
 app.addEventListener('change',e=>{
 if(e.target.id==='stage'){stage=e.target.value;activeServiceGroup='';detail(false);document.querySelector('#stage').focus();return;}
-const x=e.target.dataset.service;if(!x)return;
-if(e.target.checked)cart.add(x);else cart.delete(x);
+const scope=e.target.dataset.propertyScope;
+const x=e.target.dataset.service;
+if(!x&&!scope)return;
+if(scope){
+ if(e.target.checked){
+  selectedPropertyScopes.add(scope);
+  cart.add(propertyBundle);
+  app.querySelector('.property-bundle [data-service]').checked=true;
+ }else{
+  selectedPropertyScopes.delete(scope);
+ }
+}else if(e.target.checked){
+ cart.add(x);
+}else{
+ cart.delete(x);
+}
 document.querySelector('#count').textContent=cart.size+'개 선택';
 document.querySelector('.bar button').disabled=!cart.size;
 if(app.querySelector('.service-tabs')){
@@ -283,9 +370,15 @@ if(e.target.id==='equipment-request'){
  const data=new FormData(e.target);
  equipmentPreferences.set(catalogItem,{type:data.get('type')||'',method:data.get('method')});
  cart.add(catalogItem);
- if(last==='detail'){detail(false);app.querySelector(`[data-action="equipment-open"][data-value="${CSS.escape(catalogItem)}"]`)?.focus();}
+ if(last==='review'){quote(false);}
+ else if(last==='detail'){detail(false);app.querySelector(`[data-action="equipment-open"][data-value="${CSS.escape(catalogItem)}"]`)?.focus();}
  else if(last==='search')results(currentTerm);
 }
 if(e.target.id==='request')done();
 });
-if(entryView==='market')market();else home();
+app.addEventListener('input',e=>{
+ if(e.target.id!=='review-query')return;
+ reviewQuery=e.target.value.trim();
+ app.querySelector('#review-services').innerHTML=reviewMatches();
+});
+startView();

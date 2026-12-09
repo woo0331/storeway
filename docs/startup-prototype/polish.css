@@ -165,3 +165,23 @@ button.stage-card{padding:0;overflow:hidden;text-align:left;background:#fffaf3;b
  .service-grid .choice{min-height:52px;padding:8px;font-size:14px;gap:7px}
  .service-grid .choice input{margin:0}
 }
+.property-bundle > .choice{border:1px solid #e3d5c3;border-radius:10px;background:#f6eadc;margin:12px 0}
+.property-bundle summary{cursor:pointer;width:fit-content;color:#69442f;min-height:40px;line-height:40px;font-weight:650}
+.property-bundle .service-grid{margin:2px 0 4px}
+.review-header-link{font-size:14px;color:#693e27;font-weight:700;text-underline-offset:4px}
+.review-intro{padding:clamp(24px,5vw,46px);border-radius:19px;background:#f2e5d5;border:1px solid #e5d4c0}
+.review-intro .eyebrow{color:#744326;font-weight:750;margin:0 0 6px}
+.review-intro p:last-child{max-width:54ch;margin-bottom:0;color:#614a3a}
+.review-grid button,.review-link{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-height:82px;padding:12px 15px;border:1px solid #e0d0bc;border-radius:12px;background:#fffaf3;color:#432b1d;text-decoration:none}
+.review-grid button:hover,.review-link:hover{border-color:#835235}
+.review-link small{font-weight:400}
+.review-industries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:9px}
+.review-industries details{padding:12px 15px}
+.review-industries summary{cursor:pointer;font-weight:750}
+.review-industries dl{margin-top:11px}
+.review-industries dt{font-weight:750}
+.review-industries dd{margin:0 0 8px;color:#614a3a;font-size:14px}
+.review-search{max-width:430px}
+.review-services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;list-style:none;padding:0}
+.review-services button{width:100%;height:100%;line-height:1.35;text-align:left}
+@media(max-width:650px){.review-services{grid-template-columns:repeat(2,minmax(0,1fr))}.review-industries{grid-template-columns:1fr}}
