@@ -4,7 +4,7 @@ function HomeSquare(){
   return '<section class="w square-home" aria-labelledby="square-home-title"><div class="square-home-card">'+
     '<div class="square-home-copy"><span class="square-home-label">'+icon("chat",19)+'자영업자 커뮤니티</span>'+
     '<h2 id="square-home-title">사장님 광장</h2>'+
-    '<p>오늘 장사는 어땠나요? 장사 고민을 묻고, 다른 사장님의 경험을 들어보세요.</p>'+
+    '<p>전국 사장님과 오늘 장사 이야기, 운영 고민, 직접 써본 경험을 나눠보세요.</p>'+
     '<a href="/square" class="square-button">커뮤니티 둘러보기 '+icon("arrow",18)+'</a></div>'+
     '</div></section>';
 }
@@ -100,6 +100,10 @@ function squareOptions(values, current){
 function squareForm(post, category, admin, back){
   var editing = !!post;
   post = post || {};
+  var regions = ["전국"].concat(window.AM_REGIONS.map(function(region){ return region.name; }));
+  if(post.region && !regions.includes(post.region)) regions.push(post.region);
+  var industries = ["외식업","소매업","서비스업","도매업","온라인 판매","제조·가공업",
+                    "숙박업","미용·뷰티","교육업","운동·여가","기타"];
   var tags = function(names){
     return Object.fromEntries([""].concat(names).map(function(name){ return [name,name || "선택 안 함"]; }));
   };
@@ -109,8 +113,8 @@ function squareForm(post, category, admin, back){
     '<label>제목<input name="title" maxlength="100" required value="'+esc(post.title || "")+'"></label>'+
     '<label>본문<textarea name="body" rows="7" maxlength="5000" required>'+esc(post.body || "")+'</textarea></label>'+
     '<div class="square-fields"><label>업종 (선택)<select name="industry">'+
-    squareOptions(tags(["외식업","소매업","서비스업","기타"]),post.industry || "")+'</select></label>'+
-    '<label>지역 (선택)<select name="region">'+squareOptions(tags(["안양","군포","의왕","기타"]),post.region || "")+'</select></label></div>'+
+    squareOptions(tags(industries),post.industry || "")+'</select></label>'+
+    '<label>지역 (선택)<select name="region">'+squareOptions(tags(regions),post.region || "")+'</select></label></div>'+
     '<label class="square-check"><input type="checkbox" name="sponsored" value="true"'+(post.sponsored ? ' checked' : '')+'> 협찬받은 글</label>'+
     (admin ? '<label>관련 도구 (선택)<select name="resource">'+
       squareOptions({"":"선택 안 함",cost:"원가율 · 마진 계산",closure:"폐업 · 철거 상담"},post.resource || "")+'</select></label>' : '')+

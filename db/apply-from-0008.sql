@@ -1,9 +1,9 @@
 /* ==================================================================
-   0008 ~ 0090 를 한 번에 —
+   0008 ~ 0091 를 한 번에 —
    Supabase SQL 편집기에 **이 파일을 통째로** 붙여 넣고 Run 하세요.
    ==================================================================
    WARN 빌드가 만드는 파일입니다 — 손으로 고치지 마세요.
-   db/migrations 의 16개를 번호 차례로 이어 붙인 것이고
+   db/migrations 의 17개를 번호 차례로 이어 붙인 것이고
    한 글자도 바꾸지 않았습니다.
 
    이미 0007 까지 돌려 두신 DB 에 쓰는 것입니다.
@@ -3536,5 +3536,25 @@ values ('today', '마감 10분 전 단체 손님, 받으세요?',
   true, (now() at time zone 'Asia/Seoul')::date, array['받아요','마감해요']);
 
 insert into schema_version (n, name) values (90, '0090_owner_square');
+
+commit;
+
+/* ---------------------------- 0091_square_nationwide_tags.sql ---------------------------- */
+begin;
+
+alter table public.square_post
+  drop constraint square_post_region_check,
+  add constraint square_post_region_check check (region in (
+    '전국', '서울', '경기', '인천', '부산', '대구', '대전', '광주', '울산', '세종',
+    '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주',
+    '안양', '군포', '의왕', '기타'
+  )),
+  drop constraint square_post_industry_check,
+  add constraint square_post_industry_check check (industry in (
+    '외식업', '소매업', '서비스업', '도매업', '온라인 판매', '제조·가공업',
+    '숙박업', '미용·뷰티', '교육업', '운동·여가', '기타'
+  ));
+
+insert into schema_version (n, name) values (91, '0091_square_nationwide_tags');
 
 commit;
