@@ -77,15 +77,51 @@ const equipmentPhotos = {
  "촬영 장비":"studio-light","세차기":"pressure-washer"
 };
 const equipmentNames=new Set(industries.flatMap(i=>split(i[4])));
+const equipmentVariants={
+ fridge:[['업소용 2도어','fridge-two','수직형 · 조리 공간에 배치'],['업소용 4도어','fridge-four','수직형 · 식재료 구분 보관'],['테이블형 냉장고','fridge-table','하부 냉장 · 상판 작업 공간']],
+ espresso:[['1그룹 반자동','espresso-one','소형 바 · 한 그룹헤드'],['2그룹 반자동','espresso-two','두 그룹헤드 · 동시 추출'],['전자동 커피머신','espresso-auto','자동 추출 · 주문 동선 단순화']],
+ grill:[['가스식 불판',null,'가스 공급과 배기 조건 확인'],['전기식 불판',null,'테이블 위치와 전력 용량 확인']],
+ dishwasher:[['카운터 아래 설치형',null,'하부 공간과 급·배수 확인'],['후드형',null,'작업대 동선과 전력 조건 확인']],
+ 'display-case':[['탁상형',null,'카운터 폭과 깊이 확인'],['독립형',null,'진열 위치와 문 열림 방향 확인']],
+ kiosk:[['스탠드형',null,'설치 면적과 대기 동선 확인'],['카운터형',null,'카운터 폭과 기존 POS 연동 확인']]
+};
+const equipmentPreferences=new Map();
+let catalogItem='';
+function equipmentBrowse(name,body,extra=''){
+ return btn('equipment-open',body,`data-value="${esc(name)}" ${extra}`,'equipment-browse');
+}
+function selectedEquipmentText(name){
+ const prefs=equipmentPreferences.get(name);
+ return prefs?[prefs.type,prefs.method].filter(Boolean).join(' · '):'';
+}
 function equipmentGroup(title, entries){
  const pictured=entries.filter(name=>equipmentPhotos[name]);
  const other=entries.filter(name=>!equipmentPhotos[name]);
- return `<section class="group equipment-group"><div class="equipment-heading"><h2>${title}</h2><p>필요한 장비를 여러 개 선택할 수 있어요.</p></div>
- ${pictured.length?`<div class="equipment-grid">${pictured.map(name=>`<label class="equipment-card">
-   <span class="equipment-photo"><img src="equipment/${equipmentPhotos[name]}.webp" alt="" loading="lazy" width="288" height="210"></span>
-   <span class="equipment-label"><span>${esc(name)}</span><input type="checkbox" data-service="${esc(name)}" ${cart.has(name)?'checked':''}></span>
- </label>`).join('')}</div>`:''}
- ${other.length?`<div class="panel equipment-extra">${other.map(choice).join('')}</div>`:''}</section>`;
+ return `<section class="group equipment-group"><div class="equipment-heading"><h2>${title}</h2><p>장비를 눌러 유형을 살펴보거나 바로 견적에 담을 수 있어요.</p></div>
+ ${pictured.length?`<div class="equipment-grid">${pictured.map(name=>`<article class="equipment-card">
+   ${equipmentBrowse(name,`<span class="equipment-photo"><img src="equipment/${equipmentPhotos[name]}.webp" alt="" loading="lazy" width="288" height="210"></span><span class="equipment-name">${esc(name)} <span aria-hidden="true">↗</span></span>`,`aria-label="${esc(name)} 유형 보기"`)}
+   <label class="equipment-label"><span>견적에 담기</span><input aria-label="${esc(name)} 담기" type="checkbox" data-service="${esc(name)}" ${cart.has(name)?'checked':''}></label>
+ </article>`).join('')}</div>`:''}
+ ${other.length?`<div class="panel equipment-extra">${other.map(name=>`<div class="equipment-row">${choice(name)}${equipmentBrowse(name,'조건 보기',`aria-label="${esc(name)} 조건 보기"`)}</div>`).join('')}</div>`:''}</section>`;
+}
+function catalog(name){
+ catalogItem=name;
+ const photo=equipmentPhotos[name];
+ const selected=equipmentPreferences.get(name)||{};
+ const variants=equipmentVariants[photo]||[];
+ const methods=['구매·렌탈 비교','구매','렌탈'];
+ const pictures=variants.some(([,image])=>image);
+ show(`<section class="catalog">${btn('back','← 장비 목록')}<h1>${esc(name)}</h1>
+ <p class="muted">장비 유형 예시입니다. 실제 모델·가격·렌탈 가능 여부는 견적에서 확인합니다.</p>
+ <form id="equipment-request">
+ ${variants.length?`<fieldset class="variant-field"><legend>원하는 유형</legend><div class="variant-grid">${variants.map(([title,image,desc])=>`<label class="variant-card">
+ ${pictures?`<span class="equipment-photo"><img src="equipment/${image}.webp" alt=""></span>`:''}
+ <span class="variant-copy"><strong>${esc(title)}</strong><small>${esc(desc)}</small></span>
+ <input type="radio" name="type" value="${esc(title)}" ${selected.type===title?'checked':''}></label>`).join('')}</div>
+ <label class="choice"><input type="radio" name="type" value="" ${selected.type?'':'checked'}>아직 정하지 않았어요</label></fieldset>`:''}
+ <label class="field request-method">견적 방식<select name="method">${methods.map(method=>`<option ${selected.method===method?'selected':''}>${method}</option>`).join('')}</select></label>
+ <div class="actions"><button class="primary">${cart.has(name)?'선택 조건 저장':'이 조건으로 견적에 담기'}</button></div>
+ </form></section>`);
 }
 function bar(){return `<div class="bar"><strong id="count" aria-live="polite">${cart.size}개 선택</strong>${btn('quote','견적 신청으로',cart.size?'':'disabled','primary')}</div>`;}
 function detail(scroll=true){
@@ -115,7 +151,7 @@ function quote(consult){
 mode=consult?'consult':'quote';
 const chosen=industry?.[0]||'';
 show(`<div class="request">${btn('back','← 서비스 선택')}<h1>${consult?'창업 준비 상담':'견적 신청'}</h1>
-${consult?'<div class="panel"><h2>상담에서 함께 정리할 것</h2><p>점포 계약 전 확인 사항, 오픈까지의 준비 순서, 예산을 잡아야 할 항목과 먼저 받을 견적을 정리합니다.</p></div>':`<div class="panel"><h2>선택한 품목 ${cart.size}개</h2>${chips()}</div>`}
+${consult?'<div class="panel"><h2>상담에서 함께 정리할 것</h2><p>점포 계약 전 확인 사항, 오픈까지의 준비 순서, 예산을 잡아야 할 항목과 먼저 받을 견적을 정리합니다.</p></div>':`<div class="panel"><h2>선택한 품목 ${cart.size}개</h2>${chips()}<ul class="equipment-review">${[...cart].filter(x=>equipmentPreferences.has(x)).map(x=>`<li>${esc(x)} · ${esc(selectedEquipmentText(x))}</li>`).join('')}</ul></div>`}
 <p class="muted section">화면 체험용입니다. 실제 개인정보를 입력하지 마세요. 입력값은 저장·전송되지 않습니다.</p>
 <form id="request"><div class="split">
 <label class="field">업종<select name="industry"><option value="">미정 또는 해당 없음</option>${industries.map(i=>`<option ${i[0]===chosen?'selected':''}>${esc(i[0])}</option>`).join('')}</select></label>
@@ -141,6 +177,7 @@ case 'industries': last='industries';categories();break;
 case 'filter':filter=b.dataset.value;categories(false);break;
 case 'industry':industry=industries[Number(b.dataset.index)];last='detail';detail();break;
 case 'search-direct':industry=null;results(b.dataset.value);break;
+case 'equipment-open':catalog(b.dataset.value);break;
 case 'quote':if(cart.size)quote(false);break;
 case 'consult':quote(true);break;
 case 'back':if(last==='detail')detail();else if(last==='search')results(currentTerm);else if(last==='industries')categories();else home();break;
@@ -155,6 +192,13 @@ document.querySelector('.bar button').disabled=!cart.size;
 app.addEventListener('submit',e=>{
 e.preventDefault();
 if(e.target.id==='search'){industry=null;results(new FormData(e.target).get('term').trim());}
+if(e.target.id==='equipment-request'){
+ const data=new FormData(e.target);
+ equipmentPreferences.set(catalogItem,{type:data.get('type')||'',method:data.get('method')});
+ cart.add(catalogItem);
+ if(last==='detail'){detail(false);app.querySelector(`[data-action="equipment-open"][data-value="${CSS.escape(catalogItem)}"]`)?.focus();}
+ else if(last==='search')results(currentTerm);
+}
 if(e.target.id==='request')done();
 });
 home();
