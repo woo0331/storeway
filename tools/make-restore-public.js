@@ -25,6 +25,16 @@ for (const css of ['dist/css/pages.css']) {
   }
 }
 const excluded = new Set(['.git', '.github', 'node_modules', 'api', 'db', 'docs', 'dist', 'img', 'js', 'css', 'fonts', 'restore-public']);
+// Public discovery pages only. Strip query strings and fragments before counting SPA visits.
+const analytics = `<script>
+window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+window.va('beforeSend', function (event) {
+  var url = new URL(event.url, location.origin);
+  if (!/^\\/(?:$|(?:startup|operation|transfer|closure|tools|content|providers)(?:\\/|$))/.test(url.pathname)) return null;
+  event.url = url.origin + url.pathname;
+  return event;
+});
+</script><script defer src="/_vercel/insights/script.js"></script>`;
 let pages = 0;
 function walk(dir, rel = '') {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -33,7 +43,12 @@ function walk(dir, rel = '') {
     if (e.name.endsWith('.html') || (!rel && ['robots.txt', 'sitemap.xml', 'manifest.json', 'sw.js', 'og.jpg', 'apple-touch-icon.png','favicon.ico','favicon-16.png','favicon-32.png','icon-192.png','icon-512.png','icon-maskable.png'].includes(e.name))) {
       const dest = path.join(out, file);
       fs.mkdirSync(path.dirname(dest), { recursive: true });
-      fs.copyFileSync(path.join(dir, e.name), dest);
+      if (process.env.VERCEL_ENV === 'production' && e.name === 'index.html') {
+        const html = fs.readFileSync(path.join(dir, e.name), 'utf8');
+        fs.writeFileSync(dest, html.replace('</head>', analytics + '</head>'));
+      } else {
+        fs.copyFileSync(path.join(dir, e.name), dest);
+      }
       if (e.name.endsWith('.html')) pages++;
     }
   }
