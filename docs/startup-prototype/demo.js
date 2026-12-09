@@ -33,7 +33,9 @@ const split=s=>s.split('|');
 const app=document.querySelector('#app');
 const cart=new Set();
 const groups=['전체',...new Set(industries.map(i=>i[1]))];
-const all=[...new Set([...Object.values(common).flatMap(split),...industries.flatMap(i=>i.slice(3).flatMap(split))])];
+const entryView=new URLSearchParams(location.search).get('view')==='main'?'market':'home';
+const maintenance=['냉장고 수리','POS 점검·교체','장비 렌탈·약정 확인','인터넷 이전 설치','정기 청소·방역'];
+const all=[...new Set([...maintenance,...Object.values(common).flatMap(split),...industries.flatMap(i=>i.slice(3).flatMap(split))])];
 let industry=null,stage='모르는 상태예요',filter='전체',last='home',mode='quote';
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const btn=(action,label,extra='',style='')=>`<button type="button" data-action="${action}" ${extra} class="${style}">${label}</button>`;
@@ -47,9 +49,43 @@ function industryCard(index, description){
  const caption=`<span class="industry-caption"><strong>${esc(industries[index][0])}</strong><span class="card-arrow" aria-hidden="true">↗</span><small>${esc(description)}</small></span>`;
  return btn('industry',photo+caption,`data-index="${index}"`,'industry-card');
 }
+function serviceChip(name){
+ return btn('search-direct',esc(name),`data-value="${esc(name)}"`);
+}
+function market(){
+ last='market';industry=null;
+ show(`<section class="market-hero"><div class="market-copy"><p class="eyebrow">자영업자를 위한 매장 서비스</p>
+ <h1>가게에 지금 뭐가<br>필요하세요?</h1><p class="market-lead">인터넷 한 건부터 창업에 필요한 장비까지, 필요한 것만 골라 견적을 받아보세요.</p>
+ <form id="search" class="search"><label class="sr-only" for="term">서비스 검색</label><input id="term" name="term" placeholder="인터넷, 냉장고, 철거를 검색하세요" required><button class="primary">찾기</button></form>
+ <div class="market-quick">${['매장 인터넷','POS·카드단말기','업소용 냉장고'].map(serviceChip).join('')}${btn('closure','철거')}</div></div><div class="market-photo" aria-hidden="true"></div></section>
+ <section class="section market-stages"><h2>지금 어떤 상황인가요?</h2><div class="stage-grid">
+ ${btn('startup','<span class="stage-photo startup-photo" aria-hidden="true"></span><span class="stage-copy"><strong>창업 준비</strong><small>업종에 맞는 점포·공사·집기</small></span>','','stage-card')}
+ ${btn('operation','<span class="stage-photo operations-photo" aria-hidden="true"></span><span class="stage-copy"><strong>매장 운영</strong><small>장비 수리·교체와 약정 관리</small></span>','','stage-card')}
+ ${btn('transfer','<span class="stage-photo transfer-photo" aria-hidden="true"></span><span class="stage-copy"><strong>양도양수</strong><small>매장과 중고 집기 찾기</small></span>','','stage-card')}
+ ${btn('closure','<span class="stage-photo closure-photo" aria-hidden="true"></span><span class="stage-copy"><strong>폐업·철거</strong><small>집기 처분과 철거·원상복구</small></span>','','stage-card')}
+ </div></section>
+ <section class="market-community"><div><h2>사장님 광장</h2><p>오늘 장사 이야기와 매장 운영 고민을 나눠보세요.</p></div><a href="https://storeway.co.kr/square">광장 둘러보기 ↗</a></section>`);
+}
+function operation(){
+ last='operation';industry=null;
+ show(`${btn('market','← 메인')}<h1>매장 운영</h1><p>지금 매장에서 해결해야 할 일을 고르세요.</p>
+ <div class="grid section">${[
+  ['냉장고 수리','장비가 고장 났어요','냉장고 수리 견적을 찾아보세요.'],
+  ['업소용 냉장고','장비를 바꾸고 싶어요','새 냉장고의 유형·구매·렌탈 조건을 살펴보세요.'],
+  ['장비 렌탈·약정 확인','약정이 곧 끝나요','연장·교체 전에 월 비용과 약정 조건을 확인하세요.'],
+  ['인터넷 이전 설치','매장을 옮겨요','인터넷 이전 설치를 견적에 담아보세요.']
+ ].map(([value,title,note])=>btn('search-direct',`<strong>${title}</strong><small>${note}</small>`,`data-value="${value}"`,'panel')).join('')}</div>`);
+}
+function onward(kind){
+ const close=kind==='closure';
+ show(`${btn('market','← 메인')}<h1>${close?'폐업·철거':'양도양수'}</h1>
+ <div class="panel section"><h2>${close?'철거·원상복구 상담':'매장과 중고 집기 찾기'}</h2>
+ <p>${close?'정리할 면적과 범위, 희망 일정을 남긴 뒤 상담할 업체와 전달 정보를 확인할 수 있습니다.':'기존 매장과 시설·집기를 둘러보고 인수 조건을 확인할 수 있습니다.'}</p>
+ <a href="https://storeway.co.kr/${close?'closure':'transfer'}" class="outbound">현재 운영 페이지에서 보기 ↗</a></div>`);
+}
 function home(){
 last='home';
-show(`<section class="hero"><div class="hero-copy"><p class="eyebrow">창업 준비</p><h1>어떤 가게를<br>준비 중이세요?</h1><p class="lead">업종에 맞는 점포·공사·집기를 찾고,<br class="wide-break"> 필요한 서비스만 한 번에 담아보세요.</p>
+show(`${entryView==='market'?'<div class="actions">'+btn('market','← 메인')+'</div>':''}<section class="hero"><div class="hero-copy"><p class="eyebrow">창업 준비</p><h1>어떤 가게를<br>준비 중이세요?</h1><p class="lead">업종에 맞는 점포·공사·집기를 찾고,<br class="wide-break"> 필요한 서비스만 한 번에 담아보세요.</p>
 <form id="search" class="search"><label class="sr-only" for="term">서비스 검색</label><input id="term" name="term" placeholder="인터넷, 냉장고, 간판 검색" required><button class="primary">검색</button></form>
 <div class="quick"><span>바로 찾기</span>${btn('search-direct','매장 인터넷','data-value="매장 인터넷"')}${btn('search-direct','냉장고','data-value="냉장고"')}${btn('search-direct','간판','data-value="간판"')}</div>
 </div><div class="hero-photo" aria-hidden="true"></div></section>
@@ -143,7 +179,7 @@ const normalized=term.replace(/\s/g,'').toLowerCase();
 const hits=all.filter(x=>x.replace(/\s/g,'').toLowerCase().includes(normalized));
 const products=hits.filter(x=>equipmentNames.has(x));
 const services=hits.filter(x=>!equipmentNames.has(x));
-show(`${btn('home','← 창업 준비')}<h1>‘${esc(term)}’ 검색 결과</h1>${hits.length?(products.length?equipmentGroup('장비·집기',products):'')+(services.length?group('서비스',services):''):'<p>일치하는 서비스가 없습니다. 업종별 목록에서 찾거나 창업 상담을 선택해 주세요.</p>'}
+show(`${btn(entryView==='market'?'market':'home',entryView==='market'?'← 메인':'← 창업 준비')}<h1>‘${esc(term)}’ 검색 결과</h1>${hits.length?(products.length?equipmentGroup('장비·집기',products):'')+(services.length?group('서비스',services):''):'<p>일치하는 서비스가 없습니다. 업종별 목록에서 찾거나 창업 상담을 선택해 주세요.</p>'}
 <div class="actions">${btn('industries','업종별로 고르기')}${btn('consult','창업 준비 상담')}</div>${bar()}`);
 }
 let currentTerm='';
@@ -164,15 +200,29 @@ ${consult?'<label class="field">지금 가장 궁금한 점<textarea name="help"
 <div class="actions"><button class="primary">${consult?'상담 신청 화면 체험':'한 번에 신청하기 · 체험'}</button></div></form></div>`);
 }
 function done(){
-const items=mode==='consult'?['창업 준비 상담']:[...cart];
-show(`<h1>접수 후 화면 예시</h1><p>한 신청에서 품목마다 진행 상태를 확인합니다. 실제 접수나 예약은 생성되지 않았습니다.</p><div class="panel">
-${items.map(x=>`<div class="row"><strong>${esc(x)}</strong><span class="tag">접수 확인 중</span></div>`).join('')}</div>
-<div class="section"><p>업체 연결이 가능하면 업체명과 전달 정보를 안내하고 동의를 받습니다.</p></div><div class="actions">${btn('home','창업 준비 처음으로','','primary')}</div>`);
+ const items=mode==='consult'?['창업 준비 상담']:[...cart];
+ const states=[
+  ['요청 확인 중','담당자가 선택하신 품목과 희망 일정을 확인하는 단계예요.'],
+  ['견적 준비 중','공급 조건과 설치 비용을 비교하는 단계예요.'],
+  ['설치 가능일 확인 중','주소와 희망 일정에 맞는 방문 날짜를 알아보는 단계예요.']
+ ];
+ show(`<section class="request"><h1>내 견적 진행</h1><p class="muted">접수 후 화면 예시입니다. 실제 상담이나 예약은 생성되지 않았습니다.</p>
+ <div class="progress-items">${items.map((name,index)=>{
+  const [status,note]=states[index%states.length];const condition=selectedEquipmentText(name);
+  return `<article class="panel progress-item"><div class="row"><h2>${esc(name)}</h2><span class="tag">${status}</span></div>
+    ${condition?`<p class="condition">${esc(condition)}</p>`:''}<p>${note}</p></article>`;
+ }).join('')}</div>
+ <div class="actions">${btn(entryView==='market'?'market':'home',entryView==='market'?'메인으로 돌아가기':'창업 준비 처음으로','','primary')}</div></section>`);
 }
 app.addEventListener('click',e=>{
 const b=e.target.closest('[data-action]');if(!b)return;
 switch(b.dataset.action){
-case 'home': last='home';industry=null;home();break;
+case 'market':market();break;
+case 'startup':
+case 'home': industry=null;home();break;
+case 'operation':operation();break;
+case 'transfer':
+case 'closure':onward(b.dataset.action);break;
 case 'industries': last='industries';categories();break;
 case 'filter':filter=b.dataset.value;categories(false);break;
 case 'industry':industry=industries[Number(b.dataset.index)];last='detail';detail();break;
@@ -180,7 +230,7 @@ case 'search-direct':industry=null;results(b.dataset.value);break;
 case 'equipment-open':catalog(b.dataset.value);break;
 case 'quote':if(cart.size)quote(false);break;
 case 'consult':quote(true);break;
-case 'back':if(last==='detail')detail();else if(last==='search')results(currentTerm);else if(last==='industries')categories();else home();break;
+case 'back':if(last==='detail')detail();else if(last==='search')results(currentTerm);else if(last==='industries')categories();else if(last==='market')market();else if(last==='operation')operation();else home();break;
 }});
 app.addEventListener('change',e=>{
 if(e.target.id==='stage'){stage=e.target.value;detail(false);document.querySelector('#stage').focus();return;}
@@ -201,4 +251,4 @@ if(e.target.id==='equipment-request'){
 }
 if(e.target.id==='request')done();
 });
-home();
+if(entryView==='market')market();else home();
