@@ -50,9 +50,9 @@
   ],
   "rewrites": [
     { "source": "/api/square", "destination": "/api/session?surface=square" },
-    { "source": "/square/post/:id", "destination": "/square/index.html" },
-    { "source": "/square/kakao/:id", "destination": "/square/index.html" },
-    { "source": "/square/instagram/:id", "destination": "/square/index.html" }
+    { "source": "/square/post/:id", "destination": "/square" },
+    { "source": "/square/kakao/:id", "destination": "/square" },
+    { "source": "/square/instagram/:id", "destination": "/square" }
   ],
   "headers": [
     {
