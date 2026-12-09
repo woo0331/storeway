@@ -1,5 +1,6 @@
 const { authReady, bearer } = require('./_auth');
 const { callAs, dbAnonRpc } = require('./_db');
+const { accountsOpen } = require('./_open');
 
 const reads = new Set(['list', 'detail']);
 const writes = new Set(['create', 'edit', 'delete', 'comment', 'vote', 'report', 'hide', 'hideComment', 'reports', 'resolve']);
@@ -21,6 +22,7 @@ module.exports = async function square(req, res) {
     return fail(400, '입력 내용을 확인해 주세요.');
   }
   const token = bearer(req);
+  if (!read && !accountsOpen()) return fail(503, '지금은 광장에 글을 남길 수 없습니다.');
   if (!token && !read) return fail(401, '로그인 후 이용해 주세요.');
   const args = { action: payload.action, payload };
   const result = token ? await callAs(token, 'POST', '/rpc/owner_square', args) :
