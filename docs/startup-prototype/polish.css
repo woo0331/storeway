@@ -185,3 +185,42 @@ button.stage-card{padding:0;overflow:hidden;text-align:left;background:#fffaf3;b
 .review-services{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;list-style:none;padding:0}
 .review-services button{width:100%;height:100%;line-height:1.35;text-align:left}
 @media(max-width:650px){.review-services{grid-template-columns:repeat(2,minmax(0,1fr))}.review-industries{grid-template-columns:1fr}}
+
+/* Startup storefront */
+.startup-shop,.shop-detail{--shop-ink:#292019;--shop-line:#e9ded1;color:var(--shop-ink)}
+.shop-intro{display:grid;grid-template-columns:1fr minmax(280px,360px);align-items:end;gap:22px;padding:31px 0 27px;border-bottom:1px solid var(--shop-line)}
+.shop-kicker{color:#784626;font-size:13px;font-weight:750;margin:0 0 8px}
+.shop-intro h1,.shop-industry-heading h1{font-family:inherit;letter-spacing:-.057em;font-weight:820;margin:0 0 10px}
+.shop-intro p:last-child{color:#625347;margin:0}
+.shop-intro .search{width:100%;margin:0}
+.startup-shop .launch-industries{margin:27px 0 31px}
+.startup-shop .featured-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:11px;margin-top:11px}
+.startup-shop .industry-card{border-radius:13px;background:#fffdfa}
+.startup-shop .industry-photo{aspect-ratio:1.42}
+.startup-shop .industry-caption{padding:11px;align-content:start}
+.startup-shop .industry-card strong{font-size:15px;overflow-wrap:anywhere}
+.startup-shop .industry-card small{font-size:12px}
+.startup-shop .section-heading h2{font-size:22px}
+.shop-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0 29px}
+.shop-quick button{display:flex;align-items:center;justify-content:space-between;text-align:left;gap:7px;background:#fffdfa;padding:8px 10px}
+.shop-quick button img{width:58px;height:46px;object-fit:contain;border-radius:5px}
+.shop-quick button span:nth-child(2){flex:1}
+.shop-industry-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:7px 0 17px;padding:16px 18px;background:#f3e9dc;border-radius:14px}
+.shop-industry-heading h1{margin:0;font-size:clamp(29px,5vw,44px)}
+.shop-industry-heading .industry-photo{width:min(20vw,153px);aspect-ratio:1.7;flex:none;border-radius:8px}
+.shop-detail .equipment-card{background:#fffdfa}
+.shop-detail .equipment-photo{background:#f3ede4}
+.shop-site{margin:19px 0;background:#fffdfa;border:1px solid var(--shop-line);border-radius:10px;padding:11px 13px}
+.shop-site summary{cursor:pointer;font-weight:650}
+@media(max-width:900px){.startup-shop .featured-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.shop-quick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){
+ .shop-intro{grid-template-columns:1fr;gap:13px;padding:13px 0 19px}
+ .shop-intro h1{font-size:32px}
+ .startup-shop .launch-industries{margin:18px 0 24px}
+ .startup-shop .featured-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .startup-shop .industry-photo{aspect-ratio:1.6}
+ .startup-shop .industry-caption{min-height:60px;padding:9px}
+ .shop-quick button{font-size:13px}
+ .shop-quick button img{width:44px;height:37px}
+ .shop-industry-heading{padding:13px;margin-bottom:10px}
+}

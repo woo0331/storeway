@@ -52,7 +52,12 @@ function show(html,scroll=true){
 function startView(){
  if(entryView==='review')review();
  else if(entryView==='market')market();
- else home();
+ else {
+  const name=new URLSearchParams(location.search).get('industry');
+  const index=industries.findIndex(([title])=>title===name);
+  if(index<0)home();
+  else openIndustry(index);
+ }
 }
 const featured=[0,4,7,12,9,10];
 const descriptors=["덕트 · 불판 · 냉장고","머신 · 제빙기 · 정수","샴푸대 · 미용의자","진열대 · 냉장 쇼케이스","운동기구 · 락커","책상 · 출결 · 전자칠판"];
@@ -98,13 +103,17 @@ function onward(kind){
 }
 function home(){
 last='home';
-show(`${entryView==='market'?'<div class="actions">'+btn('market','← 메인')+'</div>':''}<section class="hero"><div class="hero-copy"><p class="eyebrow">창업 준비</p><h1>어떤 가게를<br>준비 중이세요?</h1><p class="lead">업종에 맞는 점포·공사·집기를 찾고,<br class="wide-break"> 필요한 서비스만 한 번에 담아보세요.</p>
-<form id="search" class="search"><label class="sr-only" for="term">서비스 검색</label><input id="term" name="term" placeholder="인터넷, 냉장고, 간판 검색" required><button class="primary">검색</button></form>
-<div class="quick"><span>바로 찾기</span>${btn('search-direct','매장 인터넷','data-value="매장 인터넷"')}${btn('search-direct','냉장고','data-value="냉장고"')}${btn('search-direct','간판','data-value="간판"')}</div>
-</div><div class="hero-photo" aria-hidden="true"></div></section>
-<section class="section launch-industries"><div class="section-heading"><div><h2>어떤 업종인가요?</h2><p>업종을 고르면 필요한 준비 항목이 나와요.</p></div>${btn('industries','전체 업종 보기 <span aria-hidden="true">↗</span>','','text-button')}</div>
+show(`<div class="startup-shop">
+${entryView==='market'?'<div class="actions">'+btn('market','← 메인')+'</div>':''}
+<section class="shop-intro"><div><p class="shop-kicker">창업 준비</p><h1>어떤 가게를 여시나요?</h1><p>업종을 고르고, 필요한 장비와 서비스를 한 번에 견적에 담으세요.</p></div>
+<form id="search" class="search"><label class="sr-only" for="term">서비스 검색</label><input id="term" name="term" placeholder="인터넷, 냉장고, 간판 검색" required><button class="primary">검색</button></form></section>
+<section class="section launch-industries" aria-label="업종 선택"><div class="section-heading"><h2>업종별 준비</h2>${btn('industries','전체 23개 업종 →','','text-button')}</div>
 <div class="grid featured-grid">${featured.map((i,j)=>industryCard(i,descriptors[j])).join('')}</div></section>
-<section class="consult-banner"><div><h2>무엇부터 준비할지 막막하세요?</h2><p>점포·예산·오픈 일정에 맞춰 준비 순서를 정리해요.</p></div>${btn('consult','창업 준비 상담 <span aria-hidden="true">→</span>','','primary')}</section>`);
+<section class="shop-direct"><div class="section-heading"><h2>서비스 바로 찾기</h2></div><div class="shop-quick">
+${[['업소용 냉장고','fridge'],['제빙기','ice-maker'],['식기세척기','dishwasher'],['키오스크','kiosk']].map(([name,photo])=>btn('equipment-open',`<img src="equipment/${photo}.webp" alt="" width="68" height="54" loading="lazy"><span>${name}</span><span aria-hidden="true">→</span>`,`data-value="${name}"`)).join('')}
+${['매장 인터넷','POS·카드단말기','간판'].map(serviceChip).join('')}</div></section>
+<section class="consult-banner"><div><h2>창업 준비 상담</h2><p>점포·예산·오픈 일정에 맞춰 준비 순서를 정리해요.</p></div>${btn('consult','상담 시작하기 →','','primary')}</section>
+</div>`);
 }
 function categories(scroll=true){
 show(`${btn('home','← 창업 준비')}<h1>업종별로 고르기</h1><p>준비하는 가게를 선택하면 해당 업종의 시설과 장비가 먼저 나옵니다.</p>
@@ -207,16 +216,28 @@ function serviceTiles({label,entries}){
  return `<section class="group service-group"><div class="equipment-heading"><h2>${label}</h2><p>견적에 담을 항목을 골라주세요.</p></div>
  <div class="service-grid">${entries.map(choice).join('')}</div></section>`;
 }
+let stageOpen=false;
+function openIndustry(index){
+ industry=industries[index];
+ activeServiceGroup='';
+ stageOpen=false;
+ last='detail';
+ detail();
+}
 function detail(scroll=true){
  const [name,,check]=industry;
  const sections=industryGroups();
- const selected=sections.find(section=>section.key===activeServiceGroup)||sections[0];
+ const selected=sections.find(section=>section.key===activeServiceGroup)||sections.find(section=>section.key==='equipment');
  activeServiceGroup=selected.key;
- show(`<div class="industry-detail">${btn('industries','← 업종 목록')}<h1>${esc(name)} 창업 준비</h1>
- <div class="industry-intro"><label class="field">점포는 정하셨나요?<select id="stage">${['모르는 상태예요','아직 찾는 중이에요','계약했어요'].map(x=>`<option ${x===stage?'selected':''}>${x}</option>`).join('')}</select></label>
- <div class="check"><strong>계약·공사 전 확인</strong><p>${esc(check)}</p></div></div>
+ const photo=featured.indexOf(industries.indexOf(industry));
+ show(`<div class="industry-detail shop-detail">${btn('industries','← 업종 목록','','text-button')}
+ <div class="shop-industry-heading"><div><p class="shop-kicker">업종별 창업 준비</p><h1>${esc(name)}</h1></div>${photo<0?'':`<span class="industry-photo photo-${photo}" aria-hidden="true"></span>`}</div>
  ${serviceTabs(sections)}
  <div id="industry-services">${selected.key==='equipment'?equipmentGroup('업종별 집기·장비',selected.entries):selected.key==='place'?propertyCard():serviceTiles(selected)}</div>
+ <details class="shop-site" ${stageOpen?'open':''}><summary>점포·계약 전에 확인할 사항</summary>
+ <div class="industry-intro"><label class="field">점포는 정하셨나요?<select id="stage">${['모르는 상태예요','아직 찾는 중이에요','계약했어요'].map(x=>`<option ${x===stage?'selected':''}>${x}</option>`).join('')}</select></label>
+ <div class="check"><strong>계약·공사 전 확인</strong><p>${esc(check)}</p></div></div>
+ </details>
  <div class="actions industry-consult">${btn('consult','무엇부터 할지 모르겠어요 · 창업 상담')}</div>${bar()}</div>`,scroll);
 }
 function results(term){
@@ -309,7 +330,7 @@ const b=e.target.closest('[data-action]');if(!b)return;
 switch(b.dataset.action){
 case 'review':review();break;
 case 'review-service':results(b.dataset.value);break;
-case 'sample-industry':industry=industries[0];activeServiceGroup='';last='detail';detail();break;
+case 'sample-industry':openIndustry(0);break;
 case 'sample-equipment':last='review';catalog('업소용 냉장고');break;
 case 'sample-single':sampleQuote(false);break;
 case 'sample-quote':sampleQuote(true);break;
@@ -322,9 +343,10 @@ case 'transfer':
 case 'closure':onward(b.dataset.action);break;
 case 'industries': last='industries';categories();break;
 case 'filter':filter=b.dataset.value;categories(false);break;
-case 'industry':industry=industries[Number(b.dataset.index)];activeServiceGroup='';last='detail';detail();break;
+case 'industry':openIndustry(Number(b.dataset.index));break;
 case 'service-group':
  activeServiceGroup=b.dataset.value;
+ stageOpen=app.querySelector('.shop-site').open;
  detail(false);
  app.querySelector('.service-tabs [aria-pressed="true"]')?.focus({preventScroll:true});
  break;
@@ -335,7 +357,7 @@ case 'consult':quote(true);break;
 case 'back':if(last==='detail')detail();else if(last==='search')results(currentTerm);else if(last==='industries')categories();else if(last==='market')market();else if(last==='operation')operation();else if(last==='review')review();else home();break;
 }});
 app.addEventListener('change',e=>{
-if(e.target.id==='stage'){stage=e.target.value;activeServiceGroup='';detail(false);document.querySelector('#stage').focus();return;}
+if(e.target.id==='stage'){stage=e.target.value;stageOpen=true;detail(false);document.querySelector('#stage').focus();return;}
 const scope=e.target.dataset.propertyScope;
 const x=e.target.dataset.service;
 if(!x&&!scope)return;
