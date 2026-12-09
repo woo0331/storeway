@@ -8063,7 +8063,11 @@ html:has(#category-quote[open]){ overflow:hidden; }
   display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, .85fr);
   align-items: center; gap: clamp(24px, 6vw, 80px);
   padding: clamp(24px, 4.5vw, 54px); border: 1px solid var(--square-line);
-  border-radius: 20px; background: #fffaf2;
+  border-radius: 20px;
+  background:
+    linear-gradient(90deg, #fffaf2 24%, #fffaf2f2 41%, #fffaf268 68%, #fffaf21a),
+    url("/img/home/owner-square-daylight.webp") right center / cover no-repeat,
+    #fffaf2;
 }
 .square-home-label, .square .square-community-label {
   display: inline-flex; align-items: center; gap: 8px;
@@ -8081,12 +8085,20 @@ html #view .square-home .square-home-copy p {
 html #view .square-home .square-home-topics a {
   display: flex; align-items: center; justify-content: space-between; gap: 6px;
   min-height: 48px; padding: 9px 14px; border: 1px solid var(--square-line);
-  border-radius: 10px; background: #f9efdf; color: var(--square-ink);
+  border-radius: 10px; background: #fffaf2ef; color: var(--square-ink);
   font-size: 15px; font-weight: 750;
 }
 html #view .square-home .square-home-topics a:hover { background: #f1dfc7; }
 @media (max-width: 720px) {
-  .square-home-card { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .square-home-card {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-top: 76px;
+    background-image:
+      linear-gradient(180deg, #fffaf22b, #fffaf2f5 25%, #fffaf2 53%),
+      url("/img/home/owner-square-daylight.webp");
+    background-position: right 35%;
+  }
   .square-home-topics { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
   html #view .square-home .square-home-topics a {
     justify-content: center; padding: 6px 2px; font-size: 14px; text-align: center;
