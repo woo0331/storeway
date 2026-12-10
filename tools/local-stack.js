@@ -155,11 +155,17 @@ http.createServer(async (req, res) => {
   }
   if(!u.pathname.startsWith("/auth/v1")) return send(res, 404, { message:"not found" });
   const p = u.pathname.slice(8), c = claimsOf(req), b = await body(req);
-  const isService = c && c.role === "service_role";
+  const isService = c && c.role === "service_role"; let m2;
   if(p === "/user" && req.method === "GET"){ if(!c || !c.sub) return send(res, 401, { message:"invalid token" }); const x = userRow("id = " + lit(c.sub)); return x ? send(res, 200, x) : send(res, 401, { message:"no user" }); }
   if(p === "/admin/users" && req.method === "POST"){ if(!isService) return send(res, 403, {});
     if(userRow("email = " + lit(b.email))) return send(res, 422, { msg:"already registered" });
     psql("insert into auth.users (email) values (" + lit(b.email) + ")"); return send(res, 200, userRow("email = " + lit(b.email))); }
+  /* 2026-12-10 회원 탈퇴 — 운영 Supabase 처럼 service key 로만 지웁니다 (외래키가 나머지를 합니다) */
+  if((m2 = /^\/admin\/users\/([0-9a-f-]{36})$/.exec(p)) && req.method === "DELETE"){ if(!isService) return send(res, 403, {});
+    if(!userRow("id = " + lit(m2[1]))) return send(res, 404, { msg:"user not found" });
+    psql("delete from auth.users where id = " + lit(m2[1])); return send(res, 200, {}); }
+  if((m2 = /^\/admin\/users\/([0-9a-f-]{36})$/.exec(p)) && req.method === "GET"){ if(!isService) return send(res, 403, {});
+    const x = userRow("id = " + lit(m2[1])); return x ? send(res, 200, Object.assign({ identities:[] }, x)) : send(res, 404, {}); }
   if(p === "/admin/generate_link" && req.method === "POST"){ if(!isService) return send(res, 403, {});
     const x = userRow("email = " + lit(b.email)); if(!x) return send(res, 404, { msg:"user not found" });
     const t = crypto.randomBytes(16).toString("hex"); links[t] = x.id; return send(res, 200, { hashed_token:t, properties:{ hashed_token:t } }); }

@@ -24,7 +24,7 @@ for (const css of ['dist/css/pages.css']) {
     if (!fs.existsSync(path.join(out, m[1]))) { console.error('글꼴이 배포본에 없습니다: ' + m[1]); process.exit(1); }
   }
 }
-const excluded = new Set(['.git', '.github', 'node_modules', 'api', 'db', 'docs', 'dist', 'img', 'js', 'css', 'fonts', 'restore-public']);
+const excluded = new Set(['.git', '.github', 'node_modules', 'api', 'db', 'docs', 'dist', 'img', 'js', 'css', 'fonts', 'restore-public', 'app']);
 // Public discovery pages only. Strip query strings and fragments before counting SPA visits.
 const analytics = `<script>
 window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };

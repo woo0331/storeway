@@ -69,7 +69,9 @@ function myDbPaint(d){
     '<p class="my-out">' + esc(d.name || "") +
       (d.name ? " · " : "") +
       '<button class="btn btn-o" type="button" onclick="mySignOut()">로그아웃</button>' +
-    '</p>') + '</div>';
+    '</p>') +
+
+    ((role === "staff" || role === "admin") ? '' : MyLeaveBand()) + '</div>';
   box.hidden = false;
   if(typeof window.myPhInit === "function") window.myPhInit();
 
@@ -88,6 +90,90 @@ function MySignInBand(){
       '<p class="my-in-n" id="my-kk-n" role="status"></p>'+
     '</div>';
 }
+
+var MY_LEAVE_WHY = [
+  ["done",       "필요한 일을 마쳤어요"],
+  ["closed",     "가게를 정리했어요"],
+  ["other_site", "다른 서비스를 쓰기로 했어요"],
+  ["privacy",    "개인정보가 걱정돼요"],
+  ["hard",       "쓰기 어려웠어요"],
+  ["etc",        "기타"]
+];
+function MyLeaveBand(){
+  return '<details class="my-lv" id="my-lv" ontoggle="myLeaveOpen(this)">'+
+    '<summary class="my-lv-s">회원 탈퇴</summary>'+
+    '<div class="my-lv-b" id="my-lv-b" aria-live="polite"><p class="f-h">확인하고 있습니다…</p></div>'+
+  '</details>';
+}
+function myLeaveApi(body){
+  var h = { "content-type":"application/json" };
+  if(typeof window.amAuthHeaders === "function") Object.assign(h, window.amAuthHeaders());
+  return fetch("/api/auth", { method:"POST", headers:h, body: JSON.stringify(body) })
+    .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(d){ return { ok:r.ok, status:r.status, d:d }; }); })
+    .catch(function(){ return { ok:false, status:0, d:{ error:"연결이 끊겼습니다. 잠시 뒤 다시 시도해 주세요." } }; });
+}
+window.myLeaveOpen = function(el){
+  if(!el.open || el.getAttribute("data-asked")) return;
+  el.setAttribute("data-asked", "1");
+  var box = document.getElementById("my-lv-b");
+  myLeaveApi({ op:"leave_check" }).then(function(x){
+    if(!box) return;
+    if(!x.ok){ el.removeAttribute("data-asked");
+      box.innerHTML = '<p class="notice-bad">'+esc((x.d && x.d.error) || "지금은 확인하지 못했습니다.")+'</p>'; return; }
+    box.innerHTML = MyLeavePanel(x.d || {});
+  });
+};
+function MyLeavePanel(c){
+  var nReq = parseInt(c.open_requests, 10) || 0, nAsg = parseInt(c.open_assignments, 10) || 0;
+  var gone = '<h3 class="my-lv-h">탈퇴하면 지워지는 것</h3><ul class="my-lv-l">'+
+      '<li>인수인계 회원 정보 — 표시 이름과 카카오 로그인 계정 (같은 로그인으로 쓰시는 다른 서비스가 있으면 그 서비스 계정은 남습니다)</li>'+
+      '<li>이 계정에 저장해 둔 것 — 고른 서비스 · 임시 저장 · 체크리스트</li>'+
+      '<li>광장에서 누른 투표 · 신고</li></ul>';
+  var keep = '<h3 class="my-lv-h">탈퇴해도 남는 것</h3><ul class="my-lv-l">'+
+      '<li>견적 신청 기록 — 개인정보처리방침에 적힌 기간(처리가 끝난 뒤 1년, 불만 · 분쟁 기록은 법에 따라 3년) 동안 보관한 뒤 지웁니다. 계정과의 연결은 끊겨 \'내 기록\'에서는 더 이상 보이지 않습니다.</li>'+
+      '<li>광장에 쓴 글 · 댓글 — 남습니다. 작성자는 원래 표시되지 않고, 계정과의 연결도 끊깁니다. 지우고 싶은 글은 탈퇴 전에 직접 지워 주세요.</li></ul>';
+  if(nAsg > 0) return gone + keep +
+    '<p class="notice-bad">진행 중인 배정 건이 '+nAsg+'건 있어 지금은 탈퇴할 수 없습니다. 손님 건을 이어받을 사람이 정해져야 합니다. 운영자에게 정리를 요청해 주세요.</p>'+
+    '<a class="btn btn-o" href="/faq">문의 방법 보기</a>';
+  return gone + keep +
+    (nReq > 0 ? '<p class="note-box">진행 중인 신청이 '+nReq+'건 있습니다. 탈퇴하면 진행 상황을 여기서 볼 수 없습니다. 신청을 멈추시려면 탈퇴 전에 운영자에게 취소를 요청해 주세요.</p>' : '')+
+    '<fieldset class="my-lv-f"><legend class="my-lv-h">탈퇴하시는 이유 (하나 골라 주세요)</legend>'+
+      MY_LEAVE_WHY.map(function(w){
+        return '<label class="my-lv-r"><input type="radio" name="my-lv-why" value="'+w[0]+'" onchange="myLeaveReady()"> '+esc(w[1])+'</label>';
+      }).join('')+
+    '</fieldset>'+
+    '<label class="my-lv-r my-lv-ok"><input type="checkbox" id="my-lv-ok" onchange="myLeaveReady()"> 위 내용을 확인했고 탈퇴하겠습니다</label>'+
+    '<p class="f-h">탈퇴는 되돌릴 수 없습니다. 같은 카카오 계정으로 다시 로그인하시면 새 회원으로 시작합니다.</p>'+
+    '<button class="btn btn-o my-lv-go" id="my-lv-go" type="button" disabled onclick="myLeaveGo()">탈퇴하기</button>'+
+    '<p class="my-lv-n" id="my-lv-n" role="status"></p>';
+}
+window.myLeaveReady = function(){
+  var w = document.querySelector('input[name="my-lv-why"]:checked'), ok = document.getElementById("my-lv-ok");
+  var go = document.getElementById("my-lv-go");
+  if(go) go.disabled = !(w && ok && ok.checked);
+};
+window.myLeaveGo = function(){
+  var w = document.querySelector('input[name="my-lv-why"]:checked'), ok = document.getElementById("my-lv-ok");
+  var go = document.getElementById("my-lv-go"), n = document.getElementById("my-lv-n");
+  if(!w || !ok || !ok.checked){ if(n) n.textContent = "이유를 고르고 확인 표시를 해 주세요."; return; }
+  if(go){ if(go.disabled) return; go.disabled = true; go.textContent = "처리하는 중…"; }
+  myLeaveApi({ op:"leave", reason:w.value, confirm:true }).then(function(x){
+    if(!x.ok){
+      if(go){ go.disabled = false; go.textContent = "탈퇴하기"; }
+      if(n) n.textContent = (x.d && x.d.error) || "탈퇴를 마치지 못했습니다. 잠시 뒤 다시 시도해 주세요.";
+      return;
+    }
+
+    try{ if(typeof amAuthClear === "function") amAuthClear(); }catch(e){}
+    try{ if(window.AM_AUTH){ AM_AUTH.signedIn = false; AM_AUTH.role = ""; AM_AUTH.name = ""; } }catch(e){}
+    var box = document.getElementById("my-db");
+    var html = '<div class="w"><div class="my-lv-done" tabindex="-1" id="my-lv-done">'+
+      '<h2>탈퇴가 끝났습니다</h2><p>그동안 이용해 주셔서 감사합니다.</p>'+
+      (x.d && x.d.kept ? '<p class="f-h">같은 로그인으로 쓰시는 다른 서비스가 있어 그 서비스 계정은 그대로 두었습니다. 모든 기기에서 로그아웃되었습니다.</p>' : '')+
+      '<a class="btn btn-ac" href="/">처음 화면으로</a></div></div>';
+    if(box){ box.innerHTML = html; var dn = document.getElementById("my-lv-done"); if(dn) try{ dn.focus(); }catch(e){} }
+  });
+};
 
 window.mySignOut = function(){
   if(typeof amAuthOut !== "function") return;
