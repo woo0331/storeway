@@ -57,7 +57,7 @@ var MAIN_CALC = ["cost", "bep", "premium", "closecost"];
 
 function PageMain(){
 
-  return HomeLaunchPaths()+ HomeLaunchResources()+ HomeSquare()+ HomeWPSteps();
+  return HomeLaunchPaths()+ HomeLaunchTrade()+ HomeLaunchResources()+ HomeSquare()+ HomeWPSteps();
 }
 
 var HOME_ENTER = [
@@ -1405,15 +1405,33 @@ function HomeLaunchPaths(){
     }).join("")+'</div></div></section>';
 }
 
+function HomeLaunchTrade(){
+  return '<section class="w launch-trade" aria-labelledby="launch-trade-title">'+
+    '<div class="launch-trade-inner">'+
+    '<div class="launch-secondary-photo" aria-hidden="true">'+
+      ihPhoto("kind-asset","",false,"(max-width:640px) 92vw, 38vw")+'</div>'+
+    '<div class="launch-trade-copy"><h2 id="launch-trade-title">매장·집기 거래</h2>'+
+    '<p>가게를 넘기거나 필요한 장비를 찾아보세요.</p>'+
+    '<div class="launch-trade-actions">'+
+    '<a href="/transfer?t=in">매장·집기 찾기 '+icon("arrow",16)+'</a>'+
+    '<a href="/sell" data-cta="on" data-cta-form="sell" hidden>매장·집기 내놓기 '+icon("arrow",16)+'</a>'+
+    '<a href="/transfer?t=out" data-cta="off" data-cta-form="sell">매장·집기 내놓기 안내 '+icon("arrow",16)+'</a>'+
+    '</div></div></div></section>';
+}
+
 function HomeLaunchResources(){
   return '<section class="w launch-resources" aria-labelledby="launch-resources-title">'+
     '<h2 id="launch-resources-title">창업·폐업 준비에 함께 보세요</h2>'+
     '<div class="launch-resource-grid">'+
-    '<article><h3>소상공인 지원사업</h3><p>지역과 사업 단계에 맞는 공식 공고를 찾아보세요.</p>'+
+    '<article><div class="launch-secondary-photo" aria-hidden="true">'+
+      ihPhoto("service-support","",false,"(max-width:640px) 92vw, 45vw")+'</div>'+
+    '<div class="launch-resource-copy"><h3>소상공인 지원사업</h3><p>지역과 사업 단계에 맞는 공식 공고를 찾아보세요.</p>'+
     '<a href="/support?side=start">창업 지원 '+icon("arrow",15)+'</a> '+
-    '<a href="/support?side=close">폐업 지원 '+icon("arrow",15)+'</a></article>'+
-    '<article><h3>프랜차이즈 알아보기</h3><p>가맹 브랜드를 찾아보고 비용과 정보공개서를 확인하세요.</p>'+
-    '<a href="/franchise">프랜차이즈 보기 '+icon("arrow",15)+'</a></article>'+
+    '<a href="/support?side=close">폐업 지원 '+icon("arrow",15)+'</a></div></article>'+
+    '<article><div class="launch-secondary-photo" aria-hidden="true">'+
+      ihPhoto("kp-st-svc-area","",false,"(max-width:640px) 92vw, 45vw")+'</div>'+
+    '<div class="launch-resource-copy"><h3>프랜차이즈 알아보기</h3><p>가맹 브랜드를 찾아보고 비용과 정보공개서를 확인하세요.</p>'+
+    '<a href="/franchise">가맹 브랜드 보기 '+icon("arrow",15)+'</a></div></article>'+
     '</div></section>';
 }
 
