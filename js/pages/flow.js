@@ -1084,16 +1084,16 @@ function PageClosure(){
   /* 2026-11-26 모바일 시안 §5 — 상황을 고르면 결과에 비용 계산 · 체크리스트가 이미 있어서 아래 계산 띠는 뺍니다 */
   var clPicked = ["pass","money","fast","lost"].indexOf(nowQS("w")) >= 0;
   return PgHero({h1raw:"폐업 · 철거", cls:"pgh-form", tight:true})+
-    '<div class="w close-plan-entry"><h2>내 가게 정리 계획서</h2>'+
-    '<p>매장 양도, 집기 처분, 철거 중 필요한 일을 고르고 순서를 정리하세요.</p>'+
-    '<a class="btn btn-b" href="/closure?plan=choose">내 매장 정리 범위 알아보기</a> '+
-    (closePlanData().jobs !== undefined ? '<a class="btn btn-o" href="/closure?plan=schedule">내 계획 다시 보기</a>' : '')+'</div>'+
-    '<section class="sec sec-white simple-start-core" id="cg-close-pick"><div class="w">'+
-      CategoryServices("close", [["demolish/full","철거"],["restore/shop-restore","원상복구"],
-        ["asset/furniture","집기 처분"],["waste/biz-waste","폐기물 처리"]])+
-      '<p class="simple-start-tool"><a href="/tools/closecost">폐업비 계산</a></p>'+
-    '</div></section>'+
+    '<section class="closure-actions"><div class="w"><h2>어떤 일이 필요하세요?</h2>'+
+      '<nav aria-label="폐업 서비스">'+
+      '<a href="/quote?mode=close&amp;sv=demolish%2Ffull" data-category-quote="/quote?mode=close&amp;sv=demolish%2Ffull"><span>철거 상담 신청하기</span>'+icon("chev",18)+'</a>'+
+      '<a href="/sell?t=asset"><span>집기 팔기</span>'+icon("chev",18)+'</a>'+
+      '<a href="/sell"><span>매장 내놓기</span>'+icon("chev",18)+'</a></nav>'+
+      '<p><a href="/tools/closecost">폐업비 계산</a> · <a href="/square">사장님 광장</a></p></div></section>'+
     '<div class="w simple-start-more">'+
+      StartDetailFold("폐업 준비 순서 보기", '<div class="close-plan-entry"><a class="btn btn-b" href="/closure?plan=choose">내 매장 정리 범위 알아보기</a> '+
+        (closePlanData().jobs !== undefined ? '<a class="btn btn-o" href="/closure?plan=schedule">내 계획 다시 보기</a>' : '')+'</div>', closePlanData().jobs !== undefined)+
+      StartDetailFold("원상복구 · 집기 처분 · 폐기물 상담", '<div id="cg-close-pick">'+CategoryServices("close", [["demolish/full","철거"],["restore/shop-restore","원상복구"],["asset/furniture","집기 처분"],["waste/biz-waste","폐기물 처리"]])+'</div>', false)+
       StartDetailFold("아직 뭘 골라야 할지 모르겠어요", CloseSit()+ClosureFlow(path, true), clPicked || path === "all")+
       StartDetailFold("다른 작업 고르기", sel, path === "pick")+
       StartDetailFold("업종별 정리 · 체크리스트", ClosureMoreBand()+ClosureDemoBand()+CloseKpCalc(), false)+
