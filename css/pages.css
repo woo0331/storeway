@@ -10537,3 +10537,21 @@ html.ivh #view .launch-trade-actions a[hidden] { display:none; }
 @media(min-width:900px){.demolition-layout>.cq{display:grid;grid-template-columns:minmax(0,1fr) 244px;align-items:start;gap:0 40px;max-width:1080px}.demolition-layout #cq-f{grid-column:1;grid-row:2}.demolition-layout .cq-area{grid-column:2;grid-row:2;margin:0;padding:20px;background:#f7f3ed;border-radius:12px}.demolition-layout>.cq>.notice-bad{grid-column:1/-1}}
 @media(max-width:1120px){.demolition-banner{margin-inline:16px}}
 @media(max-width:680px){.demolition-banner{margin:12px 12px 0;min-height:126px;padding:18px;border-radius:12px;background-image:linear-gradient(90deg,rgba(30,23,18,.9),rgba(30,23,18,.55)),url("/img/hero-close-sm.webp")}.demolition-banner p{font-size:14px}.demolition-layout .qs{padding:16px 0}}
+
+.demolition-banner{
+  min-height:clamp(220px,26vw,342px);
+  background-image:linear-gradient(90deg,rgba(35,26,20,.88),rgba(35,26,20,.35)),url("/img/hero-close.webp");
+}
+.demolition-layout{
+  background:linear-gradient(180deg,rgba(250,248,245,.95),#faf8f5 340px),url("/img/hero-close-sm.webp") center top / 100% auto no-repeat;
+}
+.demolition-layout #cq-f{
+  background:#fff;
+  border:1px solid #e3dbd3;
+  border-radius:16px;
+  padding:clamp(16px,3vw,32px);
+}
+.demolition-layout .simple-start-fold{margin-block:16px}
+@media(max-width:680px){
+  .demolition-banner{min-height:150px;background-image:linear-gradient(90deg,rgba(35,26,20,.87),rgba(35,26,20,.46)),url("/img/hero-close-sm.webp")}
+}
