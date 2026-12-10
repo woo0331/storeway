@@ -588,7 +588,7 @@ function PageMain(){
      (HomeR1Top · HomeR1Find · HomeR1Trade)은 운영 반영 범위에서 뺐습니다 — 함수는 지우지 않았습니다.
      ⚠️ 이 줄을 바꾸면 운영 반영 때 메인 디자인이 같이 바뀝니다. 바꾸지 마세요 (대표 지시). */
   /* 2026-11-28 대표 지시 — 창업 · 폐업 카드 → 검색창 한 줄 → 사진형 서비스 바로 찾기 차례. 나머지 구간은 그 아래 그대로 */
-  return HomeIHero()+ HomeSquare()+ HomeDirect(true)+ HomePillars()+ HomeIInd()+ HomeITransfer()+ HomeIOps()+ HomeWPSteps();
+  return HomeLaunchPaths()+ HomeLaunchTrade()+ HomeLaunchResources()+ HomeSquare()+ HomeIInd()+ HomeCalc(["cost","bep","closecost"])+ HomeWPSteps();
 }
 
 
@@ -1287,9 +1287,9 @@ function HomeBanners(){
    ⚠️ 색 넷(브라운 · 그린 · 블루 · 코랄)은 §12 가 적은 것이고 CSS 의
    cal-1 ~ cal-4 입니다 — **차례**로 붙습니다.
    ⚠️⚠️ **카드 전체가 눌립니다** — 안의 "계산하기" 는 표시입니다. */
-function HomeCalc(){
+function HomeCalc(keys){
   var by = {}; (window.AM_TOOLS||[]).forEach(function(t){ by[t.key] = t; });
-  var L = MAIN_CALC.map(function(k){ return by[k]; }).filter(Boolean);
+  var L = (keys || MAIN_CALC).map(function(k){ return by[k]; }).filter(Boolean);
   if(!L.length) return "";
   /* ⚠️⚠️ **"계산도구 전체 보기" 를 빼지 마세요** — 재 보니 `/tools` 로
      가는 길이 메인 본문(`#view`)에 **한 곳도 없었습니다**(헤더 메뉴와
@@ -1299,13 +1299,13 @@ function HomeCalc(){
       '<div class="hm-hd-t">'+
         '<p class="eyebrow">TOOLS</p>'+
         '<h2>사업에 필요한 계산도구를 이용해 보세요.</h2>'+
-        '<p>창업 · 운영 · 양도양수 · 폐업에 필요한 비용을 미리 계산해 '+
-          '보세요. 적으신 숫자는 이 브라우저에만 남습니다.</p>'+
+        (keys ? '<p>창업 비용, 본전 매출, 폐업 예상비용을 내 숫자로 계산해 보세요.</p>' :
+          '<p>창업 · 운영 · 양도양수 · 폐업에 필요한 비용을 미리 계산해 보세요. 적으신 숫자는 이 브라우저에만 남습니다.</p>')+
       '</div>'+
       '<a class="btn btn-ac hm-more" href="/tools">계산도구 전체 보기'+
         icon("arrow",16)+'</a>'+
     '</div>'+
-    '<ul class="bcal-g">'+L.map(function(t, i){
+    '<ul class="bcal-g'+(keys ? ' bcal-g-launch' : '')+'">'+L.map(function(t, i){
       var art = (typeof hasIconArt === "function" && hasIconArt(t.icon));
       return '<li class="bcal-c cal-'+(i+1)+'">'+
         '<a href="/tools/'+esc(t.key)+'">'+
@@ -2446,6 +2446,57 @@ function ihPhoto(key, cls, eager, sizes){
    ⚠️ 아래 '지금 어떤 도움이 필요하신가요' 두 카드는 같은 것의 반복이라 메인에서 내려왔습니다
       (HomeIHelp 는 지우지 않았습니다 · 고르신 서비스 줄 HomePicked 는 이 히어로가 받습니다).
    ⚠️ 사진 자리는 insu-startup · insu-closure — 고해상도 원본은 photos.js 의 줄만 바꾸면 그대로 들어갑니다. */
+function HomeLaunchPaths(){
+  var paths = [
+    { name:"창업 준비", photo:"home-startup", href:"/startup",
+      description:"독립 창업과 인수 창업, 업종에 맞는 준비 순서를 살펴보세요.", action:"창업 준비하기" },
+    { name:"가게 정리", photo:"home-closure", href:"/closure",
+      description:"가게를 넘길지, 집기를 처분할지, 철거가 필요한지부터 살펴보세요.", action:"가게 정리하기" }
+  ];
+  return '<section class="bhero ih ih3"><div class="w ih-in"><div class="ih3-g">'+
+    '<div class="ih3-msg"><h1 class="ih-h">가게를 열 때도,<br> 정리할 때도.</h1>'+
+    '<span class="ih3-sw" aria-hidden="true"></span>'+
+    '<p class="ih-s">내 상황에 맞는 준비 순서를 알아보고, 필요한 상담까지 이어가세요.</p></div>'+
+    paths.map(function(item){
+      return '<a class="wp-hc ih3-c launch-main-card" href="'+item.href+'">'+
+        '<span class="ih3-ph" aria-hidden="true">'+ihPhoto(item.photo,"",true,"(max-width:1100px) 46vw, 390px")+'</span>'+
+        '<div class="ih3-tx"><span class="ih3-tag">'+esc(item.name)+'</span><h2>'+esc(item.action)+'</h2>'+
+        '<p class="ihc-p">'+esc(item.description)+'</p>'+
+        '<span class="wp-go">바로가기'+icon("arrow",16)+'</span></div></a>';
+    }).join("")+'</div>'+HomeWPFind()+'</div></section>';
+
+}
+
+function HomeLaunchTrade(){
+  return '<section class="w launch-trade" aria-labelledby="launch-trade-title">'+
+    '<div class="launch-trade-inner">'+
+    '<div class="launch-secondary-photo" aria-hidden="true">'+
+      ihPhoto("kind-asset","",false,"(max-width:640px) 92vw, 38vw")+'</div>'+
+    '<div class="launch-trade-copy"><h2 id="launch-trade-title">매장·집기 거래</h2>'+
+    '<p>가게를 넘기거나 필요한 장비를 찾아보세요.</p>'+
+    '<div class="launch-trade-actions">'+
+    '<a href="/transfer?t=in">매장·집기 찾기 '+icon("arrow",16)+'</a>'+
+    '<a href="/sell" data-cta="on" data-cta-form="sell" hidden>매장·집기 내놓기 '+icon("arrow",16)+'</a>'+
+    '<a href="/transfer?t=out" data-cta="off" data-cta-form="sell">매장·집기 내놓기 안내 '+icon("arrow",16)+'</a>'+
+    '</div></div></div></section>';
+}
+
+function HomeLaunchResources(){
+  return '<section class="w launch-resources" aria-labelledby="launch-resources-title">'+
+    '<h2 id="launch-resources-title">창업·폐업 준비에 함께 보세요</h2>'+
+    '<div class="launch-resource-grid">'+
+    '<article><div class="launch-secondary-photo" aria-hidden="true">'+
+      ihPhoto("service-support","",false,"(max-width:640px) 92vw, 45vw")+'</div>'+
+    '<div class="launch-resource-copy"><h3>소상공인 지원사업</h3><p>지역과 사업 단계에 맞는 공식 공고를 찾아보세요.</p>'+
+    '<a href="/support?side=start">창업 지원 '+icon("arrow",15)+'</a> '+
+    '<a href="/support?side=close">폐업 지원 '+icon("arrow",15)+'</a></div></article>'+
+    '<article><div class="launch-secondary-photo" aria-hidden="true">'+
+      ihPhoto("kp-st-svc-area","",false,"(max-width:640px) 92vw, 45vw")+'</div>'+
+    '<div class="launch-resource-copy"><h3>프랜차이즈 알아보기</h3><p>가맹 브랜드를 찾아보고 비용과 정보공개서를 확인하세요.</p>'+
+    '<a href="/franchise">가맹 브랜드 보기 '+icon("arrow",15)+'</a></div></article>'+
+    '</div></section>';
+}
+
 function HomeIHero(){
   return '<section class="bhero ih ih3"><div class="w ih-in">'+
     '<div class="ih3-g">'+
