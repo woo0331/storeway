@@ -1,4 +1,7 @@
-var SQUARE_TABS = { today:"오늘 장사", question:"질문 있어요", review:"써봤어요" };
+var SQUARE_TABS = { today:"이야기", question:"질문 있어요", review:"써봤어요" };
+var SQUARE_BOARDS = { daily:"오늘 장사", startup:"창업·상권", cost:"원가·매출",
+  equipment:"장비·시설", staff:"직원·노무", marketing:"배달·홍보",
+  handover:"양도양수·폐업", notice:"공지·운영 콘텐츠" };
 
 function HomeSquare(){
   return '<section class="w square-home" aria-labelledby="square-home-title"><div class="square-home-card">'+
@@ -148,33 +151,53 @@ async function squareApi(action, payload, write){
   return value;
 }
 
-function squareList(data, category, offset){
-  var tabBar = Object.keys(SQUARE_TABS).map(function(key){
-    return '<a href="/square?tab='+key+'"'+(category === key ? ' aria-current="page"' : '')+
-      '>'+SQUARE_TABS[key]+'</a>';
+function squareBoardPath(board){
+  return board ? "/square?board="+encodeURIComponent(board) : "/square";
+}
+
+function squareList(data, filters, offset){
+  var pageTitle = SQUARE_BOARDS[filters.board] || "전체 글";
+  var boardLinks = Object.entries(Object.assign({"":"전체 글"},SQUARE_BOARDS)).map(function(entry){
+    return '<a href="'+squareBoardPath(entry[0])+'"'+(filters.board === entry[0] ? ' aria-current="page"' : '')+
+      '>'+esc(entry[1])+'</a>';
   }).join("");
   var poll = data.poll;
   var pollLink = poll && squarePostPath(poll.id);
-  var write = '/square?tab='+category+'&write=1';
-  return '<p class="square-community-label">자영업자 커뮤니티</p><h1>사장님 광장</h1><nav class="square-tabs" aria-label="광장 주제">'+tabBar+'</nav>'+
-    '<section class="square-poll"><p class="square-kicker">오늘의 투표</p>'+
-    (poll ? '<h2><a href="'+pollLink+'">'+esc(poll.title)+'</a></h2>'+
-      (poll.pollDate === squareToday() ? '' : '<p>최근 투표 · '+esc(poll.pollDate)+'</p>')+
+  var write = squareBoardPath(filters.board)+(filters.board ? '&' : '?')+'write=1';
+  function pagePath(number){
+    return '/square?'+new URLSearchParams(Object.assign({},filters,{page:number})).toString();
+  }
+  return '<header class="square-heading"><div><p class="square-community-label">자영업자 커뮤니티</p>'+
+    '<h1>사장님 광장</h1><p>장사 이야기부터 매장 운영 질문까지</p></div>'+squareLink(write,"글쓰기")+'</header>'+
+    '<div class="square-layout"><nav class="square-board-nav" aria-label="게시판"><h2>게시판</h2>'+boardLinks+'</nav>'+
+    '<div class="square-board-content">'+(poll && !filters.board ?
+    '<section class="square-poll square-poll-banner"><div><p class="square-kicker">'+
+      (poll.pollDate === squareToday() ? "오늘의 투표" : "최근 투표")+'</p>'+
+      '<h2><a href="'+pollLink+'">'+esc(poll.title)+'</a></h2></div>'+
       '<div class="square-actions">'+poll.choices.map(function(choice,i){
         return squareLink(pollLink+"?vote="+i, choice, i ? "square-outline" : "");
-      }).join("")+'</div>' : '<p>아직 진행 중인 투표가 없습니다.</p>')+'</section>'+
-    '<div class="square-row"><h2>최근 이야기</h2>'+squareLink(write,"글쓰기")+'</div>'+
+      }).join("")+'</div></section>' : '')+
+    '<div class="square-list-head"><h2>'+esc(pageTitle)+'</h2>'+
+    '<form class="square-filters" action="/square" method="get" data-square-filters>'+
+    (filters.board ? '<input type="hidden" name="board" value="'+esc(filters.board)+'">' : '')+
+    '<label>글 유형<select name="tab">'+squareOptions({"":"모든 글",question:"질문만",review:"후기만",today:"이야기만"},filters.tab)+'</select></label>'+
+    '<label class="square-check"><input type="checkbox" name="photos" value="1"'+(filters.photos ? ' checked' : '')+'> 사진 있는 글</label>'+
+    '<div class="square-search"><input name="q" maxlength="80" aria-label="글 검색" placeholder="글 검색" value="'+esc(filters.q)+'"><button class="square-button square-outline">검색</button></div>'+
+    '</form></div>'+
     (data.posts.length ? '<ul class="square-feed">'+data.posts.slice(0,20).map(function(post){
       var thumbnail = post.photos && post.photos[0] ?
         '<img class="square-thumb" src="'+squarePhotoUrl(post.photos[0])+'" alt="" width="76" height="76" loading="lazy">' : '';
-      return '<li><a class="square-feed-entry" href="'+squarePostPath(post.id)+'"><div><strong>'+esc(post.title)+'</strong>'+
-        '<div>'+squareTags(post)+'<time datetime="'+esc(post.createdAt)+'">'+squareDate(post.createdAt)+'</time></div></div>'+
+      var board = SQUARE_BOARDS[post.board] || SQUARE_BOARDS.daily;
+      return '<li><a class="square-feed-entry" href="'+squarePostPath(post.id)+'"><div>'+
+        '<span class="square-feed-topic">'+esc(board)+(post.category === "question" ? ' · 질문' : post.category === "review" ? ' · 후기' : '')+'</span>'+
+        '<strong>'+esc(post.title)+'</strong><div>'+squareTags(post)+'<time datetime="'+esc(post.createdAt)+'">'+squareDate(post.createdAt)+'</time></div></div>'+
         thumbnail+'</a></li>';
-    }).join("")+'</ul>' : '<p class="square-state">아직 이야기가 없어요. 첫 글을 남겨보세요.</p>')+
+    }).join("")+'</ul>' : '<p class="square-state">'+(filters.q || filters.tab || filters.photos ?
+      '조건에 맞는 글이 없습니다.' : '아직 이야기가 없어요. 첫 글을 남겨보세요.')+'</p>')+
     '<div class="square-actions">'+
-    (offset ? squareLink("/square?tab="+category+"&page="+offset/20,"이전 목록","square-outline") : "")+
-    (data.posts.length > 20 ? squareLink("/square?tab="+category+"&page="+(offset/20+2),"다음 목록","square-outline") : "")+
-    (data.admin ? squareLink("/square?reports=1","신고 관리","square-outline") : "")+'</div>';
+    (offset ? squareLink(pagePath(offset/20),"이전 목록","square-outline") : "")+
+    (data.posts.length > 20 ? squareLink(pagePath(offset/20+2),"다음 목록","square-outline") : "")+
+    (data.admin ? squareLink("/square?reports=1","신고 관리","square-outline") : "")+'</div></div></div>';
 }
 
 function squareToday(){
@@ -192,9 +215,11 @@ function squareOptions(values, current){
   }).join("");
 }
 
-function squareForm(post, category, admin, back){
+function squareForm(post, filters, admin, back){
   var editing = !!post;
   post = post || {};
+  var boards = Object.assign({},SQUARE_BOARDS);
+  if(!admin) delete boards.notice;
   var regions = ["전국"].concat(window.AM_REGIONS.map(function(region){ return region.name; }));
   if(post.region && !regions.includes(post.region)) regions.push(post.region);
   var industries = ["외식업","소매업","서비스업","도매업","온라인 판매","제조·가공업",
@@ -204,7 +229,8 @@ function squareForm(post, category, admin, back){
   };
   return squareLink(back,"← 돌아가기","square-outline")+'<h1>'+(editing ? "글 수정" : "글쓰기")+'</h1>'+
     '<form class="square-form" data-square-form="'+(editing ? "edit" : "create")+'">'+
-    '<label>게시판<select name="category">'+squareOptions(SQUARE_TABS,post.category || category)+'</select></label>'+
+    '<div class="square-fields"><label>게시판<select name="board">'+squareOptions(boards,post.board || filters.board || "daily")+'</select></label>'+
+    '<label>글 유형<select name="category">'+squareOptions(SQUARE_TABS,post.category || filters.tab || "today")+'</select></label></div>'+
     '<label>제목<input name="title" maxlength="100" required value="'+esc(post.title || "")+'"></label>'+
     '<label>본문<textarea name="body" rows="7" maxlength="5000" required>'+esc(post.body || "")+'</textarea></label>'+squarePhotoField()+
     '<div class="square-fields"><label>업종 (선택)<select name="industry">'+
@@ -239,9 +265,9 @@ function squareDetail(post, signedIn, canLogin, query, offset){
   var path = squarePostPath(post.id);
   var login = signedIn ? "" : squareLogin(path);
   var selected = query.has("vote") ? Number(query.get("vote")) : -1;
-  return '<div class="square-row">'+squareLink("/square?tab="+post.category,"← 사장님 광장","square-outline")+
+  return '<div class="square-row">'+squareLink(squareBoardPath(post.board),"← 게시판","square-outline")+
     squareButton("공유","share")+'</div><article class="square-article">'+
-    '<span class="square-tag">'+SQUARE_TABS[post.category]+'</span><h1>'+esc(post.title)+'</h1>'+
+    '<span class="square-tag">'+esc(SQUARE_BOARDS[post.board] || SQUARE_BOARDS.daily)+' · '+SQUARE_TABS[post.category]+'</span><h1>'+esc(post.title)+'</h1>'+
     '<div class="square-meta">'+squareTags(post)+
     (post.hidden ? '<span class="square-tag">숨김</span>' : '')+
     '<time datetime="'+esc(post.createdAt)+'">'+squareDate(post.createdAt)+'</time></div>'+
@@ -300,10 +326,15 @@ async function squareLoad(){
   var loading = {};
   root.squareLoading = loading;
   var query = new URLSearchParams(location.search);
-  var category = Object.keys(SQUARE_TABS).includes(query.get("tab")) ? query.get("tab") : "today";
+  var filters = {
+    board: Object.keys(SQUARE_BOARDS).includes(query.get("board")) ? query.get("board") : "",
+    tab: Object.keys(SQUARE_TABS).includes(query.get("tab")) ? query.get("tab") : "",
+    q: (query.get("q") || "").trim().slice(0,80),
+    photos: query.get("photos") === "1" ? "1" : ""
+  };
   var id = nowPath().split("/")[3];
   var path = nowPath() + location.search;
-  var back = id ? squarePostPath(id) : "/square?tab="+category;
+  var back = id ? squarePostPath(id) : squareBoardPath(filters.board);
   var html;
   try{
     var auth = await amAuthAsk();
@@ -312,7 +343,7 @@ async function squareLoad(){
       var commentOffset = squareOffset(query,"comments",50);
       var post = await squareApi("detail",{id:id,offset:commentOffset});
       html = query.has("edit") && post.mine && !post.hidden ?
-        squareForm(post,category,post.admin,back) : squareDetail(post,signedIn,auth.kakao,query,commentOffset);
+        squareForm(post,filters,post.admin,back) : squareDetail(post,signedIn,auth.kakao,query,commentOffset);
       if(root.isConnected && root.squareLoading === loading) document.title = window.amTitle(post.title,nowPath());
     }else if(query.has("reports")){
       html = squareReports(await squareApi("reports",{},true));
@@ -322,8 +353,8 @@ async function squareLoad(){
         (auth.kakao ? squareLink(squareLogin(path),"로그인 · 회원가입") : '<p>지금은 로그인할 수 없습니다.</p>');
     }else{
       var offset = squareOffset(query,"page",20);
-      var list = await squareApi("list",{category:category,offset:offset});
-      html = query.has("write") ? squareForm(null,category,list.admin,back) : squareList(list,category,offset);
+      var list = await squareApi("list",{board:filters.board,category:filters.tab,q:filters.q,photosOnly:filters.photos,offset:offset});
+      html = query.has("write") ? squareForm(null,filters,list.admin,back) : squareList(list,filters,offset);
     }
   }catch(error){
     if(error.status === 401 && !signedIn){
@@ -348,6 +379,11 @@ async function squareLoad(){
     if(button) squareAction(root,button,id,back);
   };
   root.onsubmit = async function(event){
+    if(event.target.matches("[data-square-filters]")){
+      event.preventDefault();
+      go("/square?"+new URLSearchParams(new FormData(event.target)).toString());
+      return;
+    }
     var form = event.target.closest("[data-square-form]");
     if(!form) return;
     event.preventDefault();
