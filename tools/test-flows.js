@@ -16,6 +16,7 @@
    ⚠️ 길을 바꾸셨으면 여기도 같이 고치세요. 안 고치면 **끊긴 길을
    아무도 안 보고 있습니다.**
    ══════════════════════════════════════════════════════════════════ */
+const BRAND_NM = (require("fs").readFileSync(require("path").join(__dirname, "..", "js/data/brand.js"), "utf8").match(/\n  name:\s*"([^"]+)"/) || [])[1] || "";
 const { chromium } = require("playwright");
 const http=require("http"),fs=require("fs"),path=require("path");
 const root=require("path").resolve(__dirname, "..");
@@ -1333,7 +1334,7 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
        role: ((document.querySelector(".ft-role") || {}).textContent || "").trim().slice(0, 18),
        zero: ((document.querySelector("#view .mkz .empty b") || {}).textContent || "") }));
      const josa = u.indexOf("/stores") === 0 ? r.zero.indexOf("매물이 없습니다") >= 0 : true;
-     say(r.secs >= 2 && r.role.indexOf("인수인계는 통신판매중개자") === 0 && josa && !errs.length,
+     say(r.secs >= 2 && r.role.indexOf((BRAND_NM + "는 통신판매중개자")) === 0 && josa && !errs.length,
        (fail ? "korean.js 실패 · " : "정상 · ") + u + " — 본문 " + r.secs + "구간 · 푸터 '" + r.role + "'" + (r.zero ? " · '" + r.zero + "'" : ""),
        errs.join(" | "));
    }

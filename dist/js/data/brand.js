@@ -2,9 +2,9 @@
 
 window.AM_BRAND = {
 
-  name:    "인수인계",
+  name:    "스토어웨이",
 
-  ko:      "인수인계",
+  ko:      "스토어웨이",
 
   en:      "STOREWAY",
 

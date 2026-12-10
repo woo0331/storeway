@@ -2,7 +2,7 @@
   "name": "storeway-app",
   "private": true,
   "version": "1.0.0",
-  "description": "인수인계 앱 — storeway.co.kr 을 감싼 Android · iOS 앱",
+  "description": "스토어웨이 앱 — storeway.co.kr 을 감싼 Android · iOS 앱",
   "scripts": {
     "sync": "cap sync",
     "android:debug": "cap sync android && cd android && ./gradlew assembleDebug",

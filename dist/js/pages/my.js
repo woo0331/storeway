@@ -126,7 +126,7 @@ window.myLeaveOpen = function(el){
 function MyLeavePanel(c){
   var nReq = parseInt(c.open_requests, 10) || 0, nAsg = parseInt(c.open_assignments, 10) || 0;
   var gone = '<h3 class="my-lv-h">탈퇴하면 지워지는 것</h3><ul class="my-lv-l">'+
-      '<li>인수인계 회원 정보 — 표시 이름과 카카오 로그인 계정 (같은 로그인으로 쓰시는 다른 서비스가 있으면 그 서비스 계정은 남습니다)</li>'+
+      '<li>'+esc(amBrand())+' 회원 정보 — 표시 이름과 카카오 로그인 계정 (같은 로그인으로 쓰시는 다른 서비스가 있으면 그 서비스 계정은 남습니다)</li>'+
       '<li>이 계정에 저장해 둔 것 — 고른 서비스 · 임시 저장 · 체크리스트</li>'+
       '<li>광장에서 누른 투표 · 신고</li></ul>';
   var keep = '<h3 class="my-lv-h">탈퇴해도 남는 것</h3><ul class="my-lv-l">'+

@@ -1080,7 +1080,7 @@ function HomeTrust(){
     { ic:"lock",    b:"연락처는 동의 뒤에만",     s:"업체가 정해지면 상호를 알리고 다시 여쭙니다" }
   ];
   return '<section class="bwhy sw-trust"><div class="w"><div class="sw-tb">'+
-    '<h2>왜 '+(en ? '<i>'+esc(en)+'</i>' : '인수인계')+'일까요?</h2>'+
+    '<h2>왜 '+(en ? '<i>'+esc(en)+'</i>' : '스토어웨이')+'일까요?</h2>'+
     '<ul>'+T.map(function(x){
       return '<li>'+icon(x.ic,30)+'<span><b>'+esc(x.b)+'</b><em>'+esc(x.s)+'</em></span></li>';
     }).join("")+'</ul>'+
@@ -1226,7 +1226,7 @@ function wpPh(list){
 }
 function HomeWPHero(){
 
-  var nm = (typeof brandName === "function") ? brandName() : "인수인계";
+  var nm = (typeof brandName === "function") ? brandName() : "스토어웨이";
   var nmJ = ftWith(nm, "이가");
   return '<section class="bhero wp-hero"><div class="w">'+
     '<div class="wp-hg">'+
@@ -1364,7 +1364,7 @@ var WP_STEPS = [
   { ic:"hand",  b:"업체 연결",   s:"업체가 정해지면 상호를 알리고 연락처 전달 동의를 다시 받습니다." }
 ];
 function HomeWPSteps(){
-  var nm = (typeof brandName === "function") ? brandName() : "인수인계";
+  var nm = (typeof brandName === "function") ? brandName() : "스토어웨이";
   return '<section class="bstep wp-steps"><div class="w">'+
     '<div class="wp-sbx">'+
     '<div class="wp-sh"><h2>'+esc(nm)+' 이용 방법</h2>'+

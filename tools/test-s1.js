@@ -62,7 +62,9 @@ function dbPart(){
   file("db/test/00_stub_auth.sql");
   const migs = fs.readdirSync(path.join(ROOT, "db/migrations")).filter(f => /^\d{4}_.*\.sql$/.test(f) && !/_down\.sql$/.test(f)).sort();
   for(const m of migs) file("db/migrations/" + m);
-  ok(psql("select max(n) from schema_version") === "84", "판 번호 84");
+  /* 0084 가 들어갔는가를 봅니다 — 뒤 번호가 늘어도 깨지지 않게 (전에는 84 를 박아 두어 0085 부터 늘 실패) */
+  const lastMig = parseInt(migs[migs.length - 1], 10);
+  ok(String(lastMig) === psql("select max(n) from schema_version") && psql("select count(*) from schema_version where n = 84") === "1", "판 번호 — 0084 포함 · 마지막 " + lastMig);
   file("db/migrations/0084_storeway_close_consult.sql");
   ok(true, "0084 를 두 번 돌려도 멈추지 않음");
   ok(psql("select count(*) from deal_move") === "78", "갈 수 있는 길 78 (직원 · 관리자 네 걸음 더함)", psql("select count(*) from deal_move"));

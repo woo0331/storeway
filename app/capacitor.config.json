@@ -1,6 +1,6 @@
 {
   "appId": "kr.co.storeway.app",
-  "appName": "인수인계",
+  "appName": "스토어웨이",
   "webDir": "www",
   "server": {
     "url": "https://storeway.co.kr",

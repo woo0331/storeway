@@ -403,7 +403,7 @@ async function notify(fn, args, role){
     .filter(function(k){ return args[k] !== undefined && args[k] !== null; })
     .map(function(k){ return SAY_ARG[k] + ": " + clean(String(args[k]), 80); });
 
-  const subject = "[인수인계] " + say;
+  const subject = "[스토어웨이] " + say;
   const text = subject + "\n" +
     "바꾼 사람: " + clean(role || "", 20) + "\n" +
     lines.join("\n") + "\n\n" +
