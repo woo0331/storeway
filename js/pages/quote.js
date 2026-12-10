@@ -1502,14 +1502,9 @@ function PageQuoteClose(){
   /* 2026-12-02 — 한 신청에 서비스 하나. 들어오신 것 가운데 **첫 번째**가 골라진 채로 시작합니다. */
   var preIds = Object.keys(pre).filter(function(k){ return opts.some(function(sv){ return sv.id === k; }); });
   var pre1 = preIds[0] || "";
-  return PgHero({
-    kicker:"매장 정리 상담",
-    h1raw:"폐업 · 철거 견적 신청",
-    lead:"필요한 것을 고르고 연락처를 남겨 주세요. 무료입니다.",
-    cls:"pgh-form",
-    tight:true
-  })+
-  '<section class="sec sec-white sec-form"><div class="w form-wrap cq qf">'+
+  return '<header class="demolition-banner"><div><h1>폐업 · 철거 견적 신청</h1>'+
+    '<p>철거부터 집기 처분까지, 필요한 작업을 골라 주세요.</p></div></header>'+
+  '<section class="sec sec-white sec-form demolition-layout"><div class="w form-wrap cq qf">'+
     '<div class="notice-bad" data-cta="off" data-cta-form="close" role="status"><b>지금은 매장 정리 상담을 받지 않습니다.</b>'+
       '<p>적으셔도 보내지지 않습니다. 그동안 <a href="/closure">폐업·철거 순서</a>와 '+
       '<a href="/tools/closecost">폐업 예상비용 계산</a>을 먼저 보실 수 있습니다.</p></div>'+
