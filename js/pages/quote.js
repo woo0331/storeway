@@ -1464,6 +1464,9 @@ function cqHint(pre, opts){
 
 var CQ_PH = { "demolish/full":"hero-close", "demolish/partial":"insu-closure", "restore/shop-restore":"kind-take", "asset":"as-fridge", "asset/furniture":"as-fridge" };
 function PageQuoteClose(){
+  var planMemo = nowQS("from") === "closure-plan" ? closePlanSummary(closePlanData()).map(function(row){
+    return row.join(" · ");
+  }).join("\n") : "";
   var SC = window.AM_CLOSE_SCOPE || { gu:[], cats:[] };
   var pre = {};
   String(nowQS("sv") || "").split(",").forEach(function(x){ x = x.trim(); if(x) pre[x] = 1; });
@@ -1533,7 +1536,7 @@ function PageQuoteClose(){
       QMore("cq-more",
         '<div class="f-r"><label for="cq-ind">업종</label>'+IndustrySelect("cq-ind", ind, "", "골라 주세요")+'</div>'+
         '<div class="f-r"><label for="cq-q">추가 요청</label>'+
-          '<textarea id="cq-q" rows="4" placeholder="예: 30평 음식점, 다음 달 말 계약 만료. 주방 기기는 팔고 싶습니다."></textarea></div>')+
+          '<textarea id="cq-q" rows="4" placeholder="예: 30평 음식점, 다음 달 말 계약 만료. 주방 기기는 팔고 싶습니다.">'+esc(planMemo)+'</textarea></div>')+
       AgreeBox("cq-ag","이름 · 휴대폰 · 지역 · 필요한 서비스 · 적어 주신 추가 정보(선택)",
                "매장 정리 상담 접수와 업체 연결 안내","접수일로부터 1년")+
       '<div id="cq-fail"></div>'+
