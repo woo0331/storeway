@@ -72,7 +72,7 @@ cd app && npx @capacitor/assets generate --iconBackgroundColor '#6A4B3B' --splas
 
 | 무엇 | 누가 | 왜 |
 |---|---|---|
-| **회원 탈퇴 기능** | 개발 + 대표 결정 | 구글 플레이 · 애플 둘 다 **로그인이 있는 앱은 앱 안에서 계정 삭제**가 되어야 심사를 통과합니다. 지금 사이트에 탈퇴가 없습니다. 신청 · 계약 기록을 얼마나 남길지(전자상거래법)는 정하셔야 합니다 |
+| **회원 탈퇴 — DB 적용** | 대표 승인 | 화면 · 서버 · DB 초안은 만들었습니다 (내 기록 → 맨 아래 "회원 탈퇴" · `docs/DRAFT-0091_account_leave.sql` · `node tools/test-leave.js`). 운영 DB 에 적용해야 실제로 됩니다. 카카오 "연결 끊기" 까지 하려면 `KAKAO_ADMIN_KEY` 를 Vercel 에 넣으세요 (없어도 우리 쪽 계정은 지워집니다) |
 | 개발자 계정 | 대표 | Google Play Console(1회 25달러) · Apple Developer(연 99달러) — 사업자 명의 권장 |
 | 사업자 정보 여덟 칸 | 대표 | 스토어 판매자 정보와 사이트 푸터가 같아야 합니다 (`js/data/site.js`) |
 | 개인정보처리방침 주소 | — | 이미 있습니다: https://storeway.co.kr/privacy |

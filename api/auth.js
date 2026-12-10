@@ -16,7 +16,10 @@ const { authReady } = require("./_auth.js");
 const { fromOurPages } = require("./_send.js");
 const { accountsOpen, closed } = require("./_open.js");
 
-const OPS = { otp:1, refresh:1, logout:1, oauth:1, take:1, trace:1 };
+const OPS = { otp:1, refresh:1, logout:1, oauth:1, take:1, trace:1, leave_check:1, leave:1 };
+const { session } = require("./_auth.js");
+const { dbRpc } = require("./_db.js");
+const LEAVE_WHY = { done:1, closed:1, other_site:1, privacy:1, hard:1, etc:1 };
 const K = require("./_kakao.js");
 /* 2026-11-18 카카오 간편 로그인 — Supabase Auth 의 kakao 공급자를 그대로 씁니다.
    ⚠️ 켜는 것은 둘 다 필요합니다: STOREWAY_ACCOUNTS_OPEN=1(계정 스위치 · 재사용) +
@@ -64,6 +67,56 @@ module.exports = async function handler(req, res){
 
   /* 2026-12-01 시험 전용 — 화면 쪽 단계 표시를 받아 시험 Supabase 접근 로그에 넘깁니다 (api/_kakao.js trace).
      ⚠️ preview 가 아니면 trace 가 아무 일도 안 합니다. ⚠️ 단계 이름 · 번호만 (글자를 깎습니다). */
+  /* ── 2026-12-10 회원 탈퇴 (docs/DRAFT-0091_account_leave.sql) ─────────────
+     ① leave_check — 진행 중인 건 수만 돌려줍니다 (그 사람의 토큰으로 · RLS · auth.uid()).
+     ② leave — prepare_leave() 로 막을 것을 거르고 이유를 남긴 뒤, **service key 로**
+        auth.users 줄을 지웁니다. 나머지는 0001 의 외래키가 합니다
+        (account · user_state 지움 / request · 기록의 "누가" 만 비움).
+     ⚠️⚠️ 지울 계정은 **토큰에서만** 옵니다 — 요청이 보낸 아이디를 쓰지 않습니다.
+     ⚠️ 카카오 "연결 끊기" 는 KAKAO_ADMIN_KEY 가 있을 때만 합니다. 실패해도 탈퇴는 됩니다
+        (우리 쪽 계정은 이미 지워졌고, 다시 로그인하면 **새 회원**으로 들어옵니다).
+     ⚠️ 로그에 토큰 · 아이디 · 이메일을 남기지 않습니다. */
+  if(op === "leave_check" || op === "leave"){
+    const who = await session(req);
+    if(!who.ok) return res.status(401).json({ error:"다시 로그인해 주세요" });
+    if(op === "leave_check"){
+      const c = await dbRpc(who.token, "leave_check", {});
+      if(!c.ok) return res.status(503).json({ error:"지금은 확인하지 못했습니다. 잠시 뒤 다시 시도해 주세요" });
+      return res.status(200).json(c.data || {});
+    }
+    const why = String(b.reason || "");
+    if(!LEAVE_WHY[why]) return res.status(400).json({ error:"탈퇴 이유를 골라 주세요" });
+    if(b.confirm !== true) return res.status(400).json({ error:"안내를 확인했다고 표시해 주세요" });
+    const svc = env("SUPABASE_SERVICE_KEY");
+    if(!svc) return res.status(503).json({ error:"지금은 탈퇴를 처리하지 못합니다. 운영자에게 문의해 주세요" });
+    const p = await dbRpc(who.token, "prepare_leave", { p_reason: why });
+    if(!p.ok){
+      const m = /leave: ([^"\\]+)/.exec(String(p.why || p.error || ""));
+      return res.status(m ? 409 : 503).json({ error: m ? m[1] : "지금은 탈퇴를 처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요" });
+    }
+    const id = encodeURIComponent(who.sub);
+    const sh = { apikey:svc, authorization:"Bearer " + svc };
+    /* 카카오 계정 번호는 지우기 **전에** 읽어 둡니다 */
+    let kakaoId = "";
+    if(env("KAKAO_ADMIN_KEY")){
+      const u = await call("/auth/v1/admin/users/" + id, { method:"GET", headers:sh });
+      const ids = (u.ok && u.data && u.data.identities) || [];
+      for(const x of ids){ if(x && x.provider === "kakao"){ kakaoId = String((x.identity_data && x.identity_data.sub) || x.id || ""); } }
+    }
+    const d = await call("/auth/v1/admin/users/" + id, { method:"DELETE", headers:sh });
+    if(!d.ok) return res.status(503).json({ error:"탈퇴를 마치지 못했습니다. 잠시 뒤 다시 시도해 주세요" });
+    if(kakaoId && /^[0-9]{1,20}$/.test(kakaoId)){
+      try{
+        const ctl = new AbortController(); const t = setTimeout(function(){ ctl.abort(); }, TIMEOUT);
+        await fetch("https://kapi.kakao.com/v1/user/unlink", { method:"POST", signal:ctl.signal,
+          headers:{ authorization:"KakaoAK " + env("KAKAO_ADMIN_KEY"), "content-type":"application/x-www-form-urlencoded" },
+          body:"target_id_type=user_id&target_id=" + kakaoId }).catch(function(){});
+        clearTimeout(t);
+      }catch(e){}
+    }
+    return res.status(200).json({ ok:true });
+  }
+
   if(op === "trace"){
     await K.trace("c_" + String(b.s || ""), b.id);
     return res.status(200).json({ ok:true });
