@@ -649,7 +649,7 @@ function PageQuote(){
       QAskStep("q", list[0] || null, "",
         '<label for="q-when">희망 일정 <i>(선택)</i></label>'+
         '<input id="q-when" value="'+esc(when||"")+'" placeholder="예: 다음 달 말">')+
-      '<div class="qs" id="qs-where">'+QStepHd("3", "매장 지역", "")+
+      '<div class="qs" id="qs-where">'+QStepHd("2", "매장 위치", "")+
         '<div class="f-2">'+
           '<div class="f-r"><label for="q-reg">시 · 도 <b>*</b></label>'+
             RegionSelect("q-reg", reg, "", "지역을 골라 주세요", true)+'</div>'+
@@ -658,7 +658,7 @@ function PageQuote(){
         '</div>'+
       '</div>'+
 
-      '<div class="qs">'+QStepHd("4", "이름 · 휴대폰", "")+
+      '<div class="qs">'+QStepHd("3", "이름 · 휴대폰", "")+
         '<div class="f-2">'+
           '<div class="f-r"><label for="q-name">이름 <b>*</b></label>'+
             '<input id="q-name" required autocomplete="name"></div>'+
@@ -1511,32 +1511,38 @@ function PageQuoteClose(){
     '<p class="note-box cq-area">'+icon("mappin",16)+'<span>지금은 <b>'+esc(SC.gu.join(" · "))+'</b>의 매장을 연결해 드립니다.</span></p>'+
     '<form id="cq-f" onsubmit="return closeSend(event)" novalidate>'+
       QSvcOne("cq", opts, pre1, preIds.length, pre1 ? "" : cqHint(pre, opts))+
-      QAskStep("cq", pre1 ? amPickOne(pre1) : null, "close",
-        '<label for="cq-when">정리 희망일 <i>(선택)</i></label><input id="cq-when" type="date" min="'+iso+'">')+
-      '<div class="qs" id="qs-where">'+QStepHd("3", "매장 지역", "")+
+      '<div class="qs" id="qs-where">'+QStepHd("2", "매장 위치", "")+
         '<div class="f-r"><label for="cq-gu">시 · 군 <b>*</b></label>'+
           '<select class="sel" id="cq-gu" onchange="closeAreaPaint()"><option value="">골라 주세요</option>'+
             SC.gu.map(function(g){ return '<option value="'+esc(g)+'"'+(nowQS("gu") === g ? " selected" : "")+'>경기 '+esc(g)+'</option>'; }).join("")+
             '<option value="out">그 밖의 지역</option></select></div>'+
+        '<div class="f-r"><label for="cq-address">도로명 · 지번 주소 <i>(선택)</i></label>'+
+          '<input id="cq-address" maxlength="160" autocomplete="off" placeholder="예: 매장 도로명과 건물 번호"></div>'+
+        '<div class="f-r"><label for="cq-address-detail">상세주소 <i>(선택)</i></label>'+
+          '<input id="cq-address-detail" maxlength="100" autocomplete="off" placeholder="예: 2층 203호"></div>'+
         '<div class="notice-bad cq-out" id="cq-out" hidden role="status"><b>'+esc(window.AM_CLOSE_OUT_SAY || "")+'</b>'+
           '<p><a href="/closure">폐업·철거 순서</a>와 <a href="/tools/closecost">예상비용 계산</a>은 지역과 상관없이 쓰실 수 있습니다.</p></div>'+
       '</div>'+
-      '<div class="qs">'+QStepHd("4", "이름 · 휴대폰", "")+
+      '<div class="qs">'+QStepHd("3", "이름 · 휴대폰", "")+
         '<div class="f-2">'+
           '<div class="f-r"><label for="cq-name">이름 <b>*</b></label><input id="cq-name" autocomplete="name"></div>'+
           '<div class="f-r"><label for="cq-tel">휴대폰 <b>*</b></label><input id="cq-tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="010-0000-0000"></div>'+
         '</div>'+
       '</div>'+
+      '<details class="simple-start-fold"><summary>사진 · 추가 요청 (선택)'+icon("chevd",18)+'</summary>'+
+      QAskStep("cq", pre1 ? amPickOne(pre1) : null, "close",
+        '<label for="cq-when">정리 희망일 <i>(선택)</i></label><input id="cq-when" type="date" min="'+iso+'">')+
       PhotoPick("cq", { say:"철거 · 원상복구할 자리나 처분할 집기 사진이 있으면 견적이 정확해집니다. 없어도 신청할 수 있습니다." })+
       QMore("cq-more",
         '<div class="f-r"><label for="cq-ind">업종</label>'+IndustrySelect("cq-ind", ind, "", "골라 주세요")+'</div>'+
         '<div class="f-r"><label for="cq-q">추가 요청</label>'+
           '<textarea id="cq-q" rows="4" placeholder="예: 30평 음식점, 다음 달 말 계약 만료. 주방 기기는 팔고 싶습니다.">'+esc(planMemo)+'</textarea></div>')+
-      AgreeBox("cq-ag","이름 · 휴대폰 · 지역 · 필요한 서비스 · 적어 주신 추가 정보(선택)",
+      '</details>'+
+      AgreeBox("cq-ag","이름 · 휴대폰 · 지역 · 필요한 서비스 · 현장 주소(선택) · 기타 추가 정보(선택)",
                "매장 정리 상담 접수와 업체 연결 안내","접수일로부터 1년")+
       '<div id="cq-fail"></div>'+
       '<button class="btn btn-b btn-lg btn-full" id="cq-go" type="submit" disabled data-gate="close">'+
-        (categoryQuoteEmbedded(nowPath()) ? "신청 완료" : "견적 신청하기")+icon("arrow",18)+'</button>'+
+        "동의하고 신청하기"+icon("arrow",18)+'</button>'+
       '<p class="note note-mid">회신 시점과 업체 연결을 약속드리지는 않습니다. 결제는 이 화면에서 하지 않습니다.</p>'+
     '</form>'+
   '</div></section>';
@@ -1584,7 +1590,8 @@ window.closeSend = function(ev){
     items:quoteItems(list, "close"),
     idem:amIdem("close"),
     detail:amDropEmpty({ "상황":"폐업·철거", "업종":ind ? amIndustryName(ind) : "",
-                         "시군구":gu, "정리 희망일":qWhen("cq", list[0], "close"),
+                         "시군구":gu, "현장 주소":$("cq-address").value.trim().slice(0, 160),
+                         "상세주소":$("cq-address-detail").value.trim().slice(0, 100), "정리 희망일":qWhen("cq", list[0], "close"),
                          "신청 서비스":names.join(" · ") }),
     src:closeSrc(),
     agree:true
