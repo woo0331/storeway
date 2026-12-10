@@ -142,9 +142,10 @@ function squarePoll(post, login, selected, canLogin){
 
 function squareDetail(post, signedIn, canLogin, query, offset){
   var path = squarePostPath(post.id);
+  var listPath = "/square?tab="+post.category;
   var login = signedIn ? "" : squareLogin(path);
   var selected = query.has("vote") ? Number(query.get("vote")) : -1;
-  return '<div class="square-row">'+squareLink("/square?tab="+post.category,"← 사장님 광장","square-outline")+
+  return '<div class="square-row">'+squareLink(listPath,"← 목록","square-outline")+
     squareButton("공유","share")+'</div><article class="square-article">'+
     '<span class="square-tag">'+SQUARE_TABS[post.category]+'</span><h1>'+esc(post.title)+'</h1>'+
     '<div class="square-meta">'+squareTags(post)+
@@ -176,7 +177,8 @@ function squareDetail(post, signedIn, canLogin, query, offset){
     (post.hidden ? '' : login ? (canLogin ? squareLink(squareLogin(path+"?reply=1"),"로그인하고 댓글 남기기","square-outline") :
     '<p>지금은 댓글을 작성할 수 없습니다.</p>') :
     '<form class="square-form" data-square-form="comment"><label>댓글 남기기<textarea name="body" rows="3" maxlength="1000" required></textarea></label>'+
-    '<button class="square-button">댓글 등록</button></form>')+'</section>';
+    '<button class="square-button">댓글 등록</button></form>')+'</section>'+
+    '<div class="square-actions">'+squareLink(listPath,"목록","square-outline")+'</div>';
 }
 
 function squareReports(reports){
