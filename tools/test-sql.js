@@ -186,7 +186,9 @@ try{
                   "db/migrations/0083_storeway_inbox_lookup.sql",
                   "db/migrations/0084_storeway_close_consult.sql",
                   "db/migrations/0090_owner_square.sql",
-                  "db/migrations/0091_square_nationwide_tags.sql"];
+                  "db/migrations/0091_square_nationwide_tags.sql",
+                  "db/migrations/0092_square_photos.sql",
+                  "db/migrations/0093_square_boards.sql"];
   for(const f of ["db/test/00_stub_auth.sql"].concat(MIGS)){
     let e = "";
     try{ psqlFile(f); }catch(err){ /* ⚠️⚠️ NOTICE 가 먼저 쏟아져서 앞 세 줄만 보면 **진짜
