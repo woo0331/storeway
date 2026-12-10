@@ -9,12 +9,6 @@ window.AM_GNB = [
       { to:"/g/build",      name:"인테리어 · 설비" },
       { to:"/tools/cost",   name:"창업 비용 계산" },
       { to:"/franchise",    name:"프랜차이즈" } ] },
-  { to:"/operation", name:"매장 운영", sub:[
-      { to:"/operation",            name:"운영 고민 해결" },
-      { to:"/providers/marketing",  name:"매출 · 마케팅" },
-      { to:"/providers/it",         name:"POS · 매장 시스템" },
-      { to:"/providers/repair",     name:"시설 · 설비 수리" },
-      { to:"/tools/bep",            name:"손익분기 계산" } ] },
   { to:"/transfer",  name:"매장 양도양수", sub:[
       { to:"/stores",          name:"매장 매물 찾기" },
       { to:"/assets",          name:"시설 · 장비 매물" },

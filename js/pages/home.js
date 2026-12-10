@@ -588,7 +588,7 @@ function PageMain(){
      (HomeR1Top · HomeR1Find · HomeR1Trade)은 운영 반영 범위에서 뺐습니다 — 함수는 지우지 않았습니다.
      ⚠️ 이 줄을 바꾸면 운영 반영 때 메인 디자인이 같이 바뀝니다. 바꾸지 마세요 (대표 지시). */
   /* 2026-11-28 대표 지시 — 창업 · 폐업 카드 → 검색창 한 줄 → 사진형 서비스 바로 찾기 차례. 나머지 구간은 그 아래 그대로 */
-  return HomeIHero()+ HomeSquare()+ HomeDirect(true)+ HomePillars()+ HomeIInd()+ HomeITransfer()+ HomeIOps()+ HomeWPSteps();
+  return HomeLaunchPaths()+ HomeLaunchResources()+ HomeSquare()+ HomeWPSteps();
 }
 
 
@@ -2446,6 +2446,36 @@ function ihPhoto(key, cls, eager, sizes){
    ⚠️ 아래 '지금 어떤 도움이 필요하신가요' 두 카드는 같은 것의 반복이라 메인에서 내려왔습니다
       (HomeIHelp 는 지우지 않았습니다 · 고르신 서비스 줄 HomePicked 는 이 히어로가 받습니다).
    ⚠️ 사진 자리는 insu-startup · insu-closure — 고해상도 원본은 photos.js 의 줄만 바꾸면 그대로 들어갑니다. */
+function HomeLaunchPaths(){
+  var paths = [
+    { name:"창업 준비", photo:"home-startup", href:"/startup",
+      description:"독립 창업과 인수 창업, 업종에 맞는 준비 순서를 살펴보세요.", action:"창업 준비하기" },
+    { name:"가게 정리", photo:"home-closure", href:"/closure",
+      description:"가게를 넘길지, 집기를 처분할지, 철거가 필요한지부터 살펴보세요.", action:"가게 정리하기" }
+  ];
+  return '<section class="launch-main"><div class="w">'+
+    '<div class="launch-main-intro"><h1>가게를 열 때도,<br> 정리할 때도.</h1>'+
+    '<p>내 상황에 맞는 준비 순서를 알아보고, 필요한 상담까지 이어가세요.</p></div>'+
+    '<div class="launch-main-grid">'+paths.map(function(item){
+      return '<a class="launch-main-card" href="'+item.href+'">'+
+        '<span class="launch-main-photo" aria-hidden="true">'+ihPhoto(item.photo,"",true,"(max-width:640px) 45vw, 650px")+'</span>'+
+        '<div class="launch-main-copy"><h2>'+esc(item.name)+'</h2><p>'+esc(item.description)+'</p>'+
+        '<span class="launch-main-action">'+esc(item.action)+' '+icon("arrow",18)+'</span></div></a>';
+    }).join("")+'</div></div></section>';
+}
+
+function HomeLaunchResources(){
+  return '<section class="w launch-resources" aria-labelledby="launch-resources-title">'+
+    '<h2 id="launch-resources-title">창업·폐업 준비에 함께 보세요</h2>'+
+    '<div class="launch-resource-grid">'+
+    '<article><h3>소상공인 지원사업</h3><p>지역과 사업 단계에 맞는 공식 공고를 찾아보세요.</p>'+
+    '<a href="/support?side=start">창업 지원 '+icon("arrow",15)+'</a> '+
+    '<a href="/support?side=close">폐업 지원 '+icon("arrow",15)+'</a></article>'+
+    '<article><h3>프랜차이즈 알아보기</h3><p>가맹 브랜드를 찾아보고 비용과 정보공개서를 확인하세요.</p>'+
+    '<a href="/franchise">프랜차이즈 보기 '+icon("arrow",15)+'</a></article>'+
+    '</div></section>';
+}
+
 function HomeIHero(){
   return '<section class="bhero ih ih3"><div class="w ih-in">'+
     '<div class="ih3-g">'+
