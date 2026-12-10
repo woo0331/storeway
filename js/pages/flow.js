@@ -934,7 +934,97 @@ function CloseKpSupport(){
     note:"지원 대상인지 · 얼마를 받는지는 그 기관이 심사합니다. 저희는 지급을 약속하지 않습니다." });
 }
 
+var CLOSE_PLAN_KEY = "am.closure-plan.v1";
+var CLOSE_PLAN_OPTIONS = { transfer:"매장 넘기기", assets:"집기 처분", demolition:"철거·원상복구" };
+
+function closePlanData(){
+  return amGet(CLOSE_PLAN_KEY, {}) || {};
+}
+
+function closePlanSummary(plan){
+  return [["정리할 일",(plan.jobs || []).map(function(key){ return CLOSE_PLAN_OPTIONS[key]; }).filter(Boolean).join(" · ")],
+          ["지역",plan.region],["면적",plan.area ? plan.area+"평" : ""],["층수",plan.floor],
+          ["퇴거 예정일",plan.date],["정리 범위",plan.scope]].filter(function(row){ return row[1]; });
+}
+
+window.closePlanSave = function(event,next){
+  event.preventDefault();
+  var plan = closePlanData(), form = new FormData(event.target);
+  if(next === "info") plan.jobs = form.getAll("job").filter(function(key){ return !!CLOSE_PLAN_OPTIONS[key]; });
+  if(next === "schedule"){
+    ["region","area","floor","date","scope"].forEach(function(key){ plan[key] = String(form.get(key) || "").trim(); });
+  }
+  amSet(CLOSE_PLAN_KEY,plan);
+  go("/closure?plan="+next);
+  return false;
+};
+
+window.closePlanTick = function(input){
+  var plan = closePlanData();
+  plan.done = plan.done || {};
+  plan.done[input.value] = input.checked;
+  amSet(CLOSE_PLAN_KEY,plan);
+  var list = input.closest(".close-plan");
+  var marks = list.querySelectorAll(".close-plan-task input");
+  var count = list.querySelectorAll(".close-plan-task input:checked").length;
+  list.querySelector("progress").value = count;
+  list.querySelector(".close-plan-progress").textContent = count+" / "+marks.length+" 완료";
+};
+
+function ClosePlanPage(step){
+  var plan = closePlanData(), jobs = plan.jobs || [], done = plan.done || {};
+  var start = "/closure?plan=choose";
+  var back = { choose:"/closure",info:start,schedule:"/closure?plan=info",review:"/closure?plan=schedule" }[step];
+  var title = { choose:"무엇을 정리하시나요?",info:"매장 정보를 알려주세요",schedule:"내 가게 정리 일정",review:"철거 상담 내용 확인" }[step];
+  var html = "";
+  if(step === "choose"){
+    html = '<p>정리할 일을 여러 개 고를 수 있어요.</p><form onsubmit="return closePlanSave(event,&quot;info&quot;)">'+
+      Object.keys(CLOSE_PLAN_OPTIONS).map(function(key){
+        return '<label class="close-plan-task"><input type="checkbox" name="job" value="'+key+'"'+
+          (jobs.includes(key) ? " checked" : "")+'> '+CLOSE_PLAN_OPTIONS[key]+'</label>';
+      }).join("")+'<p>아직 모르겠다면 고르지 않고 계속해도 돼요.</p>'+
+      '<button class="btn btn-b" type="submit">매장 정보 입력</button></form>';
+  }else if(step === "info"){
+    html = '<p>아는 항목만 입력하세요. 입력값은 이 브라우저에 남습니다.</p>'+
+      '<form onsubmit="return closePlanSave(event,&quot;schedule&quot;)">'+
+      [["region","지역","text","예: 경기 안양시"],["area","면적 (평)","number","예: 25"],
+       ["floor","층수","text","예: 지하 1층"],["date","퇴거 예정일","date",""],
+       ["scope","정리 범위","text","예: 주방 철거, 집기 반출"]].map(function(row){
+        return '<label>'+row[1]+'<input name="'+row[0]+'" type="'+row[2]+'" value="'+esc(plan[row[0]] || "")+
+          '" placeholder="'+row[3]+'" '+(row[2] === "number" ? 'min="0.1" max="99999" step="0.1"' : 'maxlength="120"')+'></label>';
+      }).join("")+'<button class="btn btn-b" type="submit">정리 계획 보기</button></form>';
+  }else if(step === "schedule"){
+    var demo = !jobs.length || jobs.includes("demolition");
+    var tasks = [["contract","지금","계약서에서 원상복구 범위 확인","/c/process","정리 절차 보기"]];
+    if(jobs.includes("transfer") || !jobs.length) tasks.push(["transfer","지금","매장 양도 가능성 확인","/transfer?t=out","양도 순서 보기"]);
+    if(demo) tasks.push(["support","철거 전","지원사업 신청 시점과 착수 조건 확인","/support?side=close","공고 확인"]);
+    if(jobs.includes("assets") || !jobs.length) tasks.push(["assets","퇴거 전","집기 처분과 반출 일정 정리","/assets","집기 거래 보기"]);
+    tasks.push(["exit","퇴거 전","임대인과 시설 확인 및 열쇠 인계","/tools/close","폐업 체크리스트"]);
+    var count = tasks.filter(function(task){ return done[task[0]]; }).length;
+    html = '<p>'+ (plan.date ? '퇴거 예정일 '+esc(plan.date) : '퇴거일이 정해지면 계획에 추가해 보세요.')+'</p>'+
+      '<p class="close-plan-progress" role="status">'+count+' / '+tasks.length+' 완료</p>'+
+      '<progress aria-label="정리 진행률" value="'+count+'" max="'+tasks.length+'"></progress>'+
+      tasks.map(function(task){
+        return '<article class="close-plan-task"><label><input type="checkbox" value="'+task[0]+
+          '" onchange="closePlanTick(this)"'+(done[task[0]] ? " checked" : "")+'><span><small>'+task[1]+
+          '</small> '+task[2]+'</span></label><a href="'+task[3]+'">'+task[4]+'</a></article>';
+      }).join("")+'<div class="close-plan-actions">'+
+      (demo ? '<a class="btn btn-b" href="/closure?plan=review">철거 상담 내용 확인</a>' : '')+
+      '<a class="btn btn-o" href="'+start+'">계획 수정</a><a class="btn btn-o" href="/square">정리 경험 글 보기</a></div>';
+  }else{
+    var rows = closePlanSummary(plan);
+    html = '<p>아래 내용을 상담 신청서에 미리 채워드려요. 업체에 정보를 전달하기 전에는 업체명을 안내하고 동의를 받습니다.</p>'+
+      (rows.length ? '<dl>'+rows.map(function(row){ return '<div><dt>'+row[0]+'</dt><dd>'+esc(row[1])+'</dd></div>'; }).join("")+'</dl>' :
+        '<p>입력한 매장 정보가 없습니다. 상담 신청서에서 직접 적을 수 있어요.</p>')+
+      '<a class="btn btn-b" href="/quote?mode=close&from=closure-plan" data-cta="on" data-cta-form="close" hidden>상담 신청서 열기</a>'+
+      '<a class="btn btn-o" href="/intake?f=close" data-cta="off" data-cta-form="close">상담 접수 상태 확인</a>';
+  }
+  return '<section class="w close-plan"><a href="'+back+'">← 돌아가기</a><h1>'+title+'</h1>'+html+'</section>';
+}
+
 function PageClosure(){
+  var planStep = nowQS("plan");
+  if(["choose","info","schedule","review"].includes(planStep)) return ClosePlanPage(planStep);
   /* ⚠️⚠️ 2026-10-18 전체 점검 지시서 §3 · §12 — 네 전문관이 **같은
      공통 레이아웃**을 씁니다. 재 보니 폐업에 **고르는 체크칸이
      0개**였습니다 (전부 링크였습니다) — 창업 · 운영은 둘 다 있었고
@@ -994,6 +1084,10 @@ function PageClosure(){
   /* 2026-11-26 모바일 시안 §5 — 상황을 고르면 결과에 비용 계산 · 체크리스트가 이미 있어서 아래 계산 띠는 뺍니다 */
   var clPicked = ["pass","money","fast","lost"].indexOf(nowQS("w")) >= 0;
   return PgHero({h1raw:"폐업 · 철거", cls:"pgh-form", tight:true})+
+    '<div class="w close-plan-entry"><h2>내 가게 정리 계획서</h2>'+
+    '<p>매장 양도, 집기 처분, 철거 중 필요한 일을 고르고 순서를 정리하세요.</p>'+
+    '<a class="btn btn-b" href="/closure?plan=choose">내 매장 정리 범위 알아보기</a> '+
+    (closePlanData().jobs !== undefined ? '<a class="btn btn-o" href="/closure?plan=schedule">내 계획 다시 보기</a>' : '')+'</div>'+
     '<section class="sec sec-white simple-start-core" id="cg-close-pick"><div class="w">'+
       CategoryServices("close", [["demolish/full","철거"],["restore/shop-restore","원상복구"],
         ["asset/furniture","집기 처분"],["waste/biz-waste","폐기물 처리"]])+

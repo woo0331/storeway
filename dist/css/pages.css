@@ -8202,3 +8202,21 @@ html.ivh #view .launch-trade-actions a[hidden] { display:none; }
 @media (max-width:640px){
  .bcal-g-launch { grid-template-columns:1fr; }
 }
+
+.close-plan-entry { padding:24px 0; }
+.close-plan { max-width:700px; padding-top:clamp(24px,5vw,48px); padding-bottom:72px; }
+.close-plan h1 { margin:18px 0 8px; }
+.close-plan form { display:grid; gap:12px; margin:20px 0; }
+.close-plan form label:not(.close-plan-task) { display:grid; gap:5px; font-weight:700; }
+.close-plan form input:not([type=checkbox]) { width:100%; min-width:0; min-height:44px; padding:8px 12px; color:inherit; background:#fffdf9; border:1px solid #c5af9d; border-radius:9px; font:inherit; }
+.close-plan-task { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:0 0 10px; padding:12px; min-height:52px; background:#fffaf3; border:1px solid #e4d4c4; border-radius:10px; }
+.close-plan-task:has(input:checked) { background:#f0e3d5; }
+.close-plan-task label { display:flex; align-items:center; gap:10px; font-weight:700; cursor:pointer; }
+.close-plan-task input { accent-color:#593a26; width:20px; height:20px; flex:none; margin:0; }
+.close-plan-task small { color:#70452e; }
+.close-plan-task a { margin-left:auto; text-decoration:underline; }
+.close-plan progress { width:100%; accent-color:#593a26; margin:0 0 14px; }
+.close-plan dl { padding:0 12px; background:#fffaf3; }
+.close-plan dl div { display:grid; grid-template-columns:7rem minmax(0,1fr); gap:8px; padding:10px 0; border-bottom:1px solid #e4d4c4; }
+.close-plan dd { margin:0; overflow-wrap:anywhere; }
+.close-plan-actions { display:flex; flex-wrap:wrap; gap:8px; }
