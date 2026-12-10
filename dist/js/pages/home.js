@@ -57,7 +57,7 @@ var MAIN_CALC = ["cost", "bep", "premium", "closecost"];
 
 function PageMain(){
 
-  return HomeLaunchPaths()+ HomeLaunchTrade()+ HomeLaunchResources()+ HomeSquare()+ HomeWPSteps();
+  return HomeLaunchPaths()+ HomeLaunchTrade()+ HomeLaunchResources()+ HomeSquare()+ HomeIInd()+ HomeCalc(["cost","bep","closecost"])+ HomeWPSteps();
 }
 
 var HOME_ENTER = [
@@ -453,9 +453,9 @@ function HomeBanners(){
   '</div></section>';
 }
 
-function HomeCalc(){
+function HomeCalc(keys){
   var by = {}; (window.AM_TOOLS||[]).forEach(function(t){ by[t.key] = t; });
-  var L = MAIN_CALC.map(function(k){ return by[k]; }).filter(Boolean);
+  var L = (keys || MAIN_CALC).map(function(k){ return by[k]; }).filter(Boolean);
   if(!L.length) return "";
 
   return '<section class="bcal"><div class="w">'+
@@ -463,13 +463,13 @@ function HomeCalc(){
       '<div class="hm-hd-t">'+
         '<p class="eyebrow">TOOLS</p>'+
         '<h2>사업에 필요한 계산도구를 이용해 보세요.</h2>'+
-        '<p>창업 · 운영 · 양도양수 · 폐업에 필요한 비용을 미리 계산해 '+
-          '보세요. 적으신 숫자는 이 브라우저에만 남습니다.</p>'+
+        (keys ? '<p>창업 비용, 본전 매출, 폐업 예상비용을 내 숫자로 계산해 보세요.</p>' :
+          '<p>창업 · 운영 · 양도양수 · 폐업에 필요한 비용을 미리 계산해 보세요. 적으신 숫자는 이 브라우저에만 남습니다.</p>')+
       '</div>'+
       '<a class="btn btn-ac hm-more" href="/tools">계산도구 전체 보기'+
         icon("arrow",16)+'</a>'+
     '</div>'+
-    '<ul class="bcal-g">'+L.map(function(t, i){
+    '<ul class="bcal-g'+(keys ? ' bcal-g-launch' : '')+'">'+L.map(function(t, i){
       var art = (typeof hasIconArt === "function" && hasIconArt(t.icon));
       return '<li class="bcal-c cal-'+(i+1)+'">'+
         '<a href="/tools/'+esc(t.key)+'">'+
@@ -1394,15 +1394,18 @@ function HomeLaunchPaths(){
     { name:"가게 정리", photo:"home-closure", href:"/closure",
       description:"가게를 넘길지, 집기를 처분할지, 철거가 필요한지부터 살펴보세요.", action:"가게 정리하기" }
   ];
-  return '<section class="launch-main"><div class="w">'+
-    '<div class="launch-main-intro"><h1>가게를 열 때도,<br> 정리할 때도.</h1>'+
-    '<p>내 상황에 맞는 준비 순서를 알아보고, 필요한 상담까지 이어가세요.</p></div>'+
-    '<div class="launch-main-grid">'+paths.map(function(item){
-      return '<a class="launch-main-card" href="'+item.href+'">'+
-        '<span class="launch-main-photo" aria-hidden="true">'+ihPhoto(item.photo,"",true,"(max-width:640px) 45vw, 650px")+'</span>'+
-        '<div class="launch-main-copy"><h2>'+esc(item.name)+'</h2><p>'+esc(item.description)+'</p>'+
-        '<span class="launch-main-action">'+esc(item.action)+' '+icon("arrow",18)+'</span></div></a>';
-    }).join("")+'</div></div></section>';
+  return '<section class="bhero ih ih3"><div class="w ih-in"><div class="ih3-g">'+
+    '<div class="ih3-msg"><h1 class="ih-h">가게를 열 때도,<br> 정리할 때도.</h1>'+
+    '<span class="ih3-sw" aria-hidden="true"></span>'+
+    '<p class="ih-s">내 상황에 맞는 준비 순서를 알아보고, 필요한 상담까지 이어가세요.</p></div>'+
+    paths.map(function(item){
+      return '<a class="wp-hc ih3-c launch-main-card" href="'+item.href+'">'+
+        '<span class="ih3-ph" aria-hidden="true">'+ihPhoto(item.photo,"",true,"(max-width:1100px) 46vw, 390px")+'</span>'+
+        '<div class="ih3-tx"><span class="ih3-tag">'+esc(item.name)+'</span><h2>'+esc(item.action)+'</h2>'+
+        '<p class="ihc-p">'+esc(item.description)+'</p>'+
+        '<span class="wp-go">바로가기'+icon("arrow",16)+'</span></div></a>';
+    }).join("")+'</div>'+HomeWPFind()+'</div></section>';
+
 }
 
 function HomeLaunchTrade(){
