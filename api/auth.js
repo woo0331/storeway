@@ -67,11 +67,10 @@ module.exports = async function handler(req, res){
 
   /* 2026-12-01 시험 전용 — 화면 쪽 단계 표시를 받아 시험 Supabase 접근 로그에 넘깁니다 (api/_kakao.js trace).
      ⚠️ preview 가 아니면 trace 가 아무 일도 안 합니다. ⚠️ 단계 이름 · 번호만 (글자를 깎습니다). */
-  /* ── 2026-12-10 회원 탈퇴 (docs/DRAFT-0091_account_leave.sql) ─────────────
+  /* ── 2026-12-10 회원 탈퇴 (db/migrations/0092_storeway_leave.sql) ─────────────
      ① leave_check — 진행 중인 건 수만 돌려줍니다 (그 사람의 토큰으로 · RLS · auth.uid()).
-     ② leave — prepare_leave() 로 막을 것을 거르고 이유를 남긴 뒤, **service key 로**
-        auth.users 줄을 지웁니다. 나머지는 0001 의 외래키가 합니다
-        (account · user_state 지움 / request · 기록의 "누가" 만 비움).
+     ② leave — leave_storeway() 로 막을 것을 거르고 인수인계 것만 정리한 뒤(0092),
+        다른 서비스에 남은 것이 없을 때만 **service key 로** auth.users 를 지웁니다.
      ⚠️⚠️ 지울 계정은 **토큰에서만** 옵니다 — 요청이 보낸 아이디를 쓰지 않습니다.
      ⚠️ 카카오 "연결 끊기" 는 KAKAO_ADMIN_KEY 가 있을 때만 합니다. 실패해도 탈퇴는 됩니다
         (우리 쪽 계정은 이미 지워졌고, 다시 로그인하면 **새 회원**으로 들어옵니다).
@@ -89,13 +88,21 @@ module.exports = async function handler(req, res){
     if(b.confirm !== true) return res.status(400).json({ error:"안내를 확인했다고 표시해 주세요" });
     const svc = env("SUPABASE_SERVICE_KEY");
     if(!svc) return res.status(503).json({ error:"지금은 탈퇴를 처리하지 못합니다. 운영자에게 문의해 주세요" });
-    const p = await dbRpc(who.token, "prepare_leave", { p_reason: why });
+    const p = await dbRpc(who.token, "leave_storeway", { p_reason: why });
     if(!p.ok){
       const m = /leave: ([^"\\]+)/.exec(String(p.why || p.error || ""));
       return res.status(m ? 409 : 503).json({ error: m ? m[1] : "지금은 탈퇴를 처리하지 못했습니다. 잠시 뒤 다시 시도해 주세요" });
     }
     const id = encodeURIComponent(who.sub);
     const sh = { apikey:svc, authorization:"Bearer " + svc };
+    /* ⚠️⚠️ 운영 DB 는 골프올인원과 로그인(auth.users)을 같이 씁니다 (0092 머리말).
+       다른 서비스에 이 사람의 것이 남아 있으면(other) 로그인 계정은 **지우지 않고**
+       모든 기기의 로그인만 끊습니다. 인수인계 쪽 정리는 leave_storeway() 가 이미 했습니다. */
+    const other = !(p.data && p.data.other === false);
+    if(other){
+      await call("/auth/v1/logout?scope=global", { method:"POST", headers:{ apikey:env("SUPABASE_ANON_KEY"), authorization:"Bearer " + who.token } });
+      return res.status(200).json({ ok:true, kept:true });
+    }
     /* 카카오 계정 번호는 지우기 **전에** 읽어 둡니다 */
     let kakaoId = "";
     if(env("KAKAO_ADMIN_KEY")){
@@ -114,7 +121,7 @@ module.exports = async function handler(req, res){
         clearTimeout(t);
       }catch(e){}
     }
-    return res.status(200).json({ ok:true });
+    return res.status(200).json({ ok:true, kept:false });
   }
 
   if(op === "trace"){

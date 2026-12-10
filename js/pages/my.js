@@ -137,7 +137,7 @@ function myDbPaint(d){
       (d.name ? " · " : "") +
       '<button class="btn btn-o" type="button" onclick="mySignOut()">로그아웃</button>' +
     '</p>') +
-    /* 2026-12-10 회원 탈퇴 — 직원 · 관리자는 여기서 탈퇴하지 않습니다 (DRAFT-0091) */
+    /* 2026-12-10 회원 탈퇴 — 직원 · 관리자는 여기서 탈퇴하지 않습니다 (db/migrations/0092) */
     ((role === "staff" || role === "admin") ? '' : MyLeaveBand()) + '</div>';
   box.hidden = false;
   if(typeof window.myPhInit === "function") window.myPhInit();
@@ -166,7 +166,7 @@ function MySignInBand(){
     '</div>';
 }
 
-/* ── 회원 탈퇴 (2026-12-10 · docs/DRAFT-0091_account_leave.sql) ────────────
+/* ── 회원 탈퇴 (2026-12-10 · db/migrations/0092_storeway_leave.sql) ────────────
    다른 플랫폼과 같은 차례입니다 — 지워지는 것 · 남는 것 안내 → 진행 중인 건 확인
    → 이유 고르기 → 확인 표시 → 탈퇴.
    ⚠️⚠️ 접힌 채로 둡니다. 펼쳐야 서버에 묻습니다 (평소 화면에서 왕복을 늘리지 않습니다).
@@ -208,12 +208,12 @@ window.myLeaveOpen = function(el){
 function MyLeavePanel(c){
   var nReq = parseInt(c.open_requests, 10) || 0, nAsg = parseInt(c.open_assignments, 10) || 0;
   var gone = '<h3 class="my-lv-h">탈퇴하면 지워지는 것</h3><ul class="my-lv-l">'+
-      '<li>카카오로 만든 회원 계정</li><li>내 정보(표시 이름)</li>'+
+      '<li>인수인계 회원 정보 — 표시 이름과 카카오 로그인 계정 (같은 로그인으로 쓰시는 다른 서비스가 있으면 그 서비스 계정은 남습니다)</li>'+
       '<li>이 계정에 저장해 둔 것 — 고른 서비스 · 임시 저장 · 체크리스트</li>'+
-      '<li>광장 닉네임</li></ul>';
+      '<li>광장에서 누른 투표 · 신고</li></ul>';
   var keep = '<h3 class="my-lv-h">탈퇴해도 남는 것</h3><ul class="my-lv-l">'+
       '<li>견적 신청 기록 — 개인정보처리방침에 적힌 기간(처리가 끝난 뒤 1년, 불만 · 분쟁 기록은 법에 따라 3년) 동안 보관한 뒤 지웁니다. 계정과의 연결은 끊겨 \'내 기록\'에서는 더 이상 보이지 않습니다.</li>'+
-      '<li>광장에 쓴 글 · 댓글 — 작성자가 \'탈퇴한 회원\'으로 바뀌어 남습니다. 지우고 싶은 글은 탈퇴 전에 직접 지워 주세요.</li></ul>';
+      '<li>광장에 쓴 글 · 댓글 — 남습니다. 작성자는 원래 표시되지 않고, 계정과의 연결도 끊깁니다. 지우고 싶은 글은 탈퇴 전에 직접 지워 주세요.</li></ul>';
   if(nAsg > 0) return gone + keep +
     '<p class="notice-bad">진행 중인 배정 건이 '+nAsg+'건 있어 지금은 탈퇴할 수 없습니다. 손님 건을 이어받을 사람이 정해져야 합니다. 운영자에게 정리를 요청해 주세요.</p>'+
     '<a class="btn btn-o" href="/faq">문의 방법 보기</a>';
@@ -251,6 +251,7 @@ window.myLeaveGo = function(){
     var box = document.getElementById("my-db");
     var html = '<div class="w"><div class="my-lv-done" tabindex="-1" id="my-lv-done">'+
       '<h2>탈퇴가 끝났습니다</h2><p>그동안 이용해 주셔서 감사합니다.</p>'+
+      (x.d && x.d.kept ? '<p class="f-h">같은 로그인으로 쓰시는 다른 서비스가 있어 그 서비스 계정은 그대로 두었습니다. 모든 기기에서 로그아웃되었습니다.</p>' : '')+
       '<a class="btn btn-ac" href="/">처음 화면으로</a></div></div>';
     if(box){ box.innerHTML = html; var dn = document.getElementById("my-lv-done"); if(dn) try{ dn.focus(); }catch(e){} }
   });

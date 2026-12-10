@@ -72,7 +72,7 @@ cd app && npx @capacitor/assets generate --iconBackgroundColor '#6A4B3B' --splas
 
 | 무엇 | 누가 | 왜 |
 |---|---|---|
-| **회원 탈퇴 — DB 적용** | 대표 승인 | 화면 · 서버 · DB 초안은 만들었습니다 (내 기록 → 맨 아래 "회원 탈퇴" · `docs/DRAFT-0091_account_leave.sql` · `node tools/test-leave.js`). 운영 DB 에 적용해야 실제로 됩니다. 카카오 "연결 끊기" 까지 하려면 `KAKAO_ADMIN_KEY` 를 Vercel 에 넣으세요 (없어도 우리 쪽 계정은 지워집니다) |
+| **회원 탈퇴 — DB 적용** | 대표 승인 | 화면 · 서버 · 마이그레이션은 만들었습니다 (내 기록 → 맨 아래 "회원 탈퇴" · `db/migrations/0092_storeway_leave.sql` · `node tools/test-leave.js`). ⚠️ 운영 DB 는 골프올인원과 로그인을 같이 써서 **인수인계 것만** 정리하고, 다른 서비스에 남은 것이 없을 때만 로그인 계정까지 지웁니다. 운영 DB 에 적용해야 실제로 됩니다. 카카오 "연결 끊기" 까지 하려면 `KAKAO_ADMIN_KEY` 를 Vercel 에 넣으세요 (없어도 우리 쪽 계정은 지워집니다) |
 | 개발자 계정 | 대표 | Google Play Console(1회 25달러) · Apple Developer(연 99달러) — 사업자 명의 권장 |
 | 사업자 정보 여덟 칸 | 대표 | 스토어 판매자 정보와 사이트 푸터가 같아야 합니다 (`js/data/site.js`) |
 | 개인정보처리방침 주소 | — | 이미 있습니다: https://storeway.co.kr/privacy |

@@ -1,6 +1,6 @@
-/* 회원 탈퇴 끝까지 눌러 보기 (2026-12-10 · docs/DRAFT-0091_account_leave.sql)
+/* 회원 탈퇴 끝까지 눌러 보기 (2026-12-10 · db/migrations/0092_storeway_leave.sql)
 
-       LS_OPEN="quote,close" LS_DRAFTS="docs/DRAFT-0091_account_leave.sql" node tools/local-stack.js   (다른 창)
+       LS_OPEN="quote,close" node tools/local-stack.js   (다른 창)
        node tools/test-leave.js
 
    ⚠️ 로컬 시험 스택(실제 Postgres + PostgREST)에서만 돕니다 — 운영 · 시험 DB 를 건드리지 않습니다.
@@ -8,6 +8,8 @@
    ⚠️ 시험 계정(lv-*@example.test) · 신청 · 업체는 이 로컬 DB 안에서 이 검사가 그 자리에서 만든 것입니다.
 
    보는 것
+     ⚠️⚠️ 운영 DB 는 골프올인원과 로그인을 같이 씁니다. 그래서 "다른 서비스 표" 를 흉내 낸
+        lv_other_app(by_user → auth.users on delete cascade)을 이 로컬 DB 에 만들어 둘 다 봅니다.
      ① 고객 — 지워지는 것 · 남는 것 안내 · 진행 중인 신청 알림 · 이유 + 확인 전에는 못 누름
               → 탈퇴 → 계정 · 메모장은 지워지고 · 신청 줄은 남되 "누가" 만 비고 · 이유는 누구인지 없이 남음
               → 이 브라우저의 로그인도 지워짐 · 같은 토큰으로 다시 못 씀
@@ -47,13 +49,15 @@ const api = (tk, body) => fetch(APP + "/api/auth", { method:"POST",
 
 (async () => {
   try{ PSQL("select count(*) from account_leave"); }
-  catch(e){ console.log("⏭  로컬 스택(+ DRAFT-0091)이 없어 돌리지 않았습니다 — 통과로 치지 않습니다"); process.exit(2); }
+  catch(e){ console.log("⏭  로컬 스택(+ 0092)이 없어 돌리지 않았습니다 — 통과로 치지 않습니다"); process.exit(2); }
   if(!env){ console.log("⏭  out/local-stack/env.json 이 없습니다"); process.exit(2); }
 
   /* 몇 번 돌려도 같게 — ⚠️ 127.0.0.1:55432 로컬 임시 클러스터 전용 */
   PSQL("set session_replication_role = replica; delete from assignment where provider_id='lv-pv'; delete from request where no like 'LV-%'; " +
        "delete from account_leave; delete from auth.users where email like 'lv-%@example.test'; delete from provider where id='lv-pv'");
   PSQL("set session_replication_role = replica; insert into provider(id,name) values('lv-pv','시험 철거')");
+  PSQL("create table if not exists public.lv_other_app (id serial primary key, by_user uuid not null references auth.users(id) on delete cascade, memo text)");
+  PSQL("delete from public.lv_other_app; delete from square_post where title like 'LV-%'");
 
   const br = await chromium.launch();
   const page = async (W, s) => {
@@ -71,6 +75,12 @@ const api = (tk, body) => fetch(APP + "/api/auth", { method:"POST",
     const C = await sessionFor("lv-cust-" + W + "@example.test", "customer");
     const rid = addRequest("LV-" + W, C.uid, "consult");
     PSQL("set session_replication_role = replica; insert into user_state(account_id, pick) values('" + C.uid + "','[\"demolish\"]'::jsonb) on conflict do nothing");
+    PSQL("insert into square_post(author_id,category,title,body) values('" + C.uid + "','today','LV-" + W + "','시험 글')");
+    const spid = PSQL("select id from square_post where title='LV-" + W + "'");
+    PSQL("insert into square_comment(post_id,author_id,body,operator) values('" + spid + "','" + C.uid + "','시험 댓글',false)");
+    /* 390px 사람만 "다른 서비스" 에도 흔적이 있습니다 → 로그인 계정은 남아야 합니다 */
+    const OTHER = W === 390;
+    if(OTHER) PSQL("insert into public.lv_other_app(by_user, memo) values('" + C.uid + "','골프 예약 흉내')");
     const { c, p } = await page(W, C);
     await p.goto(APP + "/my"); await p.waitForTimeout(1500);
     say(await p.locator("#my-lv").count() === 1, "내 기록 맨 아래에 '회원 탈퇴' 줄");
@@ -94,16 +104,26 @@ const api = (tk, body) => fetch(APP + "/api/auth", { method:"POST",
     say(/탈퇴가 끝났습니다/.test(done), "끝났다는 화면");
     if(SHOTS) await p.screenshot({ path:path.join(SHOTS, "leave-done-" + W + ".png") });
     say(await p.evaluate(() => !localStorage.getItem("am.auth.v1")), "이 브라우저의 로그인도 지워짐");
-    say(PSQL("select count(*) from auth.users where id='" + C.uid + "'") === "0", "DB: 로그인 계정 지워짐");
-    say(PSQL("select count(*) from account where id='" + C.uid + "'") === "0", "DB: 회원 정보(account) 지워짐");
+    if(!OTHER){
+      say(PSQL("select count(*) from auth.users where id='" + C.uid + "'") === "0", "DB: 다른 서비스에 흔적이 없으면 로그인 계정까지 지워짐");
+      say(PSQL("select count(*) from account where id='" + C.uid + "'") === "0", "DB: 회원 정보(account) 지워짐");
+    } else {
+      say(PSQL("select count(*) from auth.users where id='" + C.uid + "'") === "1", "DB: 다른 서비스에 흔적이 있으면 로그인 계정은 **남김**");
+      say(PSQL("select count(*) from public.lv_other_app where by_user='" + C.uid + "'") === "1", "DB: 다른 서비스 데이터 그대로");
+      say(PSQL("select coalesce(name,'(비어 있음)') from account where id='" + C.uid + "'") === "(비어 있음)", "DB: 인수인계 표시 이름은 비움");
+      say(/다른 서비스가 있어/.test(done), "화면: 다른 서비스 계정은 그대로라고 알림");
+    }
     say(PSQL("select count(*) from user_state where account_id='" + C.uid + "'") === "0", "DB: 회원 메모장(user_state) 지워짐");
+    say(PSQL("select count(*) from square_post where id='" + spid + "' and author_id is null") === "1", "DB: 광장 글은 남고 작성자 연결만 끊김");
+    say(PSQL("select count(*) from square_comment where post_id='" + spid + "' and author_id is null") === "1", "DB: 광장 댓글도 남고 작성자 연결만 끊김");
+    say(PSQL("select login_kept::text from account_leave order by id desc limit 1") === String(OTHER), "DB: 탈퇴 기록에 로그인 남김 여부가 맞게 적힘");
     say(PSQL("select coalesce(user_id::text,'(비어 있음)') || '|' || name from request where id='" + rid + "'") === "(비어 있음)|시험고객",
         "DB: 신청 기록은 남고 계정 연결만 끊김");
     say(PSQL("select count(*) from account_leave where reason='closed'") !== "0", "DB: 탈퇴 이유가 남음");
     say(PSQL("select count(*) from information_schema.columns where table_name='account_leave' and column_name ~ '(user|account|email|name)'") === "0",
         "DB: 탈퇴 이유 표에 누구인지 적는 칸이 없음");
-    const again = await api(C.access_token, { op:"leave_check" });
-    say(again.status === 401, "지운 계정의 토큰으로는 다시 못 씀", String(again.status));
+    if(!OTHER){ const again = await api(C.access_token, { op:"leave_check" });
+      say(again.status === 401, "지운 계정의 토큰으로는 다시 못 씀", String(again.status)); }
     await p.goto(APP + "/my"); await p.waitForTimeout(1200);
     say(await p.locator("#my-lv").count() === 0, "다시 열면 로그인 전 화면 (탈퇴 줄 없음)");
     say(p._errs.length === 0, "JS 오류 없음", p._errs.join(" | "));
