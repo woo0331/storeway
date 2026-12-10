@@ -56,22 +56,33 @@ async function squareApi(action, payload, write){
   return value;
 }
 
-function squareList(data, category, offset){
-  var tabBar = Object.keys(SQUARE_TABS).map(function(key){
+function squareSidebar(category){
+  var boards = Object.keys(SQUARE_TABS).map(function(key){
     return '<a href="/square?tab='+key+'"'+(category === key ? ' aria-current="page"' : '')+
-      '>'+SQUARE_TABS[key]+'</a>';
+      '>'+(key === "question" ? "자영업 Q&A" : SQUARE_TABS[key])+'</a>';
   }).join("");
+  return '<nav class="square-sidebar" aria-label="광장 게시판 및 매물">'+
+    '<h2>게시판</h2>'+boards+
+    '<h2>매장·집기 거래</h2><a href="/stores">매장 매물 보기</a><a href="/assets">집기 매물 보기</a>'+
+    '<h2>사장님 도구</h2><a href="/support">소상공인 지원사업</a><a href="/closure?plan=choose">가게 정리 계획서</a></nav>';
+}
+
+function squareList(data, category, offset){
   var poll = data.poll;
   var pollLink = poll && squarePostPath(poll.id);
   var write = '/square?tab='+category+'&write=1';
-  return '<p class="square-community-label">자영업자 커뮤니티</p><h1>사장님 광장</h1><nav class="square-tabs" aria-label="광장 주제">'+tabBar+'</nav>'+
+  return '<p class="square-community-label">자영업자 커뮤니티</p><h1>사장님 광장</h1>'+
+    '<nav class="square-actions square-write-actions" aria-label="글과 매물 등록">'+
+      squareLink(write,"광장 글쓰기")+squareLink("/sell","매장 매물 올리기","square-outline")+
+      squareLink("/sell?t=asset","집기 매물 올리기","square-outline")+'</nav>'+
+    '<div class="square-layout">'+squareSidebar(category)+'<div class="square-list-main">'+
     '<section class="square-poll"><p class="square-kicker">오늘의 투표</p>'+
     (poll ? '<h2><a href="'+pollLink+'">'+esc(poll.title)+'</a></h2>'+
       (poll.pollDate === squareToday() ? '' : '<p>최근 투표 · '+esc(poll.pollDate)+'</p>')+
       '<div class="square-actions">'+poll.choices.map(function(choice,i){
         return squareLink(pollLink+"?vote="+i, choice, i ? "square-outline" : "");
       }).join("")+'</div>' : '<p>아직 진행 중인 투표가 없습니다.</p>')+'</section>'+
-    '<div class="square-row"><h2>최근 이야기</h2>'+squareLink(write,"글쓰기")+'</div>'+
+    "<h2>"+(category === "question" ? "자영업 Q&A" : SQUARE_TABS[category])+"</h2>"+
     (data.posts.length ? '<ul class="square-feed">'+data.posts.slice(0,20).map(function(post){
       return '<li><a href="'+squarePostPath(post.id)+'"><strong>'+esc(post.title)+'</strong>'+
         '<div>'+squareTags(post)+'<time datetime="'+esc(post.createdAt)+'">'+squareDate(post.createdAt)+'</time></div></a></li>';
@@ -79,7 +90,7 @@ function squareList(data, category, offset){
     '<div class="square-actions">'+
     (offset ? squareLink("/square?tab="+category+"&page="+offset/20,"이전 목록","square-outline") : "")+
     (data.posts.length > 20 ? squareLink("/square?tab="+category+"&page="+(offset/20+2),"다음 목록","square-outline") : "")+
-    (data.admin ? squareLink("/square?reports=1","신고 관리","square-outline") : "")+'</div>';
+    (data.admin ? squareLink("/square?reports=1","신고 관리","square-outline") : "")+'</div></div></div>';
 }
 
 function squareToday(){
