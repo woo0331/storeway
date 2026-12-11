@@ -1231,16 +1231,20 @@ function PageAcquisition(){
      그래서 ?t= 로 와도 고른 결과 칸이 없으니 아래 경로 구간을 빼지 않습니다 (aqPicked = false). */
   return PgHero({h1raw:"매장 양도양수",cls:"pgh-form",tight:true})+
     '<section class="sec sec-white simple-start-core"><div class="w">'+
-      CategoryServices("transfer", [["transfer/store-transfer","매장 양도·인수 상담"],["transfer/premium","권리금 상담"],
-        ["law/lease","임대차 계약 검토"],["asset/furniture","시설 · 집기 인계"]], ind && ind.key)+
-      '<p class="simple-start-tool"><a href="/stores'+esc(iq)+'">매물 보기</a> · '+
-        '<a href="/sell" data-cta="on" data-cta-form="sell" hidden>내 매물 올리기</a>'+
-        '<a href="/intake?f=sell" data-cta="off" data-cta-form="sell">매물 등록 안내</a></p>'+
+      '<nav class="launch-trade-actions" aria-label="매장과 집기 거래">'+
+        '<a href="/stores'+esc(iq)+'">매장 찾기</a>'+
+        '<a href="/sell" data-cta="on" data-cta-form="sell" hidden>매장 내놓기</a>'+
+        '<a href="/sell?t=asset" data-cta="on" data-cta-form="sell" hidden>집기 팔기</a>'+
+        '<a href="/intake?f=sell" data-cta="off" data-cta-form="sell">매물 등록 안내</a></nav>'+
     '</div></section>'+
     '<div class="w simple-start-more">'+
       StartDetailFold("조건으로 매물 찾기", AcqSearch(ind)+mkt, false)+
       StartDetailFold("거래 순서 · 준비 사항", AcqWhich(t,ind,iq,true)+
         (t === "out" ? AcqPrep(ind) : "")+AcqProcess(t,ind), !!nowQS("t"))+
+      StartDetailFold("양도양수 상담", CategoryServices("transfer", [
+        ["transfer/store-transfer","매장 양도·인수 상담"],["transfer/premium","권리금 상담"],
+        ["law/lease","임대차 계약 검토"],["asset/furniture","시설 · 집기 인계"]
+      ], ind && ind.key), false)+
       StartDetailFold("다른 서비스 고르기", sel, nowQS("p") === "pick")+
       StartDetailFold("가이드 · 권리금 계산", AcqKpCalc(t)+AcqKpPros(ind)+
         ReadBand({cat:"transfer",side:"both",limit:3,title:"양도양수 가이드"}), false)+
