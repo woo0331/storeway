@@ -612,7 +612,7 @@ function PageStartupIndustry(ind){
   var vals = startAskVals(), fcat = amFranchiseCat(ind.key);
   var hasConditions = Object.keys(vals).some(function(k){ return !!vals[k]; });
   var calc = "/tools/cost?i=" + encodeURIComponent(ind.key);
-  var second = way === "take" ? "/stores?i=" + encodeURIComponent(ind.key) : calc;
+  var second = way === "take" ? "/stores" : calc;
   return PgHero({
     cls:"pgh-form",
     crumb:Crumb([["창업 준비","/startup"],[ind.name]]),
@@ -620,7 +620,7 @@ function PageStartupIndustry(ind){
   })+
   '<section class="sec sec-white simple-start-core"><div class="w">'+
     StartupIndustryServices(ind)+
-    '<p class="simple-start-tool"><a href="'+esc(second)+'">'+(way === "take" ? "매물 보기" : "창업비 계산")+'</a></p>'+
+    '<p class="simple-start-tool"><a href="'+esc(second)+'">'+(way === "take" ? "전체 매물 보기" : "창업비 계산")+'</a></p>'+
   '</div></section>'+
   '<div class="w simple-start-more">'+
     StartDetailFold("아직 뭘 골라야 할지 모르겠어요",
@@ -1621,8 +1621,8 @@ function PageClosureIndustry(ind){
     lead:"순서가 있는 일입니다. 지금부터 필요한 차례와 걸음마다 꼭 확인할 것을 보여 드립니다.",
     /* 2026-11-26 — 창업 업종 상세와 같은 업종 공통 사진 */
     photo:picKey("ind", ind.key),
-    cta:'<a class="btn btn-b btn-lg" href="'+esc(quoteTo({industry:ind.key,side:"close"}))+'">'+
-        '한 번에 견적 요청'+icon("arrow",18)+'</a>'+
+    cta:'<a class="btn btn-b btn-lg" href="'+esc("/quote?mode=close&i=" + encodeURIComponent(ind.key))+'">'+
+        '폐업·철거 상담 신청'+icon("arrow",18)+'</a>'+
         /* 2026-12-02 2차 — '내놓기' 라고 적어 두고 둘러보기 화면(/assets)으로 보내던 단추를 등록 화면으로 (이름도 '집기 팔기' 로 맞춤) */
         '<a class="btn btn-o btn-lg" href="/sell?t=asset&amp;i='+encodeURIComponent(ind.key)+'">'+
         '집기 팔기</a>'
