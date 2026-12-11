@@ -233,7 +233,7 @@ function rqChips(L){
   var out = '<div class="chip-g chip-g-fil rq-fil">'+
     '<button class="chip'+(!RQ.fil && !RQ.mine && !RQ.unowned && !RQ.stage ? " on" : "")+'" type="button" '+
       'onclick="rqFil(\'\')">전체 '+L.length+'</button>'+
-    '<button class="chip'+(RQ.unowned ? " on" : "")+'" type="button" onclick="rqUnowned()">미배정 '+
+    '<button class="chip'+(RQ.unowned ? " on" : "")+'" type="button" onclick="rqUnowned()">담당자 미지정 '+
       L.filter(function(r){ return !r.owner_id; }).length+'</button>'+
     (RQ.me ? '<button class="chip'+(RQ.mine ? " on" : "")+'" type="button" '+
       'onclick="rqMineGo()">내 건 '+meN+'</button>' : '');
