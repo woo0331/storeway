@@ -576,6 +576,86 @@ function FaqBand(){
   '</div></section>';
 }
 
+function PageSalesTeam(){
+  return PgHero({
+    h1:"인수인계 재택 영업팀",
+    lead:"자영업 사장님에게 인수인계를 소개하고, 필요한 서비스를 제공하는 지역 업체를 찾아 연결하는 일입니다.",
+    photo:"insu-operations",
+    tight:true
+  })+
+  '<section class="sec sec-white"><div class="w two-list">'+
+    '<div><h2>맡는 일</h2><ul class="tick-l">'+
+      '<li>'+icon("check",16)+'<span><strong>서비스 알리기</strong><br>창업·매장 운영·매장 거래·폐업에 필요한 인수인계 서비스와 신청 링크를 소개합니다.</span></li>'+
+      '<li>'+icon("check",16)+'<span><strong>지역 업체 찾기</strong><br>업체의 공개 연락처, 서비스 분야, 활동 지역을 확인하고 제휴에 관심 있는 곳을 찾습니다.</span></li>'+
+      '<li>'+icon("check",16)+'<span><strong>상담과 제휴 연결하기</strong><br>사장님에게 신청 링크를 보내고, 제휴에 관심을 보인 업체는 운영팀에 연결합니다.</span></li>'+
+    '</ul></div>'+
+    '<div><h2>활동 방식</h2><ul class="tick-l">'+
+      '<li>'+icon("check",16)+'<span>휴대폰이나 컴퓨터로 재택에서 활동합니다.</span></li>'+
+      '<li>'+icon("check",16)+'<span>안내할 서비스, 활동 지역과 가능한 시간은 참여 전에 협의합니다.</span></li>'+
+      '<li>'+icon("check",16)+'<span>고객은 사이트에서 직접 신청하고, 이후 접수 확인과 업체 배정은 운영팀이 맡습니다.</span></li>'+
+    '</ul></div>'+
+  '</div></section>'+
+  '<section class="sec sec-note"><div class="w">'+
+    '<div class="note-box"><h2>참여 안내</h2><p>활동하고 싶은 지역과 소개 방법을 간단히 남겨 주세요.</p>'+
+    '<button class="btn btn-b" type="button" aria-controls="sales-team-apply" aria-expanded="false" onclick="salesTeamOpen(this)">신청하기'+icon("arrow",16)+'</button></div>'+
+  '</div></section>'+
+  '<section class="sec sec-white sec-form" id="sales-team-apply" aria-labelledby="sales-team-form-title" hidden><div class="w form-wrap">'+
+    '<h2 id="sales-team-form-title">재택 영업팀 참여 신청</h2>'+
+    '<form onsubmit="return salesTeamSubmit(event)">'+
+      '<div class="f-2">'+Field("sales-team-name","이름","",true,"text","name")+
+      Field("sales-team-phone","휴대폰","010-0000-0000",true,"tel","tel")+'</div>'+
+      '<div class="f-r"><label for="sales-team-region">활동 지역 <b>*</b></label>'+
+        '<input id="sales-team-region" required maxlength="40" placeholder="예: 경기 안양, 온라인 전국"></div>'+
+      '<div class="f-r"><label for="sales-team-plan">어떤 방식으로 활동하고 싶으세요? <b>*</b></label>'+
+        '<textarea id="sales-team-plan" rows="4" required maxlength="500" placeholder="예: 지역 자영업자에게 인수인계를 소개하고, 안양·군포 철거 업체를 알아보고 싶습니다."></textarea></div>'+
+      '<div class="agree"><label class="agree-l"><input id="sales-team-agree" type="checkbox" required>'+
+        '<span>개인정보 수집·이용에 동의합니다 <b>*</b></span></label>'+
+        '<ul class="agree-u"><li><b>수집 항목</b> 이름 · 휴대폰 · 활동 지역 · 활동 계획</li>'+
+        '<li><b>이용 목적</b> 참여 신청 검토 및 연락</li><li><b>보유 기간</b> 신청 검토가 끝날 때까지</li></ul>'+
+        '<a href="/privacy">개인정보처리방침</a></div>'+
+      '<p role="status" class="f-h" id="sales-team-status"></p>'+
+      '<button type="submit" class="btn btn-b btn-lg">신청서 보내기'+icon("arrow",16)+'</button>'+
+    '</form></div></section>';
+}
+
+window.salesTeamOpen = function(button){
+  var section = document.getElementById("sales-team-apply");
+  section.hidden = false;
+  button.setAttribute("aria-expanded", "true");
+  document.getElementById("sales-team-name").focus();
+};
+
+window.salesTeamSubmit = function(event){
+  event.preventDefault();
+  var form = event.currentTarget;
+  var button = form.querySelector('button[type="submit"]');
+  if(button.disabled) return false;
+  var val = function(key){ return document.getElementById("sales-team-"+key).value.trim(); };
+  var status = document.getElementById("sales-team-status");
+  button.disabled = true;
+  status.textContent = "신청서를 보내는 중입니다.";
+  var controller = new AbortController();
+  var timer = setTimeout(function(){ controller.abort(); }, 12000);
+  Promise.resolve().then(function(){
+    form.dataset.application = form.dataset.application || crypto.randomUUID();
+    return fetch("/api/sales-team", {method:"POST", signal:controller.signal,
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({id:form.dataset.application, name:val("name"), phone:val("phone"), region:val("region"),
+        plan:val("plan"), agree:document.getElementById("sales-team-agree").checked})});
+  }).then(function(response){
+    return response.json().then(function(data){
+      if(!response.ok || !data.ok) throw new Error(data.error || "지금 신청을 접수하지 못했습니다.");
+      form.innerHTML = '<p class="notice-ok" role="status" tabindex="-1">참여 신청을 접수했습니다. 검토 후 연락드립니다.</p>';
+      form.firstElementChild.focus();
+    });
+  }).catch(function(error){
+    status.textContent = error.name === "AbortError" ? "접수 응답이 늦어지고 있습니다. 다시 보내도 중복 접수되지 않습니다." :
+      (error.message && /^지금 |^이름|^사이트/.test(error.message) ? error.message : "연결이 끊겼습니다. 잠시 뒤 다시 시도해 주세요.");
+    button.disabled = false;
+  }).finally(function(){ clearTimeout(timer); });
+  return false;
+};
+
 function PageAbout(){
   var B = window.AM_BRAND || {};
   var yes = [

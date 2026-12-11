@@ -188,7 +188,8 @@ try{
                   "db/migrations/0090_owner_square.sql",
                   "db/migrations/0091_square_nationwide_tags.sql",
                   "db/migrations/0092_storeway_leave.sql",
-                  "db/migrations/0093_storeway_listing.sql"];
+                  "db/migrations/0093_storeway_listing.sql",
+                  "db/migrations/0094_sales_team_application.sql"];
   for(const f of ["db/test/00_stub_auth.sql"].concat(MIGS)){
     let e = "";
     try{ psqlFile(f); }catch(err){ /* ⚠️⚠️ NOTICE 가 먼저 쏟아져서 앞 세 줄만 보면 **진짜
