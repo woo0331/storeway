@@ -10555,3 +10555,15 @@ html.ivh #view .launch-trade-actions a[hidden] { display:none; }
 @media(max-width:680px){
   .demolition-banner{min-height:150px;background-image:linear-gradient(90deg,rgba(35,26,20,.87),rgba(35,26,20,.46)),url("/img/hero-close-sm.webp")}
 }
+
+.store-feed { padding-block: 20px 28px; }
+.store-feed-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.store-feed-head h1 { margin: 0; font-size: clamp(24px, 4vw, 36px); }
+.store-feed-head .btn { min-height: 44px; }
+.store-feed-region { padding-block: 10px; }
+.store-feed-list { list-style: none; margin: 0; padding: 0; }
+.store-feed-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 84px; padding: 12px 0; border-block-start: 1px solid var(--line); color: inherit; }
+.store-feed-row span { min-width: 0; overflow-wrap: anywhere; }
+.store-feed-row strong { display: block; font-size: 17px; }
+.store-feed-row small { display: block; margin-top: 4px; color: #62564e; font-size: 14px; }
+.store-feed-row img { flex: none; width: 68px; height: 68px; object-fit: cover; border-radius: 10px; }
