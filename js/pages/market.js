@@ -15,24 +15,62 @@
    않습니다 — 화면에 그렇게 적습니다.
    ════════════════════════════════════════════════════════════════════ */
 
+/* 디자인 검토용 브랜치에서만 사용하는 가상 매물입니다. */
+var STORE_PREVIEW_LIST = [
+  ["seoul", "마포구", "cafe", "채광 좋은 골목 카페", 18],
+  ["gyeonggi", "안양시", "restaurant", "주방 설비를 갖춘 동네 식당", 24],
+  ["busan", "수영구", "hair", "경대 세 자리가 있는 미용실", 17],
+  ["incheon", "연수구", "gym", "리포머를 갖춘 필라테스 스튜디오", 31],
+  ["daejeon", "유성구", "cafe", "쇼케이스가 있는 베이커리", 22],
+  ["daegu", "수성구", "retail", "냉장 진열대를 갖춘 정육점", 19],
+  ["gwangju", "서구", "retail", "포장 판매에 맞는 반찬 가게", 14],
+  ["jeonbuk", "전주시", "restaurant", "배달·포장용 소형 치킨 매장", 13],
+  ["jeju", "제주시", "cafe", "돌담 인테리어 디저트 카페", 26],
+  ["ulsan", "남구", "academy", "강의실이 있는 소규모 학원", 35]
+].map(function(row, i){
+  var id = "preview-shop-" + (i + 1);
+  return { id:id, preview:true, region:row[0], gu:row[1], industry:row[2],
+    title:"[예시 매물] " + row[3], pyeong:row[4], images:["/img/store-preview/"+id+".webp"] };
+});
+
+function storePreviewMode(){
+  return nowQS("demo") === "1" && (/^storeway-.*\.vercel\.app$/.test(location.hostname) ||
+    location.hostname === "127.0.0.1" || location.hostname === "localhost");
+}
+
+window.storePreviewRegion = function(select){
+  go("/stores?demo=1" + (select.value ? "&r=" + encodeURIComponent(select.value) : ""));
+};
+
+function StorePreviewDetail(store){
+  return PgHero({h1raw:esc(store.title),lead:"화면 검토용 가상 매물입니다. 사진은 AI로 생성했습니다.",tight:true})+
+    '<section class="sec sec-white"><div class="w w-narrow">'+
+    '<img src="'+esc(store.images[0])+'" alt="AI로 생성한 매장 예시" style="width:100%;border-radius:12px">'+
+    '<p>'+esc(amRegionName(store.region,store.gu))+' · '+esc(amIndustryName(store.industry))+' · '+store.pyeong+'평</p>'+
+    '<a class="btn btn-o" href="/stores?demo=1">예시 매물 목록</a></div></section>';
+}
+
 function PageStores(){
   var ind = nowQS("i"), reg = nowQS("r");
-  mkLiveLoad("store");
+  var preview = storePreviewMode();
+  if(!preview) mkLiveLoad("store");
   var lvS = (window.AM_LIVE || {}).store;
   var loaded = typeof amStores === "function" && Array.isArray(window.AM_STORES);
-  var list = loaded ? amStores({region:reg || null}) : [];
+  var list = preview ? STORE_PREVIEW_LIST.filter(function(store){ return !reg || store.region === reg; }) :
+    (loaded ? amStores({region:reg || null}) : []);
   var total = loaded ? amStores({}).length : 0;
   var direction = nowQS("t");
   var industry = ind && typeof amIndustry === "function" ? amIndustry(ind) : null;
   return '<section class="store-feed" aria-labelledby="store-feed-title"><div class="w">'+
     '<header class="store-feed-head"><h1 id="store-feed-title">매장 매물</h1>'+
       '<a class="btn btn-b" href="/sell'+(reg ? '?r='+encodeURIComponent(reg) : '')+'">글쓰기</a></header>'+
-    '<div class="store-feed-region">'+RegionSelect("fil-r", reg, "mkGo('/stores')")+'</div>'+
-    (list.length ? mkLiveFail("store") : "")+
+    (preview ? '<p class="note">화면 검토용 예시 매물 · AI 생성 사진</p>' : '')+
+    '<div class="store-feed-region">'+RegionSelect("fil-r", reg, preview ? "storePreviewRegion(this)" : "mkGo('/stores')")+'</div>'+
+    (!preview && list.length ? mkLiveFail("store") : "")+
     (list.length
-      ? '<ul class="store-feed-list">'+list.slice(0, amShown(list.length)).map(StoreFeedRow).join("")+'</ul>'+
-        MoreBtn(list.length)
-      : lvS === "wait" ? mkLiveWait("store")
+      ? '<ul class="store-feed-list">'+(preview ? list : list.slice(0, amShown(list.length))).map(StoreFeedRow).join("")+'</ul>'+
+        (preview ? "" : MoreBtn(list.length))
+      : preview ? '<p class="note">선택한 지역에 예시 매물이 없습니다.</p>' : lvS === "wait" ? mkLiveWait("store")
       /* 2026-11-19 — 전체 0건과 거르개 결과 0건을 가릅니다 (같은 말이면 조건을 바꿔 볼지 말지를 모릅니다).
          ⚠️ 매물 수를 채우지 않습니다 — 0 은 0 입니다. */
       /* 2026-11-19 — 셋을 가릅니다: ① 불러오지 못함 ② 전체 0건 ③ 거르개 결과 0건.
@@ -70,7 +108,8 @@ function StoreFeedRow(store){
   var industry = store.industry ? amIndustryName(store.industry) : "";
   var meta = [region, industry].filter(Boolean).join(" · ");
   var photo = (store.images || [])[0];
-  return '<li><a class="store-feed-row" href="'+esc(mkHref(store, "s"))+'"><span>'+
+  var href = store.preview ? "/listing?demo=1&id=" + encodeURIComponent(store.id) : mkHref(store, "s");
+  return '<li><a class="store-feed-row" href="'+esc(href)+'"><span>'+
     '<strong>'+esc(store.title)+'</strong>'+
     (meta ? '<small>'+esc(meta)+'</small>' : '')+'</span>'+
     (photo ? '<img src="'+esc(photo)+'" alt="" loading="lazy" decoding="async">' : '')+
@@ -1141,6 +1180,10 @@ window.mkLiveRetry = function(kind){ window.AM_LIVE[kind] = ""; mkLiveLoad(kind)
 window.AM_LISTING = window.AM_LISTING || {};
 function PageListing(){
   var id = String(nowQS("id") || "").trim();
+  if(storePreviewMode()){
+    var example = STORE_PREVIEW_LIST.find(function(store){ return store.id === id; });
+    if(example) return StorePreviewDetail(example);
+  }
   var got = window.AM_LISTING[id];
   if(got && got.item) return got.item.cat === "asset" ? PageAssetOne(got.item) : PageStoreOne(got.item);
   if(got && got.gone) return PgHero({ crumb: Crumb([["매장 매물","/stores"],["매물"]]), h1:"이 매물은 지금 볼 수 없습니다", tight:true })+
