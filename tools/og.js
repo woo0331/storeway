@@ -40,10 +40,6 @@ function hasPretendard(){
 }
 
 /* ── ② 브랜드 이름 ───────────────────────────────────────────── */
-function dataUri(rel, type){
-  const f = path.join(ROOT, rel);
-  return fs.existsSync(f) ? "data:" + type + ";base64," + fs.readFileSync(f).toString("base64") : "";
-}
 function brand(){
   const sandbox = { window:{} };
   const src = fs.readFileSync(path.join(ROOT, "js/data/brand.js"), "utf8");
@@ -74,29 +70,13 @@ function brand(){
   const ctx = await b.newContext({ viewport:{ width:W, height:H }, deviceScaleFactor:1 });
   const pg = await ctx.newPage();
   await pg.setContent(src, { waitUntil:"load" });
-  /* 이름은 화면이 아니라 **여기서** 넣습니다 */
-  await pg.evaluate(function(v){
-    document.documentElement.dataset.brand = v.name;
-    document.documentElement.dataset.sub   = v.sub || "";
-    /* setContent 뒤라 안에 있던 스크립트는 이미 돌았습니다 — 다시 넣습니다 */
-    if(window.ogPaint) window.ogPaint(v.name, v.sub || "");
-    else { document.getElementById("og-brand").textContent = v.name;
-           document.getElementById("og-sub").textContent   = v.sub || ""; }
-    /* 2026-11-22 — 사진은 승인된 ZIP 두 장(01 창업 준비 · 04 폐업·철거) · 명조 제목은 메인과 같은 글꼴 (둘 다 data URI) */
-    /* 2026-11-22 — 브랜드 옆 심볼은 brand.js 의 악수형(mark) 그대로 · 월넛 타일 위 크림 */
-    if(v.mark){ document.getElementById("og-mk").setAttribute("viewBox", v.markBox); document.getElementById("og-mkp").setAttribute("d", v.mark); }
-    if(v.ph1) document.getElementById("og-ph1").src = v.ph1;
-    if(v.ph2) document.getElementById("og-ph2").src = v.ph2;
-    if(v.serif){ var st = document.createElement("style");
-      st.textContent = '@font-face{font-family:"IIS Serif";font-weight:600;src:url(' + v.serif + ') format("woff2");}';
-      document.head.appendChild(st); }
-  }, { name:B.name, sub:B.sub, mark:B.mark || "", markBox:B.markBox || "0 0 24 24", ph1:dataUri("img/insu/01_startup.jpg","image/jpeg"),
-       ph2:dataUri("img/insu/04_closure.jpg","image/jpeg"), serif:dataUri("fonts/noto-serif-kr-600-main.woff2","font/woff2") });
-  await pg.waitForFunction(function(){ return [].slice.call(document.querySelectorAll("#og img")).every(function(i){ return !i.getAttribute("src") || (i.complete && i.naturalWidth > 0); }); });
+  await pg.evaluate(function(value){
+    document.getElementById("og-brand").textContent = value.name;
+    document.getElementById("og-mk").setAttribute("viewBox", value.markBox);
+    document.getElementById("og-mkp").setAttribute("d", value.mark);
+    document.getElementById("og-sub").textContent = value.sub;
+  }, { name:B.name, sub:B.sub, mark:B.mark, markBox:B.markBox });
   await pg.evaluate(function(){ return document.fonts.ready; });
-  /* ⚠️ 사진 두 장이 실제로 들어갔는가 — 빠지면 빈 베이지 액자가 공유 카드에 나갑니다 */
-  const nimg = await pg.evaluate(function(){ return [].slice.call(document.querySelectorAll("#og img")).filter(function(i){ return i.naturalWidth > 0; }).length; });
-  if(nimg !== 2){ console.error("❌ 사진이 " + nimg + "장만 들어갔습니다 — img/insu/01_startup.jpg · 04_closure.jpg 를 보세요"); await b.close(); process.exit(1); }
   await pg.waitForTimeout(250);
 
   /* ⚠️ 글자가 네모(tofu)로 나왔는지 그림에서 직접 봅니다. 글꼴 검사를
@@ -107,7 +87,7 @@ function brand(){
     return { px:h.getBoundingClientRect().width,
              font:getComputedStyle(h).fontFamily };
   });
-  if(w.px < 400 || w.px > 1100){
+  if(w.px < 340 || w.px > 450){
     console.error("❌ 제목 폭이 " + Math.round(w.px) + "px 입니다 — 글꼴이 안 먹은 것 같습니다 (" + w.font + ")");
     await b.close(); process.exit(1);
   }
