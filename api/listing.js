@@ -4,8 +4,8 @@
      GET  ?kind=store|asset     공개 목록 (state='live' 만 · 대표 사진 하나)
      GET  ?id=<slug>            공개 매물 하나 (운영자가 고른 사진만)
      GET  ?r=<접수 id>          [직원 · 관리자] 그 접수로 만든 매물 (없으면 null)
-     POST {op:"publish", p}     [직원 · 관리자] 공개하기 / 다시 공개 → publish_listing
-     POST {op:"state", id, state, why}  [직원 · 관리자] 숨기기 · 다시 공개 → set_listing_state
+     POST {op:"publish", p}     [직원 · 관리자] 공개하기 / 다시 공개 → publish_storeway_listing
+     POST {op:"state", id, state, why}  [직원 · 관리자] 숨기기 · 다시 공개 → set_storeway_listing_state
 
    ⚠️⚠️ **공개 응답에는 칸을 손으로 적은 것만 나갑니다** (PUB). 연락처 · 성함 · 상세 주소는
    표에 아예 없고, 접수(request)의 칸은 공개 응답에 한 칸도 섞지 않습니다.
@@ -54,7 +54,7 @@ async function viewUrl(p){
 function listingConfigured(){ return !!(accountsOpen() && dbReady() && up.bucket()); }
 async function tableReady(){
   if(!listingConfigured()) return "off";
-  const q = await dbSelect("listing", "?select=slug&limit=0");
+  const q = await dbSelect("storeway_listing", "?select=slug&limit=0");
   if(q.ok) return "yes";
   if(/\bdb 404\b|PGRST205|42P01|does not exist|Could not find the table/.test(String(q.why || ""))) return "no";
   console.warn("[listing] 표 확인 실패 — " + dbWhy(q.why));
@@ -63,7 +63,7 @@ async function tableReady(){
 
 /* 고른 사진 → 서명 주소 (대표 사진이 맨 앞) */
 async function photosOf(row, onlyCover){
-  const lp = (row.listing_photo || []).slice().sort(function(a, b){ return a.sort - b.sort; });
+  const lp = (row.storeway_listing_photo || []).slice().sort(function(a, b){ return a.sort - b.sort; });
   const want = onlyCover ? lp.filter(function(x){ return x.photo_id === row.cover_photo; }).slice(0, 1) : lp;
   const out = [];
   for(const x of want){
@@ -103,8 +103,8 @@ const realHandler = async function handler(req, res){
       const rq = await dbSelectAs(s.token, "request",
         "?select=" + encodeURIComponent("id,no,form,cat,industry,region,gu,detail,listing_state,request_photo(id,mime,bytes,created_at)") +
         "&id=eq." + encodeURIComponent(r) + "&limit=1");
-      const q = await dbSelectAs(s.token, "listing",
-        "?select=" + encodeURIComponent("id,state," + PUB + ",listing_photo(photo_id,sort)") +
+      const q = await dbSelectAs(s.token, "storeway_listing",
+        "?select=" + encodeURIComponent("id,state," + PUB + ",storeway_listing_photo(photo_id,sort)") +
         "&request_id=eq." + encodeURIComponent(r) + "&limit=1");
       if(!q.ok || !rq.ok){ console.warn("[listing] " + dbWhy((q.ok ? rq : q).why)); return res.status(502).json({ error:"지금 불러오지 못했습니다" }); }
       if(!rq.rows[0] || rq.rows[0].form !== "sell") return res.status(404).json({ error:"매물 등록 접수가 아닙니다" });
@@ -113,7 +113,7 @@ const realHandler = async function handler(req, res){
 
     const id = String((req.query && req.query.id) || "").trim();
     const kind = String((req.query && req.query.kind) || "").trim();
-    const sel = PUB + ",listing_photo(photo_id,sort,request_photo(path))";
+    const sel = PUB + ",storeway_listing_photo(photo_id,sort,request_photo(path))";
     let qs = "?select=" + encodeURIComponent(sel) + "&state=eq.live";
     if(id){
       if(!isSlug(id)) return res.status(404).json({ ready:true, error:"매물을 찾을 수 없습니다" });
@@ -122,7 +122,7 @@ const realHandler = async function handler(req, res){
       if(kind === "store" || kind === "asset") qs += "&kind=eq." + kind;
       qs += "&order=published_at.desc&limit=200";
     }
-    const q = await dbSelect("listing", qs);
+    const q = await dbSelect("storeway_listing", qs);
     if(!q.ok){ console.warn("[listing] " + dbWhy(q.why)); return res.status(502).json({ ready:true, error:"지금 불러오지 못했습니다" }); }
     if(id){
       const row = q.rows[0];
@@ -153,10 +153,10 @@ const realHandler = async function handler(req, res){
     const p = b.p || {};
     if(!isId(p.request)) return res.status(400).json({ error:"접수를 찾을 수 없습니다" });
     if(!String(p.title || "").trim()) return res.status(400).json({ error:"공개 제목을 적어 주세요" });
-    r = await dbRpc(s.token, "publish_listing", { p:p });
+    r = await dbRpc(s.token, "publish_storeway_listing", { p:p });
   }else if(b.op === "state"){
     if(!isId(b.id) || ["live", "hidden"].indexOf(b.state) < 0) return res.status(400).json({ error:"내용을 읽을 수 없습니다" });
-    r = await dbRpc(s.token, "set_listing_state", { p_listing:b.id, p_state:b.state, p_why:String(b.why || "").slice(0, 200) || null });
+    r = await dbRpc(s.token, "set_storeway_listing_state", { p_listing:b.id, p_state:b.state, p_why:String(b.why || "").slice(0, 200) || null });
   }else{
     return res.status(400).json({ error:"모르는 동작입니다" });
   }
