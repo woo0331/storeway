@@ -11,7 +11,22 @@ function HomeSquare(){
 
 function PageSquare(){
   return '<div class="square-surface"><section class="square" id="square">'+
-    '<div role="status" class="square-state">광장을 불러오는 중입니다.</div></section></div>';
+    squareList(null, squareCategory(new URLSearchParams(location.search)), 0)+
+    '</section></div>';
+}
+
+function squareCategory(query){
+  return Object.keys(SQUARE_TABS).includes(query.get("tab")) ? query.get("tab") : "today";
+}
+
+function squareAuth(){
+  var timer;
+  return Promise.race([
+    amAuthAsk(),
+    new Promise(function(resolve, reject){
+      timer = setTimeout(function(){ reject(new Error("로그인 확인이 지연되고 있습니다.")); }, 10000);
+    })
+  ]).finally(function(){ clearTimeout(timer); });
 }
 
 function squarePostPath(id){ return "/square/post/" + encodeURIComponent(id); }
@@ -33,8 +48,8 @@ function squareTags(post){
 
 async function squareApi(action, payload, write){
   var url = "/api/square";
-  var headers = await amAuthAsk().then(amAuthHeaders);
-  var options = { headers:headers, signal:AbortSignal.timeout(12000) };
+  var headers = amAuthHeaders();
+  var options = { headers:headers };
   var data = Object.assign({action:action}, payload);
   if(write){
     options.method = "POST";
@@ -43,11 +58,22 @@ async function squareApi(action, payload, write){
   }else{
     url += "?" + new URLSearchParams(data).toString();
   }
-  var response = await fetch(url, options);
-  if(response.status === 401 && !write && headers.authorization){
-    response = await fetch(url, { signal:AbortSignal.timeout(12000) });
+  var controller = new AbortController();
+  var timer = setTimeout(function(){ controller.abort(); }, 12000);
+  var response, value;
+  try{
+    options.signal = controller.signal;
+    response = await fetch(url, options);
+    if(response.status === 401 && !write && headers.authorization){
+      response = await fetch(url, { signal:controller.signal });
+    }
+    value = await response.json().catch(function(){ return null; });
+  }catch(error){
+    throw new Error(write ? "글을 저장했는지 확인하지 못했습니다. 목록에서 확인해 주세요." :
+      "광장을 불러오지 못했습니다. 다시 시도해 주세요.");
+  }finally{
+    clearTimeout(timer);
   }
-  var value = await response.json().catch(function(){ return null; });
   if(!response.ok || value === null){
     var error = new Error(value && value.message || "광장을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
     error.status = response.status;
@@ -67,8 +93,8 @@ function squareSidebar(category){
     '<h2>사장님 도구</h2><a href="/support">소상공인 지원사업</a><a href="/closure?plan=choose">가게 정리 계획서</a></nav>';
 }
 
-function squareList(data, category, offset){
-  var poll = data.poll;
+function squareList(data, category, offset, failure){
+  var poll = data && data.poll;
   var pollLink = poll && squarePostPath(poll.id);
   var write = '/square?tab='+category+'&write=1';
   return '<p class="square-community-label">자영업자 커뮤니티</p><h1>사장님 광장</h1>'+
@@ -76,6 +102,9 @@ function squareList(data, category, offset){
       squareLink(write,"광장 글쓰기")+squareLink("/sell","매장 매물 올리기","square-outline")+
       squareLink("/sell?t=asset","집기 매물 올리기","square-outline")+'</nav>'+
     '<div class="square-layout">'+squareSidebar(category)+'<div class="square-list-main">'+
+    (!data ? '<p class="square-state" role="'+(failure ? 'alert' : 'status')+'">'+
+      (failure ? esc(failure) : '게시글을 불러오는 중입니다.')+'</p>'+
+      (failure ? squareButton("다시 시도","retry") : '') :
     '<section class="square-poll"><p class="square-kicker">오늘의 투표</p>'+
     (poll ? '<h2><a href="'+pollLink+'">'+esc(poll.title)+'</a></h2>'+
       (poll.pollDate === squareToday() ? '' : '<p>최근 투표 · '+esc(poll.pollDate)+'</p>')+
@@ -90,7 +119,7 @@ function squareList(data, category, offset){
     '<div class="square-actions">'+
     (offset ? squareLink("/square?tab="+category+"&page="+offset/20,"이전 목록","square-outline") : "")+
     (data.posts.length > 20 ? squareLink("/square?tab="+category+"&page="+(offset/20+2),"다음 목록","square-outline") : "")+
-    (data.admin ? squareLink("/square?reports=1","신고 관리","square-outline") : "")+'</div></div></div>';
+    (data.admin ? squareLink("/square?reports=1","신고 관리","square-outline") : "")+'</div>')+'</div></div>';
 }
 
 function squareToday(){
@@ -211,14 +240,16 @@ async function squareLoad(){
   var loading = {};
   root.squareLoading = loading;
   var query = new URLSearchParams(location.search);
-  var category = Object.keys(SQUARE_TABS).includes(query.get("tab")) ? query.get("tab") : "today";
+  var category = squareCategory(query);
   var id = nowPath().split("/")[3];
   var path = nowPath() + location.search;
   var back = id ? squarePostPath(id) : "/square?tab="+category;
-  var html;
+  var html, signedIn = false;
+  var writing = query.has("write"), reports = query.has("reports");
+  var offset = squareOffset(query,"page",20);
   try{
-    var auth = await amAuthAsk();
-    var signedIn = auth.signedIn && !!amAuthToken();
+    var auth = id || writing || reports ? await squareAuth() : amAuthNow();
+    signedIn = auth.signedIn && !!amAuthToken();
     if(id){
       var commentOffset = squareOffset(query,"comments",50);
       var post = await squareApi("detail",{id:id,offset:commentOffset});
@@ -231,13 +262,16 @@ async function squareLoad(){
       html = squareLink(back,"← 사장님 광장","square-outline")+'<h1>글쓰기</h1>'+
         '<p>로그인하면 사장님 광장에 글을 올릴 수 있어요.</p>'+
         (auth.kakao ? squareLink(squareLogin(path),"로그인 · 회원가입") : '<p>지금은 로그인할 수 없습니다.</p>');
+    }else if(writing){
+      html = squareForm(null,category,["staff","admin"].includes(auth.role),back);
     }else{
-      var offset = squareOffset(query,"page",20);
       var list = await squareApi("list",{category:category,offset:offset});
-      html = query.has("write") ? squareForm(null,category,list.admin,back) : squareList(list,category,offset);
+      html = squareList(list,category,offset);
     }
   }catch(error){
-    if(error.status === 401 && !signedIn){
+    if(!id && !writing && !reports){
+      html = squareList(null,category,offset,error.message);
+    }else if(error.status === 401 && !signedIn){
       html = '<h1>사장님 광장</h1>'+squareLink(squareLogin(path),"로그인");
     }else{
       html = '<h1>사장님 광장</h1><p class="square-state" role="alert">'+esc(error.message)+'</p>'+
