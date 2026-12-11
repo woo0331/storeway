@@ -2456,11 +2456,7 @@ function HomeLaunchPaths(){
   return '<section class="bhero ih ih3"><div class="w ih-in"><div class="ih3-g">'+
     '<div class="ih3-msg"><h1 class="ih-h">가게를 열 때도,<br> 정리할 때도.</h1>'+
     '<span class="ih3-sw" aria-hidden="true"></span>'+
-    '<nav class="launch-trade-actions" aria-label="빠른 메뉴">'+
-      '<a href="/providers">서비스 찾기</a>'+
-      '<a href="/square">사장님 광장</a>'+
-      '<a href="/tools">계산도구</a>'+
-    '</nav></div>'+
+    '<p class="ih-s">내 상황에 맞는 준비 순서를 알아보고, 필요한 상담까지 이어가세요.</p></div>'+
     paths.map(function(item){
       return '<a class="wp-hc ih3-c launch-main-card" href="'+item.href+'">'+
         '<span class="ih3-ph" aria-hidden="true">'+ihPhoto(item.photo,"",true,"(max-width:1100px) 46vw, 390px")+'</span>'+
