@@ -352,13 +352,18 @@ function metaTags(h, r, route){
      메인만 제목이 달라집니다 (실제로 그랬습니다). */
   const title = globalThis.__W.amTitle(r.title || "", r.canon || route);
   const canon = ORIGIN + (r.canon || route);
+  const shareTitle = route === "/" ? B.name : title;
+  const shareDescription = route === "/" ? B.sub : (r.desc || "");
+  const shareImage = ORIGIN + "/og.jpg?v=" + iconVer("og.jpg");
   h = h.replace(/<title>[\s\S]*?<\/title>/, "<title>"+esc(title)+"</title>");
   h = h.replace(/<meta name="description"[^>]*>/,
         '<meta name="description" content="'+esc(r.desc||"")+'">');
   h = h.replace(/<meta property="og:title"[^>]*>/,
-        '<meta property="og:title" content="'+esc(title)+'">');
+        '<meta property="og:title" content="'+esc(shareTitle)+'">');
   h = h.replace(/<meta property="og:description"[^>]*>/,
-        '<meta property="og:description" content="'+esc(r.desc||"")+'">');
+        '<meta property="og:description" content="'+esc(shareDescription)+'">');
+  h = h.replace(/<meta property="og:image"[^>]*>/,
+        '<meta property="og:image" content="'+esc(shareImage)+'">');
   h = h.replace(/<meta property="og:url"[^>]*>/,
         '<meta property="og:url" content="'+esc(canon)+'">');
   h = h.replace(/<meta property="og:site_name"[^>]*>/,
@@ -370,8 +375,8 @@ function metaTags(h, r, route){
      `og:*` 로 **돌아가 주기는 하지만**, 그건 플랫폼이 정하는 것이지
      우리가 정한 것이 아닙니다 — 이름이 바뀌었을 때 어디가 옛 이름으로
      나가는지 알 수 없어집니다. 명시해 둡니다. */
-  const tw = [["twitter:title", title], ["twitter:description", r.desc||""],
-              ["twitter:image", ORIGIN + "/og.jpg"]];
+  const tw = [["twitter:title", shareTitle], ["twitter:description", shareDescription],
+              ["twitter:image", shareImage]];
   for(const [k, v] of tw){
     const re = new RegExp('<meta name="' + k + '"[^>]*>');
     const tag = '<meta name="' + k + '" content="' + esc(v) + '">';
