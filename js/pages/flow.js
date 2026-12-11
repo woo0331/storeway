@@ -1692,7 +1692,7 @@ function BridgeFor(ind, side){
 function StartupHelpBand(){
   return '<section class="sec sec-white"><div class="w help-g">'+
     /* 2026-11-19 — 접수가 닫혀 있으면 이 카드는 견적 화면이 아니라 접수 안내로 갑니다 (일반 견적 기준). */
-    HelpCard("doc","무엇부터 할지 모르겠다면","견적 요청서를 한 번만 적으시면 조건에 맞는 업체들에 같이 전달합니다.","/quote","견적 요청하기", ' data-cta="on" data-cta-form="quote" hidden')+
+    HelpCard("doc","무엇부터 할지 모르겠다면","신청 내용을 확인한 뒤 상담할 업체를 안내합니다. 연락처는 전달에 동의하신 뒤에 공유합니다.","/quote","견적 요청하기", ' data-cta="on" data-cta-form="quote" hidden')+
     HelpCard("doc","무엇부터 할지 모르겠다면","지금은 견적 접수를 받지 않습니다. 접수 방법과 지금 쓰실 수 있는 길을 확인하세요.","/intake","접수 안내 보기", ' data-cta="off" data-cta-form="quote"')+
     HelpCard("won","돈이 걱정이라면","창업자금과 정책자금 중 조건에 맞는 것을 모아 둡니다.","/support","지원사업 보기")+
     HelpCard("book","먼저 알아보고 싶다면","창업비용 · 권리금 · 인허가처럼 실제로 막히는 것만 정리했습니다.","/content","정보 보기")+

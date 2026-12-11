@@ -155,6 +155,8 @@ function tlAfter(key){
                           : iq) ]);
   /* ③ 가이드 — ⚠️ 없으면 이 칸을 **안 냅니다** */
   if(read) items.push([ "book", read.title, "/content/" + read.slug ]);
+  if(["bep", "delivery", "margin"].includes(key)) items.push([ "chat",
+    "다른 사장님에게 운영 고민 물어보기", "/square?tab=question" ]);
 
   /* ⚠️⚠️ **추정치라고 그 자리에서 말합니다** (2026-10-20 지시서
      PART 9-3 — "계산 결과는 추정치이며 실제 견적과 다를 수 있음을
