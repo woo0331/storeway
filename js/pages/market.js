@@ -40,14 +40,16 @@ function PageStores(){
   /* ⚠️ 지역 · 업종만 건 수 — 구간 거르개가 몇 건을 숨겼는지 밝히려고 */
   var all  = loaded ? amStores(base) : [];
   var total = loaded ? amStores({}).length : 0;
+  var direction = nowQS("t");
+  var industry = ind && typeof amIndustry === "function" ? amIndustry(ind) : null;
   return PgHero({
-    kicker:"점포 · 상가 · 매장 양도",
-    h1raw:"매장 매물 찾기",
-    lead:"지역 · 업종 · 평수 · 보증금 · 월세 · 권리금 · 영업기간으로 찾습니다. 시설을 그대로 인수할 수 있는 매장만 따로 보실 수도 있습니다.",
+    h1raw:"매장 매물",
     tight:true,
-    cta:'<a class="btn btn-o btn-lg" href="/sell">내 매물 올리기'+icon("arrow",18)+'</a>'
+    cta:'<a class="btn btn-b btn-lg" href="/sell" data-cta="on" data-cta-form="sell" hidden>내 매장 내놓기'+icon("arrow",18)+'</a>'+
+        '<a class="btn btn-o btn-lg" href="/intake?f=sell" data-cta="off" data-cta-form="sell">매장 등록 안내'+icon("arrow",18)+'</a>'
   })+
-  '<section class="sec sec-white"><div class="w">'+
+  '<section class="sec sec-white" aria-labelledby="store-search-title"><div class="w">'+
+    '<h2 id="store-search-title">인수할 매장 찾기</h2>'+
     mkHead(list.length, total, loaded && lvS !== "fail" && lvS !== "wait", "매물")+
     /* 거르개 — 2026-10-05 V2 §7.
        ⚠️⚠️ **월매출로는 안 거릅니다.** 올리신 사장님이 적은 값이라
@@ -100,6 +102,15 @@ function PageStores(){
               '<a class="btn btn-o" href="/tools/premium">권리금 계산하기</a>',
           sell:"" }))+
   '</div></section>'+
+  '<div class="w simple-start-more" id="store-guide">'+
+    '<p class="simple-start-tool"><a href="/tools/premium">권리금 계산</a> · <a href="/assets">중고집기 보기</a></p>'+
+    StartDetailFold("매장 인수 준비", AcqProcess("in", industry), direction === "in")+
+    StartDetailFold("매장 양도 준비", AcqPrep(industry)+AcqProcess("out", industry), direction === "out")+
+    StartDetailFold("양도양수 상담", '<div id="pick">'+CategoryServices("transfer", [
+      ["transfer/store-transfer","매장 양도·인수 상담"],["transfer/premium","권리금 상담"],
+      ["law/lease","임대차 계약 검토"],["asset/furniture","시설 · 집기 인계"]
+    ], ind)+'</div>', nowQS("p") === "pick" || location.hash === "#pick")+
+  '</div>'+
   BridgeNote()+
   /* 자리를 보러 오신 분께 계약 전에 확인할 것을 냅니다 —
      이 화면이 `store` 분류의 진짜 주소라 `/c/store` 가 아니라

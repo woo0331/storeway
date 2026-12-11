@@ -18,6 +18,11 @@
       "permanent": true
     },
     {
+      "source": "/transfer",
+      "destination": "/stores",
+      "permanent": true
+    },
+    {
       "source": "/companies",
       "destination": "/providers",
       "permanent": true

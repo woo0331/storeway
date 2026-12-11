@@ -51,11 +51,11 @@ window.AM_GNB = [
       { to:"/g/build",      name:"인테리어 · 설비" },
       { to:"/tools/cost",   name:"창업 비용 계산" },
       { to:"/franchise",    name:"프랜차이즈" } ] },
-  { to:"/transfer",  name:"매장 양도양수", sub:[
+  { to:"/stores", name:"매장 매물", sub:[
       { to:"/stores",          name:"매장 매물 찾기" },
       { to:"/assets",          name:"시설 · 장비 매물" },
-      { to:"/sell",            name:"매물 등록", form:"sell", off:"/transfer?t=out", offName:"매장 넘기는 순서" },
-      { to:"/transfer?t=in",   name:"매장 인수 순서" },
+      { to:"/sell",            name:"매물 등록", form:"sell", off:"/stores?t=out#store-guide", offName:"매장 넘기는 순서" },
+      { to:"/stores?t=in#store-guide", name:"매장 인수 순서" },
       { to:"/tools/premium",   name:"권리금 계산" } ] },
   { to:"/closure",   name:"폐업·철거", sub:[
       { to:"/closure",              name:"정리 방법 찾기" },
