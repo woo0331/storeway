@@ -1108,7 +1108,7 @@ function amSendNow(failId, body, again, done){
       var isQuote = !!(body && body.kind === "quote" && body.form !== "sell");
       if(isQuote && box){
         box.innerHTML = QuoteDone({ no:no, dup:dup, state:(x.j && x.j.state) || "", linked:!!(x.j && x.j.linked),
-                                    left:qLeftAfter(body) });
+                                    service:dup ? "" : (body.serviceName || ""), left:qLeftAfter(body) });
         var phBox = box.querySelector("[data-qd-ph]");
         var phOn = (typeof amPhotoSubmit === "function") ? amPhotoSubmit(frm, phBox, no, (body && body.tel) || "") : false;
         /* 사진 없이 내셨으면 사진 자리째 뺍니다 (빈 칸 · 오류를 안 띄웁니다) */
@@ -1251,6 +1251,7 @@ function QuoteDone(o){
     '<h2 class="qd-h" id="qd-h" tabindex="-1" data-qd-h>'+icon("check",22)+
       (o.dup ? '이미 접수된 신청입니다' : '견적 신청이 접수됐습니다')+'</h2>'+
     (o.no ? '<div class="qd-no"><span>접수번호</span><b>'+esc(o.no)+'</b>'+(mine ? copyBtn("btn-o btn-sm") : '')+'</div>' : '')+
+    (o.service ? '<div class="qd-st"><span>신청 서비스</span><b>'+esc(o.service)+'</b></div>' : '')+
     (cv ? '<div class="qd-st"><span>현재 상태</span><em class="myq-st myq-'+esc(cv.tone)+'">'+esc(cv.name)+'</em></div>' : '')+
     '<div class="qd-ph" data-qd-ph></div>'+
     '<p class="qd-next">'+esc(cv ? cv.next : "운영자가 내용을 확인한 뒤 연락드립니다.")+
