@@ -199,6 +199,7 @@ function rqList(){
   /* 2026-11-18 STOREWAY 1차 — 운영 단계 여섯으로 거르기 (amDealStage · deal.js) */
   if(RQ.stage) shown = shown.filter(function(r){ return window.amDealStage(r) === RQ.stage; });
   if(RQ.mine) shown = shown.filter(rqIsMine);
+  if(RQ.unowned) shown = shown.filter(function(r){ return !r.owner_id; });
 
   return '<p class="ad-lead">'+
       '<b>목록에는 성함이 없고 연락처는 가려서만 보입니다</b> (010-****-1234) — '+
@@ -214,7 +215,7 @@ function rqList(){
       '알림이 실패하면 슬랙에는 없고 여기에만 있습니다.</p>'+
     rqStages(L)+
     rqChips(L)+
-    '<div class="rq-g">'+ shown.map(rqRow).join("") +'</div>'+
+    '<div class="rq-g">'+ (shown.length ? shown.map(rqRow).join("") : '<p class="ad-empty">이 조건에 해당하는 접수가 없습니다.</p>') +'</div>'+
     '<p class="rq-note">위 숫자는 <b>최근 '+L.length+'건에서 센 값</b>입니다. '+
       '전체 누적이 아닙니다.</p>'+
     rqOutRow();
@@ -230,8 +231,10 @@ function rqChips(L){
      서버에 또 묻지 않습니다. */
   var meN = L.filter(rqIsMine).length;
   var out = '<div class="chip-g chip-g-fil rq-fil">'+
-    '<button class="chip'+(!RQ.fil && !RQ.mine ? " on" : "")+'" type="button" '+
+    '<button class="chip'+(!RQ.fil && !RQ.mine && !RQ.unowned && !RQ.stage ? " on" : "")+'" type="button" '+
       'onclick="rqFil(\'\')">전체 '+L.length+'</button>'+
+    '<button class="chip'+(RQ.unowned ? " on" : "")+'" type="button" onclick="rqUnowned()">담당자 미지정 '+
+      L.filter(function(r){ return !r.owner_id; }).length+'</button>'+
     (RQ.me ? '<button class="chip'+(RQ.mine ? " on" : "")+'" type="button" '+
       'onclick="rqMineGo()">내 건 '+meN+'</button>' : '');
   (window.AM_DEAL_ST || []).forEach(function(s){
@@ -242,7 +245,7 @@ function rqChips(L){
   return out + '</div>';
 }
 
-window.rqFil = function(k){ RQ.fil = k; RQ.stage = ""; RQ.mine = false; RQ.open = ""; RQ.to = ""; rqDraw(); };
+window.rqFil = function(k){ RQ.fil = k; RQ.stage = ""; RQ.mine = false; RQ.unowned = false; RQ.open = ""; RQ.to = ""; rqDraw(); };
 /* 운영 단계 여섯 — ⚠️ 개수는 그 자리에서 세는 값 · 0 인 단계도 냅니다
    (미배정 0 은 "할 일 없음" 이라는 정보입니다). */
 function rqStages(L){
@@ -254,8 +257,13 @@ function rqStages(L){
         'data-stage="'+esc(g.key)+'" onclick="rqStage(\''+esc(g.key)+'\')">'+esc(g.name)+' '+(n[g.key] || 0)+'</button>';
     }).join("")+'</div>';
 }
-window.rqStage = function(k){ RQ.stage = (RQ.stage === k) ? "" : k; RQ.fil = ""; RQ.mine = false; RQ.open = ""; RQ.to = ""; rqDraw(); };
-window.rqMineGo = function(){ RQ.mine = !RQ.mine; RQ.fil = ""; RQ.open = ""; rqDraw(); };
+window.rqStage = function(k){ RQ.stage = (RQ.stage === k) ? "" : k; RQ.fil = ""; RQ.mine = false; RQ.unowned = false; RQ.open = ""; RQ.to = ""; rqDraw(); };
+window.rqMineGo = function(){ RQ.mine = !RQ.mine; RQ.unowned = false; RQ.stage = ""; RQ.fil = ""; RQ.open = ""; rqDraw(); };
+window.rqUnowned = function(){
+  var selected = !RQ.unowned;
+  RQ.fil = ""; RQ.stage = ""; RQ.mine = false; RQ.unowned = selected;
+  RQ.open = ""; RQ.to = ""; rqDraw();
+};
 function rqIsMine(r){ return !!(RQ.me && r.owner_id === RQ.me); }
 
 /* 담당자 성함 — ⚠️ 신청 줄에는 **id 만** 옵니다 (최소 수집). 성함은

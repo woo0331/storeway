@@ -1518,7 +1518,9 @@ function PageQuoteClose(){
             SC.gu.map(function(g){ return '<option value="'+esc(g)+'"'+(nowQS("gu") === g ? " selected" : "")+'>경기 '+esc(g)+'</option>'; }).join("")+
             '<option value="out">그 밖의 지역</option></select></div>'+
         '<div class="f-r"><label for="cq-address">도로명 · 지번 주소 <i>(선택)</i></label>'+
-          '<input id="cq-address" maxlength="160" autocomplete="off" placeholder="예: 매장 도로명과 건물 번호"></div>'+
+          '<input id="cq-address" maxlength="160" autocomplete="off" placeholder="예: 매장 도로명과 건물 번호">'+
+          '<button type="button" class="btn btn-o" onclick="closeAddressSearch(this)">주소 검색</button>'+
+          '<p class="note" id="cq-address-status" role="status"></p></div>'+
         '<div class="f-r"><label for="cq-address-detail">상세주소 <i>(선택)</i></label>'+
           '<input id="cq-address-detail" maxlength="100" autocomplete="off" placeholder="예: 2층 203호"></div>'+
         '<div class="notice-bad cq-out" id="cq-out" hidden role="status"><b>'+esc(window.AM_CLOSE_OUT_SAY || "")+'</b>'+
@@ -1548,6 +1550,43 @@ function PageQuoteClose(){
     '</form>'+
   '</div></section>';
 }
+
+window.closeAddressSearch = function(button){
+  var address = $("cq-address");
+  var status = $("cq-address-status");
+  var detail = $("cq-address-detail");
+  var region = $("cq-gu");
+
+  function unavailable(){
+    status.textContent = "주소 검색을 열지 못했습니다. 주소를 직접 입력해 주세요.";
+  }
+
+  function openSearch(){
+    if(!address.isConnected) return;
+    if(!window.kakao || !window.kakao.Postcode){ unavailable(); return; }
+    try{
+      new window.kakao.Postcode({ oncomplete:function(result){
+        if(!address.isConnected) return;
+        address.value = String(result.address || "").slice(0, address.maxLength);
+        var city = String(result.sigungu || "").split(" ")[0];
+        var inScope = result.sido === "경기" && window.AM_CLOSE_SCOPE.gu.indexOf(city) >= 0;
+        region.value = inScope ? city : "out";
+        closeAreaPaint();
+        if(inScope) detail.focus();
+        else region.focus();
+      } }).open();
+    }catch(err){ unavailable(); }
+  }
+
+  status.textContent = "";
+  if(window.kakao && window.kakao.Postcode){ openSearch(); return; }
+  button.disabled = true;
+  var script = document.createElement("script");
+  script.src = "https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js";
+  script.onload = function(){ button.disabled = false; openSearch(); };
+  script.onerror = function(){ button.disabled = false; script.remove(); unavailable(); };
+  document.head.appendChild(script);
+};
 
 /* 고르신 서비스 '수정' — 목록을 엽니다 */
 window.cqSvcOpen = function(b){ window.qSvcOpen(b, "cq"); };
