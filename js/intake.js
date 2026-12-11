@@ -90,8 +90,48 @@ function rqDraw(){
       '<h2>접수 · 배정</h2>'+
       rqBody()+
     '</section>'+
-    (RQ.signedIn ? rqMoney() + rqFees() + rqSettles() + rqApplies() + rqProvs() : "");
+    (RQ.signedIn ? rqMoney() + rqFees() + rqSettles() + rqApplies() + rqProvs() + rqSalesTeam() : "");
 }
+
+function rqSalesTeam(){
+  if(RQ.role !== "admin") return "";
+  return '<section class="ad-s rq-s rq-s-sales"><h2>재택 영업팀 신청</h2>'+
+    '<button type="button" class="btn btn-o" onclick="rqSalesLoad(this)">신청 목록 불러오기</button>'+
+    '<div role="status" data-sales-applications></div></section>';
+}
+
+window.rqSalesLoad = function(button){
+  var output = button.parentElement.querySelector("[data-sales-applications]");
+  button.disabled = true;
+  output.textContent = "신청 목록을 불러오는 중입니다.";
+  return fetch("/api/sales-team", {headers:amAuthHeaders()}).then(function(response){
+    if(!response.ok) throw new Error("조회 실패");
+    return response.json();
+  }).then(function(data){
+    var list = data.applications || [];
+    output.innerHTML = list.length ? '<ul class="tick-l">'+list.map(function(entry){
+      return '<li><div><strong>'+esc(entry.name)+'</strong> · '+esc(entry.phone)+' · '+esc(entry.region)+
+        '<p>'+esc(entry.plan)+'</p><small>'+esc(String(entry.created_at || "").slice(0,10))+'</small>'+
+        ' <button class="btn btn-o btn-sm" type="button" data-id="'+esc(entry.id)+'" onclick="rqSalesDelete(this)">검토 종료·삭제</button></div></li>';
+    }).join("")+'</ul>' : '<p>접수된 신청이 없습니다.</p>';
+  }).catch(function(){
+    output.textContent = "신청 목록을 불러오지 못했습니다.";
+  }).finally(function(){ button.disabled = false; });
+};
+
+window.rqSalesDelete = function(button){
+  if(!window.confirm("검토를 끝내고 신청 정보를 삭제할까요?")) return;
+  var section = button.closest(".rq-s-sales");
+  button.disabled = true;
+  fetch("/api/sales-team?id="+encodeURIComponent(button.dataset.id), {method:"DELETE",headers:amAuthHeaders()})
+    .then(function(response){
+      if(!response.ok) throw new Error("삭제 실패");
+      return rqSalesLoad(section.querySelector("button"));
+    }).catch(function(){
+      toast("신청을 삭제하지 못했습니다. 다시 시도해 주세요.");
+      button.disabled = false;
+    });
+};
 
 function rqBody(){
   if(!RQ.signedIn) return rqSignIn();

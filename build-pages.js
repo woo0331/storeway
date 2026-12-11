@@ -127,7 +127,7 @@ function allRoutes(W){
   const fixed = ["/", "/startup", "/operation", "/transfer", "/closure",
                  "/providers", "/franchise",
                  "/stores", "/assets", "/support", "/content", "/square",
-                 "/quote", "/sell", "/join", "/my", "/search", "/compare", "/listing",
+                 "/quote", "/sell", "/join", "/sales-team", "/my", "/search", "/compare", "/listing",
                  /* ⚠️ `/sample` 은 NOINDEX 라 sitemap 에 안 들어갑니다 —
                     HTML 은 만들어야 주소를 열 수 있어서 여기에 둡니다 */
                  "/sample",
@@ -1156,6 +1156,15 @@ function noscriptFor(W, r, route){
       const items = a.items || a.body || a.lines || [];
       ul(items.filter(x => typeof x === "string"));
     });
+    return L.join("");
+  }
+  if(route === "/sales-team"){
+    h2("맡는 일");
+    ul(["인수인계 서비스와 상담 신청 링크를 소개합니다.",
+        "지역 업체의 서비스와 활동 지역을 조사합니다.",
+        "상담이나 제휴에 관심을 보인 곳을 운영팀에 연결합니다."]);
+    h2("활동 방식");
+    p("휴대폰이나 컴퓨터로 재택에서 활동합니다. 활동 시간과 지역은 참여 전에 협의합니다. 참여 신청서에 이름과 휴대폰, 활동 지역, 활동 계획을 남겨 주세요.");
     return L.join("");
   }
   if(route === "/about"){
