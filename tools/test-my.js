@@ -1020,7 +1020,7 @@ const ADM_DEAL = [
     ok("고르면 썸네일과 'n/5장' 이 바로 보인다",
         (await pg.textContent("#cq-f [data-ph-cnt]")) === "3/5장" && (await n(pg, "#cq-f [data-ph-list] img")) === 3);
     ok("고르기만 해서는 올라가지 않는다", slot === 0);
-    await pg.evaluate(()=>document.querySelectorAll("details.q-more").forEach(d=>d.open=true)); /* 2026-11-27 — 추가 정보(선택)가 접혀 있습니다 */ await pg.selectOption("#cq-gu", "안양시"); await pg.selectOption("#cq-ind", { index:1 });
+    await pg.evaluate(()=>document.querySelectorAll("#cq-f details.simple-start-fold, details.q-more").forEach(d=>d.open=true)); /* 2026-11-27 — 추가 정보(선택)가 접혀 있습니다 */ await pg.selectOption("#cq-gu", "안양시"); await pg.selectOption("#cq-ind", { index:1 });
     await pg.fill("#cq-when", "2030-01-01"); await pg.fill("#cq-name", "시험"); await pg.fill("#cq-tel", "010-1111-2222");
     await pg.check("#cq-ag");
     await pg.click("#cq-go");

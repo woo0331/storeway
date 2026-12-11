@@ -54,6 +54,7 @@
     }
   ],
   "rewrites": [
+    { "source": "/api/square-public", "destination": "/api/session?surface=square-public" },
     { "source": "/api/square", "destination": "/api/session?surface=square" },
     { "source": "/square/post/:id", "destination": "/square" },
     { "source": "/square/kakao/:id", "destination": "/square" },

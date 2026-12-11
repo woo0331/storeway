@@ -98,6 +98,7 @@ const realHandler = async function handler(req, res){
 const { accountsOpen } = require("./_open.js");
 module.exports = function restorationGate(req, res){
   if(req.query && req.query.surface === "square") return require("./_square.js")(req, res);
+  if(req.query && req.query.surface === "square-public") return require("./_square.js")(req, res, true);
   if(!accountsOpen()){
     res.setHeader("Cache-Control", "no-store");
     return res.status(200).json({ auth:false, signedIn:false, restoration:true, intake:intakeState(), lookup:lookupReady(), kakao:kakaoOn(), listing:listingOn() });
