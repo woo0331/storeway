@@ -5,7 +5,7 @@ const { accountsOpen } = require('./_open');
 const reads = new Set(['list', 'detail']);
 const writes = new Set(['create', 'edit', 'delete', 'comment', 'vote', 'report', 'hide', 'hideComment', 'reports', 'resolve']);
 
-module.exports = async function square(req, res) {
+module.exports = async function square(req, res, publicList = false) {
   res.setHeader('Cache-Control', 'private, no-store');
   const fail = (status, message) => res.status(status).json({ message });
   if (!authReady()) return fail(503, '광장을 연결하는 중입니다. 잠시 뒤 다시 시도해 주세요.');
@@ -17,11 +17,12 @@ module.exports = async function square(req, res) {
   }
 
   const payload = read ? req.query : req.body;
+  if (publicList && (!read || !payload || payload.action !== 'list')) return fail(405, '공개 목록 조회만 지원합니다.');
   if (!payload || typeof payload !== 'object' || Array.isArray(payload) ||
       !(read ? reads : writes).has(payload.action) || JSON.stringify(payload).length > 15000) {
     return fail(400, '입력 내용을 확인해 주세요.');
   }
-  const token = bearer(req);
+  const token = publicList ? "" : bearer(req);
   if (!read && !accountsOpen()) return fail(503, '지금은 광장에 글을 남길 수 없습니다.');
   if (!token && !read) return fail(401, '로그인 후 이용해 주세요.');
   const args = { action: payload.action, payload };
@@ -35,5 +36,6 @@ module.exports = async function square(req, res) {
     return fail(503, '광장을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
   }
   if (result.data === null) return fail(404, '글이 삭제되었거나 공개 상태가 아닙니다.');
+  if (publicList) res.setHeader("Vercel-CDN-Cache-Control", "public, s-maxage=20, stale-while-revalidate=40");
   return res.status(200).json(result.data);
 };

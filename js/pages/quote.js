@@ -1519,7 +1519,8 @@ function PageQuoteClose(){
             '<option value="out">그 밖의 지역</option></select></div>'+
         '<div class="f-r"><label for="cq-address">도로명 · 지번 주소 <i>(선택)</i></label>'+
           '<input id="cq-address" maxlength="160" autocomplete="off" placeholder="예: 매장 도로명과 건물 번호">'+
-          '<button type="button" class="btn btn-o" onclick="closeAddressSearch(this)">주소 검색</button>'+
+          '<button type="button" class="btn btn-o" aria-controls="cq-postcode" aria-expanded="false" onclick="closeAddressSearch(this)">주소 검색</button>'+
+          '<div id="cq-postcode" hidden style="width:100%;min-width:0"></div>'+
           '<p class="note" id="cq-address-status" role="status"></p></div>'+
         '<div class="f-r"><label for="cq-address-detail">상세주소 <i>(선택)</i></label>'+
           '<input id="cq-address-detail" maxlength="100" autocomplete="off" placeholder="예: 2층 203호"></div>'+
@@ -1557,7 +1558,22 @@ window.closeAddressSearch = function(button){
   var detail = $("cq-address-detail");
   var region = $("cq-gu");
 
+  var panel = $("cq-postcode");
+
+  function closeSearch(){
+    panel.hidden = true;
+    panel.replaceChildren();
+    button.setAttribute("aria-expanded", "false");
+    button.textContent = "주소 검색";
+  }
+
+  if(!panel.hidden){
+    closeSearch();
+    return;
+  }
+
   function unavailable(){
+    closeSearch();
     status.textContent = "주소 검색을 열지 못했습니다. 주소를 직접 입력해 주세요.";
   }
 
@@ -1565,8 +1581,12 @@ window.closeAddressSearch = function(button){
     if(!address.isConnected) return;
     if(!window.kakao || !window.kakao.Postcode){ unavailable(); return; }
     try{
-      new window.kakao.Postcode({ oncomplete:function(result){
+      panel.hidden = false;
+      button.setAttribute("aria-expanded", "true");
+      button.textContent = "주소 검색 닫기";
+      new window.kakao.Postcode({ width:"100%", height:400, oncomplete:function(result){
         if(!address.isConnected) return;
+        closeSearch();
         address.value = String(result.address || "").slice(0, address.maxLength);
         var city = String(result.sigungu || "").split(" ")[0];
         var inScope = result.sido === "경기" && window.AM_CLOSE_SCOPE.gu.indexOf(city) >= 0;
@@ -1574,7 +1594,7 @@ window.closeAddressSearch = function(button){
         closeAreaPaint();
         if(inScope) detail.focus();
         else region.focus();
-      } }).open();
+      } }).embed(panel, {autoClose:false});
     }catch(err){ unavailable(); }
   }
 

@@ -47,8 +47,8 @@ function squareTags(post){
 }
 
 async function squareApi(action, payload, write){
-  var url = "/api/square";
   var headers = amAuthHeaders();
+  var url = !write && action === "list" && !headers.authorization ? "/api/square-public" : "/api/square";
   var options = { headers:headers };
   var data = Object.assign({action:action}, payload);
   if(write){
