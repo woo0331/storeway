@@ -409,6 +409,7 @@ window.routeInfo = function(path){
    ⚠️ location.href 를 쓰면 페이지가 통째로 새로 뜹니다. */
 window.go = function(url, opt){
   opt = opt || {};
+  url = url.replace(/^\/transfer(?=[?#]|$)/, "/stores");
   if(categoryQuoteEmbedded(nowPath()) && /^\/quote(?:[?#]|$)/.test(url)){
     var embedded = new URL(url, location.origin);
     embedded.searchParams.set("panel", "1");
@@ -622,7 +623,7 @@ function render(){
     case "stage":           html = PageStage(r.stage);              break;
     case "startup":         html = PageStartup();                   break;
     case "operation":       html = PageOperation();                 break;
-    case "acquisition":     html = PageAcquisition();               break;
+    case "acquisition":     html = PageStores();               break;
     case "startupIndustry": html = PageStartupIndustry(r.industry); break;
     case "closure":         html = PageClosure();                   break;
     case "closureIndustry": html = PageClosureIndustry(r.industry);  break;

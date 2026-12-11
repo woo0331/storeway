@@ -17,72 +17,20 @@
 
 function PageStores(){
   var ind = nowQS("i"), reg = nowQS("r");
-  var pk = nowQS("pk") === "1", kd = nowQS("kd");
-  /* 시설 · 집기를 그대로 인수할 수 있는 매장만 (2026-10-05 V2 §7).
-     ⚠️ `amStores()` 는 **적은 매물만** 집습니다 — 안 적은 것을
-     "포함" 으로 읽으면 보러 가신 분이 헛걸음합니다. */
-  var eq = nowQS("eq") === "1";
-  var rng = {};
-  (window.AM_STORE_RANGES||[]).forEach(function(g){ rng[g.key] = nowQS(g.key); });
-  var base = { industry:ind||null, region:reg||null };
-  var f = { industry:ind||null, region:reg||null, parking:pk, kind:kd||null,
-            withEquip:eq };
-  (window.AM_STORE_RANGES||[]).forEach(function(g){ if(rng[g.key]) f[g.key] = rng[g.key]; });
-  /* 2026-11-19 공개 화면 완성도 §3 — 매물 데이터를 못 읽은 것(스크립트 실패)을 "0건" 으로 말하지 않습니다.
-     ⚠️ 데이터와 함수가 같은 파일(js/data/market.js)이라, 그 파일이 안 오면 amStores 가 없습니다. */
-  /* 2026-12-03 — 공개 매물(/api/listing)을 못 읽었으면 '불러오지 못함' 으로 말합니다 (0건으로 말하지 않습니다) */
-  /* 2026-12-03 — 정적 목록은 그대로 내고(있으면), 공개 매물 조회가 실패했으면 '0건' 이 아니라 '불러오지 못함' 입니다.
-     기다리는 동안은 0건 상자 대신 '확인하는 중' 한 줄입니다. */
-  mkLiveLoad("store");   /* ⚠️ lvS 를 읽기 전에 — 첫 그림부터 '확인하는 중' 입니다 */
+  mkLiveLoad("store");
   var lvS = (window.AM_LIVE || {}).store;
-  var loaded = (typeof amStores === "function") && Array.isArray(window.AM_STORES);
-  var list = loaded ? amStores(f) : [];
-  /* ⚠️ 지역 · 업종만 건 수 — 구간 거르개가 몇 건을 숨겼는지 밝히려고 */
-  var all  = loaded ? amStores(base) : [];
+  var loaded = typeof amStores === "function" && Array.isArray(window.AM_STORES);
+  var list = loaded ? amStores({region:reg || null}) : [];
   var total = loaded ? amStores({}).length : 0;
-  return PgHero({
-    kicker:"점포 · 상가 · 매장 양도",
-    h1raw:"매장 매물 찾기",
-    lead:"지역 · 업종 · 평수 · 보증금 · 월세 · 권리금 · 영업기간으로 찾습니다. 시설을 그대로 인수할 수 있는 매장만 따로 보실 수도 있습니다.",
-    tight:true,
-    cta:'<a class="btn btn-o btn-lg" href="/sell">내 매물 올리기'+icon("arrow",18)+'</a>'
-  })+
-  '<section class="sec sec-white"><div class="w">'+
-    mkHead(list.length, total, loaded && lvS !== "fail" && lvS !== "wait", "매물")+
-    /* 거르개 — 2026-10-05 V2 §7.
-       ⚠️⚠️ **월매출로는 안 거릅니다.** 올리신 사장님이 적은 값이라
-       확인할 방법이 없는데 거르개로 만들면 그 숫자가 사실처럼 읽힙니다 —
-       화면이 그 값을 낼 때마다 누구 값인지 밝히는 것과 같은 까닭입니다. */
-    /* 2026-12-02 2차 — 기본은 **지역 · 업종 · 보증금** 셋. 나머지(거래 방식 · 평수 · 월세 · 권리금 ·
-       영업기간 · 시설 포함 · 주차)는 '상세 조건' 안에 접어 둡니다. 하나라도 걸려 있으면 펼친 채로 시작합니다
-       (걸어 둔 조건이 안 보이면 손님은 자기가 건 줄 모릅니다). ⚠️ 칸은 전부 DOM 에 그대로 있어 mkGo() 가 읽습니다. */
-    (function(){
-      var R = window.AM_STORE_RANGES || [];
-      var dpG = R.filter(function(g){ return g.key === "dp"; })[0];
-      var more = R.filter(function(g){ return g.key !== "dp"; });
-      var on = (kd ? 1 : 0) + (eq ? 1 : 0) + (pk ? 1 : 0) + more.filter(function(g){ return rng[g.key]; }).length;
-      return '<div class="fil fil-wrap mk-fil-b"><span class="fil-ic" aria-hidden="true">'+icon("sliders",18)+'</span>'+
-        RegionSelect("fil-r", reg, "mkGo('/stores')")+
-        IndustrySelect("fil-i", ind, "mkGo('/stores')")+
-        (dpG ? mkRangeSel(dpG, rng.dp, "/stores") : '')+
-        mkCount(list.length, all.length, "store")+
-      '</div>'+
-      '<details class="mk-fil-more"'+(on ? ' open' : '')+'><summary>상세 조건'+(on ? ' <b>'+on+'개 적용 중</b>' : '')+icon("chev",16)+'</summary>'+
-        '<div class="fil fil-wrap">'+
-        '<select class="sel" id="fil-kd" aria-label="거래 방식" onchange="mkGo(\'/stores\')">'+
-          /* ⚠️ 딱지를 길게 적으면 폰에서 잘립니다 — "<무엇> 전체" 꼴 */
-          '<option value="">거래 전체</option>'+
-          '<option value="transfer"'+(kd==="transfer"?" selected":"")+'>매장 양도</option>'+
-          '<option value="lease"'+(kd==="lease"?" selected":"")+'>신규 임대</option>'+
-        '</select>'+
-        more.map(function(g){ return mkRangeSel(g, rng[g.key], "/stores"); }).join("")+
-        mkCk("eq", "시설 포함", eq, "/stores")+
-        mkCk("pk", "주차 가능", pk, "/stores")+
-      '</div></details>';
-    })()+
+  var direction = nowQS("t");
+  var industry = ind && typeof amIndustry === "function" ? amIndustry(ind) : null;
+  return '<section class="store-feed" aria-labelledby="store-feed-title"><div class="w">'+
+    '<header class="store-feed-head"><h1 id="store-feed-title">매장 매물</h1>'+
+      '<a class="btn btn-b" href="/sell'+(reg ? '?r='+encodeURIComponent(reg) : '')+'">글쓰기</a></header>'+
+    '<div class="store-feed-region">'+RegionSelect("fil-r", reg, "mkGo('/stores')")+'</div>'+
     (list.length ? mkLiveFail("store") : "")+
     (list.length
-      ? '<div class="mk-g">'+list.slice(0, amShown(list.length)).map(StoreCard).join("")+'</div>'+
+      ? '<ul class="store-feed-list">'+list.slice(0, amShown(list.length)).map(StoreFeedRow).join("")+'</ul>'+
         MoreBtn(list.length)
       : lvS === "wait" ? mkLiveWait("store")
       /* 2026-11-19 — 전체 0건과 거르개 결과 0건을 가릅니다 (같은 말이면 조건을 바꿔 볼지 말지를 모릅니다).
@@ -100,12 +48,33 @@ function PageStores(){
               '<a class="btn btn-o" href="/tools/premium">권리금 계산하기</a>',
           sell:"" }))+
   '</div></section>'+
+  '<div class="w simple-start-more" id="store-guide">'+
+    '<p class="simple-start-tool"><a href="/tools/premium">권리금 계산</a> · <a href="/assets">중고집기 보기</a></p>'+
+    StartDetailFold("매장 인수 준비", AcqProcess("in", industry), direction === "in")+
+    StartDetailFold("매장 양도 준비", AcqPrep(industry)+AcqProcess("out", industry), direction === "out")+
+    StartDetailFold("양도양수 상담", '<div id="pick">'+CategoryServices("transfer", [
+      ["transfer/store-transfer","매장 양도·인수 상담"],["transfer/premium","권리금 상담"],
+      ["law/lease","임대차 계약 검토"],["asset/furniture","시설 · 집기 인계"]
+    ], ind)+'</div>', nowQS("p") === "pick" || location.hash === "#pick")+
+  '</div>'+
   BridgeNote()+
   /* 자리를 보러 오신 분께 계약 전에 확인할 것을 냅니다 —
      이 화면이 `store` 분류의 진짜 주소라 `/c/store` 가 아니라
      여기에 붙습니다 */
   ReadBand({ cat:"store", side:"start", industry:ind,
              title:"계약 전에 확인하실 것" });
+}
+
+function StoreFeedRow(store){
+  var region = amRegionName(store.region, store.gu);
+  var industry = store.industry ? amIndustryName(store.industry) : "";
+  var meta = [region, industry].filter(Boolean).join(" · ");
+  var photo = (store.images || [])[0];
+  return '<li><a class="store-feed-row" href="'+esc(mkHref(store, "s"))+'"><span>'+
+    '<strong>'+esc(store.title)+'</strong>'+
+    (meta ? '<small>'+esc(meta)+'</small>' : '')+'</span>'+
+    (photo ? '<img src="'+esc(photo)+'" alt="" loading="lazy" decoding="async">' : '')+
+    '</a></li>';
 }
 
 function StoreCard(s){
@@ -754,7 +723,7 @@ window.sellProg = function(){
   var f = document.getElementById("sl-f"), out = document.getElementById("sl-prog");
   if(!f || !out) return;
   /* ⚠️ 필수는 * 가 붙은 넷 — 업종 · 지역 · (거래 방식 | 품목) · 설명. 고르개는 helper 가 그려 id 로 집습니다. */
-  var req = ["sl-ind", "sl-reg", document.getElementById("sl-item") ? "sl-item" : "sl-kind", "sl-q", "sl-name", "sl-tel"]
+  var req = ["sl-title", "sl-ind", "sl-reg", document.getElementById("sl-item") ? "sl-item" : "sl-kind", "sl-q", "sl-name", "sl-tel"]
     .map(function(id){ return document.getElementById(id); }).filter(Boolean);
   var done = req.filter(function(el){ return String(el.value || "").trim() !== ""; }).length;
   var b = out.querySelector("b"); if(b) b.textContent = done + " / " + req.length;
@@ -913,7 +882,7 @@ function PageSell(){
     /* 2026-12-03 — '내 매물 올리기' 로 용어를 맞춥니다 (양도양수 · 매물 목록의 단추와 같은 말).
        ⚠️ 보내신 직후에는 검수 대기 — 바로 올라간다고 하지 않습니다 (절대 규칙 5). */
     kicker:"매장 매물",
-    h1raw:"내 매물 올리기",
+    h1raw:"매장 매물 글쓰기",
     lead:"매장 정보와 사진을 보내 주시면 본사가 확인한 뒤 공개합니다. 보내신 직후에는 '검수 대기'이고 아직 공개되지 않습니다. 무료입니다.",
     cls:"pgh-form",
     tight:true
@@ -922,7 +891,7 @@ function PageSell(){
     sellTabs(t)+
     /* 2026-11-26 모바일 시안 §9 — 유형을 고르면 **준비 자료**가 먼저 섭니다 (탭 설명을 한 번 더 적던 자리).
        ⚠️ 금액 · 기한을 적지 않습니다 — 무엇을 챙겨 두면 연락이 빨라지는가까지입니다. */
-    sellPrep(t)+
+
 
     (
       '<div class="notice-bad" data-cta="off" data-cta-form="sell"><b>지금은 매물 등록을 받지 않습니다.</b>'+
@@ -941,9 +910,11 @@ function PageSell(){
     '</div>'+
 
     '<div class="sl-prog" id="sl-prog" role="status" aria-live="polite">'+
-      '<span class="sl-prog-t">필수 <b>0 / 6</b> · <em>* 표시 항목을 적어 주세요</em></span>'+
+      '<span class="sl-prog-t">필수 <b>0 / 7</b> · <em>* 표시 항목을 적어 주세요</em></span>'+
       '<span class="sl-prog-bar" aria-hidden="true"><i></i></span></div>'+
     '<form id="sl-f" onsubmit="return sellSend(event)" oninput="sellProg()" onchange="sellProg()">'+
+      '<div class="f-r"><label for="sl-title">제목 <b>*</b></label>'+
+        '<input id="sl-title" required maxlength="80" placeholder="예: 안양시 18평 카페 양도"></div>'+
       '<div class="f-2">'+
         '<div class="f-r"><label for="sl-ind">업종 <b>*</b></label>'+
           IndustrySelect("sl-ind", ind, "", "업종을 골라 주세요")+'</div>'+
@@ -954,7 +925,7 @@ function PageSell(){
         '<input id="sl-gu" autocomplete="address-level2" placeholder="예: 안양시">'+
         '<span class="f-h">번지까지는 적지 마세요. 화면에는 시 · 군 · 구까지만 나갑니다.</span></div>'+
 
-      fields+
+      StartDetailFold("거래 조건 추가", fields, false)+
 
       '<div class="f-r"><label for="sl-q">설명 <b>*</b></label>'+
         '<textarea id="sl-q" rows="6" required '+
@@ -962,7 +933,7 @@ function PageSell(){
 
       /* 2026-12-03 — 매장 정보 → 사진 → 연락처 · 필수 동의 → 제출 하나.
          '사진 링크' 칸은 뺐습니다 — 사진은 여기 한 곳에서 받습니다 (지난 신청의 링크는 detail 에 그대로 남아 관리자 화면에서 읽힙니다). */
-      PhotoPick("sl", { say:"매장 · 홀 · 주방 · 외관이나 장비 앞면 · 명판을 찍어 주시면 검수가 빨라집니다. 없어도 올리실 수 있습니다. 공개할 사진은 본사가 확인한 뒤 고릅니다." })+
+      PhotoPick("sl", { imgOnly:true, say:"매장 사진을 최대 5장 추가할 수 있습니다. 공개할 사진은 검수 후 결정합니다." })+
 
       '<div class="f-2">'+
         '<div class="f-r"><label for="sl-name">성함 <b>*</b></label>'+
@@ -998,7 +969,7 @@ window.sellSend = function(ev){
      (checkMarketData 가 빌드를 멈춥니다) 지역 없는 매물은 아무에게도
      안 보입니다. 지역은 매칭의 첫 번째 조건입니다. */
   var need = isStore
-    ? [["sl-ind","업종"],["sl-reg","지역"],["sl-q","설명"],["sl-name","성함"],["sl-tel","연락처"]]
+    ? [["sl-title","제목"],["sl-ind","업종"],["sl-reg","지역"],["sl-q","설명"],["sl-name","성함"],["sl-tel","연락처"]]
     /* 2026-11-27 — 집기는 넷 + 상태 (업종 · 설명은 '추가 정보(선택)') · 서버도 같은 규칙 */
     : [["sl-item","집기 이름"],["sl-state","상태"],["sl-reg","거래 지역"],["sl-name","이름"],["sl-tel","휴대폰"]];
   for(var i=0;i<need.length;i++){
@@ -1010,7 +981,7 @@ window.sellSend = function(ev){
   if(tdig.length < 9 || tdig.length > 11){ toast("휴대폰 번호를 다시 확인해 주세요"); $("sl-tel").focus(); return false; }
   var ind = v("sl-ind"), reg = v("sl-reg");
   var detail = isStore
-    ? { "거래 방식": $("sl-kind").value === "lease" ? "임대" : "매장 양도",
+    ? { "제목": v("sl-title").slice(0, 80), "거래 방식": $("sl-kind").value === "lease" ? "임대" : "매장 양도",
         "업종": ind ? amIndustryName(ind) : "", "시군구": v("sl-gu"),
         "평수": v("sl-py"), "보증금": v("sl-dep"), "월세": v("sl-rent"),
         "권리금": v("sl-pm"), "시설 인수비": v("sl-eqc"),

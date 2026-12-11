@@ -2747,7 +2747,7 @@ function rqLstSeed(rq, L){
   var gu = rq.gu || d["시군구"] || "";
   var py = rqLstNum(d["평수"]);
   var title = store
-    ? [gu, py ? py + "평" : "", ind && window.amIndustryName ? amIndustryName(ind) : "", d["거래 방식"] === "임대" ? "임대" : "양도"].filter(Boolean).join(" ")
+    ? (d["제목"] || [gu, py ? py + "평" : "", ind && window.amIndustryName ? amIndustryName(ind) : "", d["거래 방식"] === "임대" ? "임대" : "양도"].filter(Boolean).join(" "))
     : [d["품목"] || "", d["상태"] ? "(" + d["상태"] + ")" : ""].filter(Boolean).join(" ");
   var ph = (rq.request_photo || []).map(function(x){ return x.id; });
   return { title:title.slice(0, 80), industry:ind, region:reg, gu:gu, deal:store ? (d["거래 방식"] === "임대" ? "lease" : "transfer") : "",

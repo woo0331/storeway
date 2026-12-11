@@ -2475,9 +2475,9 @@ function HomeLaunchTrade(){
     '<div class="launch-trade-copy"><h2 id="launch-trade-title">매장·집기 거래</h2>'+
     '<p>가게를 넘기거나 필요한 장비를 찾아보세요.</p>'+
     '<div class="launch-trade-actions">'+
-    '<a href="/transfer?t=in">매장·집기 찾기 '+icon("arrow",16)+'</a>'+
-    '<a href="/sell" data-cta="on" data-cta-form="sell" hidden>매장·집기 내놓기 '+icon("arrow",16)+'</a>'+
-    '<a href="/transfer?t=out" data-cta="off" data-cta-form="sell">매장·집기 내놓기 안내 '+icon("arrow",16)+'</a>'+
+    '<a href="/stores">매장 찾기 '+icon("arrow",16)+'</a>'+
+    '<a href="/sell" data-cta="on" data-cta-form="sell" hidden>내 매장 내놓기 '+icon("arrow",16)+'</a>'+
+    '<a href="/stores?t=out#store-guide" data-cta="off" data-cta-form="sell">매장 내놓기 안내 '+icon("arrow",16)+'</a>'+
     '</div></div></div></section>';
 }
 
