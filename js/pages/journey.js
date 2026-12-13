@@ -800,6 +800,7 @@ function OpsCalcBand(){
 }
 
 function PageOperation(){
+  if(nowQS("marketing")==="1")return StoreMarketing.page();
   var ind = (typeof amIndustry === "function") ? amIndustry(nowQS("i")) : null;
   /* §2 일곱 영역 — ① 소개 ② 필요한 서비스 선택 ③ 선택 확인 + 통합
      견적 신청 ④ 체크리스트 ⑤ 가이드 ⑥ 계산도구 · 도움 ⑦ 다른 전문관.
@@ -816,6 +817,7 @@ function PageOperation(){
   var picking = nowQS("p") === "pick";
   return PgHero({h1raw:"매장 운영",cls:"pgh-form",tight:true})+
     '<section class="sec sec-white simple-start-core"><div class="w">'+
+    '<a class="ai-entry" href="/operation?marketing=1"><span><b>✦ 우리 가게 AI 김실장</b><small>내 가게 홍보글 · 카드 · 숏폼 만들기</small></span>→</a>'+
       CategoryServices("ops", [["it/pos","POS · 결제"],["admin/tax-agent","세무 · 회계"],
         ["repair","시설 · 장비 수리"],["staff","직원 채용"]], ind && ind.key)+
       '<p class="simple-start-tool"><a href="/providers?j=operation">운영 업체 찾기</a></p>'+

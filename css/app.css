@@ -1052,8 +1052,7 @@ html.iq-sell  [data-go-off="sell"],  html.iq-join  [data-go-off="join"]{ display
   .hd .hd-cta:hover{ background:none; color:var(--navy); text-decoration:underline; }
   .hd .hd-cta svg{ display:none; }
   .hd .hd-cta[hidden]{ display:none; }
-  /* 메인에서는 본문 통합검색과 겹쳐서 헤더 돋보기를 접습니다 (폰만). 다른 화면은 그대로 헤더가 받습니다. */
-  .hd.is-home .hd-ic-s{ display:none; }
+
 }
 
 /* ══════════════════════════════════════════════════════════════════
@@ -1246,3 +1245,5 @@ input:focus-visible,textarea:focus-visible,.sel:focus-visible,select:focus-visib
 /* 메뉴가 접힌 PC 폭(901~1264px)에서는 오른쪽 덩이(검색 · 로그인 · 내 기록 · 견적 · 햄버거)를 오른쪽 끝에 붙입니다.
    ⚠️ 900px 아래는 원래 규칙(.hd-in justify-content:space-between)이 같은 일을 합니다. */
 @media (max-width:1264px){ .hd .hd-r{ margin-left:auto; } }
+@media(min-width:360px) and (max-width:600px){.hd.is-home .hd-ic-s{display:inline-flex}}
+@media(min-width:1265px){.hd.is-home .hd-lg-t i{width:11em;max-width:11em;text-wrap:balance;word-break:keep-all}}

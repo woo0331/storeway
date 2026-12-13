@@ -77,7 +77,7 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
     카드 셋의 첫 장이 됐습니다** (전문관 넷 + 전체보기는 내려왔습니다).
     카드 전체가 하나의 링크라 카드를 그대로 누릅니다. */
  /* 2026-11-18 메인 개편 — 창업은 히어로 왼쪽 판의 단추입니다 */
- await click('.wp-hc-st');
+ await click('.launch-main-card[href="/startup"]');
  say((await url())==="/startup","메인 히어로 창업 준비 → /startup",await url());
  /* ⚠️⚠️ **2026-10-17 창업 준비 §2 로 업종 고르개가 접혔습니다.**
     주인공이 **서비스 고르기**(§2-B)이고, 고르는 격자 둘이 나란히 있으면
@@ -90,14 +90,15 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
      "업종 고르개가 펼쳐진다");
  await click('.ind-g > li:nth-child(2) > a');
  say((await url()).startsWith("/startup/"),"업종 고르기 → /startup/:업종",await url());
- say((await txt()).indexOf("새로 만드는 것과 받는 것")>=0,"STEP 02 분기가 보인다");
+ await click('details:has(a[href*="how=take"]) > summary');
+ say(await pg.locator('a[href*="how=take"]').first().isVisible(),"창업 준비 순서의 인수 선택지가 보인다");
  const nNew=await pg.evaluate(()=>document.querySelectorAll(".pcs > li").length);
  say(nNew===14,"신규 창업 로드맵 14걸음","지금 "+nNew);
  const step1=await pg.evaluate(()=>{const a=document.querySelector(".pcs > li .pcs-l");return a?a.getAttribute("href"):null;});
  say(!!step1 && step1!=="#","걸음마다 갈 곳이 있다",step1);
 
  console.log("\n【2】 창업 → 기존 매장 인수 → 인수 로드맵 → 매장 찾기");
- await click('.swt-g a:nth-child(2)');
+ await click('details a[href*="how=take"]');
  say((await url()).indexOf("how=take")>=0,"인수 분기가 주소에 실린다",await url());
  const nTake=await pg.evaluate(()=>document.querySelectorAll(".pcs > li").length);
  say(nTake===9,"인수 로드맵 9걸음","지금 "+nTake);
@@ -162,14 +163,14 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
     내려왔습니다.** 진입 카드 셋이 전문관 세 화면으로 **바로** 보내고,
     매장 양도양수는 ④ 가로형 배너가 받습니다. 끝이 막힌 길이 생기지
     않았는지 넷 다 눌러 봅니다. */
- await click('.wp-hc-cl');
+ await click('.launch-main-card[href="/closure"]');
  say((await url())==="/closure","메인 히어로 폐업·철거 → /closure",await url());
  await pg.goto(B+"/",{waitUntil:"networkidle"});
  /* 2026-11-22 — 히어로 소개 문구 아래 창업 · 폐업 두 단추 (첫 화면에서 바로 두 전문관으로) */
- await click('.wp-hc-st .wp-go');
+ await click('.launch-main-card[href="/startup"] .wp-go');
  say((await url())==="/startup","메인 히어로 창업 카드 안 바로가기 → /startup",await url());
  await pg.goto(B+"/",{waitUntil:"networkidle"});
- await click('.wp-hc-cl .wp-go');
+ await click('.launch-main-card[href="/closure"] .wp-go');
  say((await url())==="/closure","메인 히어로 폐업 카드 안 바로가기 → /closure",await url());
  await pg.goto(B+"/",{waitUntil:"networkidle"});
  await click('.iops-tx a[href="/operation"]');
@@ -196,10 +197,8 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
     (없는 요소를 집으면 타임아웃으로 터지고 뒤 블록이 통째로 안
     돕니다 — 이 저장소가 그렇게 겪은 자리입니다). */
  await pg.goto(B+"/",{waitUntil:"networkidle"});
- /* 2026-11-18 메인 개편 — 히어로에 신청 단추가 없습니다 (접수 중단 중에는 신청처럼 보이면 안 됩니다).
-    대신 히어로 검색이 실제로 /search 로 가는지 봅니다. */
- await pg.fill('#sw-q','인테리어'); await click('.sw-find-b');
- say((await url()).startsWith("/search"),"히어로 검색 → 통합검색",await url());
+ await pg.fill('#hdQ','인테리어'); await pg.press('#hdQ','Enter'); await pg.waitForTimeout(500);
+ say((await url()).startsWith("/search"),"헤더 검색 → 통합검색",await url());
  /* ⚠️ 헤더 CTA 는 **160개 화면 전부**에 있는 늘 보이는 길입니다 */
  /* 2026-11-18 — 이 검사 서버에는 /api/session 이 없어 견적 접수가 **닫힘**으로 읽힙니다
     (fail-closed). 그래서 여기서는 "접수 안내" 쪽을 봅니다. 열림은 【14】 에서 봅니다. */
@@ -272,14 +271,17 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
  say((await url())==="/content","서비스 카드 정보·가이드 → 이용 가이드",await url());
  /* 통합 검색 — 빈 칸 · 기호 · 분야만 */
  await pg.goto(B+"/",{waitUntil:"networkidle"});
- await click('.wp-find-b');
- say(/적어 주세요/.test(await pg.textContent('#wp-msg')),"빈 검색 — 그 자리에서 안내한다");
- await pg.fill('#sw-q','@@@'); await click('.wp-find-b');
- say(/글자나 숫자/.test(await pg.textContent('#wp-msg')),"기호만 — 그 자리에서 안내한다");
+ await pg.fill('#partner-request','평일 저녁 홍보'); await click('.partner-bar button');
+ say(await pg.inputValue('#mk-root [name=request]')==='평일 저녁 홍보' && !(await url()).includes('%'),"홍보 요청 → 마케팅 화면");
+ await pg.goto(B+"/",{waitUntil:"networkidle"});
+ for(const q of ["","@@@"]){
+   await pg.fill('#hdQ',q); await pg.press('#hdQ','Enter');
+   say((await url())==="/" && await pg.evaluate(()=>document.activeElement.id==="hdQ"),"빈 검색 및 기호만 검색 방지");
+ }
  /* 2026-11-28 — 분야 선택칸이 빠지고 검색창 한 줄 · Enter 로도 갑니다 · 결과에서 분야를 고릅니다 */
  say(await pg.evaluate(()=>!document.querySelector('#view #wp-t, #view .wp-jump, #view .wp-sug, #view .bdir-pk')),
      "메인 검색 — 분야 선택칸 · 보조 카드 · 예시 칩 · 고른 서비스 박스가 없다");
- await pg.fill('#sw-q','철거'); await pg.press('#sw-q','Enter'); await pg.waitForTimeout(500);
+ await pg.fill('#hdQ','철거'); await pg.press('#hdQ','Enter'); await pg.waitForTimeout(500);
  say(/^\/search\?q=/.test(await url()),"Enter → 전체 검색 결과",await url());
  say(await pg.evaluate(()=>document.querySelectorAll('#view a.chip[href^="#sr-"]').length>0),"검색 결과에서 분야를 고를 수 있다");
 
