@@ -6,7 +6,7 @@
             ③ '로그인 없이 보내기' 는 한 번만 · 토큰 없이 간다
             ④ '다시 로그인하고 보내기' → 돌아오면 적은 것이 되살아나고 토큰을 달고 간다 · 맡긴 것은 지운다
             ⑤ 처음부터 로그인 안 한 분 · 토큰이 살아 있는 분은 예전과 같다 (묻지 않는다) */
-const { chromium } = require("/opt/node22/lib/node_modules/playwright");
+const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
 const ROOTDIR = process.cwd();
 const MIME = {".html":"text/html;charset=utf-8",".js":"text/javascript;charset=utf-8",".css":"text/css;charset=utf-8",".json":"application/json",".svg":"image/svg+xml",".jpg":"image/jpeg",".png":"image/png",".webp":"image/webp"};

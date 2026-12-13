@@ -1,4 +1,4 @@
-const { chromium } = require("/opt/node22/lib/node_modules/playwright");
+const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
 /* 2026-11-27 — 간단한 작성 화면 셋 (견적 · 폐업 견적 · 집기 내놓기 · 상품 올리기) · 360 / 390 / 1440
    사진 · 서버 응답은 가짜로 받습니다 (실제 저장은 시험 Preview 에서 따로 봅니다). */

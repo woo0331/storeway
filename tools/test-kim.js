@@ -16,16 +16,32 @@ async function test(){
  assert.deepEqual(await run(b,"get"),{});
  assert.deepEqual(await run(a,"claim"),{});
  let uid=a;
- require("../api/_auth").session=async()=>({ok:!!uid,sub:uid});
- require("../api/_db").dbCallService=async(fn,{who,action,payload})=>({ok:true,data:await run(who,action,payload)});
- const api=require("../api/_my_shop");
- const send=(kind,extra={})=>api({method:"POST",headers:{"content-type":"application/json"},body:{action:"kim",kind,agree:true,...extra}},
+ Object.assign(process.env,{STOREWAY_ACCOUNTS_OPEN:"1",SUPABASE_URL:"https://db.invalid",SUPABASE_ANON_KEY:"test",SUPABASE_SERVICE_KEY:"local-service"});
+ const api=require("../api/session");
+ const call=body=>api({query:{surface:"my-shop"},method:body?"POST":"GET",headers:{"content-type":"application/json",authorization:uid?"Bearer test."+uid+".local":""},body},
  {setHeader(){},status(status){return {json:body=>({status,body})}}});
+ const send=(kind,extra={})=>call({action:"kim",kind,agree:true,...extra});
  Object.assign(process.env,{STOREWAY_KIM_MERCHANTS:JSON.stringify({[a]:{tossMid:"abc",tossSecret:"mock",googleLocation:"accounts/1/locations/2",googleAccessToken:"mock"}}),KAKAO_LOCAL_KEY:"mock",OPENAI_API_KEY:"mock",STOREWAY_MARKETING_AI:"1",KMA_SERVICE_KEY:"mock",SEMAS_SERVICE_KEY:"mock",NAVER_CLIENT_ID:"mock",NAVER_CLIENT_SECRET:"mock"});
  const iso=ms=>new Date(Date.now()+32400000+ms).toISOString();
  const d=iso(-86400000).slice(0,10),tomorrow=iso(86400000).slice(0,10).replaceAll("-","");
  let wrong=false;
+ let calls=0,fail=true;
  global.fetch=async(u,opts)=>{
+   u=new URL(u);
+   if(u.hostname==="db.invalid"){
+     if(u.pathname==="/auth/v1/user")return Response.json({id:opts.headers.authorization.split(".")[1]});
+     if(u.pathname==="/rest/v1/account")return Response.json([]);
+     assert.equal(u.pathname,"/rest/v1/rpc/storeway_shop");
+     assert.equal(opts.headers.apikey,"local-service");
+     const {who,action,payload}=JSON.parse(opts.body);
+     return Response.json(await run(who,action,payload));
+   }
+   if(u.hostname==="api.openai.com"&&JSON.parse(opts.body).response_format){
+     calls++;
+     if(fail)return {ok:false};
+     const keys=JSON.parse(opts.body).response_format.json_schema.schema.required;
+     return Response.json({choices:[{message:{content:JSON.stringify(Object.fromEntries(keys.map(k=>[k,"테스트 "+k])))}}]});
+   }
    const reply=o=>({ok:true,json:async()=>o});
    if(u.hostname==="api.tosspayments.com")return reply(["DONE","PARTIAL_CANCELED"].map(status=>({mId:wrong?"other":"abc",currency:"KRW",amount:1000,status,transactionAt:d+"T16:00:00+09:00",orderId:"PRIVATE"})));
    if(u.hostname==="mybusiness.googleapis.com")return reply({reviews:[{reviewReply:{comment:"PRIVATE"}},{comment:"PRIVATE"}]});
@@ -36,6 +52,14 @@ async function test(){
    if(u.pathname.includes("storeList"))return reply({body:{items:[{indsSclsNm:"카페"}]}});
    throw Error("Unknown host");
  };
+ const profile={name:"평촌",area:"안양",ind:"cafe",consent:true};
+ assert.equal((await call({action:"generate"})).status,409);
+ assert.equal((await call({action:"save",profile,who:b})).status,200);
+ assert.equal((await call()).body.profile.name,"평촌");
+ uid=b;assert.equal((await call()).body.profile,undefined);
+ uid=a;assert.equal((await call({action:"generate"})).status,502);
+ fail=false;assert.equal((await call({action:"generate"})).body.result.posts.length,8);
+ assert.equal((await call({action:"generate"})).body.result.posts.length,8);assert.equal(calls,2);
  assert.equal((await send("chat",{question:"hello",agree:false})).status,400);
  assert.equal((await send("chat",{question:"hello",profile:"PRIVATE"})).body.answer,"좋아요");
  assert.equal((await send("trends",{keyword:"커피"})).body.points[0].index,6);
