@@ -2287,6 +2287,16 @@ function HomeWPHero(){
 /* 통합 검색 — 분야 고르개 + 적는 칸 + 단추 + 추천 검색어.
    ⚠️ 빈 칸 · 기호만 · 너무 긴 말은 **그 자리에서** 알려 드리고 보내지 않습니다.
    ⚠️ 결과가 0건이면 /search 화면이 0건이라고 말하고 다른 길을 냅니다 (지어내지 않습니다). */
+function HomePartner(){
+  return '<div class="partner-entry">'+
+    '<div class="partner-copy"><label for="partner-request">우리 가게 AI 김실장<svg aria-hidden="true" width="38" height="38" viewBox="0 0 40 40">'+
+    '<defs><linearGradient id="partner-gold" x2=".8" y2="1"><stop stop-color="#f3c961"/><stop offset="1" stop-color="#92590b"/></linearGradient></defs>'+
+    '<path fill="url(#partner-gold)" d="M14 3 Q16 18 30 20 Q16 22 14 37 Q12 22 -2 20 Q12 18 14 3 M30 0 Q31 8 38 9 Q31 10 30 18 Q29 10 22 9 Q29 8 30 0 M30 24 Q31 29 36 30 Q31 31 30 36 Q29 31 24 30 Q29 29 30 24"/></svg></label>'+
+    '<p id="partner-help">우리 가게에 맞는 홍보글과 숏폼 영상을 만들어 보세요.</p></div>'+
+    '<form class="partner-bar" onsubmit="return StoreMarketing.start(event)" autocomplete="off">'+
+    '<input id="partner-request" aria-describedby="partner-help" aria-label="우리 가게 AI 김실장 홍보 요청" maxlength="180" placeholder="신메뉴 홍보해 줘" enterkeyhint="go">'+
+    '<button type="submit"><span>홍보 만들기</span>'+icon("arrow",18)+'</button></form></div>';
+}
 function HomeWPFind(){
   /* 2026-11-28 대표 지시 — 메인 검색은 **검색창 + 검색 단추 한 줄**입니다.
      분야 선택칸 · 운영/양도양수 보조 카드 · 예시 칩을 뺐습니다 (전부 다른 자리가 받습니다 —
@@ -2463,7 +2473,7 @@ function HomeLaunchPaths(){
         '<div class="ih3-tx"><span class="ih3-tag">'+esc(item.name)+'</span><h2>'+esc(item.action)+'</h2>'+
         '<p class="ihc-p">'+esc(item.description)+'</p>'+
         '<span class="wp-go">바로가기'+icon("arrow",16)+'</span></div></a>';
-    }).join("")+'</div>'+HomeWPFind()+'</div></section>';
+    }).join("")+'</div>'+HomePartner()+'</div></section>';
 
 }
 

@@ -1381,7 +1381,7 @@ function PageMy(){
   /* 예전 준비 기록 · 저장한 업체 · 도구 · 받은 제안 · 지우기 — 기본 화면에서 뺐고, 직접 주소로만 엽니다(링크 없음) */
   if(nowQS("v") === "records") return PgHero({ kicker:"MY", h1raw:"이 브라우저의 기록", tight:true })+MyBrowserRecords();
   return PgHero({ kicker:"MY", h1raw:"내 계정", tight:true })+
-    MyDbBand()+
+    StoreMarketing.my()+MyDbBand()+
     MyLocalBand()+
     /* 비회원 본인 확인 조회 — **열려 있을 때만** 섭니다 (닫힘 안내를 기본 화면에 깔지 않습니다) */
     MyLookupBand();
@@ -1438,7 +1438,7 @@ window.myPut = function(){
 /* ⚠️ 되돌릴 수 없으므로 한 번 물어봅니다 */
 window.myClear = function(){
   if(!confirm("이 브라우저에 남은 기록을 전부 지웁니다. 되돌릴 수 없습니다.")) return;
-  amDel(MKEY); amDel("am.quotes.v1"); amDel(window.AM_SAVE_KEY || "am.saved.v1");
+  StoreMarketing.localClear();amDel(MKEY); amDel("am.quotes.v1"); amDel(window.AM_SAVE_KEY || "am.saved.v1");
   /* ⚠️⚠️ **도구에 적은 숫자도 같이 지웁니다.** 여기를 빠뜨리면
      "전부 지웁니다" 라고 해 놓고 계산기 숫자가 그대로 남습니다 —
      가게 컴퓨터는 여러 사람이 쓰므로 그게 그대로 남의 눈에 들어갑니다.

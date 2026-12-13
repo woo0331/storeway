@@ -680,7 +680,7 @@ function render(){
     var cb = { startup:["start"], startupIndustry:["start",{industry:r.industry && r.industry.key}],
                operation:["ops"], acquisition:["transfer"],
                closure:["close"], closureIndustry:["close",{from:"closure-ind"}] }[r.view];
-    if(cb) html += CatBar(cb[0], cb[1]);
+    if(cb && !(r.view==="operation" && nowQS("marketing")==="1")) html += CatBar(cb[0], cb[1]);
   }
 
   /* ⚠️ 창업 쪽 화면은 초록, 폐업 쪽 화면은 주황으로 **통째로** 물들입니다.
@@ -696,6 +696,7 @@ function render(){
   document.documentElement.classList.toggle("ivh", nowPath() === "/");
   $("view").className = sideOf(r);
   $("view").innerHTML = html;
+  StoreMarketing.mount();
   paintTones();
   paintMeta(r);
   if(r.view === "square") squareLoad();

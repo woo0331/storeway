@@ -557,13 +557,6 @@ function gnbQuoteHref(){
 
 function paintGnb(){
   var p = nowPath();
-  /* ⚠️⚠️ **메인의 헤더 검색만 접습니다** (2026-10-13 §3 — "기존
-     메인페이지 상단 검색 아이콘은 제거한다. 다만 기존 검색 기능
-     자체는 삭제하지 않고 필요한 서비스 페이지에서 계속 사용할 수
-     있도록 유지한다").
-     ⚠️ **헤더에서 통째로 빼지 마세요** — 160개 화면에서 검색이
-     사라집니다. 접는 것은 `/` 한 곳뿐이고, 그래서 `check.js` 의
-     "어느 화면에서나 검색으로 가는 길이 있다" 도 메인만 빼고 봅니다. */
   var hd = document.querySelector(".hd");
   if(hd) hd.classList.toggle("is-home", p === "/");
   /* 주소가 바뀌면 폰 서랍을 닫습니다 — 안 닫으면 넘어간 화면 위에
@@ -895,6 +888,7 @@ window.hdSearch = function(e){
   e.preventDefault();
   var el = $("hdQ"), v = ((el && el.value) || "").trim();
   if(!v){ toast("찾으실 것을 적어 주세요"); if(el) el.focus(); return false; }
+  if(!/[0-9A-Za-zㄱ-ㆎ가-힣]/.test(v)){ toast("글자나 숫자로 적어 주세요"); el.focus(); return false; }
   go("/search?q=" + encodeURIComponent(v));
   if(el) el.blur();
   return false;

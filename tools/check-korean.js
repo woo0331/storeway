@@ -43,7 +43,7 @@ let files = [];
 (function walk(d){
   fs.readdirSync(d).forEach(function(f){
     const p = path.join(d, f);
-    if (fs.statSync(p).isDirectory()) { if (!SKIP.test(f)) walk(p); }
+    if (fs.lstatSync(p).isDirectory()) { if (!SKIP.test(f)) walk(p); }
     else if (/\.js$/.test(f)) files.push(p);
   });
 })(".");
