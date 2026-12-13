@@ -31,7 +31,7 @@ window.StoreMarketing=(()=>{
   let data=null,tab=0,idx=0,channel=0,variant=0,photo="",editing=false,feedback="",lastDraft="";
   function draw(top=false){
     const root=$("root");if(!root)return;
-    if(recognizer)recognizer.abort();
+    stopVoice();
     root.innerHTML=render();if(tab===1)refresh();
     if(top)root.scrollIntoView({block:"start"});
   }
@@ -44,7 +44,7 @@ window.StoreMarketing=(()=>{
     return head+'<div class="mk-title"><div><small>'+h(d.area)+'　/　'+h(AM_INDUSTRIES.find(x=>x.key===d.ind).name)+'</small><h1>'+h(d.name)+'</h1></div><b>'+goals[d.goal]+'</b></div>'+
       '<nav aria-label="마케팅 도구">'+tabs.map((x,i)=>btn(x,'open('+i+')',i===tab?"active":"")).join("")+'</nav>'+
       '<div id="mk-panel">'+[tasks,studio,calendar,stats,desk][tab]()+'</div>'+
-      '<div class="mk-foot"><span id="mk-msg" role="status">'+h(feedback||(!d.save?"저장 안 함 · 새로고침 시 초기화":"이 기기에서만 저장 · 사진 제외"))+'</span>'+btn("내 가게 삭제","clear()")+'</div>';
+      '<div class="mk-foot"><span id="mk-msg" role="status">'+h(feedback||(!d.save?"저장 안 함 · 새로고침 시 초기화":"매장 정보는 "+(cloud?"계정에":"기기에")+" 저장 · 실적은 기기에만 저장"))+'</span>'+btn("내 가게 삭제","clear()")+'</div>';
   }
   function field(label,k,placeholder,value,max=50){return '<label>'+label+'<input required pattern=".*\\S.*" name="'+k+'" maxlength="'+max+'" placeholder="'+placeholder+'" value="'+h(value)+'"></label>'}
   const uid=()=>window.amAuthUid?.()||"";
@@ -121,7 +121,7 @@ window.StoreMarketing=(()=>{
     return '<section id="mk-root" class="sw-marketing">'+(scope?"매장 정보를 불러오고 있어요.":render())+'</section>';
   }
   async function mount(){
-    if(recognizer)recognizer.abort();
+    stopVoice();
     const n=++serial;
     if(!$("root")||incoming?.owner!==uid())incoming=null;
     if(!$("account")&&!$("root"))return;
@@ -132,10 +132,15 @@ window.StoreMarketing=(()=>{
       features=res.features||{};cloud=true;ready=res.ready===true;
       if(valid(res.profile)){
         fromShop(res.profile);result=res.result;editing=false;persist();
-      }else{data=null;editing=true;result=null}
+      }else{data=null;editing=true;result=null;try{localStorage.removeItem(key)}catch{}}
     }catch{
       if(serial!==n||scope!==uid())return;
       features={};cloud=ready=false;result=null;notice="계정 연결을 확인하지 못해 이 기기의 기록만 사용해요.";
+    }
+    if(scope&&!cloud){
+      const block='<div class="mk-box" role="status"><b>내 가게를 불러오지 못했어요.</b><p>기록을 보호하기 위해 저장과 삭제를 잠시 멈췄어요.</p>'+btn("다시 연결","mount()")+' <a href="/my">내 기록</a></div>';
+      ($("account")||$("root")).innerHTML=block;
+      return;
     }
     if($("account"))$("account").innerHTML=summary();
     if($("root")){draw();routeQuestion();if(!entry()&&tab===0)generate()}
@@ -182,13 +187,13 @@ window.StoreMarketing=(()=>{
   }
   async function saveProfile(p){
     const n=++serial;
-    if(scope!==uid())throw Error();
+    if(scope!==uid()||(scope&&!cloud))throw Error();
     const res=cloud?await request({action:"save",profile:p}):{};
     if(n!==serial||scope!==uid())return;
     if(data?.name!==p.name||data?.area!==p.area||data?.ind!==p.ind)dispose();
     const showDesk=!!questionEntry()||(!data&&!p.request);
     if(!questionEntry())incoming=null;
-    fromShop(p);result=res.result;editing=false;pending=false;tab=showDesk?4:0;notice="";feedback=persist();draw(true);routeQuestion();if(!showDesk)generate();
+    fromShop(p);result=res.result;editing=false;pending=false;tab=showDesk?4:0;notice="";feedback=persist();if(cloud)feedback="매장 정보는 계정에 저장했어요. 실적과 초안은 이 기기에서만 관리해요.";draw(true);routeQuestion();if(!showDesk)generate();
   }
   async function submit(e){
     e.preventDefault();const f=new FormData(e.target),p={};
@@ -211,7 +216,13 @@ window.StoreMarketing=(()=>{
   async function clear(){
     if(!confirm("내 가게와 이 기기의 마케팅 기록을 삭제할까요?"))return;
     if(scope!==uid())return;
-    try{if(cloud)await request({action:"delete"});localStorage.removeItem(key)}
+    if(scope&&!cloud)return alert("계정에 다시 연결한 뒤 삭제해 주세요.");
+    const owner=scope,storageKey=key,n=++serial;
+    try{
+      if(cloud)await request({action:"delete"});
+      localStorage.removeItem(storageKey);
+      if(n!==serial||owner!==uid())return;
+    }
     catch{alert("삭제를 완료하지 못했어요.");return}
     reset();editing=true;draw(true);mount();
   }
@@ -623,16 +634,25 @@ window.StoreMarketing=(()=>{
   function eraseDays(){
     if(confirm("이 기기의 매장 일별 기록을 모두 지울까요?")){data.ledger=[];feedback=persist();draw()}
   }
+  function stopVoice(){
+    const rec=recognizer;recognizer=null;
+    if(rec)try{rec.abort()}catch{}
+  }
+  window.addEventListener("pagehide",stopVoice);
   function listen(){
     const box=$("question"),msg=$("speech"),R=window.SpeechRecognition||window.webkitSpeechRecognition;
     if(!R)return msg.textContent="키보드의 마이크로 입력해 주세요.";
-    if(recognizer){recognizer.stop();return}
+    if(box.readOnly)return;
+    if(recognizer){try{recognizer.stop()}catch{stopVoice();msg.textContent="음성 입력 종료"}return}
     if(!confirm("브라우저 음성 인식 서비스에 음성이 전송될 수 있어요. 한국어 음성 입력을 시작할까요?"))return;
     try{
       const rec=recognizer=new R();rec.lang="ko-KR";rec.continuous=false;
       msg.textContent="듣고 있어요. 입력 후 확인하고 보내세요.";
-      rec.onresult=e=>{if(box.isConnected){box.value=(box.value+e.results[0][0].transcript).slice(0,600);msg.textContent="입력 내용을 확인하세요."}};
-      rec.onerror=()=>msg.textContent="음성 입력이 어려워요. 키보드로 입력하세요.";
+      rec.onresult=e=>{if(recognizer===rec&&box.isConnected&&scope===uid()&&!box.readOnly){
+        const t=e.results?.[0]?.[0]?.transcript?.trim();
+        if(!t){msg.textContent="다시 말씀해 주세요.";return}
+        box.value=(box.value+(box.value?" ":"")+t).slice(0,600);msg.textContent="입력 내용을 확인하세요."}};
+      rec.onerror=e=>{if(recognizer===rec){recognizer=null;msg.textContent=e.error==="not-allowed"?"마이크 권한을 확인하거나 키보드로 입력하세요.":"음성 입력이 어려워요. 키보드로 입력하세요."}};
       rec.onend=()=>{if(recognizer===rec)recognizer=null;if(msg.textContent.startsWith("듣고"))msg.textContent="음성 입력 종료"};
       rec.start();
     }catch{recognizer=null;msg.textContent="이 기기에서는 키보드로 입력하세요."}
@@ -652,6 +672,7 @@ window.StoreMarketing=(()=>{
     e.preventDefault();
     const el=$("history"),field=$("question"),q=field.value.trim(),mode=$("mode"),send=$("send");
     if(!q&&mode.selectedIndex!==2){field.focus();return}
+    stopVoice();$("speech").textContent="";
     const ai=$("ai")?.checked;
     const question=mode.value+" · "+q;
     const history=Array.from(el.querySelectorAll("[data-role][data-shared]"),a=>({role:a.dataset.role,content:a.textContent}));

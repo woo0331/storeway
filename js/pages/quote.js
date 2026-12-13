@@ -1013,7 +1013,7 @@ function amReloginKeep(f){
   var ph = 0;
   [].slice.call(f.querySelectorAll('input[type=file]')).forEach(function(e){ ph += (e.files && e.files.length) || 0; });
   try{ if(f.__ph && f.__ph.items) ph = Math.max(ph, f.__ph.items.length); }catch(e){}
-  [].slice.call(f.querySelectorAll("[data-ph]")).forEach(function(w){ try{ if(w.__ph && w.__ph.items) ph = Math.max(ph, w.__ph.items.length); }catch(e){} });
+  [].slice.call(f.querySelectorAll(".phup, [data-ph]")).forEach(function(w){ try{ if(w.__ph && w.__ph.items) ph = Math.max(ph, w.__ph.items.length); }catch(e){} });
   try{ sessionStorage.setItem(AM_RL_KEY, JSON.stringify({ p: location.pathname + location.search, at: Date.now(), k: keep, ph: ph, f: f.id || "" })); }catch(e){}
 }
 function amReloginDrop(){ try{ sessionStorage.removeItem(AM_RL_KEY); }catch(e){} }
@@ -1032,13 +1032,14 @@ window.amReloginRestore = function(){
     if(!e) return;
     if(e.type === "checkbox" || e.type === "radio"){ if(e.checked !== !!v){ e.checked = !!v; n++; } }
     else if(e.value !== v){ e.value = v; n++; }
-    if(n){ var dt = e.closest && e.closest("details"); if(dt && v) dt.open = true; }
+    if(n){ var dt = e.closest && e.closest("details"); while(dt && v){ dt.open = true; dt = dt.parentElement.closest("details"); } }
     try{ e.dispatchEvent(new Event("change", { bubbles:true })); }catch(_){}
   });
   var f = d.f ? document.getElementById(d.f) : null;
   /* 사진은 되살릴 수 없습니다 — 고르셨던 수만큼 그 자리에서 다시 고르시라고 남깁니다 (토스트만으로는 놓칩니다) */
-  if(f && d.ph){
+  if(f && Number.isSafeInteger(d.ph) && d.ph > 0){
     var pp = f.querySelector(".phup, [data-ph]") ;
+    for(var wrap=pp && pp.closest("details"); wrap; wrap=wrap.parentElement.closest("details")) wrap.open=true;
     var nt = document.createElement("p");
     nt.className = "note-box q-rl-ph"; nt.setAttribute("role", "status");
     nt.innerHTML = "다시 로그인하기 전에 고르셨던 <b>사진 " + d.ph + "장</b>은 브라우저가 들고 올 수 없어 비어 있습니다. 아래에서 다시 골라 주세요.";

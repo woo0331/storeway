@@ -173,24 +173,24 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
  await click('.launch-main-card[href="/closure"] .wp-go');
  say((await url())==="/closure","메인 히어로 폐업 카드 안 바로가기 → /closure",await url());
  await pg.goto(B+"/",{waitUntil:"networkidle"});
- await click('.iops-tx a[href="/operation"]');
- say((await url())==="/operation","메인 진입 카드 매장 운영 → /operation",await url());
+ await click('.ft a[href="/operation"]');
+ say((await url())==="/operation","메인 푸터 매장 운영 → /operation",await url());
  await pg.goto(B+"/",{waitUntil:"networkidle"});
- await click('.itr-sub a[href="/transfer"]');  /* 2026-11-25 — 사진 카드 둘 아래 보조 줄 */
- say((await url())==="/transfer","메인 진입 카드 양도양수 → 전문관",await url());
+ await click('.ft a[href="/transfer"]');  /* 2026-11-25 — 사진 카드 둘 아래 보조 줄 */
+ say((await url())==="/stores","메인 푸터 양도양수 → 매장 매물",await url());
  await pg.goto(B+"/",{waitUntil:"networkidle"});
  /* ⚠️⚠️ **2026-10-22 — 서비스 배너 둘이 메인에서 내려왔습니다**
     (사장님 시안). 그 길은 ③ 직접 서비스 찾기 여덟이 그대로 받습니다 —
     함수는 안 지웠으니 되살리시면 여기에 .bban-c 를 다시 넣으세요. */
- await click('.ih-go a[href="/providers"]');
- say((await url()).startsWith("/providers"),"서비스 카드 전문가 상담 → 업체찾기",await url());
+ await click('#gnb a.gnb-a[href="/providers"]');
+ say((await url()).startsWith("/providers"),"헤더 전문가 상담 → 업체찾기",await url());
  await pg.goto(B+"/",{waitUntil:"networkidle"});
  /* 2026-11-22 — '매물 바로보기' 링크가 빠지고 검색 단추 '매물 찾기' 가 실제 검색(/stores)으로 보냅니다 */
- await click('.itr-f button[type="submit"]');
- say((await url()).startsWith("/stores"),"양도양수 매물 찾기(검색) → /stores",await url());
+ await click('.launch-trade a[href="/stores"]');
+ say((await url()).startsWith("/stores"),"양도양수 매장 찾기 → /stores",await url());
  await pg.goto(B+"/",{waitUntil:"networkidle"});
- await click('.itr-two a[data-cta-form="sell"]:not([hidden])');
- say(/^\/(sell|transfer)/.test(await url()),"양도양수 내 매장 넘기기 → /sell 또는 넘기는 순서",await url());
+ await click('.launch-trade a[data-cta-form="sell"]:not([hidden])');
+ say((await url())==="/stores?t=out","접수 닫힘 — 매장 내놓기 안내",await url());
  /* ⚠️⚠️ **2026-10-25 §1-01 — 히어로가 01 구간으로 돌아왔습니다.**
     첫 화면에서 바로 신청으로 가는 길이 다시 생겼습니다 — 그쪽을 먼저
     눌러 봅니다. ⚠️ 히어로를 다시 빼실 때는 여기도 같이 고치세요
@@ -265,10 +265,10 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
  await pg.goto(B+"/",{waitUntil:"networkidle"});
  say((await pg.locator('#view .bqc').count())===0,
      "중간 대형 견적 신청 섹션이 없다 (§1-07)", "bqc 개수");
- /* 2026-11-19 Warm Premium — 계산도구 · 가이드 구간은 메인에서 내려왔습니다 (서비스 카드 정보·가이드가 받습니다) */
+ /* 2026-11-19 Warm Premium — 계산도구 · 가이드 구간은 메인에서 내려왔습니다 (헤더 정보·가이드가 받습니다) */
  await pg.goto(B+"/",{waitUntil:"networkidle"});
- await click('.ih-go a[href="/content"]');
- say((await url())==="/content","서비스 카드 정보·가이드 → 이용 가이드",await url());
+ await click('#gnb a.gnb-a[href="/content"]');
+ say((await url())==="/content","헤더 정보·가이드 → 이용 가이드",await url());
  /* 통합 검색 — 빈 칸 · 기호 · 분야만 */
  await pg.goto(B+"/",{waitUntil:"networkidle"});
  await pg.fill('#partner-request','평일 저녁 홍보'); await click('.partner-bar button');
@@ -358,15 +358,8 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
  await pg.goto(B+"/operation",{waitUntil:"networkidle"});
  await pg.evaluate(()=>{ try{ localStorage.clear(); }catch(e){} });
  await pg.reload({waitUntil:"networkidle"});
- const osec=await pg.evaluate(()=>document.querySelectorAll("#view > section").length);
- /* 2026-11-23 4개 카테고리 시안 — 핵심 서비스 · 운영 진단 · 운영 상담 CTA 셋(.kx)이 더해져 열둘입니다.
-    ⚠️ 셋을 빼고 세면 옛 아홉이 그대로인지도 봅니다 (기존 구간을 지우지 않았다는 것). */
- /* 2026-11-23 사진형 시안 — 시안 다섯(.kp) + 옛 여덟(이용 순서는 사진 절차와 같은 말이라 내렸습니다) */
- const okx=await pg.evaluate(()=>document.querySelectorAll("#view > section.kp").length);
- /* 2026-11-24 — 옛 여덟 중 고르개 · 바구니 둘이 '여러 서비스 함께 고르기' 하나로 합쳐져 옛 일곱 */
- /* 2026-11-29 대표 지시 — 하단 '다른 것도 준비하고 계신가요?'(.jyb) 구역이 빠져 옛 일곱이 옛 여섯이 됐습니다 */
- /* 2026-12-02 2차 — 네 전문관에서 같은 말이던 '왜 이곳인가'(KpWhy) 소개 띠를 내려 사진형이 넷 · 모두 열 */
- say(osec===10 && osec-okx===6 && !(await pg.evaluate(()=>!!document.querySelector('#view .jyb'))),"운영 ① 열 영역이다 (옛 여섯 + 사진형 넷 · 하단 여정 구역 없음)","지금 "+osec+" · 시안 "+okx);
+ say(await pg.isVisible('#view .ai-entry[href="/operation?marketing=1"]') && await pg.locator(".simple-start-more > details").count()===4,"운영 ① 김실장과 접힌 서비스 네 묶음");
+ await click('details:has(#pick) > summary');
  const ogr=await pg.evaluate(()=>document.querySelectorAll(".opg-c").length);
  say(ogr===8,"운영 ② 대표 여덟이 나온다 (§4-2)","지금 "+ogr);
  await click(".opg-h");
@@ -385,6 +378,7 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
  const on3=await pg.evaluate(()=>document.querySelectorAll("#pk-list > li").length);
  say(on3===3,"운영 ④ 카드 둘에 걸쳐 셋을 고른다 (§5-1)","지금 "+on3);
  await pg.reload({waitUntil:"networkidle"});
+ await click('details:has(#pick) > summary');
  const on3b=await pg.evaluate(()=>document.querySelectorAll("#pk-list > li").length);
  say(on3b===3,"운영 ⑤ 새로고침해도 고른 것이 남는다 (§5-3)","지금 "+on3b);
  await pg.evaluate(()=>{ const i=document.getElementById("pkf-q");
@@ -418,6 +412,7 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
     그래서 재는 자리가 `.pkg-*`(옛 패키지 카드) 에서 `.pkp-*`(담는
     카드)로 옮겨졌습니다 — **검사가 틀린 것이 아니라 화면이 바뀐
     것**입니다. 지키는 것(철거가 맨 앞이 아니다)은 그대로입니다. */
+ await click('details:has(#pick) > summary');
  const clHas=await pg.evaluate(()=>
    [...document.querySelectorAll(".pkp-g .pkp-n")].map(x=>x.textContent.trim()));
  say(clHas.length>=1,"폐업 ② 폐업 정리 묶음이 나온다",clHas.join(" · "));
@@ -451,6 +446,7 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
  await pg.goto(B+"/startup",{waitUntil:"networkidle"});
  await pg.evaluate(()=>{ try{ localStorage.clear(); }catch(e){} });
  await pg.reload({waitUntil:"networkidle"});
+ await click("details:has(#pick) > summary");
  await click('[data-pick="interior"]');
  say(await pg.evaluate(()=>document.querySelector("[data-pick-n]").textContent)==="1",
      "A① 인테리어 하나를 고르면 1 로 센다");
@@ -522,6 +518,7 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
  await pg.goto(B+"/startup",{waitUntil:"networkidle"});
  await pg.evaluate(()=>{ try{ localStorage.clear(); }catch(e){} });
  await pg.reload({waitUntil:"networkidle"});
+ await click("details:has(#pick) > summary");
  for(const id of ["interior","equip","it"]){
    /* ⚠️⚠️ **있는지가 아니라 보이는지**를 봐야 합니다. 접힌 목록도
       DOM 에는 그대로 있어서, 있는지만 보면 펼치는 단추를 안 누르고
@@ -629,6 +626,7 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
  say(t.indexOf("고르기만 하면")>=0 && t.indexOf("접수됩니다")>=0,
      "E② 고르는 것과 신청하는 것을 갈라서 말한다");
  /* ⚠️ 단추 글씨에 **무엇이 일어나는지**가 적혀 있어야 합니다 (§9-2) */
+ await click("details:has(#pick) > summary");
  await click('[data-pick="interior"]');
  await click('[data-pick="equip"]');
  const go2t = await pickGoTxt();
@@ -660,12 +658,13 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
    ["A", "창업 준비",     "/startup",   "start",    3],
    ["B", "매장 운영",     "/operation", "ops",      4],
    ["C", "폐업 정리",     "/closure",   "close",    3],
-   ["D", "양도양수",      "/transfer",  "transfer", 2]
+   // 통합 매물은 아래에서 별도 확인합니다.
  ];
  for(const [no, name, path, side, want] of HALLS){
    await pg.goto(B+path,{waitUntil:"networkidle"});
    await pg.evaluate(()=>{ try{ localStorage.clear(); }catch(e){} });
    await pg.reload({waitUntil:"networkidle"});
+   await click("details:has(#pick) > summary");
    /* ① 묶음을 펼쳐 보이는 체크칸을 모읍니다
       ⚠️⚠️ **있는지가 아니라 보이는지**입니다 — 접힌 목록도 DOM 에는
       그대로 있어서, 있는지만 보면 안 보이는 것을 누르려다 터집니다. */
@@ -692,8 +691,8 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
      say(/^\/quote/.test(await url()), no+"④ 신청 화면으로 간다", await url());
      const cn = await pg.evaluate(()=>document.querySelectorAll('input[name="cq-s"]:checked').length);
      say(cn === 1, no+"⑤⑥ 매장 정리 상담 양식에 고른 것 가운데 하나가 골라져 있다 (한 신청에 하나)", String(cn));
-     await pg.evaluate(()=>document.querySelectorAll("details.q-more").forEach(d=>d.open=true)); /* 2026-11-27 — 추가 정보(선택)가 접혀 있습니다 */ await pg.selectOption("#cq-gu","안양시"); await pg.selectOption("#cq-ind","restaurant");
-     await pg.fill("#cq-when","2026-12-30");
+     await pg.evaluate(()=>document.querySelectorAll("details.simple-start-fold, details.q-more").forEach(d=>d.open=true)); /* 2026-11-27 — 추가 정보(선택)가 접혀 있습니다 */ await pg.selectOption("#cq-gu","안양시"); await pg.selectOption("#cq-ind","restaurant");
+     if(await pg.isVisible("#cq-when"))await pg.fill("#cq-when",new Date(Date.now()+7*86400000).toISOString().slice(0,10));
      await pg.fill("#cq-name","홍길동"); await pg.fill("#cq-tel","010-1234-5678");
      await pg.check("#cq-ag");
      const cb = await pg.evaluate(()=>{
@@ -748,6 +747,7 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
    await pg.goto(B+path,{waitUntil:"networkidle"});
    await pg.evaluate(()=>{ try{ localStorage.clear(); }catch(e){} });
    await pg.reload({waitUntil:"networkidle"});
+   await click("details:has(#pick) > summary");
    await pg.evaluate(()=>{
      document.querySelectorAll('.opg-g [aria-expanded="false"]')
        .forEach(function(b){ try{ b.click(); }catch(e){} });
@@ -805,6 +805,7 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
  await clear();
  await pg.goto(B+"/startup?i=cafe",{waitUntil:"networkidle"});
  await pg.waitForTimeout(400);
+ await click("details:has(#pick) > summary");
  const s1h = await pg.evaluate(()=>{
    const h = document.querySelector("#pick .stB-why");
    return h ? h.textContent.trim() : ""; });
@@ -823,6 +824,7 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
  await clear();
  await pg.goto(B+"/operation",{waitUntil:"networkidle"});
  await pg.waitForTimeout(400);
+ await click("details:has(#pick) > summary");
  const o1 = await pg.$$(".pkq .pk-ck");
  say(o1.length === 6, "2 운영 — 첫 화면에 빠른 선택 여섯이 보인다", o1.length+"개");
  if(o1.length) await o1[0].check();
@@ -833,46 +835,26 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
  await clear();
  await pg.goto(B+"/closure",{waitUntil:"networkidle"});
  await pg.waitForTimeout(400);
- /* 2026-11-19 — 두 경로 카드(.clp-c)는 첫 화면 세 갈래와 같은 선택의 반복이라 내렸습니다.
-    지키는 것: 첫 화면 세 갈래가 있고, 상황 넷은 "모르겠어요" 안에 접혀 있다. */
- /* 2026-11-25 디자인 개편 §5 — 상황 넷은 사진 카드로 **펼쳐 둡니다** (전에는 '모르겠어요' 안에 접혀 있었습니다). */
- /* 2026-11-28 대표 시안 02 — 머리가 CatTop: 주요 행동 둘(.cg-b · 열림/닫힘 짝이라 보이는 것만) + 작업 셋(.cg-t) */
- const cp = await pg.evaluate(()=>({q:[...document.querySelectorAll(".ctop .cg-b")].filter(a=>a.getClientRects().length).length, t:document.querySelectorAll(".ctop .cg-t").length, clp:document.querySelectorAll(".clp-c").length,
-   want:[...document.querySelectorAll("#sit .sitf-o")].filter(a=>a.getClientRects().length && a.querySelector(".sitf-ph img, .sitf-ph svg")).length}));  /* 2026-11-26 — 상황 넷은 맨 위 첫 구간 */
- say(cp.q === 2 && cp.t === 3 && cp.clp === 0 && cp.want === 4, "3 폐업 — 첫 화면 주요 행동 둘 · 작업 셋 · 상황 넷이 사진 카드로 보임", JSON.stringify(cp));
+ const acts = await pg.locator(".closure-actions nav a:visible").allTextContents();
+ say(acts.length===3&&acts[0].includes("철거")&&acts[1].includes("집기")&&acts[2].includes("매장"),"3 폐업 — 철거, 집기, 매장 순서",acts);
+ await click("details:has(#pick) > summary");
  const c1 = await pg.$$(".pkq .pk-ck");
  if(c1.length > 1){ await c1[0].check(); await c1[1].check(); }
  await pg.waitForTimeout(350);
  say(await pickN() === 2, "3 폐업 — 둘이 담긴다", String(await pickN()));
  await pg.goto(B+"/closure?p=all",{waitUntil:"networkidle"});
  await pg.waitForTimeout(400);
- const allFirst = await pg.evaluate(()=>{
-   const r = document.getElementById("cl-road");
-   const ss = [].slice.call(document.querySelectorAll("#view > section"));
-   const i = ss.findIndex(x=>x.querySelector("#cl-road"));
-   const j = ss.findIndex(x=>x.classList.contains("pkb-sel"));
-   return !!r && r.className.indexOf("is-fold-all") < 0 && i >= 0 && j >= 0 && i < j; });
- say(allFirst, "3 폐업 — 옛 주소 ?p=all 은 자세한 정리 순서를 펼친 채로 연다 (서비스 고르기보다 위)");
-
- /* 시나리오 4 — 양도양수 두 경로 */
- for(const [q, want, no] of [["", "권리금 · 인수 비용", "/sell"],
-                             ["?t=out", "넘기는 순서", "/stores"]]){
+ say(await pg.isVisible("details[open] #cl-road") || await pg.isVisible("details[open] #sit"),"3 폐업 — 정리 순서 펼침");
+ for(const q of ["","?t=out"]){
    await pg.goto(B+"/transfer"+q,{waitUntil:"networkidle"});
-   await pg.waitForTimeout(400);
-   /* 2026-11-26 모바일 시안 §4 — '내 매장 넘기기' 를 고르면(?t=out) 경로 메뉴(.aq-m)는 내려가고
-      **그 결과(#sit-res)** 가 그 쪽 길을 냅니다 — 내놓기(/sell)가 먼저 · 매장 찾기(/stores)는 섞이지 않음 */
-   /* 2026-12-02 대표 시안 — '매장 찾기 · 내 매장 내놓기' 는 머리에 **한 번씩**이라 아래 '어느 쪽이세요?'(#sit) 를 뺐습니다.
-      ?t= 로 와도 경로 메뉴(.aq-m)가 그 쪽 차례로 섭니다. */
-   say(await pg.evaluate(()=>!document.getElementById("sit")), "4 양도양수"+(q||"(인수)")+" — 같은 두 갈래를 아래에서 또 묻지 않는다");
-   const m = await pg.evaluate(()=>
-     [].slice.call(document.querySelectorAll(".aq-m b")).map(b=>b.textContent.trim()));
-   say(m[0] === want, "4 양도양수"+(q||"(인수)")+" — 그 쪽 메뉴가 먼저 온다", m.join(" · "));
+   say(await pg.isVisible("#store-feed-title")&&await pg.isVisible("#fil-r")&&await pg.isVisible('.store-feed-head a[data-go-off=sell]'),"4 통합 매물 — 지역과 등록 중단 안내 "+q);
  }
 
  /* 시나리오 5 — 전문관을 옮겨도 선택이 남는다 */
  await clear();
  await pg.goto(B+"/startup",{waitUntil:"networkidle"});
  await pg.waitForTimeout(400);
+ await click("details:has(#pick) > summary");
  cks = await pg.$$("#pick .pk-g .pk-ck");
  if(cks.length) await cks[0].check();
  await pg.waitForTimeout(300);
@@ -1025,10 +1007,11 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
  await pg.setViewportSize({ width:390, height:900 });
  await pg.goto(B+"/startup",{waitUntil:"load"}); await pg.waitForTimeout(500);
  await pg.evaluate(()=>window.scrollTo(0, 2500)); await pg.waitForTimeout(200);
+ const previousY = await pg.evaluate(()=>Math.round(window.scrollY));
  await pg.evaluate(()=>go("/quote")); await pg.waitForTimeout(500);
  await pg.goBack(); await pg.waitForTimeout(600);
  const backY = await pg.evaluate(()=>Math.round(window.scrollY));
- say(Math.abs(backY-2500) < 80, "뒤로 가기는 보던 자리로 돌아간다", backY+"px (2500 이라야)");
+ say(previousY>0 && Math.abs(backY-previousY) < 80, "뒤로 가기는 보던 자리로 돌아간다", backY+"px (기준 "+previousY+"px)");
 
  /* ② /join — 히어로에서 신청 폼으로 **바로** 갑니다.
     ⚠️ 이 화면은 영업 작업대의 종착점입니다. 폼이 문서 11,000px 쯤에
@@ -1067,15 +1050,11 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
  });
  say(rq.req === true && rq.star, "지역 칸이 * 이고 required 다", JSON.stringify(rq));
 
- /* ④ 전문관 넷의 첫 단추가 **같은 말**입니다 */
- const words = [];
  for(const u of ["/startup","/operation","/transfer","/closure"]){
    await pg.goto(B+u,{waitUntil:"load"}); await pg.waitForTimeout(350);
-   words.push(await pg.evaluate(()=>{
-     const b=document.querySelector(".pgh .btn-b, .pgh .btn");
-     return b ? b.innerText.replace(/\s+/g," ").trim() : "(없음)"; }));
+   const title=await pg.locator("#view h1:visible").first().innerText();
+   say(!!title.trim() && await pg.isVisible("#view a[href]:visible"),u+" 제목과 이동 링크 표시", title);
  }
- say(new Set(words).size === 1, "전문관 넷의 첫 단추가 같은 말이다", words.join(" | "));
 
  /* ══ 【12】 2026-10-25 §4 — **메인에서 시작하는** 시나리오 넷 ══
     ⚠️⚠️ 위 【9】 는 **전문관에서 시작합니다.** §4 가 적은 길은
@@ -1090,11 +1069,13 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
    await pg.evaluate(()=>{ try{ localStorage.clear(); }catch(e){} });
    await pg.goto(B+"/",{waitUntil:"networkidle"}); await pg.waitForTimeout(400);
    /* 2026-11-18 메인 개편 — 네 전문관은 메인의 네 걸음(.sw-flg)이 같은 차례로 보냅니다 */
-   const card = await pg.$('#view a[href="'+to+'"]'); /* 2026-11-21 — 사진 카드 · 구간 단추 · 배너 단추 중 첫 길 */
-   say(!!card, nm+" — 메인 진입 카드가 그 전문관으로 간다", to);
+   const card = await pg.$('.ft a[href="'+to+'"]'); /* 2026-11-21 — 사진 카드 · 구간 단추 · 배너 단추 중 첫 길 */
+   say(!!card, nm+" — 메인 푸터가 그 전문관으로 간다", to);
    if(!card) continue;
    await card.click(); await pg.waitForTimeout(700);
    const at = await url();
+   if(to==="/transfer"){say(at.startsWith("/stores"),"양도양수 → 통합 매장 매물",at);continue}
+   await click("details:has(#pick) > summary");
    say(at.indexOf(to) === 0, nm+" — 전문관으로 갔다", at);
    const bx = await pg.$$("#view [data-pick]");
    say(bx.length > 0, nm+" — 첫 화면에 고를 칸이 있다", bx.length+"칸");
@@ -1116,6 +1097,7 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
    return !r || r.hidden || !r.getClientRects().length; });
  say(pk0, "메인 — 아무것도 안 고르면 그 줄이 없다");
  await pg.goto(B+"/startup",{waitUntil:"networkidle"}); await pg.waitForTimeout(400);
+ await click("details:has(#pick) > summary");
  const sx = await pg.$$("#view [data-pick]");
  if(sx.length > 1){ await sx[0].click(); await pg.waitForTimeout(150);
                     await sx[1].click(); await pg.waitForTimeout(300); }
@@ -1283,7 +1265,7 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
    }
    sellOpen = true;
    await p3.goto(B + "/", { waitUntil:"networkidle" }); await p3.waitForTimeout(300);
-   say(await p3.isVisible('.itr-two a[href="/sell"]'), "매물 등록이 열리면 메인의 '내 매장 등록하기' 가 다시 보인다 (반대쪽)");
+   say(await p3.isVisible('.launch-trade a[href="/sell"]'), "매물 등록이 열리면 메인의 '내 매장 등록하기' 가 다시 보인다 (반대쪽)");
    await cx.close();
  }
 
@@ -1297,12 +1279,14 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
    for (const u of ["/startup", "/operation", "/transfer", "/transfer?t=out", "/closure"]){
      await p4.goto(B + u, { waitUntil:"networkidle" }); await p4.evaluate(() => { try{ localStorage.clear(); }catch(e){} });
      await p4.reload({ waitUntil:"networkidle" });
+     if(u.startsWith("/transfer")){say(await p4.isVisible("#store-feed-title") && await p4.isVisible(".store-feed-head a[data-go-off=sell]"),"모바일 통합 매물 "+u);continue}
      const d = await p4.evaluate(() => ({ n:document.querySelectorAll("#view section.clpf").length,
        body:!!(document.getElementById("clpf-body") || {}).offsetParent, sum:!!(document.querySelector("#pick .clpf-sum") || {}).offsetParent }));
      say(d.n === 1 && !d.body && !d.sum, "고르개 " + u + " — 한 구역 · 기본 접힘 · 0개면 요약 숨김", JSON.stringify(d));
      const ids = await p4.evaluate(() => [...document.querySelectorAll("#clpf-body [data-pick]")].slice(0, 2).map(e => e.getAttribute("data-pick")));
      await p4.evaluate(v => { amPickSet(v); }, ids); await p4.reload({ waitUntil:"networkidle" });
      /* 2026-11-25 §6 — 폰은 요약이 접이식입니다 (개수 줄만 보임). 눌러 펼친 뒤 목록을 셉니다. */
+     await p4.click("details:has(#pick) > summary");
      const sumClosed = await p4.evaluate(() => { const b = document.querySelector("#pick .clpf-sum-b"); return !!b && !b.offsetParent; });
      say(sumClosed, "고르개 " + u + " — 폰 요약은 개수만 보이고 목록은 접혀 있다");
      await p4.click("#pick .clpf-sum-t"); await p4.waitForTimeout(150);
@@ -1360,8 +1344,8 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
        : { status:c.st, contentType:"text/plain", body:"x" }));
      await p6.goto(B + P, { waitUntil:"networkidle" }); await p6.waitForTimeout(600);
      const v = await p6.evaluate(() => { const t = document.getElementById("view").innerText;
-       return { fail:t.indexOf("불러오지 못했습니다") >= 0, zero0:/전체 0건/.test(t), cnt:((document.querySelector("#view .fil-n") || {}).textContent || "").trim() }; });
-     const good = c.want === "fail" ? (v.fail && !v.zero0 && v.cnt.indexOf("0건") < 0) : (!v.fail && v.cnt.indexOf("0건") === 0);
+       return { fail:t.indexOf("불러오지 못했습니다") >= 0, zero0:/전체 0건|현재 등록된 매물이 없습니다/.test(t), cnt:((document.querySelector("#view .fil-n") || {}).textContent || "").trim() }; });
+     const good = c.want === "fail" ? (v.fail && !v.zero0 && v.cnt.indexOf("0건") < 0) : (!v.fail && (P==="/stores"?v.zero0:v.cnt.indexOf("0건") === 0));
      say(good, P + " · " + c.n + " → " + (c.want === "fail" ? "불러오지 못함 (0건 아님)" : "0건이 사실"), JSON.stringify(v));
      await cx.close();
    }

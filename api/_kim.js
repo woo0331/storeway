@@ -35,7 +35,7 @@ function features(uid){
 async function json(url,params,options={}){
  const u=new URL(url);
  for(const [k,v] of Object.entries(params))u.searchParams.set(k,v);
- const r=await fetch(u,{...options,signal:AbortSignal.timeout(9500),redirect:"error",cache:"no-store"});
+ const r=await fetch(u,{...options,signal:options.signal||AbortSignal.timeout(9500),redirect:"error",cache:"no-store"});
  if(!r.ok)throw Error();
  return r.json();
 }
@@ -70,7 +70,7 @@ async function chat(profile,question,history,report){
  const {ind,area,item,detail}=profile;
  const messages=[{role:"system",content},...history,{role:"user",content:JSON.stringify({ind,area,item,detail,report,question})}];
  const j=await json("https://api.openai.com/v1/chat/completions",{},{
- method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+E.OPENAI_API_KEY},
+ method:"POST",signal:AbortSignal.timeout(24000),headers:{"Content-Type":"application/json",Authorization:"Bearer "+E.OPENAI_API_KEY},
  body:JSON.stringify({store:false,model:E.STOREWAY_MARKETING_MODEL||"gpt-4.1-mini",max_completion_tokens:800,messages})});
  const answer=text(j.choices[0].message.content,4000);if(!answer)throw Error();
  return answer;

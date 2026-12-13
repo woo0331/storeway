@@ -1,7 +1,7 @@
 /* 2026-11-28 — 견적 신청 완료 → 내 신청 보기 → 견적 보기 / 비교 (360 · 390 · 1440)
    ⚠️ 서버 응답은 가짜로 받되, /api/me 는 **시험 DB 를 고객 권한으로 읽은 값**(tools/fixtures-cq.json)입니다.
    캡처는 SHOT_DIR 를 주면 남깁니다. */
-const { chromium } = require("/opt/node22/lib/node_modules/playwright");
+const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
 const ROOTDIR = process.cwd(), OUT = process.env.SHOT_DIR || "";
 const FX = JSON.parse(fs.readFileSync(path.join(ROOTDIR, "tools/fixtures-cq.json"), "utf8"));

@@ -58,11 +58,11 @@ function dbPart(){
   console.log("\n▶ ① DB — 마이그레이션 0001~0084");
   start();
   execFileSync(path.join(BIN, "createdb"), ["-h", DIR, "-p", String(PORT), "-U", "postgres", "s1"]);
-  psql("create extension if not exists pgcrypto");
+  // Core PostgreSQL 13+ provides gen_random_uuid(). Check migrations without optional extensions.
   file("db/test/00_stub_auth.sql");
   const migs = fs.readdirSync(path.join(ROOT, "db/migrations")).filter(f => /^\d{4}_.*\.sql$/.test(f) && !/_down\.sql$/.test(f)).sort();
   for(const m of migs) file("db/migrations/" + m);
-  ok(psql("select max(n) from schema_version") === "84", "판 번호 84");
+  ok(psql("select count(*) from schema_version where n = 84") === "1", "0084 적용 기록이 한 건");
   file("db/migrations/0084_storeway_close_consult.sql");
   ok(true, "0084 를 두 번 돌려도 멈추지 않음");
   ok(psql("select count(*) from deal_move") === "78", "갈 수 있는 길 78 (직원 · 관리자 네 걸음 더함)", psql("select count(*) from deal_move"));

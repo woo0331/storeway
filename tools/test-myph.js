@@ -5,7 +5,7 @@
             ③ 내 기록: 저장된 사진은 '저장됨' · 파일이 없는 자리는 '파일이 저장되지 않았어요' + '이 사진 다시 첨부'
             ④ 다시 첨부는 **그 사진 id 로** 보냅니다(op:mine · 연락처를 화면이 안 보냄 · 토큰을 달고) → '저장됨'
             ⑤ 새 사진 추가도 같은 문(op:mine) · 버킷이 꺼져 있으면 구역째 안 그림 */
-const { chromium } = require("/opt/node22/lib/node_modules/playwright");
+const { chromium } = require("playwright");
 const http = require("http"), fs = require("fs"), path = require("path");
 const ROOTDIR = process.cwd();
 const FX = JSON.parse(fs.readFileSync(path.join(ROOTDIR, "tools/fixtures-cq.json"), "utf8"));

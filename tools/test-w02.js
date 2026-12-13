@@ -52,7 +52,7 @@ function intake(extra){
 try{
   start();
   execFileSync(path.join(BIN, "createdb"), ["-h", DIR, "-p", String(PORT), "-U", "postgres", "w02"]);
-  psql("create extension if not exists pgcrypto");
+  // Core PostgreSQL 13+ provides gen_random_uuid(). Check migrations without optional extensions.
   file("db/test/00_stub_auth.sql");
   const migs = fs.readdirSync(path.join(ROOT, "db/migrations")).filter(f => /^\d{4}_.*\.sql$/.test(f) && !/_down\.sql$/.test(f)).sort();
   for(const m of migs) file("db/migrations/" + m);
