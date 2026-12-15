@@ -19,12 +19,8 @@ function PageSupport(){
     lead:"창업자금 · 정책자금 · 폐업지원 · 철거비 지원. 저희가 심사하지 않습니다 — 어디에 무엇이 있는지 모아 드립니다.",
     tight:true, photo:"service-support"
   })+
+  SupportFeedPanel(side)+
   '<section class="sec sec-white"><div class="w">'+
-    '<ul class="chip-g chip-g-fil">'+
-      '<li><a class="chip'+(side?"":" on")+'" href="/support">전체</a></li>'+
-      '<li><a class="chip'+(side==="start"?" on":"")+'" href="/support?side=start">창업</a></li>'+
-      '<li><a class="chip'+(side==="close"?" on":"")+'" href="/support?side=close">폐업</a></li>'+
-    '</ul>'+
     (list.length
       ? '<ul class="sp-l">'+list.map(function(s){
           return '<li class="sp">'+
@@ -808,4 +804,94 @@ function ctMainAct(c){
     '<p class="rd-main-t">'+icon(a.ic,18)+'<span><b>이 글 다음에 할 일</b><i>'+esc(a.why)+'</i></span></p>'+
     '<a class="btn btn-b" href="'+esc(a.href)+'">'+esc(a.t)+icon("arrow",16)+'</a>'+
   '</div>';
+}
+
+function SupportFeedPanel(side){
+  return '<section class="sec"><div class="w"><div class="sw-planner" id="support-feed" data-side="'+esc(side)+'">'+
+    '<h2>정부·지자체 지원사업 공고</h2><p>기업마당에서 수집한 최근 공고입니다. 접수 중인 공고만을 뜻하지 않으며 신청 대상과 마감은 원문에서 확인하세요.</p>'+
+    '<ul class="chip-g chip-g-fil">'+
+      '<li><a class="chip'+(side?"":" on")+'" href="/support">전체</a></li>'+
+      '<li><a class="chip'+(side==="start"?" on":"")+'" href="/support?side=start">창업</a></li>'+
+      '<li><a class="chip'+(side==="close"?" on":"")+'" href="/support?side=close">폐업</a></li>'+
+    '</ul>'+
+    '<label>공고 검색 <input type="search" data-support-search placeholder="예: 안양, 예비창업, 소상공인"></label>'+
+    '<p class="sw-planner-btns"><button class="btn btn-o" aria-pressed="false" data-support-saved>저장한 공고만 보기</button></p>'+
+    '<p data-support-status role="status">공고를 불러오는 중입니다.</p><ul class="sp-l" data-support-list></ul>'+
+    '</div></div></section>';
+}
+
+async function supportFeedMount(){
+  var panel = document.getElementById("support-feed");
+  if(!panel) return;
+  var status = panel.querySelector("[data-support-status]");
+  var search = panel.querySelector("[data-support-search]");
+  var toggle = panel.querySelector("[data-support-saved]");
+  var list = panel.querySelector("[data-support-list]");
+  var storageKey = "storeway-support-bookmarks";
+  var bookmarks = new Map();
+  var notices = new Map();
+  var savedOnly = false;
+  try {
+    var saved = JSON.parse(localStorage.getItem(storageKey));
+    if(Array.isArray(saved)) bookmarks = new Map(saved.filter(function(item){ return item && item.id; }).map(function(item){ return [item.id,item]; }));
+  } catch(e) {}
+  function save(){
+    try { localStorage.setItem(storageKey, JSON.stringify(Array.from(bookmarks.values()))); }
+    catch(e){ status.textContent = "이 브라우저에 공고를 저장할 수 없습니다."; }
+  }
+  function draw(){
+    var source = savedOnly ? bookmarks : notices;
+    var terms = search.value.trim().toLowerCase().split(/\s+/);
+    var side = panel.dataset.side;
+    var matches = Array.from(source.values()).filter(function(item){
+      var title = [item.title,item.tags,item.audience].join(" ");
+      if(!savedOnly && side === "start" && !/창업|예비창업|신사업/.test(title)) return false;
+      if(!savedOnly && side === "close" && !/폐업|철거|재기|재창업|희망리턴/.test(title)) return false;
+      var haystack = (title+" "+item.org).toLowerCase();
+      return terms.every(function(term){ return haystack.includes(term); });
+    });
+    list.innerHTML = matches.map(function(item){
+      var url;
+      try { url = new URL(item.url); } catch(e) { return ""; }
+      if(url.protocol !== "https:" || !["bizinfo.go.kr","www.bizinfo.go.kr"].includes(url.hostname) || url.username || url.password || url.port || !/^\/web\/lay1\/bbs\/[^/]+\/AS\/\d+\/view\.do$/.test(url.pathname) || url.searchParams.get("pblancId") !== item.id) return "";
+      return '<li class="sp"><b>'+esc(item.title)+'</b><span>'+esc([item.org,item.audience,item.period].filter(Boolean).join(" · "))+'</span>'+
+        (savedOnly && !notices.has(item.id) ? '<span>저장 당시 정보 · 최신 내용은 원문 확인</span>' : '')+
+        '<div class="sw-planner-btns"><a class="sp-go" target="_blank" rel="noopener" href="'+esc(url.href)+'">공고 원문 보기</a>'+
+        '<button class="btn btn-o" data-save-notice="'+esc(item.id)+'" aria-pressed="'+bookmarks.has(item.id)+'">'+
+          (bookmarks.has(item.id) ? "저장 취소" : "공고 저장")+'</button></div></li>';
+    }).join("") || '<li class="sp">표시할 공고가 없습니다.</li>';
+  }
+  search.addEventListener("input",draw);
+  toggle.addEventListener("click",function(){
+    savedOnly = !savedOnly;
+    toggle.setAttribute("aria-pressed",String(savedOnly));
+    toggle.textContent = savedOnly ? "전체 공고 보기" : "저장한 공고만 보기";
+    draw();
+  });
+  list.addEventListener("click",function(event){
+    var button = event.target.closest("[data-save-notice]");
+    if(!button) return;
+    var id = button.dataset.saveNotice;
+    if(bookmarks.has(id)) bookmarks.delete(id);
+    else if(notices.has(id)) bookmarks.set(id,notices.get(id));
+    save();
+    draw();
+    (Array.from(list.querySelectorAll("[data-save-notice]")).find(function(el){return el.dataset.saveNotice === id;}) || toggle).focus();
+  });
+  try {
+    var response = await fetch("/api/support-feed",{signal:AbortSignal.timeout(8000)});
+    if(!response.ok) throw new Error("feed unavailable");
+    var data = await response.json();
+    if(!Array.isArray(data.items) || !data.items.length || !Number.isFinite(Date.parse(data.refreshed_at))) throw new Error("feed invalid");
+    notices = new Map(data.items.filter(function(item){return item && /^PBLN_\d+$/.test(item.id) && typeof item.title === "string";}).map(function(item){ return [item.id,item]; }));
+    var stale = Date.now() - Date.parse(data.refreshed_at) > 48 * 60 * 60 * 1000;
+    status.textContent = "마지막 동기화 "+new Date(data.refreshed_at).toLocaleString("ko-KR",{timeZone:"Asia/Seoul"})+(stale ? " · 갱신이 지연 중입니다. 공고 원문에서 최신 내용을 확인하세요." : "");
+    if(bookmarks.size){
+      bookmarks.forEach(function(item,id){ if(notices.has(id)) bookmarks.set(id,notices.get(id)); });
+      save();
+    }
+  } catch(e) {
+    status.textContent = "자동 공고를 불러오지 못했습니다. 아래의 공식 기관 안내에서 확인할 수 있습니다.";
+  }
+  draw();
 }

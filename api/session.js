@@ -97,6 +97,7 @@ const realHandler = async function handler(req, res){
    ⚠️ intake 는 어느 쪽이든 실립니다 — 헤더 CTA 가 읽습니다 (환경변수만 봅니다). */
 const { accountsOpen } = require("./_open.js");
 module.exports = function restorationGate(req, res){
+  if(req.query && req.query.surface === "support-feed") return require("./_support_feed.js")(req,res);
   if(req.query && req.query.surface === "my-shop"){
     if(!accountsOpen())return res.status(403).json({});
     return require("./_my_shop.js")(req,res);
