@@ -1988,13 +1988,66 @@ function CloseSit(){
 }
 
 /* 업종별 장비와 공통 집기를 편집하는 준비 예산표 */
+var STARTUP_PACKAGE_THUMBNAILS = [
+  [/쇼케이스|진열장|냉동 평대|온장고|온장 진열/, "display-case"],
+  [/냉장고|냉동고|냉장·냉동 보관|숙성고|와인셀러/, "refrigerator"],
+  [/제빙|얼음|아이스빈/, "ice-maker"],
+  [/그라인더/, "grinder"],
+  [/에스프레소|탬퍼|넉박스|스팀 피처|드리퍼|정수 필터/, "coffee"],
+  [/세척|싱크|급배수|온수기|수전|정수기/, "sink"],
+  [/후드|덕트|환기|배기/, "hood"],
+  [/튀김기|튀김유|오일 보관/, "fryer"],
+  [/오븐|발효기|제빵 팬|전자레인지/, "oven"],
+  [/반죽|도우|믹서|블렌더|제면/, "mixer"],
+  [/레인지|인덕션|화로|조리기|볶이|삶는 기계/, "cooktop"],
+  [/가스|밥솥|보온|육수|국솥|도마|칼|팬|식기|밧드|웍|육절|진공포장|절단/, "cookware"],
+  [/와인|칵테일|디캔터|스피드랙|맥주|케그|셰이커|글라스|유리잔|오프너/, "barware"],
+  [/POS|단말기|결제기|바코드|키오스크|스캐너|프린터|출입|공유기|잠금|태그/, "terminal"],
+  [/저울|온도계|온도 기록/, "scale"],
+  [/배송|포장|출고|보냉|아이스팩|완충|박스|테이프|밀봉/, "packing"],
+  [/샴푸/, "shampoo-chair"],
+  [/염색|펌기|미용 가위|미용가위|클리퍼|드라이어|트리머|커트보|핀셋|브러시|빗/, "salon-tools"],
+  [/네일|젤 램프|집진기|니퍼|페디/, "nail-station"],
+  [/시술 베드|관리 베드|시술 조명|스툴|화장품/, "beauty-bed"],
+  [/시술 의자|이발 의자|시술대|메이크업 거울/, "salon-chair"],
+  [/리포머|캐딜락|바렐|필라테스/, "reformer"],
+  [/러닝머신|로잉머신|자전거/, "treadmill"],
+  [/덤벨|벤치|파워랙|바벨|프레스|케이블 머신|스트레칭|운동|중량/, "weights"],
+  [/미용 테이블|반려동물 욕조/, "grooming"],
+  [/케이지|급수기|급식기|배변|펜스|돌봄 공간|격리 공간/, "pet-care"],
+  [/학생|교사|교구|교재|화이트보드|출결|프로젝터|이젤|전자피아노/, "classroom"],
+  [/촬영|카메라|삼각대|마이크|조명|헤드폰/, "studio"],
+  [/모니터|PC|문서|네트워크|사무|충전|멀티탭|복합기|파쇄기|화상회의|업무/, "office"],
+  [/세탁기|건조기|세제|빨래/, "laundry"],
+  [/침대|매트리스|침구|린넨|객실|수하물|욕실|타월/, "hotel"],
+  [/청소|소독|폐기물|수거통|위생|행주/, "cleaning"],
+  [/작업대|테이블형|카운터|데스크|접수대|트롤리/, "worktable"],
+  [/진열|행거|마네킹|가격표|상품용|상품 관리/, "retail-shelf"],
+  [/선반|보관|수납|사물함|진열대|신발장|랙/, "shelving"],
+  [/의자|테이블|좌석|거울|칸막이|바닥|펜스/, "furniture"]
+];
+
+var STARTUP_PACKAGE_INDUSTRY_IMAGE = {
+  restaurant:"cookware", cafe:"coffee", bar:"barware", hair:"salon-tools",
+  beauty:"beauty-bed", gym:"weights", academy:"classroom", pet:"pet-care",
+  retail:"retail-shelf", unmanned:"terminal", stay:"hotel", office:"office",
+  online:"packing", etc:"worktable"
+};
+
+function startupPackageThumb(name, industry, known){
+  var photo = STARTUP_PACKAGE_THUMBNAILS.find(function(entry){ return entry[0].test(name); });
+  var image = photo ? photo[1] : (known ? STARTUP_PACKAGE_INDUSTRY_IMAGE[industry] : "");
+  if(!image) return '<span class="sw-package-thumb" aria-hidden="true">'+icon("box",24)+'</span>';
+  return '<img class="sw-package-thumb" src="/img/package/'+image+'.webp" alt="" width="80" height="80" loading="lazy" decoding="async">';
+}
+
 function StartupPackage(ind){
   var catalog = window.AM_STARTUP_PACKAGES[ind.key] || window.AM_STARTUP_PACKAGES.etc;
   var references = window.AM_STARTUP_PACKAGE_SOURCES;
   var options = Object.keys(catalog.options).map(function(group){
     return '<div class="sw-package-group"><strong>'+esc(group)+'</strong><div class="sw-planner-btns">'+
       catalog.options[group].split("|").map(function(name){
-        return '<button class="btn btn-o" type="button" data-package-option="'+esc(name)+'">'+esc(name)+' +</button>';
+        return '<button class="btn btn-o" type="button" data-package-option="'+esc(name)+'">'+startupPackageThumb(name, ind.key, true)+'<span>'+esc(name)+'</span><span data-option-action aria-hidden="true">+</span></button>';
       }).join("")+'</div></div>';
   }).join("");
   var sources = catalog.sources.concat(["ksic","disclosure"]).map(function(id){
@@ -2002,7 +2055,7 @@ function StartupPackage(ind){
     return '<li><a href="'+esc(source[1])+'" target="_blank" rel="noopener">'+esc(source[0])+'</a></li>';
   }).join("");
   return '<section class="sec"><div class="w"><div class="sw-planner" id="startup-package" data-ind="'+esc(ind.key)+'" data-items="'+esc(JSON.stringify(catalog.base.split("|")))+'">'+
-    '<h2>'+esc(ind.name)+' 기본 패키지</h2><p>필요한 품목만 남기고 수량과 예상 단가를 입력하세요.</p>'+
+    '<h2>'+esc(ind.name)+' 기본 패키지</h2><p>필요한 품목만 남기고 수량과 예상 단가를 입력하세요.</p><p class="sw-package-caption">사진은 집기 종류를 보여주는 AI 참고 이미지입니다.</p>'+
     '<p>기본 구성은 예산을 잡기 위한 추천 품목입니다. 영업신고 시설 기준과 가맹점 지정 품목은 원문에서 확인하세요.</p>'+
     '<div data-package-rows></div><details class="sw-package-options"><summary>운영 방식별 품목 추가</summary>'+options+'</details><form data-package-add><label>추가할 품목 <input name="item" required maxlength="60"></label> <button class="btn btn-o">품목 추가</button></form>'+
     '<p><strong data-package-total aria-live="polite"></strong></p><p>직접 입력한 예산 기준입니다. 설치비·배송비 등은 별도 품목으로 추가할 수 있습니다.</p>'+
@@ -2044,6 +2097,7 @@ function startupPackageMount(){
   }
   var items = startupPackageRead(planner.dataset.ind) || defaults();
   var options = Array.from(planner.querySelectorAll("[data-package-option]"));
+  var catalogNames = new Set(defaults().map(function(item){ return item.name; }).concat(options.map(function(button){ return button.dataset.packageOption; })));
   var quote = planner.querySelector("[data-package-quote]");
   quote.addEventListener("click",function(event){
     save();
@@ -2064,7 +2118,7 @@ function startupPackageMount(){
   }
   function draw(){
     rows.innerHTML = items.map(function(item,index){
-      return '<div class="sw-planner-row" data-item="'+index+'"><strong>'+esc(item.name)+'</strong>'+
+      return '<div class="sw-planner-row" data-item="'+index+'"><div class="sw-package-item-name">'+startupPackageThumb(item.name, planner.dataset.ind, catalogNames.has(item.name))+'<strong>'+esc(item.name)+'</strong></div>'+
         '<label>수량 <input aria-label="'+esc(item.name)+' 수량" data-field="qty" type="number" inputmode="numeric" min="1" max="999" value="'+item.qty+'"></label>'+
         '<label>단가(원) <input aria-label="'+esc(item.name)+' 단가(원)" data-field="price" type="number" inputmode="numeric" min="0" max="1000000000" placeholder="미입력" value="'+(item.price === null ? "" : item.price)+'"></label>'+
         '<button class="btn btn-o" type="button" data-remove aria-label="'+esc(item.name)+' 빼기">빼기</button></div>';
@@ -2072,7 +2126,8 @@ function startupPackageMount(){
     options.forEach(function(button){
       var selected = items.some(function(item){return item.name === button.dataset.packageOption;});
       button.disabled = selected;
-      button.textContent = button.dataset.packageOption + (selected ? " · 추가됨" : " +");
+      button.querySelector("[data-option-action]").textContent = selected ? "추가됨" : "+";
+      button.setAttribute("aria-label",button.dataset.packageOption + (selected ? " · 추가됨" : " 추가"));
     });
     updateTotal();
   }

@@ -1434,3 +1434,13 @@ html #view .square-home .home-square-board {
 .sw-package-group{margin-top:14px}
 .sw-package-group strong{display:block;margin-bottom:6px}
 .sw-package-group button:disabled{opacity:.65;cursor:default}
+
+.sw-package-caption{font-size:.875rem;color:#655447}
+.sw-package-thumb{width:64px;height:64px;display:grid;place-items:center;object-fit:cover;border:1px solid #e7ded0;background:#f3ede2;border-radius:10px;flex:none}
+.sw-package-item-name{display:flex;align-items:center;gap:12px;min-width:0;overflow-wrap:anywhere}
+.sw-planner-row{align-items:center}
+.sw-package-group>.sw-planner-btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.sw-package-group [data-package-option]{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;text-align:left;white-space:normal;padding:7px 10px;letter-spacing:normal;overflow-wrap:anywhere}
+.sw-package-group .sw-package-thumb{width:48px;height:48px}
+.sw-package-group [data-option-action]{font-size:.85rem}
+@media(max-width:560px){.sw-package-item-name{grid-column:1/-1}.sw-package-thumb{width:56px;height:56px}}
