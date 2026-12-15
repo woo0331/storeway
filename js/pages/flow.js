@@ -2115,8 +2115,8 @@ function startupPackageMount(){
     var subtotal = items.reduce(function(sum,item){ return sum + (item.price || 0) * item.qty; },0);
     var unpriced = items.filter(function(item){ return item.price === null; }).length;
     quote.hidden = !items.length;
-    total.textContent = items.length && unpriced === items.length ? "단가 입력 전" : subtotal.toLocaleString("ko-KR") + "원";
-    unpricedLabel.textContent = unpriced ? "단가 미입력 " + unpriced + "개 품목 · 합계 제외" : "";
+    total.textContent = items.length && unpriced === items.length ? "견적 확인 필요" : subtotal.toLocaleString("ko-KR") + "원";
+    unpricedLabel.textContent = unpriced ? "단가 미입력 " + unpriced + "개 품목은 견적 확인 필요 · 입력 금액만 합산" : "";
   }
   function save(){
     updateTotal();

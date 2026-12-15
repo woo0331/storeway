@@ -1474,3 +1474,12 @@ html #view .square-home .home-square-board {
 .sw-package-estimate{scroll-margin-top:100px}
 .sw-package-budget-link{display:none}
 @media(max-width:850px){.sw-package-budget-link{display:inline-flex;align-items:center;gap:5px;min-height:44px;color:#674a38;font-weight:700;font-size:.875rem}}
+
+
+/* 메인 창업·정리 카드: 320px 화면에서도 긴 실제 행동명이 잘리지 않도록 합니다. */
+.ih3 .home-opening-links .wp-go { max-width: 100%; white-space: normal; line-height: 1.25; }
+.ih3 .home-opening-links .wp-go > span { min-width: 0; overflow-wrap: anywhere; }
+.ih3 .home-opening-links .wp-go svg { flex: none; }
+@media (max-width: 480px) {
+  .ih3 .home-opening-links .wp-go { padding-inline: 8px; gap: 4px; font-size: 13px; }
+}

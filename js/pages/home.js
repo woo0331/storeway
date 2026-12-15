@@ -588,7 +588,7 @@ function PageMain(){
      (HomeR1Top · HomeR1Find · HomeR1Trade)은 운영 반영 범위에서 뺐습니다 — 함수는 지우지 않았습니다.
      ⚠️ 이 줄을 바꾸면 운영 반영 때 메인 디자인이 같이 바뀝니다. 바꾸지 마세요 (대표 지시). */
   /* 2026-11-28 대표 지시 — 창업 · 폐업 카드 → 검색창 한 줄 → 사진형 서비스 바로 찾기 차례. 나머지 구간은 그 아래 그대로 */
-  return HomeLaunchPaths()+ HomeRequestStatus()+ HomeWPSteps()+ HomeSquare()+ HomeLaunchTrade()+ HomeLaunchResources()+ HomeCalc(["cost","bep","closecost"])+ HomeIInd();
+  return HomeLaunchPaths()+ HomeSquare()+ HomeLaunchTrade()+ HomeRequestStatus()+ HomeCalc(["cost","bep","closecost"])+ HomeLaunchResources()+ HomeIInd()+ HomeWPSteps();
 }
 
 
@@ -2450,16 +2450,17 @@ function ihPhoto(key, cls, eager, sizes){
 
 function HomeLaunchPaths(){
   var paths = [
-    {label:"창업 준비", title:"창업 준비하기", photo:"home-startup", href:"/startup", description:"독립 창업과 인수 창업, 업종에 맞는 준비 순서를 살펴보세요."},
-    {label:"가게 정리", title:"가게 정리하기", photo:"home-closure", href:"/closure", description:"가게를 넘길지, 집기를 처분할지, 철거가 필요한지부터 살펴보세요."}
+    {label:"창업 준비", title:"창업 준비하기", photo:"home-startup", href:"/startup#st-ig", description:"업종별 필요한 집기와 예상 예산을 정리하고 장비 견적을 요청하세요.", action:"업종별 집기 패키지 보기"},
+    {label:"가게 정리", title:"가게 정리하기", photo:"home-closure", href:"/closure", description:"가게를 넘길지, 집기를 처분할지, 철거가 필요한지부터 살펴보세요.", action:"가게 정리 안내 보기"}
   ];
   return '<section class="bhero ih ih3"><div class="w ih-in">'+
+    '<h1 class="sr-only">창업부터 가게 정리까지</h1>'+
     '<nav class="home-market-links home-opening-links" aria-label="창업과 가게 정리">'+paths.map(function(item){
       return '<a class="wp-hc ih3-c launch-main-card" href="'+esc(item.href)+'">'+
         '<span class="ih3-ph" aria-hidden="true">'+ihPhoto(item.photo,"",true,"(max-width:760px) 46vw, 50vw")+'</span>'+
         '<div class="ih3-tx"><span class="ih3-tag">'+esc(item.label)+'</span><h2>'+esc(item.title)+'</h2>'+
-        '<p class="ihc-p">'+esc(item.description)+'</p><span class="wp-go">바로가기 '+icon("arrow",16)+'</span></div></a>';
-    }).join("")+'</nav>'+HomePartner()+'</div></section>';
+        '<p class="ihc-p">'+esc(item.description)+'</p><span class="wp-go"><span>'+esc(item.action)+'</span>'+icon("arrow",16)+'</span></div></a>';
+    }).join("")+'</nav></div></section>';
 }
 
 function HomeRequestStatus(){
@@ -2477,6 +2478,7 @@ function HomeLaunchTrade(){
     '<p>가게를 넘기거나 필요한 장비를 찾아보세요.</p>'+
     '<div class="launch-trade-actions">'+
     '<a href="/stores">매장 찾기 '+icon("arrow",16)+'</a>'+
+    '<a href="/assets">집기 찾기 '+icon("arrow",16)+'</a>'+
     '<a href="/sell" data-cta="on" data-cta-form="sell" hidden>내 매장 내놓기 '+icon("arrow",16)+'</a>'+
     '<a href="/stores?t=out#store-guide" data-cta="off" data-cta-form="sell">매장 내놓기 안내 '+icon("arrow",16)+'</a>'+
     '</div></div></div></section>';
