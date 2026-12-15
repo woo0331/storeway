@@ -265,7 +265,8 @@ const STEP_FN = {
   /* move_state 는 **가는 상태**를 봅니다 (p_to) */
   move_state:  null,
   assign_item: "assigned",
-  submit_quote:"quoted"
+  submit_quote:"quoted",
+  staff_record_quote:"quoted"
 };
 
 async function stepMail(fn, args){

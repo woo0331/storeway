@@ -588,7 +588,7 @@ function PageMain(){
      (HomeR1Top · HomeR1Find · HomeR1Trade)은 운영 반영 범위에서 뺐습니다 — 함수는 지우지 않았습니다.
      ⚠️ 이 줄을 바꾸면 운영 반영 때 메인 디자인이 같이 바뀝니다. 바꾸지 마세요 (대표 지시). */
   /* 2026-11-28 대표 지시 — 창업 · 폐업 카드 → 검색창 한 줄 → 사진형 서비스 바로 찾기 차례. 나머지 구간은 그 아래 그대로 */
-  return HomeLaunchPaths()+ HomeLaunchTrade()+ HomeLaunchResources()+ HomeSquare()+ HomeIInd()+ HomeCalc(["cost","bep","closecost"])+ HomeWPSteps();
+  return HomeLaunchPaths()+ HomeRequestStatus()+ HomeWPSteps()+ HomeSquare()+ HomeLaunchTrade()+ HomeLaunchResources()+ HomeCalc(["cost","bep","closecost"])+ HomeIInd();
 }
 
 
@@ -2288,14 +2288,14 @@ function HomeWPHero(){
    ⚠️ 빈 칸 · 기호만 · 너무 긴 말은 **그 자리에서** 알려 드리고 보내지 않습니다.
    ⚠️ 결과가 0건이면 /search 화면이 0건이라고 말하고 다른 길을 냅니다 (지어내지 않습니다). */
 function HomePartner(){
-  return '<div class="partner-entry">'+
-    '<div class="partner-copy"><label for="partner-request">우리 가게 AI 김실장<svg aria-hidden="true" width="38" height="38" viewBox="0 0 40 40">'+
-    '<defs><linearGradient id="partner-gold" x2=".8" y2="1"><stop stop-color="#f3c961"/><stop offset="1" stop-color="#92590b"/></linearGradient></defs>'+
-    '<path fill="url(#partner-gold)" d="M14 3 Q16 18 30 20 Q16 22 14 37 Q12 22 -2 20 Q12 18 14 3 M30 0 Q31 8 38 9 Q31 10 30 18 Q29 10 22 9 Q29 8 30 0 M30 24 Q31 29 36 30 Q31 31 30 36 Q29 31 24 30 Q29 29 30 24"/></svg></label>'+
-    '<p id="partner-help">우리 가게에 맞는 홍보글과 숏폼 영상을 만들어 보세요.</p></div>'+
-    '<form class="partner-bar" onsubmit="return StoreMarketing.start(event)" autocomplete="off">'+
-    '<input id="partner-request" aria-describedby="partner-help" aria-label="우리 가게 AI 김실장 홍보 요청" maxlength="180" placeholder="신메뉴 홍보해 줘" enterkeyhint="go">'+
-    '<button type="submit"><span>홍보 만들기</span>'+icon("arrow",18)+'</button></form></div>';
+  return '<section class="home-bid-banner" aria-labelledby="home-bid-title">'+
+    '<div class="home-bid-copy"><h1 id="home-bid-title">업체 견적 비교 <span class="home-bid-stars" aria-hidden="true"><span>✦</span><span>✧</span><span>✦</span></span></h1>'+
+    '<nav class="home-bid-actions" aria-label="견적 분야">'+
+    '<a class="home-bid-link" href="/quote?view=bids&amp;kind=startup">창업 준비 '+icon("arrow",18)+'</a>'+
+    '<a class="home-bid-link" href="/quote?mode=close&amp;project=close">폐업 및 철거 '+icon("arrow",18)+'</a></nav></div>'+
+    '<div class="home-bid-photo" aria-hidden="true">'+
+      ihPhoto("home-startup","",true,"(max-width:760px) 92vw, 54vw")+
+    '</div></section>';
 }
 function HomeWPFind(){
   /* 2026-11-28 대표 지시 — 메인 검색은 **검색창 + 검색 단추 한 줄**입니다.
@@ -2448,33 +2448,24 @@ function ihPhoto(key, cls, eager, sizes){
   return hasPhoto(key) ? photoBox(key, cls || "", !!eager, sizes || "") : "";
 }
 
-/* 2 — 브랜드 히어로 (2026-11-22 대표 확정 시안 image(20261120-172435) — 한 줄 세 칸)
-   PC: 밝은 아이보리 바탕 · 왼쪽 소개 문구 · 가운데 창업 사진 카드 · 오른쪽 폐업 사진 카드 → 바로 아래 통합 검색.
-   폰: 문구 위 · 두 카드 나란히(사진 띠 + 이름 + 바로가기) · 검색. 390×844 첫 화면에서 두 카드 진입과 검색창이
-       아래 네비 위에 섭니다 (재서 정한 높이 — 사진 띠를 키우면 검색창이 네비 밑으로 들어갑니다).
-   ⚠️ 창업 · 폐업은 **카드 전체가 하나의 링크**입니다 — 안에 또 a 를 넣지 마세요.
-   ⚠️ 아래 '지금 어떤 도움이 필요하신가요' 두 카드는 같은 것의 반복이라 메인에서 내려왔습니다
-      (HomeIHelp 는 지우지 않았습니다 · 고르신 서비스 줄 HomePicked 는 이 히어로가 받습니다).
-   ⚠️ 사진 자리는 insu-startup · insu-closure — 고해상도 원본은 photos.js 의 줄만 바꾸면 그대로 들어갑니다. */
 function HomeLaunchPaths(){
   var paths = [
-    { name:"창업 준비", photo:"home-startup", href:"/startup",
-      description:"독립 창업과 인수 창업, 업종에 맞는 준비 순서를 살펴보세요.", action:"창업 준비하기" },
-    { name:"가게 정리", photo:"home-closure", href:"/closure",
-      description:"가게를 넘길지, 집기를 처분할지, 철거가 필요한지부터 살펴보세요.", action:"가게 정리하기" }
+    {label:"창업 준비", title:"창업 준비하기", photo:"home-startup", href:"/startup", description:"독립 창업과 인수 창업, 업종에 맞는 준비 순서를 살펴보세요."},
+    {label:"가게 정리", title:"가게 정리하기", photo:"home-closure", href:"/closure", description:"가게를 넘길지, 집기를 처분할지, 철거가 필요한지부터 살펴보세요."}
   ];
-  return '<section class="bhero ih ih3"><div class="w ih-in"><div class="ih3-g">'+
-    '<div class="ih3-msg"><h1 class="ih-h">가게를 열 때도,<br> 정리할 때도.</h1>'+
-    '<span class="ih3-sw" aria-hidden="true"></span>'+
-    '<p class="ih-s">내 상황에 맞는 준비 순서를 알아보고, 필요한 상담까지 이어가세요.</p></div>'+
-    paths.map(function(item){
-      return '<a class="wp-hc ih3-c launch-main-card" href="'+item.href+'">'+
-        '<span class="ih3-ph" aria-hidden="true">'+ihPhoto(item.photo,"",true,"(max-width:1100px) 46vw, 390px")+'</span>'+
-        '<div class="ih3-tx"><span class="ih3-tag">'+esc(item.name)+'</span><h2>'+esc(item.action)+'</h2>'+
-        '<p class="ihc-p">'+esc(item.description)+'</p>'+
-        '<span class="wp-go">바로가기'+icon("arrow",16)+'</span></div></a>';
-    }).join("")+'</div>'+HomePartner()+'</div></section>';
+  return '<section class="bhero ih ih3"><div class="w ih-in">'+
+    '<nav class="home-market-links home-opening-links" aria-label="창업과 가게 정리">'+paths.map(function(item){
+      return '<a class="wp-hc ih3-c launch-main-card" href="'+esc(item.href)+'">'+
+        '<span class="ih3-ph" aria-hidden="true">'+ihPhoto(item.photo,"",true,"(max-width:760px) 46vw, 50vw")+'</span>'+
+        '<div class="ih3-tx"><span class="ih3-tag">'+esc(item.label)+'</span><h2>'+esc(item.title)+'</h2>'+
+        '<p class="ihc-p">'+esc(item.description)+'</p><span class="wp-go">바로가기 '+icon("arrow",16)+'</span></div></a>';
+    }).join("")+'</nav>'+HomePartner()+'</div></section>';
+}
 
+function HomeRequestStatus(){
+  return '<section class="w home-request-status" aria-labelledby="home-request-title">'+
+    '<div><h2 id="home-request-title">신청 진행 확인</h2><p>받은 견적과 진행 상태를 확인하세요.</p></div>'+
+    '<a class="btn btn-b" href="/my">내 신청 보기 '+icon("arrow",18)+'</a></section>';
 }
 
 function HomeLaunchTrade(){
