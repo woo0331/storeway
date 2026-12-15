@@ -35,15 +35,30 @@ const server=http.createServer((req,res)=>{
       assert.equal(await page.locator(".home-opening-links .launch-main-card").count(),2);
       assert.equal(await page.locator(".home-bid-banner").count(),0);
       assert.equal(await page.locator("#view h1").count(),1);
-      const order=await page.locator("#view > section").evaluateAll(els=>els.map(e=>["bhero","square-home","launch-trade","home-request-status","bcal","launch-resources","iind","bstep"].find(c=>e.classList.contains(c))));
-      assert.deepEqual(order,["bhero","square-home","launch-trade","home-request-status","bcal","launch-resources","iind","bstep"]);
+      const order=await page.locator("#view > section").evaluateAll(els=>els.map(e=>["bhero","square-home","launch-trade","home-business-tools","home-request-status","launch-resources","bstep"].find(c=>e.classList.contains(c))));
+      assert.deepEqual(order,["bhero","launch-trade","home-business-tools","home-request-status","launch-resources","square-home","bstep"]);
       assert.equal(await page.locator(".launch-trade a[href='/assets']").count(),1);
+      assert.equal(await page.locator("#view .iind-g").count(),0);
+      assert.equal(await page.locator(".home-business-grid a").count(),4);
+      for(const k of ["cost","bep","premium","closecost"]) assert.equal(await page.locator(".home-business-grid a[href='/tools/"+k+"']").count(),1);
+      assert.equal(await page.locator(".home-kim-go[href='/operation?marketing=1']").count(),1);
       assert.equal(await page.locator(".home-request-status a[href='/my']").count(),1);
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"home horizontal overflow at "+width);
+      if(width===390 || width===1440){
+        await page.locator(".home-kim-go").click();
+        assert.equal(new URL(page.url()).searchParams.get("marketing"),"1");
+        await page.locator("#mk-root").waitFor({state:"attached"});
+        await page.goBack();
+        await page.locator(".home-opening-links").waitFor();
+      }
       assert(await page.locator(".home-opening-links .wp-go").evaluateAll(nodes=>nodes.every(n=>{let r=n.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.height>=44;})),"card CTA clipping or height at "+width);
       await page.locator(".home-opening-links a").first().click();
       await page.locator("#st-ig").waitFor();
       assert.equal(new URL(page.url()).pathname,"/startup");
+      const industries=await page.evaluate(()=>AM_INDUSTRIES.map(i=>i.key));
+      assert.equal(await page.locator("#st-ig .startup-picker-card").count(),industries.length);
+      assert(await page.locator("#st-ig .startup-picker-card").evaluateAll(nodes=>nodes.every(n=>n.getBoundingClientRect().width>0)));
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"picker overflow at "+width);
       await page.locator("#st-ig a[href='/startup/cafe']").first().click();
       const pkg=page.locator("#startup-package");await pkg.waitFor();
       await pkg.locator("[data-package-rows] input").first().waitFor();
@@ -51,13 +66,48 @@ const server=http.createServer((req,res)=>{
       await pkg.locator("[data-field=qty]").first().fill("2");
       await pkg.locator("[data-field=price]").first().fill("120000");
       assert.equal(await pkg.locator("[data-package-total]").textContent(),"240,000원");
+      assert.match(await page.locator("[data-package-mobile-total]").textContent(),/240,000원/);
       assert.match(await pkg.locator("[data-package-unpriced]").textContent(),/입력 금액만 합산/);
       assert.match(await pkg.locator("[data-package-quote]").getAttribute("href"),/package=1&i=cafe/);
+      const initialRows=await pkg.locator("[data-item]").count();
+      const firstName=await pkg.locator(".sw-package-item-name strong").first().textContent();
+      await pkg.locator("[data-remove]").first().click();
+      assert.equal(await pkg.locator("[data-item]").count(),initialRows-1);
+      await pkg.locator("[data-package-open-options]").click();
+      const option=pkg.locator("[data-package-option]").filter({hasText:firstName}).first();
+      assert(await option.isEnabled(),"removed default selectable again");
+      await option.click();
+      assert.equal(await pkg.locator("[data-item]").count(),initialRows);
+      assert(await option.isDisabled());
+      const custom="직접 입력 설치비";
+      await pkg.locator("[name=item]").fill(custom);
+      await pkg.locator("[data-package-add] button").click();
+      const customRow=pkg.locator("[data-item]").filter({hasText:custom});
+      await customRow.locator("[data-field=qty]").fill("2");
+      await customRow.locator("[data-field=price]").fill("120000");
+      assert.equal(await pkg.locator("[data-package-total]").textContent(),"240,000원");
       await page.reload();await pkg.locator("[data-package-rows] input").first().waitFor();
       assert.equal(await pkg.locator("[data-package-total]").textContent(),"240,000원");
       assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"package horizontal overflow at "+width);
+      assert.equal(await pkg.locator("[data-item]").count(),initialRows+1);
+      await pkg.locator("[data-package-quote]").click();
+      await page.locator("#q-q").waitFor({state:"attached"});
+      assert.match(await page.locator("#q-q").inputValue(),/직접 입력 설치비 × 2/);
+      assert.equal(new URL(page.url()).searchParams.get("i"),"cafe");
+      await page.goBack();await pkg.waitFor();
+      assert.equal(await pkg.locator("[data-package-total]").textContent(),"240,000원");
+      if(width===1440){
+        for(const key of industries){
+          await page.goto(base+"/startup/"+key);
+          await page.locator("#startup-package [data-item]").first().waitFor();
+          assert.equal(await page.locator("#startup-package").getAttribute("data-ind"),key);
+          assert(await page.locator("#startup-package [data-item]").count()>0);
+          assert(await page.evaluate(()=>[...document.querySelectorAll("#startup-package img")].every(i=>i.complete?i.naturalWidth>0:true)),"image invalid "+key);
+        }
+        console.log("PASS every "+industries.length+" industry has a package");
+      }
       assert.deepEqual(errors,[]);
-      console.log("PASS "+width+"px: home order, links, package input, persisted total, quote route, no overflow");
+      console.log("PASS "+width+"px: home priority, full industry picker, default/add/remove, persisted total, quote memo, no overflow");
       await page.close();
     }
   } finally {if(browser) await browser.close();server.close();}

@@ -69,7 +69,7 @@ function PageStartup(){
   /* 2026-11-26 모바일 시안 §2 — 신규/인수를 고르면 결과에 이미 창업비(또는 신규 vs 인수) 계산이 첫 행동으로 나옵니다.
      바로 아래 계산 띠가 같은 말을 되풀이하지 않게, 고른 뒤에는 띠를 뺍니다 (안 고르면 그대로). */
   var stPicked = ["new","take"].indexOf(nowQS("how")) >= 0;
-  return StartTop(ind) + StartKpInd() +
+  return StartKpInd() +
     '<div class="w simple-start-more">'+
       StartDetailFold("내 상황에 맞게 준비하기", StartSit(ind), stPicked)+
       StartDetailFold("서비스와 진행 순서", StartKpSvc(ind)+StartKpRoad(ind)+(stPicked ? "" : StartKpCalc(ind)), false)+
@@ -128,15 +128,16 @@ function StartKpCalc(ind){
     card:{ title:"이런 항목을 함께 봅니다", list:["보증금 · 권리금 · 중개수수료", "인테리어 · 시공 · 간판", "전기 증설 · 급배수 · 소방", "장비 · 집기 · 운영 예비비"] } });
 }
 function StartKpInd(){
-  var pick = ["restaurant", "cafe", "retail", "beauty"];
-  var L = pick.map(function(k){ var x = typeof amIndustry === "function" ? amIndustry(k) : null; if(!x) return null;
-    /* 2026-11-25 — 업종 사진(AM_PIC_IND). 맞는 사진이 없는 업종은 같은 자리 · 같은 크기의 월넛 면 */
-    return { n:x.name, d:x.lead || "", href:"/startup/" + encodeURIComponent(k), ic:x.icon || "store", ph:picKey("ind", k), go:"패키지와 준비 보기" }; }).filter(Boolean);
-  return KpCards({ id:"st-ig", tone:"sec-white", kicker:"업종별 창업 가이드",
-    title:"업종별 창업 준비 과정", lead:"업종마다 준비 순서와 필요한 장비가 다릅니다.", items:L,
-    after:'<div class="kp-all">'+FoldAll("st-ind", "전체 업종 "+(window.AM_INDUSTRIES||[]).length+"개 보기", "접기")+
-      '<div class="is-fold-all hsg-all-l" id="st-ind">'+IndustryGroupChips("/startup", nowQS("g"))+IndustryGrid("/startup","", nowQS("g"))+'</div></div>',
-    note:"업종을 고르시면 그 업종에 흔히 필요한 서비스부터 앞에 놓습니다 — 조회수나 신청 건수 같은 통계가 아니라 저희가 추려 둔 차례입니다." });
+  var L = (window.AM_INDUSTRIES || []);
+  return '<section class="startup-picker iind" id="st-ig" tabindex="-1" aria-labelledby="startup-picker-title"><div class="w">'+
+    '<div class="startup-picker-head"><div><h1 id="startup-picker-title">어떤 업종을 준비하고 계신가요?</h1>'+
+    '<p>업종을 선택하고 필요한 집기를 맞춤 구성해 보세요.</p></div>'+
+    '<a class="btn btn-o" href="/tools/cost">창업비 계산 '+icon("arrow",16)+'</a></div>'+
+    '<ul class="startup-picker-grid">'+L.map(function(i){
+      return '<li><a class="startup-picker-card" href="/startup/'+encodeURIComponent(i.key)+'">'+
+        '<span class="startup-picker-photo" aria-hidden="true">'+picBox(picKey("ind",i.key),i.icon||"store","(max-width:640px) 46vw, (max-width:1100px) 30vw, 280px")+'</span>'+
+        '<span class="startup-picker-copy"><b>'+esc(i.name)+'</b><small>'+esc(i.lead||"내 사업에 맞는 집기 준비")+'</small><span class="startup-picker-action">패키지 구성하기 '+icon("arrow",15)+'</span></span></a></li>';
+    }).join("")+'</ul></div></section>';
 }
 
 /* ── 2026-11-23 시안 01_startup — 대표 절차 (KxProcess + 자세한 체크리스트 접힘) ─────────────
@@ -2044,9 +2045,10 @@ function startupPackageThumb(name, industry, known){
 function StartupPackage(ind){
   var catalog = window.AM_STARTUP_PACKAGES[ind.key] || window.AM_STARTUP_PACKAGES.etc;
   var references = window.AM_STARTUP_PACKAGE_SOURCES;
-  var options = Object.keys(catalog.options).map(function(group){
+  var optionGroups = Object.assign({"기본 품목 다시 담기":catalog.base}, catalog.options);
+  var options = Object.keys(optionGroups).map(function(group){
     return '<div class="sw-package-group"><strong>'+esc(group)+'</strong><div class="sw-planner-btns">'+
-      catalog.options[group].split("|").map(function(name){
+      optionGroups[group].split("|").map(function(name){
         return '<button class="btn btn-o" type="button" data-package-option="'+esc(name)+'">'+startupPackageThumb(name, ind.key, true)+'<span>'+esc(name)+'</span><span data-option-action aria-hidden="true">+</span></button>';
       }).join("")+'</div></div>';
   }).join("");
@@ -2055,11 +2057,11 @@ function StartupPackage(ind){
     return '<li><a href="'+esc(source[1])+'" target="_blank" rel="noopener">'+esc(source[0])+'</a></li>';
   }).join("");
   return '<section class="sec sw-package-section"><div class="w"><div class="sw-planner sw-package-white" id="startup-package" data-ind="'+esc(ind.key)+'" data-items="'+esc(JSON.stringify(catalog.base.split("|")))+'">'+
-    '<header class="sw-package-header"><h2>'+esc(ind.name)+' 기본 패키지</h2><p>필요한 집기를 담고 수량과 예상 단가를 조정하세요.</p><a class="sw-package-budget-link" href="#startup-package-estimate">예상 예산 보기 '+icon("chevd",14)+'</a></header>'+
+    '<header class="sw-package-header"><a class="sw-package-change" href="/startup#st-ig" data-focus="st-ig">'+icon("chev",14)+' 다른 업종 선택</a><h2>'+esc(ind.name)+' 맞춤 창업 패키지</h2><p>기본 품목에서 필요 없는 집기는 빼고, 필요한 집기와 수량·예상 단가를 직접 조정하세요.</p><div class="sw-package-head-actions"><button type="button" class="btn btn-o" data-package-open-options>+ 품목 추가 · 다시 담기</button><a class="sw-package-budget-link" href="#startup-package-estimate">예상 예산 보기 '+icon("chevd",14)+'</a></div></header>'+
     '<div class="sw-package-layout"><div class="sw-package-list">'+
-      '<div class="sw-package-list-head"><h3>선택한 집기</h3><button class="sw-package-reset" type="button" data-package-reset>기본 구성 복원</button></div>'+
+      '<div class="sw-package-list-head"><h3>선택한 집기 <span data-package-count></span></h3><button class="sw-package-reset" type="button" data-package-reset>기본 구성 복원</button></div>'+
       '<div data-package-rows></div><p class="sw-package-caption">집기 사진은 AI 참고 이미지입니다.</p>'+
-      '<details class="sw-package-options"><summary>운영 방식별 품목 추가</summary>'+options+'</details>'+
+      '<details class="sw-package-options" id="startup-package-options"><summary>기본 품목 다시 담기 · 운영 방식별 추가 품목</summary>'+options+'</details>'+
       '<form data-package-add><label>직접 추가할 품목 <input name="item" required maxlength="60" placeholder="예: 배송·설치비"></label> <button class="btn btn-o">품목 추가</button></form>'+
       '<p data-package-status role="status"></p>'+
     '</div><aside class="sw-package-estimate" id="startup-package-estimate" aria-label="예상 예산">'+
@@ -2107,16 +2109,34 @@ function startupPackageMount(){
   var options = Array.from(planner.querySelectorAll("[data-package-option]"));
   var catalogNames = new Set(defaults().map(function(item){ return item.name; }).concat(options.map(function(button){ return button.dataset.packageOption; })));
   var quote = planner.querySelector("[data-package-quote]");
+  var mobileBar = document.querySelector(".cat-bar[data-catbar=start]");
+  var mobileTotal = null;
+  if(mobileBar){
+    mobileBar.classList.add("sw-package-mobile-bar");
+    mobileBar.insertAdjacentHTML("afterbegin",'<p class="cat-bar-t sw-package-mobile-summary" data-package-mobile-total></p><a class="btn btn-b sw-package-mobile-summary" href="#startup-package-estimate">내 패키지 예상 비용 보기 '+icon("arrow",16)+'</a>');
+    mobileTotal = mobileBar.querySelector("[data-package-mobile-total]");
+  }
+  var optionPanel = planner.querySelector("#startup-package-options");
+  planner.querySelector("[data-package-open-options]").addEventListener("click",function(){
+    optionPanel.open = true;
+    optionPanel.scrollIntoView({block:"start"});
+    optionPanel.querySelector("summary").focus({preventScroll:true});
+  });
   quote.addEventListener("click",function(event){
     save();
-    if(!startupPackageRead(planner.dataset.ind)?.length) event.preventDefault();
+    if(!startupPackageRead(planner.dataset.ind)?.length){
+      event.preventDefault();
+      status.textContent = "품목을 저장할 수 없거나 선택한 품목이 없습니다. 다시 확인해 주세요.";
+    }
   });
   function updateTotal(){
     var subtotal = items.reduce(function(sum,item){ return sum + (item.price || 0) * item.qty; },0);
     var unpriced = items.filter(function(item){ return item.price === null; }).length;
     quote.hidden = !items.length;
+    planner.querySelector("[data-package-count]").textContent = items.length + "개";
     total.textContent = items.length && unpriced === items.length ? "견적 확인 필요" : subtotal.toLocaleString("ko-KR") + "원";
     unpricedLabel.textContent = unpriced ? "단가 미입력 " + unpriced + "개 품목은 견적 확인 필요 · 입력 금액만 합산" : "";
+    if(mobileTotal) mobileTotal.textContent = "선택 집기 " + items.length + "개 · " + (unpriced === items.length && items.length ? "단가 미입력" : subtotal.toLocaleString("ko-KR") + "원" + (unpriced ? " (입력 금액)" : ""));
   }
   function save(){
     updateTotal();
@@ -2131,10 +2151,11 @@ function startupPackageMount(){
         '<label>수량 <input aria-label="'+esc(item.name)+' 수량" data-field="qty" type="number" inputmode="numeric" min="1" max="999" value="'+item.qty+'"></label>'+
         '<label>단가(원) <input aria-label="'+esc(item.name)+' 단가(원)" data-field="price" type="number" inputmode="numeric" min="0" max="1000000000" placeholder="미입력" value="'+(item.price === null ? "" : item.price)+'"></label>'+
         '<button class="btn btn-o" type="button" data-remove aria-label="'+esc(item.name)+' 빼기">빼기</button></div>';
-    }).join("");
+    }).join("") || '<p class="sw-package-empty">선택한 품목이 없습니다. 아래 품목을 추가하거나 기본 구성을 복원해 주세요.</p>';
     options.forEach(function(button){
       var selected = items.some(function(item){return item.name === button.dataset.packageOption;});
       button.disabled = selected;
+      button.setAttribute("aria-pressed",selected ? "true" : "false");
       button.querySelector("[data-option-action]").textContent = selected ? "추가됨" : "+";
       button.setAttribute("aria-label",button.dataset.packageOption + (selected ? " · 추가됨" : " 추가"));
     });
