@@ -700,6 +700,7 @@ function render(){
   paintTones();
   paintMeta(r);
   if(r.view === "square") squareLoad();
+  if(r.view === "main") homeSquareLoad();
   paintChrome();
   initReveal();
   /* ⚠️⚠️ §11-1 — 마이페이지만 서버에 한 번 묻습니다.

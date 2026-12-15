@@ -602,7 +602,82 @@ function QMore(id, inner){
     '<div class="q-more-b">'+inner+'</div></details>';
 }
 
+function QuoteProjectOptions(){
+  return [
+    {key:"close", title:"가게 정리", description:"철거 · 원상복구 · 집기 처분", href:"/quote?mode=close&project=close"},
+    {key:"interior", title:"인테리어", description:"매장 공사 범위 · 일정 · 견적", href:"/quote?side=start&sv=interior&project=interior"},
+    {key:"startup", title:"창업 준비", description:"주방 설비 · 집기 · 매장 운영 장비", href:"/quote?side=start&sv=equip&project=startup"}
+  ];
+}
+
+function QuoteProjectBand(){
+  return '<section class="w launch-resources quote-projects" aria-labelledby="quote-project-title">'+
+    '<h2 id="quote-project-title">업체 견적 요청하기</h2><p><a href="/quote?view=bids">입찰 센터 미리보기 →</a></p>'+
+    '<div class="quote-project-grid">'+QuoteProjectOptions().map(function(project){
+      return '<a href="'+esc(project.href)+'"><b>'+esc(project.title)+'</b><span>'+esc(project.description)+'</span>'+icon("arrow",18)+'</a>';
+    }).join("")+'</div></section>';
+}
+
+function QuoteProjectIntro(key){
+  var project=QuoteProjectOptions().find(function(option){ return option.key===key; });
+  if(!project) return "";
+  return '<div class="note-box quote-project-intro"><b>'+esc(project.title)+' 견적 요청</b>'+
+    '<p>서비스 한 가지를 골라 신청해 주세요. 운영팀이 접수 내용을 확인합니다.'+
+    ' 로그인해서 신청하면 등록된 견적을 <a href="/my">내 기록</a>에서 확인할 수 있어요.</p></div>';
+}
+
+function BidPreviewCategories(){
+  return [
+    {key:"property", title:"상가 찾기", detail:"중개업체 매물 제안", href:"/stores"},
+    ...QuoteProjectOptions().map(function(project){
+      return {...project, detail:project.description};
+    }),
+    {key:"equipment", title:"집기 판매", detail:"업체 매입가 · 직접 판매", href:"/sell?t=asset"}
+  ];
+}
+
+function BidPreviewOffers(category){
+  var offers={
+    property:[["상가 제안 A","보증금 2,000만 원","월세 165만 원 · 27평","덕트와 가스 배관 확인 필요"],["상가 제안 B","보증금 2,500만 원","월세 150만 원 · 30평","기존 덕트 있음 · 입주일 협의"]],
+    close:[["철거 제안 A","280만 원","폐기물 처리 포함","바닥 원상복구 별도 · 24일 가능"],["철거 제안 B","320만 원","폐기물 · 바닥 원상복구 포함","부가세 포함 · 26일 가능"]],
+    interior:[["시공 제안 A","1,850만 원","바닥 · 조명 · 도장","전기 증설 별도 · 18일 소요"],["시공 제안 B","2,070만 원","바닥 · 조명 · 도장 · 전기 증설","부가세 포함 · 21일 소요"]],
+    startup:[["장비 제안 A","470만 원","냉장고 · 작업대 · 싱크대","중고 혼합 · 배송 설치 포함"],["장비 제안 B","630만 원","냉장고 · 작업대 · 싱크대","전 품목 신품 · 설치 및 보증 포함"]],
+    equipment:[["매입 제안 A","85만 원 받기","냉장고 · 작업대 일괄 매입","무료 수거 · 23일 가능"],["매입 제안 B","100만 원 받기","냉장고 · 작업대 일괄 매입","수거비 10만 원 별도 · 26일 가능"]]
+  };
+  return offers[category.key];
+}
+
+function PageBidPreview(){
+  var categories=BidPreviewCategories();
+  var category=categories.find(function(item){ return item.key===nowQS("kind"); }) || categories[2];
+  var offers=BidPreviewOffers(category);
+  var chosen=nowQS("choice");
+  var selected=chosen==="1" ? offers[0] : chosen==="2" ? offers[1] : null;
+  var slug="/quote?view=bids&amp;kind="+esc(category.key);
+  return '<section class="bid-hero"><div class="w bid-hero-inner">'+
+    '<div class="bid-hero-content"><span class="bid-kicker">인수인계 / 입찰 센터 미리보기</span>'+
+    '<h1>내 가게에 맞는<br>제안을 받으세요.</h1>'+
+    '<p>상가부터 철거까지. 필요한 일을 올리고 가격과 조건을 한곳에서 비교하세요.</p>'+
+    '<a class="bid-gold" href="#bid-categories">견적 분야 고르기 '+icon("arrow",18)+'</a></div></div></section>'+
+    '<div class="w bid-shell"><nav id="bid-categories" class="bid-tabs" aria-label="입찰 분야">'+
+      categories.map(function(item){
+        return '<a '+(item.key===category.key?'aria-current="page" ':'')+'href="/quote?view=bids&amp;kind='+esc(item.key)+'#bid-summary"><b>'+esc(item.title)+'</b><small>'+esc(item.detail)+'</small></a>';
+      }).join("")+'</nav>'+
+    '<section id="bid-summary" class="bid-panel"><div class="bid-panel-head"><div>'+
+      '<p class="bid-kicker">견적 비교 체험 · 예시 데이터</p><h2>'+esc(category.title)+' 제안 2건</h2>'+
+      '<p>안양 음식점 · 아래 금액과 조건은 화면 시연용입니다.</p></div>'+
+      '<a class="btn btn-o" href="'+esc(category.href)+'">'+(category.key==="property"?"매장 매물 보기":category.key==="equipment"?"집기 등록 열기":"실제 견적 신청서 열기")+'</a></div>'+
+      (category.key==="equipment"?'<div class="bid-market"><a href="/assets">중고 집기 장터 보기 →</a></div>':"")+
+      (selected?'<div class="bid-confirm" role="status"><b>'+esc(selected[0])+' 선택</b><p>체험 화면에서만 선택됐어요.</p><a href="'+slug+'#bid-summary">다시 비교하기</a></div>':"")+
+      '<div class="bid-offers">'+offers.map(function(offer,index){
+        return '<article class="bid-offer"><h3>'+esc(offer[0])+'</h3><strong>'+esc(offer[1])+'</strong>'+
+        '<p>'+esc(offer[2])+'</p><small>'+esc(offer[3])+'</small>'+
+        '<a class="bid-offer-action" href="'+slug+'&amp;choice='+(index+1)+'#bid-summary">'+(selected===offer?"선택됨":"이 제안 선택하기")+'</a></article>';
+      }).join("")+'</div></section></div>';
+}
+
 function PageQuote(){
+  if(nowQS("view") === "bids") return PageBidPreview();
   if(nowQS("mode") === "close") return PageQuoteClose();
   var list = quoteServices();
   var cat  = nowQS("c");
@@ -639,6 +714,7 @@ function PageQuote(){
     '<div class="notice-bad q-off" data-cta="off" data-cta-form="quote" id="q-off"><b>지금은 견적 접수가 중단되어 보내실 수 없습니다.</b>'+
       '<p>적으신 조건은 <b>이 브라우저에 임시저장</b>해 두셨다가 접수가 열리면 이어서 신청하실 수 있습니다 (성함 · 연락처는 저장하지 않으며, 저장은 접수가 아닙니다).</p>'+
       '<p class="btn-row"><button class="btn btn-o" type="button" onclick="quoteDraftJump()">임시저장 칸으로 가기</button></p></div>'+
+    QuoteProjectIntro(["startup","interior"].includes(nowQS("project")) ? nowQS("project") : "")+
     QuoteOfferBand()+
     QuoteListingNote()+
     '<form id="q-f" onsubmit="return quoteSend(event)">'+
@@ -1511,6 +1587,7 @@ function PageQuoteClose(){
       '<p>적으셔도 보내지지 않습니다. 그동안 <a href="/closure">폐업·철거 순서</a>와 '+
       '<a href="/tools/closecost">폐업 예상비용 계산</a>을 먼저 보실 수 있습니다.</p></div>'+
     '<p class="note-box cq-area">'+icon("mappin",16)+'<span>지금은 <b>'+esc(SC.gu.join(" · "))+'</b>의 매장을 연결해 드립니다.</span></p>'+
+    QuoteProjectIntro(nowQS("project") === "close" ? "close" : "")+
     '<form id="cq-f" onsubmit="return closeSend(event)" novalidate>'+
       QSvcOne("cq", opts, pre1, preIds.length, pre1 ? "" : cqHint(pre, opts))+
       '<div class="qs" id="qs-where">'+QStepHd("2", "매장 위치", "")+

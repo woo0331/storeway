@@ -574,20 +574,12 @@ function noscriptFor(W, r, route){
        js/pages/home.js 의 HomeSplitHero · HomeQuick · HomeStores · HomeTrust ·
        HomeShortcuts · HomeCalc · HomeGuide · HomeCta 를 따릅니다.
        ⚠️ 매물이 0건이면 0건이라고 적습니다 · 접수가 닫혀 있으면 신청을 권하지 않습니다. */
-    p("가게를 열 때도, 정리할 때도. 내 상황에 맞는 준비 순서를 알아보고, 필요한 상담까지 이어가세요.");
-    h2("창업 준비");
-    p("독립 창업과 인수 창업, 업종에 맞는 준비 순서를 살펴보세요.");
-    h2("가게 정리");
-    p("가게를 넘길지, 집기를 처분할지, 철거가 필요한지부터 살펴보세요.");
-    h2("매장·집기 거래");
-    p("가게를 넘기거나 필요한 장비를 찾아보세요.");
-    h2("창업·폐업 준비에 함께 보세요");
-    ul(["소상공인 지원사업 — 창업 지원 · 폐업 지원", "프랜차이즈 알아보기 — 브랜드와 정보공개서"]);
-    p("통합 검색으로 필요한 서비스를 찾아보세요.");
-    h2("업종별 서비스 탐색");
-    p("업종을 고르시면 그 업종에서 먼저 챙길 서비스와 준비 순서를 보여 드립니다.");
-    h2("사업에 필요한 계산도구를 이용해 보세요.");
-    p("창업 비용, 본전 매출, 폐업 예상비용을 내 숫자로 계산해 보세요.");
+    h2("창업 준비하기");
+    h2("가게 정리하기");
+    p("업체 견적 비교");
+    p("견적 분야: 창업 준비, 폐업 및 철거.");
+    h2("신청 진행 확인");
+    p("받은 견적과 진행 상태를 확인하세요.");
     h2(B.name + " 이용 방법");
     p("간단한 절차로 필요한 서비스를 전문가와 연결해 드립니다. 업체가 정해지면 상호를 알리고 연락처 전달 동의를 다시 받습니다.");
     ul(["01 서비스 선택 — 필요한 서비스를 고르세요.", "02 정보 입력 — 지역 · 업종 · 필요한 일을 한 번만 적습니다.",
@@ -598,6 +590,14 @@ function noscriptFor(W, r, route){
     }else{
       p("지금은 신청 접수를 잠시 받지 않고 있습니다. 필요한 서비스와 준비 순서는 그대로 보실 수 있습니다. 접수 안내 보기.");
     }
+    h2("사장님 광장");
+    p("장사 고민을 물어보고 다른 사장님의 경험을 살펴보세요.");
+    h2("매장·집기 거래");
+    p("가게를 넘기거나 필요한 장비를 찾아보세요.");
+    h2("창업·폐업 준비에 함께 보세요");
+    ul(["소상공인 지원사업", "프랜차이즈 알아보기"]);
+    h2("사업에 필요한 계산도구를 이용해 보세요.");
+    h2("업종별 서비스 탐색");
     return L.join("");
   }
 
@@ -4555,7 +4555,7 @@ function checkMainH2(){
                .map(m => m[1].replace(/<[^>]*>/g, "").trim()).filter(Boolean);
   if(hs.length < 3)
     throw new Error("메인 크롤러 본문에서 h2 를 "+hs.length+"개밖에 못 찾았습니다 — 검사가 틀렸거나 구간이 빠졌습니다");
-  const home = fs.readFileSync(path.join(ROOT, "js", "pages", "home.js"), "utf8") + (fs.existsSync(path.join(ROOT, "js", "pages", "home-retired.js")) ? fs.readFileSync(path.join(ROOT, "js", "pages", "home-retired.js"), "utf8") : "");
+  const home = fs.readFileSync(path.join(ROOT, "js", "pages", "square.js"), "utf8") + "\n" + fs.readFileSync(path.join(ROOT, "js", "pages", "home.js"), "utf8") + (fs.existsSync(path.join(ROOT, "js", "pages", "home-retired.js")) ? fs.readFileSync(path.join(ROOT, "js", "pages", "home-retired.js"), "utf8") : "");
   /* ⚠️⚠️ **브랜드 이름이 든 머리말은 통째로 못 견줍니다.** 화면은
      "지금, " + koWith(이름,"와과") + " 함께 시작하세요." 로 **조각**
      이고 조사는 런타임에 붙습니다 — 통째로 찾으면 멀쩡한 머리말이

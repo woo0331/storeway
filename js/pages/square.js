@@ -9,12 +9,34 @@ var SQUARE_INDUSTRIES = [
 
 
 function HomeSquare(){
-  return '<section class="w square-home" aria-labelledby="square-home-title"><div class="square-home-card">'+
-    '<div class="square-home-copy"><span class="square-home-label">'+icon("chat",19)+'자영업자 커뮤니티</span>'+
-    '<h2 id="square-home-title">사장님 광장</h2>'+
-    '<p>전국 사장님과 오늘 장사 이야기, 운영 고민, 직접 써본 경험을 나눠보세요.</p>'+
-    '<a href="/square" class="square-button">커뮤니티 둘러보기 '+icon("arrow",18)+'</a></div>'+
-    '</div></section>';
+  return '<section class="w square-home" aria-labelledby="square-home-title"><div class="square-home-card home-square-board">'+
+    '<div class="square-home-copy"><h2 id="square-home-title">사장님 광장</h2>'+
+      '<p>장사 고민을 물어보고 다른 사장님의 경험을 살펴보세요.</p>'+
+      '<div class="square-actions">'+squareLink("/square?tab=question&write=1","질문 남기기")+
+        squareLink("/square","광장 전체 보기","square-outline")+'</div>'+
+      '<nav class="home-square-topics" aria-label="광장 주제">'+
+        ["question","review","operation","support"].map(function(topic){
+          return squareLink(squareBoardPath(topic),SQUARE_TABS[topic],"square-outline");
+        }).join("")+'</nav></div>'+
+    '<div class="home-square-recent"><h3>최근 글</h3><div id="home-square-recent" aria-live="polite">'+
+      '<p>게시글을 불러오는 중입니다.</p></div></div></div></section>';
+}
+
+async function homeSquareLoad(){
+  var feed = document.getElementById("home-square-recent");
+  if(!feed) return;
+  try{
+    var data = await squareApi("list",{offset:0});
+    if(!Array.isArray(data.posts)) throw new Error("게시글 응답 오류");
+    if(!feed.isConnected) return;
+    var posts = data.posts.slice(0,3);
+    feed.innerHTML = posts.length ? '<ul>'+posts.map(function(post){
+      return '<li><a href="'+squarePostPath(post.id)+'"><span>'+
+        esc(SQUARE_TABS[post.category] || "사장님 이야기")+'</span><b>'+esc(post.title)+'</b></a></li>';
+    }).join("")+'</ul>' : '<p>아직 게시글이 없어요. 첫 질문을 남겨주세요.</p>';
+  }catch(error){
+    if(feed.isConnected) feed.innerHTML = '<p>최근 글을 불러오지 못했어요.</p>'+squareLink("/square","광장에서 다시 보기","square-outline");
+  }
 }
 
 function PageSquare(){
@@ -109,7 +131,7 @@ function squareList(data, category, offset, failure){
   var pollLink = poll && squarePostPath(poll.id);
   var write = squareBoardPath(category,{write:"1"});
   return '<p class="square-community-label">자영업자 커뮤니티</p><h1>사장님 광장</h1>'+
-    '<div class="square-actions square-write-actions">'+squareLink(write,"광장 글쓰기")+'</div>'+
+    '<div class="square-actions square-write-actions">'+squareLink(write,"광장 글쓰기")+squareLink("/square?tab=question&write=1","질문 남기기","square-outline")+'</div>'+
     '<div class="square-layout">'+squareSidebar(category)+'<div class="square-list-main">'+
     (!data ? '<p class="square-state" role="'+(failure ? 'alert' : 'status')+'">'+
       (failure ? esc(failure) : '게시글을 불러오는 중입니다.')+'</p>'+

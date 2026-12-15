@@ -994,6 +994,23 @@ function myqCard(q, r, d){
    ⚠️ 이름 · 연락처 · 사진은 여기 안 냅니다 (서버가 고객에게 그 칸을 안 줍니다).
    ⚠️ '견적 도착' 은 **이 고객이 볼 수 있는 견적이 있을 때만** (amCustView).
    ⚠️ 신청 전체로 진행된 건은 서비스마다 따로 답한 것처럼 그리지 않습니다 — 항목에 제 기록이 있을 때만 서비스별 상태. */
+function MyCloseProgress(request, quoteCount, picked){
+  if(request.form !== "close" && request.channel !== "close" && request.side !== "close") return "";
+  var stageByState = {
+    new:0, check:0, assigned:1, accepted:1, consult:1,
+    quoted:quoteCount ? 2 : 1, nego:picked ? 3 : quoteCount ? 2 : 1,
+    signed:4, done:5, fee_wait:5, fee_done:5
+  };
+  var stage = stageByState[request.state];
+  if(stage === undefined) return "";
+  return '<ol class="my-close-progress" aria-label="정리 상담 진행 단계">'+
+    ["신청 접수","업체 연결","견적 확인","업체 선택","계약 확인","작업 완료"].map(function(label, index){
+      var status = index === stage ? ' aria-current="step"' : '';
+      var style = index < stage ? ' class="is-complete"' : '';
+      return '<li'+status+style+'>'+esc(label)+'</li>';
+    }).join("")+'</ol>';
+}
+
 function MyReqDetail(r, d){
   var L = myqOf(d, r.id);
   var cv = amCustView(r.state, L.length, myqPicked(d, r.id));
@@ -1022,6 +1039,7 @@ function MyReqDetail(r, d){
         return pv.length ? '<div><dt>배정된 업체</dt><dd class="myq-pv">'+esc(pv.join(" · "))+'</dd></div>' : ''; })()+
       '<div><dt>접수일</dt><dd>'+esc(amDate(String(r.created_at || "").slice(0, 10)))+'</dd></div>'+
     '</dl>'+
+    MyCloseProgress(r, L.length, myqPicked(d, r.id))+
     (cv.next ? '<p class="myrd-next">'+esc(cv.next)+'</p>' : '')+
     (L.length ? '<p class="myrd-go"><a class="btn btn-b btn-full" href="#myqt-'+esc(r.id)+'" onclick="return hhJump(\'myqt-'+esc(r.id)+'\')">'+
        (L.length > 1 ? '견적 비교 '+L.length+'건' : '견적 보기')+icon("arrow",17)+'</a></p>' : '')+
