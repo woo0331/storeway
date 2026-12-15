@@ -53,7 +53,10 @@
       "permanent": true
     }
   ],
+  "crons": [{"path":"/api/support-refresh","schedule":"0 0 * * *"}],
   "rewrites": [
+    { "source": "/api/support-refresh", "destination": "/api/session?surface=support-feed&sync=1" },
+    { "source": "/api/support-feed", "destination": "/api/session?surface=support-feed" },
     { "source": "/api/my-shop", "destination": "/api/session?surface=my-shop" },
     { "source": "/api/sales-team", "destination": "/api/session?surface=sales-team" },
     { "source": "/api/square-public", "destination": "/api/session?surface=square-public" },

@@ -20,7 +20,7 @@
 -- ════════════════════════════════════════════════════════════════════
 
 with
-/* ① 판 번호 — 최댓값이 95 이어야 합니다 (0001~0019 + 골프 20~81 + 0082~0084 + 0090~0095) */
+/* ① 판 번호 — 최댓값이 96 이어야 합니다 (0001~0019 + 골프 20~81 + 0082~0084 + 0090~0096) */
 v_ver as (
   select coalesce(max(n),0)::int n from schema_version
 ),
@@ -42,7 +42,7 @@ v_tab as (
                         'provider_apply',
                         'consent_record','notify_job',
                         /* 0083 — W03 메모 · 본인 조회 */
-                        'request_note','lookup_challenge','lookup_session')
+                        'request_note','lookup_challenge','lookup_session','support_feed')
    /* ⚠️ 0013 의 provider_contact 를 provider 에 안 넣은 까닭 —
       0001 의 grant select on provider to authenticated 가 표째라,
       거기 직통 번호를 넣으면 로그인한 손님 전부가 읽습니다.
@@ -183,8 +183,8 @@ v_rlsfn as (
      and p.proname in ('my_role','my_provider')
 ),
 rows as (
-  select 1 i, '판 번호 (최댓값)'               t, v_ver.n::text   got, '95' want from v_ver
-  union all select  2, '표 (public)',              v_tab.n::text,  '22' from v_tab
+  select 1 i, '판 번호 (최댓값)'               t, v_ver.n::text   got, '96' want from v_ver
+  union all select  2, '표 (public)',              v_tab.n::text,  '23' from v_tab
   union all select  3, '⚠️ RLS 안 켜진 표: ' || v_rls.who, v_rls.n::text, '0' from v_rls
   union all select  4, '신청 상태 (hold 포함: ' ||
                        case when v_st.has_hold then 'O' else 'X' end || ')',

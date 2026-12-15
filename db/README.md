@@ -89,7 +89,12 @@ db/migrations/0092_storeway_leave.sql            ← ⚠️ 승인 전 · 인수
 db/migrations/0093_storeway_listing.sql          ← 인수인계 검수 매물·사진 전용 표
 db/migrations/0094_sales_team_application.sql   ← 재택 영업팀 참여 신청 (관리자 검토)
 db/migrations/0095_square_topics.sql            ← 광장 글 주제·업종 선택지 확장
+db/migrations/0096_support_feed.sql              ← 기업마당 공개 공고 스냅샷
 ```
+
+지원사업 자동 갱신(기업마당 공식 API: https://www.bizinfo.go.kr/apiDetail.do?id=bizinfoApi)은 0096을 시험 DB에서 먼저 검증한 후 운영 DB에 적용하고 Vercel Production에 `BIZINFO_API_KEY`와 `CRON_SECRET`을 설정합니다.
+매일 한국시간 오전 9시대에 최신 공고를 읽습니다. 최초 동기화는 배포 후 `/api/support-refresh`에 Cron 인증으로 GET 요청하고, `/api/support-feed`에서 저장 시각을 확인합니다.
+갱신에 실패하면 마지막 저장본이 유지됩니다. 인증키가 없거나 API 원문 검증이 실패하면 신규 공고를 저장하지 않습니다. 목록은 확인된 최신 동기화 시점의 공고이며, 접수 가능 여부와 지원 조건은 항상 원문에서 확인합니다.
 
 #### ⚠️⚠️ 이미 `0007` 까지 돌리셨으면 — **한 번에 붙여 넣는 파일**이 있습니다
 
@@ -167,9 +172,9 @@ Supabase 에서만 드러나는 둘(**auth.users 트리거** · **auth.uid()**)�
 안 생기거나, 상태를 바꾸는 모든 문이 "변경자를 모릅니다" 로 거절합니다.
 
 ```sql
--- ① ⚠️ 판 번호가 **95까지** 들어왔는가
+-- ① ⚠️ 판 번호가 **96까지** 들어왔는가
 --    ⚠️⚠️ 2026-11-18 — 운영 DB 는 골프올인원 때문에 20~81 이 이미 들어 있습니다.
---    인수인계 새 마이그레이션은 0082 부터이고, 저장소에는 0001~0019 · 0082~0084 · 0090~0095가 있습니다.
+--    인수인계 새 마이그레이션은 0082 부터이고, 저장소에는 0001~0019 · 0082~0084 · 0090~0096가 있습니다.
 --    ⚠️ 운영에 apply-from-0008.sql 을 다시 붙여 넣지 마세요 — 0008~0019 는 이미 돌았고
 --    0012 의 상품 씨앗이 지금 파일과 다릅니다. 운영 schema_version을 확인하고 이미 적용된 번호 다음부터 대표 승인 뒤에 차례대로 돌립니다.
 select * from schema_version order by n;
