@@ -941,6 +941,7 @@ body.sl-locked{ overflow:hidden; }
 .rq-con dt{ font-weight:700; color:var(--ink2); white-space:nowrap; }
 .rq-con dd{ margin:0; color:var(--ink); word-break:keep-all;
   overflow-wrap:anywhere; }
+.rq-con .rq-con-request{ white-space:pre-wrap; }
 /* ⚠️ 전화 링크는 **누름 44px 이상**입니다 — 직원이 폰으로도 누릅니다.
    ⚠️ 문장 속 링크가 아니라 **한 칸을 차지하는 것**으로 둡니다
    (문장 한가운데 링크는 높이가 16px 이라 누르기 어렵습니다). */

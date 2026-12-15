@@ -186,7 +186,11 @@ module.exports = async function handler(req, res){
   else if(kind === "quote"){
     q.service     = clean(b.service, 40);
     q.serviceName = clean(b.serviceName, 60);
-    q.q           = clean(b.q, 4000);
+    // 견적 상세는 본문 컬럼에 저장하므로 품목별 줄바꿈을 유지합니다.
+    q.q           = String(b.q == null ? "" : b.q)
+      .replace(/\r\n?/g, "\n")
+      .replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ")
+      .trim().slice(0, 4000);
     q.budget      = clean(b.budget, 40);
     q.detail      = detailLines(b.detail);   /* 서비스마다 다른 답 */
     /* 2026-10-17 §5-4 — 신청 서비스 항목 (여러 개를 한 신청으로) */
