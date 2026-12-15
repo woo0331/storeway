@@ -131,7 +131,7 @@ function StartKpInd(){
   var pick = ["restaurant", "cafe", "retail", "beauty"];
   var L = pick.map(function(k){ var x = typeof amIndustry === "function" ? amIndustry(k) : null; if(!x) return null;
     /* 2026-11-25 — 업종 사진(AM_PIC_IND). 맞는 사진이 없는 업종은 같은 자리 · 같은 크기의 월넛 면 */
-    return { n:x.name, d:x.lead || "", href:"/startup/" + encodeURIComponent(k), ic:x.icon || "store", ph:picKey("ind", k), go:"준비 순서 보기" }; }).filter(Boolean);
+    return { n:x.name, d:x.lead || "", href:"/startup/" + encodeURIComponent(k), ic:x.icon || "store", ph:picKey("ind", k), go:"패키지와 준비 보기" }; }).filter(Boolean);
   return KpCards({ id:"st-ig", tone:"sec-white", kicker:"업종별 창업 가이드",
     title:"업종별 창업 준비 과정", lead:"업종마다 준비 순서와 필요한 장비가 다릅니다.", items:L,
     after:'<div class="kp-all">'+FoldAll("st-ind", "전체 업종 "+(window.AM_INDUSTRIES||[]).length+"개 보기", "접기")+
@@ -617,7 +617,7 @@ function PageStartupIndustry(ind){
     cls:"pgh-form",
     crumb:Crumb([["창업 준비","/startup"],[ind.name]]),
     h1raw:esc(ind.name)+(way === "take" ? " 매장 인수" : " 창업 준비"),
-  })+
+  })+(way === "take" ? "" : StartupPackage(ind))+
   '<section class="sec sec-white simple-start-core"><div class="w">'+
     StartupIndustryServices(ind)+
     '<p class="simple-start-tool"><a href="'+esc(second)+'">'+(way === "take" ? "전체 매물 보기" : "창업비 계산")+'</a></p>'+
@@ -1985,4 +1985,145 @@ function CloseSit(){
         /* 기존 진단(CloseAsk)을 그대로 — 고르시면 ?w= 가 바뀌어 이 자리의 결과가 바뀝니다 */
         after:CloseAsk("/closure", true) };
     } });
+}
+
+/* 업종별 장비와 공통 집기를 편집하는 준비 예산표 */
+function StartupPackage(ind){
+  var catalog = window.AM_STARTUP_PACKAGES[ind.key] || window.AM_STARTUP_PACKAGES.etc;
+  var references = window.AM_STARTUP_PACKAGE_SOURCES;
+  var options = Object.keys(catalog.options).map(function(group){
+    return '<div class="sw-package-group"><strong>'+esc(group)+'</strong><div class="sw-planner-btns">'+
+      catalog.options[group].split("|").map(function(name){
+        return '<button class="btn btn-o" type="button" data-package-option="'+esc(name)+'">'+esc(name)+' +</button>';
+      }).join("")+'</div></div>';
+  }).join("");
+  var sources = catalog.sources.concat(["ksic","disclosure"]).map(function(id){
+    var source = references[id];
+    return '<li><a href="'+esc(source[1])+'" target="_blank" rel="noopener">'+esc(source[0])+'</a></li>';
+  }).join("");
+  return '<section class="sec"><div class="w"><div class="sw-planner" id="startup-package" data-ind="'+esc(ind.key)+'" data-items="'+esc(JSON.stringify(catalog.base.split("|")))+'">'+
+    '<h2>'+esc(ind.name)+' 기본 패키지</h2><p>필요한 품목만 남기고 수량과 예상 단가를 입력하세요.</p>'+
+    '<p>기본 구성은 예산을 잡기 위한 추천 품목입니다. 영업신고 시설 기준과 가맹점 지정 품목은 원문에서 확인하세요.</p>'+
+    '<div data-package-rows></div><details class="sw-package-options"><summary>운영 방식별 품목 추가</summary>'+options+'</details><form data-package-add><label>추가할 품목 <input name="item" required maxlength="60"></label> <button class="btn btn-o">품목 추가</button></form>'+
+    '<p><strong data-package-total aria-live="polite"></strong></p><p>직접 입력한 예산 기준입니다. 설치비·배송비 등은 별도 품목으로 추가할 수 있습니다.</p>'+
+    '<p data-package-status role="status"></p><button class="btn btn-o" type="button" data-package-reset>기본 구성 복원</button> <a href="/support?side=start">창업 지원사업 보기</a>'+
+    '<p><a class="btn btn-b" data-package-quote href="/quote?side=start&sv=equip&package=1&i='+encodeURIComponent(ind.key)+'">이 구성으로 장비 견적 요청</a></p>'+
+    '<details class="sw-package-options"><summary>시설 기준과 조사 출처</summary><ul>'+sources+'</ul></details>'+
+    '</div></div></section>';
+}
+
+function startupPackageRead(industry){
+  try {
+    var saved = JSON.parse(localStorage.getItem("storeway-startup-package:" + industry));
+    if(Array.isArray(saved) && saved.length <= 40 && saved.every(function(item){
+      return item && typeof item.name === "string" && Number.isInteger(item.qty) && item.qty >= 1 && item.qty <= 999 &&
+        (item.price === null || Number.isInteger(item.price) && item.price >= 0 && item.price <= 1000000000);
+    })) return saved;
+  } catch(e) {}
+  return null;
+}
+
+function startupPackageMemo(industry){
+  if(!industry || nowQS("package") !== "1") return "";
+  var items = startupPackageRead(industry);
+  if(!items || !items.length) return "";
+  return "창업 패키지 견적 요청\n" + items.map(function(item){
+    return item.name.slice(0,60) + " × " + item.qty + (item.price === null ? "" : " (예상 단가 " + item.price.toLocaleString("ko-KR") + "원)");
+  }).join("\n");
+}
+
+function startupPackageMount(){
+  var planner = document.getElementById("startup-package");
+  if(!planner) return;
+  var key = "storeway-startup-package:" + planner.dataset.ind;
+  var rows = planner.querySelector("[data-package-rows]");
+  var total = planner.querySelector("[data-package-total]");
+  var status = planner.querySelector("[data-package-status]");
+  function defaults(){
+    return JSON.parse(planner.dataset.items).map(function(name){ return {name:name, qty:1, price:null}; });
+  }
+  var items = startupPackageRead(planner.dataset.ind) || defaults();
+  var options = Array.from(planner.querySelectorAll("[data-package-option]"));
+  var quote = planner.querySelector("[data-package-quote]");
+  quote.addEventListener("click",function(event){
+    save();
+    if(!startupPackageRead(planner.dataset.ind)?.length) event.preventDefault();
+  });
+  function updateTotal(){
+    var subtotal = items.reduce(function(sum,item){ return sum + (item.price || 0) * item.qty; },0);
+    var unpriced = items.filter(function(item){ return item.price === null; }).length;
+    quote.hidden = !items.length;
+    total.textContent = "입력한 예산 합계 " + subtotal.toLocaleString("ko-KR") + "원" + (unpriced ? " · 단가 미입력 " + unpriced + "개 품목" : "");
+  }
+  function save(){
+    updateTotal();
+    try {
+      localStorage.setItem(key, JSON.stringify(items));
+      status.textContent = "이 브라우저에 저장했습니다.";
+    } catch(e) { status.textContent = "이 브라우저에 저장할 수 없습니다."; }
+  }
+  function draw(){
+    rows.innerHTML = items.map(function(item,index){
+      return '<div class="sw-planner-row" data-item="'+index+'"><strong>'+esc(item.name)+'</strong>'+
+        '<label>수량 <input aria-label="'+esc(item.name)+' 수량" data-field="qty" type="number" inputmode="numeric" min="1" max="999" value="'+item.qty+'"></label>'+
+        '<label>단가(원) <input aria-label="'+esc(item.name)+' 단가(원)" data-field="price" type="number" inputmode="numeric" min="0" max="1000000000" placeholder="미입력" value="'+(item.price === null ? "" : item.price)+'"></label>'+
+        '<button class="btn btn-o" type="button" data-remove aria-label="'+esc(item.name)+' 빼기">빼기</button></div>';
+    }).join("");
+    options.forEach(function(button){
+      var selected = items.some(function(item){return item.name === button.dataset.packageOption;});
+      button.disabled = selected;
+      button.textContent = button.dataset.packageOption + (selected ? " · 추가됨" : " +");
+    });
+    updateTotal();
+  }
+  rows.addEventListener("input",function(event){
+    var input = event.target, row = input.closest("[data-item]");
+    if(!row || !input.dataset.field || !input.validity.valid || input.dataset.field === "qty" && !input.value) return;
+    items[row.dataset.item][input.dataset.field] = input.value === "" ? null : Number(input.value);
+    save();
+  });
+  rows.addEventListener("focusout",function(event){
+    var input = event.target, row = input.closest("[data-item]");
+    if(row && input.dataset.field) input.value = items[row.dataset.item][input.dataset.field] ?? "";
+  });
+  rows.addEventListener("click",function(event){
+    var button = event.target.closest("[data-remove]");
+    if(!button) return;
+    items.splice(Number(button.closest("[data-item]").dataset.item),1);
+    draw();
+    save();
+    (rows.querySelector("[data-remove]") || planner.querySelector("[name=item]")).focus();
+  });
+  function addItem(name){
+    if(!name) return false;
+    if(items.length >= 40){ status.textContent = "품목은 최대 40개까지 담을 수 있습니다."; return false; }
+    if(items.some(function(item){return item.name === name;})){
+      status.textContent = "이미 담긴 품목입니다. 목록에서 수량을 바꿀 수 있습니다.";
+      return false;
+    }
+    items.push({name:name, qty:1, price:null});
+    draw();
+    save();
+    return true;
+  }
+  options.forEach(function(button){
+    button.addEventListener("click",function(){
+      if(!addItem(button.dataset.packageOption)) return;
+      (options.find(function(candidate){ return !candidate.disabled; }) ||
+        planner.querySelector("[name=item]")).focus();
+    });
+  });
+  planner.querySelector("[data-package-add]").addEventListener("submit",function(event){
+    event.preventDefault();
+    var input = event.target.elements.namedItem("item");
+    if(addItem(input.value.trim())) input.value = "";
+    input.focus();
+  });
+  planner.querySelector("[data-package-reset]").addEventListener("click",function(){
+    if(!window.confirm("이 업종의 기본 구성으로 복원할까요? 입력한 품목과 단가가 초기화됩니다.")) return;
+    items = defaults();
+    draw();
+    save();
+  });
+  draw();
 }

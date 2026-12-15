@@ -1417,3 +1417,20 @@ html #view .square-home .home-square-board {
   min-height: 44px; padding: 7px 15px; border-radius: 24px;
   color: #fffaf3; background: #654838;
 }
+
+.sw-planner{padding:clamp(16px,4vw,36px);border:1px solid #d9cebe;border-radius:18px;background:#fbf8f2}
+.sw-planner h2{margin:0 0 8px}
+.sw-planner-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(75px,100px) minmax(100px,165px) auto;align-items:end;gap:12px;padding:12px 0;border-bottom:1px solid #e4dbce}
+.sw-planner label{display:block}
+.sw-planner input,.sw-planner select{display:block;width:100%;min-height:44px;padding:8px;border:1px solid #a49382;border-radius:8px;background:white;color:#29211c}
+.sw-planner form{display:flex;align-items:end;gap:8px;margin-top:16px}
+.sw-planner-btns{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:560px){.sw-planner-row{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) auto}.sw-planner-row strong{grid-column:1/-1}}
+
+.sw-package-options{margin:16px 0;border:1px solid #d9cebe;border-radius:8px;padding:12px}
+.sw-package-options summary{cursor:pointer;font-weight:700}
+.sw-package-options ul{list-style:disc;padding-left:20px}
+.sw-package-options a{text-decoration:underline}
+.sw-package-group{margin-top:14px}
+.sw-package-group strong{display:block;margin-bottom:6px}
+.sw-package-group button:disabled{opacity:.65;cursor:default}
