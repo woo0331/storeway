@@ -2873,17 +2873,14 @@ const AUDIT = `(() => {
      바구니가 신청 화면으로 안 넘어가거나, 넘어가도 칸에 안 적히면
      손님은 같은 것을 두 번 적고 거기서 닫습니다.
      ⚠️ 주석에 백틱을 쓰지 마세요. */
-  await f("창업 머리에서 업종 고르기로 가는 길이 폰에도 있다", "/startup", `
-    /* 2026-11-28 대표 시안 02 — 머리(CatTop)의 둘째 행동 '업종별 준비' 가 업종 고르기 구간(#st-ig)으로 갑니다.
-       폰에서도 숨지 않아야 합니다 (보이는가 · 가는 곳이 있는가). 이 주석에 백틱 금지. */
-    const a = document.querySelector(".ctop .cg-b2");
-    if(!a) return "머리에 '업종별 준비' 가 없습니다";
-    if(a.getAttribute("href") !== "#st-ig") return "가는 곳이 업종 고르기 구간이 아닙니다 — " + a.getAttribute("href");
-    if(!document.getElementById("st-ig")) return "업종 고르기 구간이 없습니다";
-    if(!a.getClientRects().length || getComputedStyle(a).display === "none") return "'업종별 준비' 가 안 보입니다";
-    for (const sh of document.styleSheets){ let rs; try{ rs = sh.cssRules; }catch(e){ continue; }
-      for (const r of rs){ if(r.media && r.media.mediaText.indexOf("max-width") >= 0)
-        for (const x of r.cssRules) if(x.selectorText && /\.cg-b2|\.ctop-go/.test(x.selectorText) && x.style.display === "none") return "폰 폭에서 숨기는 규칙이 있습니다"; } }
+  await f("창업 첫 화면에서 모든 업종별 패키지를 고를 수 있다", "/startup", `
+    const picker = document.getElementById("st-ig");
+    if(!picker || picker !== document.querySelector("#view > section")) return "업종 선택이 첫 구간이 아닙니다";
+    const cards = Array.from(picker.querySelectorAll(".startup-picker-card"));
+    const inds = window.AM_INDUSTRIES || [];
+    if(cards.length !== inds.length) return "업종별 카드 누락";
+    if(!inds.every(i=>cards.some(a=>a.getAttribute("href")==="/startup/"+i.key && a.getClientRects().length))) return "업종 링크 누락 또는 숨김";
+    if(!picker.querySelector('a[href="/tools/cost"]')) return "창업비 계산 링크 누락";
     return true;`);
   await f("운영 고민 카드마다 계산 · 점검 단추가 실제 목적지로 간다", "/operation", `
     /* 2026-11-26 모바일 사용성 개편 — 고민 넷이 맨 위 첫 구간(#sit)으로 올라왔습니다. 고민마다 계산 · 점검 · 업체 중
@@ -3914,15 +3911,13 @@ const AUDIT = `(() => {
     /* 2026-11-19 대표 확정 시안 — 2분할(.sw3-g) 이 첫 구간 · 바로가기 칩과 "왜 일까요" 띠는 내려왔습니다. */
     /* 2026-11-19 Warm Premium 대표 확정 시안 */
     /* 2026-11-21 Warm Premium 사진 중심 리디자인 */
-    const need = [[".ih-in .wp-find", "히어로 통합 검색"],
-                  /* 2026-11-28 — 검색 예시 칩(.wp-sug)은 대표 지시로 메인에서 내려갔습니다 (검색창 한 줄) */
-                  [".ih3-g", "히어로 세 칸 (문구 · 창업 · 폐업)"],
-                  [".ipil-g",  "네 기둥 서비스 탐색"],
-                  [".iind-g",  "업종별 서비스 탐색"],
-                  [".iops-l",  "매장 운영 목록"],
-                  [".itr-f",   "매물 찾기 (지역 · 업종 · 예산)"],
-                  [".bdir-g, .bdq-g, .bsq-g",  "세부 서비스"],
-                  [".wp-sg",   "이용 방법 넷"]];
+    const need = [[".home-opening-links", "창업·가게 정리"],
+                  [".launch-trade", "매장·집기 거래"],
+                  [".home-business-tools", "사업 계산도구와 AI 김실장"],
+                  [".home-request-status", "신청 진행 확인"],
+                  [".launch-resources", "지원사업"],
+                  [".square-home", "사장님 광장"],
+                  [".wp-sg", "이용 방법"]];
     /* 숨겨 둔 짝(data-cta=on · hidden)은 닫혀 있을 때 안 보이는 것이 맞습니다 — 보이는 것만 셉니다 */
     if(!(window.WOW_BIZ && WOW_BIZ.sosReady) && [].slice.call(v.querySelectorAll('a[href="/quote"]')).some(function(a){ return !a.closest("[hidden]") && a.getClientRects().length; }))
       return "접수가 닫혀 있는데 메인 본문에 견적 신청 단추가 있습니다 (W01)";
@@ -3992,8 +3987,8 @@ const AUDIT = `(() => {
        (아래 · 밝은 면 60% 이상)는 그대로라 "전부 다크로" 는 여전히 잡힙니다. */
     /* 2026-11-21 — 히어로는 대형 사진(어두운 막)이라 빼고, 나머지 여섯 구간은 반드시 밝아야 합니다 */
     /* 2026-11-22 — 히어로가 밝은 아이보리 세 칸이 되어 이제 히어로도 밝아야 합니다 */
-    for(const q of [[".ih3","히어로"], [".ipil","네 기둥"], [".iind","업종별"], [".iops","매장 운영"],
-                    [".itr","매장 양도양수"], [".bdir","세부 서비스"], [".wp-steps","이용 방법"]]){
+    for(const q of [[".ih3","히어로"], [".launch-trade","매장·집기 거래"], [".home-business-tools","계산도구·AI 김실장"],
+                    [".home-request-status","신청 진행 확인"], [".launch-resources","지원사업"], [".square-home","사장님 광장"], [".wp-steps","이용 방법"]]){
       const e = document.querySelector(q[0]);
       if(!e) return q[1] + " 구간이 없습니다";
       const L = bgL(e);
@@ -4501,7 +4496,7 @@ const AUDIT = `(() => {
     /* 2026-11-22 대표 확정 시안 — 창업 · 폐업 카드가 히어로 안으로 올라와 '지금 어떤 도움' 구간이 내려왔습니다 */
     /* 2026-11-22 대표 지시서(메인 사진 넷) — 히어로 · 네 기둥 · 업종 · 양도양수 · 매장 운영 · 세부 서비스 · 이용 방법 */
     /* 2026-11-28 대표 지시 — 서비스 바로 찾기가 검색창 바로 아래로 */
-    const want = ["bhero","bdir","ipil","iind","bpass","iops","bstep"];
+    const want = ["bhero","launch-trade","home-business-tools","home-request-status","launch-resources","square-home","bstep"];
     const S = [].slice.call(document.querySelectorAll("#view > section"));
     if(S.length !== want.length)
       return "구간이 " + S.length + "개입니다 (" + want.length + "이어야 합니다)";
@@ -4511,7 +4506,7 @@ const AUDIT = `(() => {
          합니다 ("?3" 이 아니라). */
       /* ⚠️ 앞 지시서의 이름들을 **빼지 않습니다** — 되살아나면
          "차례가 … 입니다" 로 이름을 내야 합니다 ("?3" 이 아니라). */
-      for(const m of ["ipil","ihelp","iind","iops","iclose","bent","bdir","bpass","bwhy","bstep","bban","bcal","bgd","bcta",
+      for(const m of ["square-home","launch-trade","home-business-tools","home-request-status","launch-resources","ipil","ihelp","iind","iops","iclose","bent","bdir","bpass","bwhy","bstep","bban","bcal","bgd","bcta",
                       "bhero","mh","mbr","mhall","msvc","mexp","pkg","mind",
                       "mti","mstp","mopsv","mjn","mlast"])
         if(e.classList.contains(m)) return m;
