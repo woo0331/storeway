@@ -682,6 +682,7 @@ function PageQuote(){
   var list = quoteServices();
   var cat  = nowQS("c");
   var ind  = nowQS("i"), reg = nowQS("r");
+  var packageMemo = startupPackageMemo(ind);
   var side = nowQS("side") || "start";
   var bud  = nowQS("bud"), when = nowQS("when");
   var py   = (nowQS("py") || "").replace(/[^0-9]/g, "").slice(0, 5);
@@ -754,8 +755,8 @@ function PageQuote(){
         '</div>'+
         '<div class="f-r"><label for="q-ind">업종</label>'+IndustrySelect("q-ind", ind)+'</div>'+
         '<div class="f-r"><label for="q-q">추가 요청</label>'+
-          '<textarea id="q-q" rows="4" placeholder="지금 상황이나 꼭 전하실 것이 있으면 적어 주세요."></textarea></div>'+
-        QuoteDraftBox())+
+          '<textarea id="q-q" rows="4" placeholder="지금 상황이나 꼭 전하실 것이 있으면 적어 주세요.">'+esc(packageMemo)+'</textarea></div>'+
+        QuoteDraftBox()).replace('id="q-more"', packageMemo ? 'id="q-more" open' : 'id="q-more"')+
 
       AgreeBox("q-ag","이름 · 휴대폰 · 지역 · 고르신 서비스 · 적어 주신 추가 정보(선택)",
                "견적 요청 접수와 상담 안내","접수일로부터 1년")+

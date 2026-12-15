@@ -697,6 +697,7 @@ function render(){
   $("view").className = sideOf(r);
   $("view").innerHTML = html;
   StoreMarketing.mount();
+  startupPackageMount();
   paintTones();
   paintMeta(r);
   if(r.view === "square") squareLoad();
