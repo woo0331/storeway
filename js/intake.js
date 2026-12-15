@@ -384,7 +384,7 @@ function rqContactRow(r){
              esc(String(c.tel).replace(/[^0-9+]/g, ""))+'">'+esc(c.tel)+'</a></dd>' : '')+
           rqConItem("이메일", c.email)+
           rqConItem("넘기고 싶은 시점", c.want_at)+
-          rqConItem("필요한 것", c.body)+
+          rqConItem("필요한 것", c.body, "rq-con-request")+
           rqConDetail(c.detail)+
         '</dl>'+
         '<p class="f-h">⚠️ 업체에 넘기는 것은 <b>배정</b>이고, 그때 상호를 '+
@@ -392,10 +392,10 @@ function rqContactRow(r){
   '</div>';
 }
 
-function rqConItem(k, v){
+function rqConItem(k, v, cls){
   /* ⚠️ 값이 없는 칸은 **줄째 뺍니다** (절대 규칙 2) */
   if(v == null || String(v).trim() === "") return "";
-  return '<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>';
+  return '<dt>'+esc(k)+'</dt><dd'+(cls ? ' class="'+esc(cls)+'"' : '')+'>'+esc(v)+'</dd>';
 }
 
 /* 적어 주신 조건 — ⚠️ 칸 이름도 손님이 보낸 글이라 `esc()` 를 거칩니다 */

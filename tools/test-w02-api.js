@@ -57,6 +57,22 @@ const Q = { kind: "quote", name: "합성고객김", tel: "010-9999-1111", email:
   q: "비밀스러운 내용 ABC123", items: [{ id: "interior" }], agree: true, idem: "idem-a" };
 
 (async function(){
+  for(const [industry, items] of [
+    ["cafe", ["에스프레소 머신 × 1", "제빙기 × 2"]],
+    ["retail", ["육류 냉장 진열장 × 1", "육절기 × 2"]]
+  ]){
+    const h = load("quote.js");
+    const w = world();
+    const response = res();
+    await h(req({...Q, industry, region:"경기", gu:"안양시", side:"start",
+      q:["창업 패키지 견적 요청", ...items].join("\r\n") + "\u0000",
+      items:[{id:"equip"}]}),response);
+    const saved = w.rpc.find(x => x.fn === "submit_intake")?.body.p;
+    ok(response.code === 200 && saved?.industry === industry && saved?.gu === "안양시" &&
+      saved?.items?.[0]?.id === "equip" &&
+      saved?.body === ["창업 패키지 견적 요청", ...items].join("\n"),
+      industry + " 패키지 품목과 수량을 줄 단위로 저장", saved);
+  }
   console.log("▶ T02 · 정상 — 저장 한 번 · 알림은 그 뒤");
   { const h = load("quote.js"); const w = world(); const r = res(); await h(req(Q), r);
     ok(r.code === 200 && /^SW-/.test(r.body.no), "200 과 접수번호", r.body);
