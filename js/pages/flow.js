@@ -2054,14 +2054,21 @@ function StartupPackage(ind){
     var source = references[id];
     return '<li><a href="'+esc(source[1])+'" target="_blank" rel="noopener">'+esc(source[0])+'</a></li>';
   }).join("");
-  return '<section class="sec"><div class="w"><div class="sw-planner" id="startup-package" data-ind="'+esc(ind.key)+'" data-items="'+esc(JSON.stringify(catalog.base.split("|")))+'">'+
-    '<h2>'+esc(ind.name)+' 기본 패키지</h2><p>필요한 품목만 남기고 수량과 예상 단가를 입력하세요.</p><p class="sw-package-caption">사진은 집기 종류를 보여주는 AI 참고 이미지입니다.</p>'+
-    '<p>기본 구성은 예산을 잡기 위한 추천 품목입니다. 영업신고 시설 기준과 가맹점 지정 품목은 원문에서 확인하세요.</p>'+
-    '<div data-package-rows></div><details class="sw-package-options"><summary>운영 방식별 품목 추가</summary>'+options+'</details><form data-package-add><label>추가할 품목 <input name="item" required maxlength="60"></label> <button class="btn btn-o">품목 추가</button></form>'+
-    '<p><strong data-package-total aria-live="polite"></strong></p><p>직접 입력한 예산 기준입니다. 설치비·배송비 등은 별도 품목으로 추가할 수 있습니다.</p>'+
-    '<p data-package-status role="status"></p><button class="btn btn-o" type="button" data-package-reset>기본 구성 복원</button> <a href="/support?side=start">창업 지원사업 보기</a>'+
-    '<p><a class="btn btn-b" data-package-quote href="/quote?side=start&sv=equip&package=1&i='+encodeURIComponent(ind.key)+'">이 구성으로 장비 견적 요청</a></p>'+
-    '<details class="sw-package-options"><summary>시설 기준과 조사 출처</summary><ul>'+sources+'</ul></details>'+
+  return '<section class="sec sw-package-section"><div class="w"><div class="sw-planner sw-package-white" id="startup-package" data-ind="'+esc(ind.key)+'" data-items="'+esc(JSON.stringify(catalog.base.split("|")))+'">'+
+    '<header class="sw-package-header"><h2>'+esc(ind.name)+' 기본 패키지</h2><p>필요한 집기를 담고 수량과 예상 단가를 조정하세요.</p><a class="sw-package-budget-link" href="#startup-package-estimate">예상 예산 보기 '+icon("chevd",14)+'</a></header>'+
+    '<div class="sw-package-layout"><div class="sw-package-list">'+
+      '<div class="sw-package-list-head"><h3>선택한 집기</h3><button class="sw-package-reset" type="button" data-package-reset>기본 구성 복원</button></div>'+
+      '<div data-package-rows></div><p class="sw-package-caption">집기 사진은 AI 참고 이미지입니다.</p>'+
+      '<details class="sw-package-options"><summary>운영 방식별 품목 추가</summary>'+options+'</details>'+
+      '<form data-package-add><label>직접 추가할 품목 <input name="item" required maxlength="60" placeholder="예: 배송·설치비"></label> <button class="btn btn-o">품목 추가</button></form>'+
+      '<p data-package-status role="status"></p>'+
+    '</div><aside class="sw-package-estimate" id="startup-package-estimate" aria-label="예상 예산">'+
+      '<h3>예상 예산</h3><div aria-live="polite"><strong data-package-total></strong><p data-package-unpriced></p></div>'+
+      '<p class="sw-package-price-note">입력한 단가 기준으로 계산합니다. 배송·설치비는 품목으로 추가할 수 있습니다.</p>'+
+      '<a class="btn btn-b sw-package-quote" data-package-quote href="/quote?side=start&sv=equip&package=1&i='+encodeURIComponent(ind.key)+'">이 구성으로 장비 견적 요청 '+icon("arrow",16)+'</a>'+
+      '<a class="sw-package-support" href="/support?side=start">창업 지원사업 보기</a>'+
+    '</aside></div>'+
+    '<details class="sw-package-options sw-package-sources"><summary>시설 기준과 조사 출처</summary><ul>'+sources+'</ul></details>'+
     '</div></div></section>';
 }
 
@@ -2091,6 +2098,7 @@ function startupPackageMount(){
   var key = "storeway-startup-package:" + planner.dataset.ind;
   var rows = planner.querySelector("[data-package-rows]");
   var total = planner.querySelector("[data-package-total]");
+  var unpricedLabel = planner.querySelector("[data-package-unpriced]");
   var status = planner.querySelector("[data-package-status]");
   function defaults(){
     return JSON.parse(planner.dataset.items).map(function(name){ return {name:name, qty:1, price:null}; });
@@ -2107,7 +2115,8 @@ function startupPackageMount(){
     var subtotal = items.reduce(function(sum,item){ return sum + (item.price || 0) * item.qty; },0);
     var unpriced = items.filter(function(item){ return item.price === null; }).length;
     quote.hidden = !items.length;
-    total.textContent = "입력한 예산 합계 " + subtotal.toLocaleString("ko-KR") + "원" + (unpriced ? " · 단가 미입력 " + unpriced + "개 품목" : "");
+    total.textContent = items.length && unpriced === items.length ? "단가 입력 전" : subtotal.toLocaleString("ko-KR") + "원";
+    unpricedLabel.textContent = unpriced ? "단가 미입력 " + unpriced + "개 품목 · 합계 제외" : "";
   }
   function save(){
     updateTotal();
