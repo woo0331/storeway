@@ -20,14 +20,26 @@ function PageStores(){
   mkLiveLoad("store");
   var lvS = (window.AM_LIVE || {}).store;
   var loaded = typeof amStores === "function" && Array.isArray(window.AM_STORES);
-  var list = loaded ? amStores({region:reg || null}) : [];
+  var filters = {industry:ind || null,region:reg || null,kind:nowQS("kd") || null,withEquip:nowQS("eq")==="1"};
+  (window.AM_STORE_RANGES || []).forEach(function(g){ filters[g.key]=nowQS(g.key); });
+  var list = loaded ? amStores(filters) : [];
   var total = loaded ? amStores({}).length : 0;
+  var active = mkActive("/stores");
   var direction = nowQS("t");
   var industry = ind && typeof amIndustry === "function" ? amIndustry(ind) : null;
   return '<section class="store-feed" aria-labelledby="store-feed-title"><div class="w">'+
     '<header class="store-feed-head"><h1 id="store-feed-title">매장 매물</h1>'+
       '<a class="btn btn-b" href="/sell'+(reg ? '?r='+encodeURIComponent(reg) : '')+'">글쓰기</a></header>'+
-    '<div class="store-feed-region">'+RegionSelect("fil-r", reg, "mkGo('/stores')")+'</div>'+
+    '<div class="store-filter-box"><div class="store-filter-primary">'+
+      RegionSelect("fil-r",reg,"mkGo('/stores')")+IndustrySelect("fil-i",ind,"mkGo('/stores')")+
+      '<a class="btn btn-o" href="/my?v=records#saved-listings">찜한 매물 '+icon("chev",14)+'</a></div>'+
+      '<details class="store-filter-more"'+(active.some(function(a){return a.k!=="i"&&a.k!=="r";})?' open':'')+'><summary>상세 조건 '+icon("sliders",16)+'</summary>'+
+      '<div class="store-filter-grid">'+(window.AM_STORE_RANGES||[]).map(function(g){return mkRangeSel(g,nowQS(g.key),"/stores");}).join("")+
+      '<select class="sel" id="fil-kd" aria-label="거래 유형" onchange="mkGo(\'/stores\')"><option value="">거래 유형 전체</option><option value="transfer"'+(nowQS("kd")==="transfer"?' selected':'')+'>매장 양도</option><option value="lease"'+(nowQS("kd")==="lease"?' selected':'')+'>임대</option></select>'+
+      mkCk("eq","시설 포함",filters.withEquip,"/stores")+'</div></details>'+
+      (active.length?'<div class="store-filter-active">'+active.map(function(a){return '<a class="chip" href="'+esc(a.href)+'" aria-label="'+esc(a.t)+' 조건 풀기">'+esc(a.t)+' ×</a>';}).join("")+'<a class="store-filter-reset" href="/stores">전체 초기화</a></div>':'')+
+      '</div>'+
+    mkHead(list.length,total,loaded&&lvS!=="wait"&&lvS!=="fail","매물")+
     (list.length ? mkLiveFail("store") : "")+
     (list.length
       ? '<ul class="store-feed-list">'+list.slice(0, amShown(list.length)).map(StoreFeedRow).join("")+'</ul>'+
@@ -70,9 +82,15 @@ function StoreFeedRow(store){
   var industry = store.industry ? amIndustryName(store.industry) : "";
   var meta = [region, industry].filter(Boolean).join(" · ");
   var photo = (store.images || [])[0];
+  var terms=[];
+  if(store.pyeong!=null)terms.push("면적 "+store.pyeong+"평");
+  if(store.deposit!=null)terms.push("보증금 "+won(store.deposit)+"만원");
+  if(store.rent!=null)terms.push("월세 "+won(store.rent)+"만원");
+  if(store.premium!=null)terms.push("권리금 "+won(store.premium)+"만원");
   return '<li><a class="store-feed-row" href="'+esc(mkHref(store, "s"))+'"><span>'+
     '<strong>'+esc(store.title)+'</strong>'+
-    (meta ? '<small>'+esc(meta)+'</small>' : '')+'</span>'+
+    (meta ? '<small>'+esc(meta)+'</small>' : '')+
+    (terms.length?'<span class="store-feed-terms">'+esc(terms.join(" · "))+'</span>':'')+'</span>'+
     (photo ? '<img src="'+esc(photo)+'" alt="" loading="lazy" decoding="async">' : '')+
     '</a></li>';
 }
@@ -557,6 +575,7 @@ function PageStoreOne(s){
     (tags.length ? '<ul class="chip-g">'+tags.map(function(t){
       return '<li><span class="chip chip-flat">'+esc(t)+'</span></li>'; }).join("")+'</ul>' : '')+
 
+    mkListingTools(s,"s")+
     /* ⚠️ 결정에 쓰는 값이 맨 위입니다 */
     mkSpecs([
       ["면적",      s.pyeong  != null ? s.pyeong + "평" : null],
@@ -638,6 +657,7 @@ function PageAssetOne(a){
     (tags.length ? '<ul class="chip-g">'+tags.map(function(t){
       return '<li><span class="chip chip-flat">'+esc(t)+'</span></li>'; }).join("")+'</ul>' : '')+
 
+    mkListingTools(a,"a")+
     mkSpecs([
       ["가격",   a.price != null ? won(a.price) + "만원" + (a.nego ? " (협의 가능)" : "") : "협의"],
       ["제조사", a.brand  || null],
@@ -1112,11 +1132,13 @@ window.mkLiveLoad = function(kind){
       }, function(e){ clearTimeout(tm); throw e; });
   })
   .then(function(d){
+    if(d && d.ready!==false && (d.ready!==true || !Array.isArray(d.listings)))throw new Error("invalid listing response");
     window.AM_LIVE[kind] = "done";
     if(d && d.ready && Array.isArray(d.listings) && Array.isArray(window[arr])){
-      var have = {}; window[arr].forEach(function(x){ have[x.id] = 1; });
-      var add = d.listings.map(mkFromLive).filter(function(x){ return !have[x.id]; });
-      if(add.length) Array.prototype.push.apply(window[arr], add);
+      var kept = window[arr].filter(function(x){return !x.live;});
+      var have = new Set(kept.map(function(x){return x.id;}));
+      var add = d.listings.filter(function(x){return x && /^L[0-9a-f]{12}$/.test(x.slug) && x.kind===kind;}).map(mkFromLive).filter(function(x){if(have.has(x.id))return false;have.add(x.id);return true;});
+      window[arr].splice.apply(window[arr],[0,window[arr].length].concat(kept,add));
     }
     redraw();
   })
@@ -1141,25 +1163,72 @@ window.mkLiveRetry = function(kind){ window.AM_LIVE[kind] = ""; mkLiveLoad(kind)
 window.AM_LISTING = window.AM_LISTING || {};
 function PageListing(){
   var id = String(nowQS("id") || "").trim();
+  if(!/^L[0-9a-f]{12}$/.test(id))return mkListingUnavailable(false);
   var got = window.AM_LISTING[id];
   if(got && got.item) return got.item.cat === "asset" ? PageAssetOne(got.item) : PageStoreOne(got.item);
-  if(got && got.gone) return PgHero({ crumb: Crumb([["매장 매물","/stores"],["매물"]]), h1:"이 매물은 지금 볼 수 없습니다", tight:true })+
-    '<section class="sec sec-white"><div class="w">'+
-      '<p class="note" id="lst-gone">내려갔거나 아직 공개 전인 매물입니다. 다른 매물을 찾아보세요.</p>'+
-      '<div class="btn-row"><a class="btn btn-b" href="/stores">매장 매물 보기</a><a class="btn btn-o" href="/assets">시설 · 집기 보기</a></div>'+
-    '</div></section>';
+  if(got && (got.gone||got.fail))return mkListingUnavailable(!!got.fail,id);
   if(!got){
     window.AM_LISTING[id] = { wait:true };
-    var path = nowPath() + location.search;
-    fetch("/api/listing?id=" + encodeURIComponent(id), { headers:{ "accept":"application/json" } })
-      .then(function(r){ return r.json().catch(function(){ return null; }); })
-      .then(function(d){
-        window.AM_LISTING[id] = (d && d.listing) ? { item: mkFromLive(d.listing) } : { gone:true };
-        if(nowPath() + location.search === path && typeof window.rerender === "function") window.rerender(true);
-      })
-      .catch(function(){ window.AM_LISTING[id] = { gone:true };
-        if(nowPath() + location.search === path && typeof window.rerender === "function") window.rerender(true); });
+    var current = nowPath() + location.search;
+    var ctl = new AbortController(),tm=setTimeout(function(){ctl.abort();},10000);
+    fetch("/api/listing?id=" + encodeURIComponent(id), { headers:{ "accept":"application/json" },signal:ctl.signal })
+      .then(function(r){
+        if(r.status===404)return {gone:true};
+        if(!r.ok)throw Error("listing fetch");
+        return r.json().then(function(d){
+          if(d && d.ready===false)return {gone:true};
+          if(!d||d.ready!==true||!d.listing||d.listing.slug!==id||!["store","asset"].includes(d.listing.kind))throw Error("invalid listing");
+          return {item:mkFromLive(d.listing)};
+        });
+      }).then(function(result){window.AM_LISTING[id]=result;})
+      .catch(function(){window.AM_LISTING[id]={fail:true};})
+      .finally(function(){clearTimeout(tm);if(nowPath()+location.search===current && typeof window.rerender==="function")window.rerender(true);});
   }
-  /* ⚠️ 뼈대를 흉내내지 않습니다 — 한 줄만 */
-  return '<section class="sec sec-white"><div class="w"><p class="note" id="lst-wait" aria-live="polite">매물을 불러오는 중입니다.</p></div></section>';
+  return PgHero({crumb:Crumb([["매장 매물","/stores"],["매물"]]),h1:"매물 정보 확인",tight:true})+
+    '<section class="sec sec-white"><div class="w"><p class="note" id="lst-wait" role="status">매물을 불러오는 중입니다.</p></div></section>';
 }
+function mkListingUnavailable(fail,id){
+ return PgHero({crumb:Crumb([["매장 매물","/stores"],["매물"]]),h1:fail?"매물을 불러오지 못했습니다":"이 매물은 지금 볼 수 없습니다",tight:true})+
+  '<section class="sec sec-white"><div class="w"><p class="note" id="lst-gone">'+(fail?"통신 상태를 확인하고 다시 불러와 주세요. 매물이 내려갔다는 뜻은 아닙니다.":"내려갔거나 아직 공개 전인 매물입니다. 다른 매물을 찾아보세요.")+'</p>'+
+  '<div class="btn-row">'+(fail?'<button type="button" class="btn btn-b" id="listing-retry" onclick="mkListingRetry()">다시 불러오기</button>':'')+
+  '<a class="btn btn-o" href="/stores">매장 매물 보기</a><a class="btn btn-o" href="/assets">시설 · 집기 보기</a></div></div></section>';
+}
+window.mkListingRetry=function(){var id=String(nowQS("id")||"");if(/^L[0-9a-f]{12}$/.test(id)){delete window.AM_LISTING[id];rerender(true);}};
+/* Saved listings are public metadata, in this browser only. No personal or transaction data. */
+var MK_SAVED_KEY="am.listing.saved.v1";
+function mkSavedListings(){
+ var v=amGet(MK_SAVED_KEY,[]);
+ return Array.isArray(v)?v.filter(function(x){return x&&typeof x.id==="string"&&/^[A-Za-z0-9_-]{1,80}$/.test(x.id)&&["s","a"].includes(x.kind)&&typeof x.title==="string"&&x.title.length<=120;}).slice(0,100):[];
+}
+function mkListingTools(x,kind){
+ var saved=mkSavedListings().some(function(s){return s.id===x.id&&s.kind===kind;});
+ var region=amRegionName(x.region,x.gu);
+ return '<div class="listing-tools"><button type="button" class="btn btn-o" data-listing-id="'+esc(x.id)+'" data-listing-kind="'+kind+'" aria-pressed="'+saved+'" onclick="mkToggleListing(this)">'+icon("star",18)+' <span>'+(saved?"찜 해제":"매물 찜하기")+'</span></button>'+
+    '<a class="btn btn-o" href="/my?v=records#saved-listings">찜한 매물</a>'+
+    (region?'<a class="btn btn-o" target="_blank" rel="noopener noreferrer" href="https://map.kakao.com/link/search/'+encodeURIComponent(region)+'">'+icon("pin",16)+' 지역 지도 보기</a>':'')+
+    '</div>'+
+    (region?'<p class="note">공개된 시·군·구의 지역 지도입니다. 실제 매장 위치가 아닙니다.</p>':'')+
+    '<p id="listing-save-status" class="note" role="status"></p>';
+}
+window.mkToggleListing=function(btn){
+ var id=btn.dataset.listingId,kind=btn.dataset.listingKind;
+ var x=kind==="s"?amStore(id):amAsset(id);
+ if(!x&&window.AM_LISTING[id])x=window.AM_LISTING[id].item;
+ if(!x)return;
+ var list=mkSavedListings(),idx=list.findIndex(function(e){return e.id===id&&e.kind===kind;});
+ var adding=idx<0;
+ if(adding)list.unshift({id:id,kind:kind,title:String(x.title||"매물").slice(0,120),live:!!x.live});
+ else list.splice(idx,1);
+ amSet(MK_SAVED_KEY,list.slice(0,100));
+ var success=mkSavedListings().some(function(e){return e.id===id&&e.kind===kind;})===adding;
+ var status=document.getElementById("listing-save-status");if(status)status.textContent=success?(adding?"이 브라우저에 저장했습니다.":"찜 목록에서 지웠습니다."):"저장하지 못했습니다. 브라우저 설정을 확인해 주세요.";
+ if(success){btn.setAttribute("aria-pressed",String(adding));btn.querySelector("span").textContent=adding?"찜 해제":"매물 찜하기";}
+};
+function mkSavedListingBand(){
+ var list=mkSavedListings();
+ return '<div class="my-next" id="saved-listings"><h2>찜한 매물</h2><p class="note">이 브라우저에만 저장됩니다. 공개 여부와 조건은 상세 화면에서 다시 확인하세요.</p>'+
+  (list.length?'<ul class="listing-saved-list">'+list.map(function(x){return '<li><a href="'+esc(mkHref(x,x.kind))+'">'+esc(x.title)+icon("chev",15)+'</a><button type="button" class="btn btn-o" data-listing-id="'+esc(x.id)+'" data-listing-kind="'+x.kind+'" onclick="mkRemoveSaved(this)">삭제</button></li>';}).join("")+'</ul>':'<p>아직 찜한 매물이 없습니다.</p>')+
+  '<div class="row-cta"><a class="btn btn-o" href="/stores">매장 찾기</a><a class="btn btn-o" href="/assets">집기 찾기</a></div></div>';
+}
+window.mkRemoveSaved=function(btn){amSet(MK_SAVED_KEY,mkSavedListings().filter(function(x){return x.id!==btn.dataset.listingId||x.kind!==btn.dataset.listingKind;}));rerender(true);};
+

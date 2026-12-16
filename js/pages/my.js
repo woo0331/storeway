@@ -1413,6 +1413,7 @@ function MyLocalBand(){
   if(p && (p.side || p.industry || p.region || p.pyeong)) n++;
   if(qs && qs.length) n++;
   if(sv && sv.length) n++;
+  if(mkSavedListings().length) n++;
   if(!n) return "";
   return '<section class="sec sec-white my-local"><div class="w">'+
     '<div class="my-area-hd"><h2>이 브라우저에만 저장된 준비 기록</h2>'+
@@ -1440,7 +1441,7 @@ function MyBrowserRecords(){
         '<input id="my-py" inputmode="numeric" value="'+esc(p.pyeong||"")+'" onchange="myPut()" placeholder="예: 30"></div>'+
     '</div>'+
     (p.side && ind ? '<p class="lead">'+esc(ind.name)+'</p>' : '')+
-    MySaved()+MyTools()+
+    mkSavedListingBand()+MySaved()+MyTools()+
     (qs.length ? '<p class="lead">받은 제안 '+qs.length+'건</p>' : '')+
     '<div class="row-cta"><button class="btn btn-o" type="button" onclick="myClear()">내 기록 전부 지우기</button></div>'+
   '</div></section>';
@@ -1456,7 +1457,7 @@ window.myPut = function(){
 /* ⚠️ 되돌릴 수 없으므로 한 번 물어봅니다 */
 window.myClear = function(){
   if(!confirm("이 브라우저에 남은 기록을 전부 지웁니다. 되돌릴 수 없습니다.")) return;
-  StoreMarketing.localClear();amDel(MKEY); amDel("am.quotes.v1"); amDel(window.AM_SAVE_KEY || "am.saved.v1");
+  StoreMarketing.localClear();amDel(MK_SAVED_KEY);amDel(MKEY); amDel("am.quotes.v1"); amDel(window.AM_SAVE_KEY || "am.saved.v1");
   /* ⚠️⚠️ **도구에 적은 숫자도 같이 지웁니다.** 여기를 빠뜨리면
      "전부 지웁니다" 라고 해 놓고 계산기 숫자가 그대로 남습니다 —
      가게 컴퓨터는 여러 사람이 쓰므로 그게 그대로 남의 눈에 들어갑니다.

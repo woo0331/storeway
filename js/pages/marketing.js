@@ -86,7 +86,7 @@ window.StoreMarketing=(()=>{
   }
   function my(){
     load();
-    return '<div class="w"><div id="mk-account" class="sw-marketing">'+summary()+'</div></div>';
+    return '<div class="w"><div id="mk-account" class="sw-marketing">'+summary()+'</div><a class="home-daily-link" href="/operation?daily=1">오늘의 내 가게 · 저장한 정보와 할 일 →</a></div>';
   }
   function summary(){
     return '<a class="ai-entry" href="/operation?marketing=1"><span><b>내 가게　·　'+(data?h(data.name):"등록하기")+'</b><small>'+(data?h(data.area)+"　·　오늘의 홍보글 보기":"한 번 등록하면 매장에 맞는 홍보글을 준비해요.")+'</small></span>→</a>';
@@ -813,7 +813,7 @@ window.StoreMarketing=(()=>{
     }catch(e){out.textContent=apiError(e)}
     finally{el.disabled=false}
   }
-  return {district,listen,talk,lookup,point,importDays,eraseDays,addDay,sample,my,mount,start,ask,localClear,guide,page,open,submit,example,record,loadMedia,bep,posted,movie,landing,qr,sound:on=>media.music=on,
+  return {dailySnapshot:()=>{load();const r=data?.ledger?.find(row=>row[0]===add(today(),-1));return r?{sales:r[1],cost:sumCosts(r)}:null;},district,listen,talk,lookup,point,importDays,eraseDays,addDay,sample,my,mount,start,ask,localClear,guide,page,open,submit,example,record,loadMedia,bep,posted,movie,landing,qr,sound:on=>media.music=on,
     shape:n=>{media.ratio=n;draw()},color:()=>{media.style=(media.style+1)%3;refresh()},
     phrase:(i,s)=>{media[i?"sub":"text"]=s;refresh()},destination:v=>media.link=v.trim(),lengthOf:v=>media.seconds=v,
     download:()=>{drawArt($("art"));$("art").toBlob(b=>storeFile(b,"storeway-"+shapes[media.ratio][1]+".png"))},
@@ -828,4 +828,252 @@ window.StoreMarketing=(()=>{
     drop:i=>{if(confirm("선택한 기록을 삭제할까요?")){data.records.splice(i,1);feedback=persist();draw()}},
     clear
   };
+})();
+
+/* Daily shop workspace: deliberately device-local. Never send ledger or preferences
+   to public feeds; existing account/market/community gates remain in charge. */
+var DailyHub = (function(){
+  "use strict";
+  const tabs={today:"오늘",feed:"맞춤 광장",magazine:"매거진",prices:"원가 기록",saved:"저장·알림"};
+  const tasks=["어제 매출·비용 기록하기","오늘 홍보 한 가지 실행하기","재고·발주 확인하기","고객 후기 확인하기"];
+  const day=()=>new Date(Date.now()+32400000).toISOString().slice(0,10);
+  const idOk=v=>typeof v==="string"&&/^[0-9a-f-]{36}$/i.test(v);
+  const slugOk=v=>typeof v==="string"&&/^[a-z0-9-]{1,120}$/.test(v);
+  const safeDay=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+  const owner=()=>window.amAuthUid?.()||"guest";
+  const key=()=> "storeway.daily.v1."+owner();
+  const blank=()=>({days:{},topics:[],region:"",industry:"",saved:[],reminders:[],prices:[],seen:"",readSupport:[]});
+  let currentKey="", state=blank(), msg="", request=0;
+  function load(){
+    const k=key();
+    if(currentKey===k)return state;
+    currentKey=k;state=blank();msg="";
+    try{
+      const raw=JSON.parse(localStorage.getItem(k));
+      if(raw&&typeof raw==="object"){
+        state.days=Object.fromEntries(Object.entries(raw.days||{}).filter(([d,a])=>safeDay(d)&&Array.isArray(a)).slice(-90).map(([d,a])=>[d,tasks.map((_,i)=>a[i]===true)]));
+        state.topics=Array.isArray(raw.topics)?raw.topics.filter(t=>Object.hasOwn(SQUARE_TABS,t)):[];
+        state.region=typeof raw.region==="string"?raw.region.slice(0,30):"";
+        state.industry=SQUARE_INDUSTRIES.includes(raw.industry)?raw.industry:"";
+        state.saved=Array.isArray(raw.saved)?raw.saved.filter(validSaved).slice(0,200):[];
+        state.reminders=Array.isArray(raw.reminders)?raw.reminders.filter(r=>r&&typeof r.id==="string"&&typeof r.text==="string"&&safeDay(r.date)).slice(0,90):[];
+        state.prices=Array.isArray(raw.prices)?raw.prices.filter(validPrice).slice(0,200):[];
+        state.seen=typeof raw.seen==="string"?raw.seen:"";
+        state.readSupport=Array.isArray(raw.readSupport)?raw.readSupport.filter(v=>typeof v==="string").slice(0,200):[];
+      }
+    }catch{}
+    return state;
+  }
+  function validSaved(x){return x&&typeof x.title==="string"&&(x.kind==="post"&&idOk(x.id)||x.kind==="guide"&&slugOk(x.id));}
+  function validPrice(x){return x&&safeDay(x.date)&&typeof x.name==="string"&&["kg","g","L","개","박스"].includes(x.unit)&&Number.isFinite(x.qty)&&x.qty>0&&Number.isFinite(x.total)&&x.total>=0;}
+  function persist(){
+    if(currentKey!==key()){load();return false;}
+    try{localStorage.setItem(currentKey,JSON.stringify(state));msg="이 기기에 저장했습니다.";return true;}
+    catch{msg="기기 저장에 실패했습니다. 새로고침하면 변경 사항이 사라질 수 있습니다.";return false;}
+  }
+  const e=esc;
+  const link=(url,label)=>'<a class="daily-link" href="'+e(url)+'">'+e(label)+' <span aria-hidden="true">→</span></a>';
+  const money=v=>Math.round(v).toLocaleString("ko-KR")+"원";
+  const due=()=>state.reminders.filter(r=>!r.done&&r.date<=day()).length;
+  function bookmarkButton(kind,id,title){
+    const s=load(), saved=s.saved.some(x=>x.kind===kind&&x.id===id);
+    if(!validSaved({kind,id,title}))return "";
+    return '<button type="button" class="daily-btn" data-daily-bookmark="'+e(kind)+'" data-id="'+e(id)+'" data-title="'+e(title)+'" aria-pressed="'+saved+'">'+(saved?"저장 취소":"저장하기")+'</button>';
+  }
+  function saveBookmark(button){
+    load();
+    const item={kind:button.dataset.dailyBookmark,id:button.dataset.id,title:button.dataset.title};
+    if(!validSaved(item))return;
+    const exists=state.saved.some(x=>x.kind===item.kind&&x.id===item.id);
+    if(exists)state.saved=state.saved.filter(x=>!(x.kind===item.kind&&x.id===item.id));
+    else if(state.saved.length<200)state.saved.unshift(item);
+    else {msg="저장은 200개까지 가능합니다.";status();return;}
+    persist();
+    document.querySelectorAll("[data-daily-bookmark]").forEach(b=>{
+      if(b.dataset.id===item.id&&b.dataset.dailyBookmark===item.kind){b.setAttribute("aria-pressed",String(!exists));b.textContent=exists?"저장하기":"저장 취소";}
+    });
+    if(active()==="saved"&&document.getElementById("daily-hub"))paint();else status(button);
+  }
+  function status(button){
+    let target=document.getElementById("daily-status");
+    if(!target&&button){
+      target=document.createElement("span");target.id="daily-status";target.className="daily-status";target.setAttribute("role","status");button.after(target);
+    }
+    if(target)target.textContent=msg;
+  }
+  const active=()=>Object.hasOwn(tabs,nowQS("tab"))?nowQS("tab"):"today";
+  function page(){
+    load();
+    const t=active();
+    return '<section class="daily-shell w" id="daily-hub"><header class="daily-head"><div><p class="daily-date">'+e(day())+'</p><h1>오늘의 내 가게</h1><p>장사 준비부터 마감까지, 내게 필요한 일만 확인하세요.</p></div>'+link("/operation?marketing=1","AI 김실장")+'</header>'+
+      '<nav class="daily-nav" aria-label="내 가게 메뉴">'+Object.entries(tabs).map(([k,v])=>'<a href="/operation?daily=1&amp;tab='+k+'"'+(k===t?' aria-current="page"':'')+'>'+e(v)+(k==="saved"&&due()?' <span class="daily-count">'+due()+'</span>':'')+'</a>').join("")+'</nav><div id="daily-body">'+body(t)+'</div>'+
+      '<footer class="daily-foot"><p>체크리스트, 관심 설정, 저장, 알림, 원가 기록은 이 기기에만 저장됩니다. 자동 동기화와 푸시 알림은 제공하지 않습니다.</p><button class="daily-btn" type="button" data-daily-clear>이 기기의 내 가게 설정·기록 지우기</button><p id="daily-status" class="daily-status" role="status">'+e(msg)+'</p></footer></section>';
+  }
+  function setCard(title,description,url,label){return '<article class="daily-card"><h2>'+e(title)+'</h2><p>'+e(description)+'</p>'+link(url,label)+'</article>';}
+  function todayBody(){
+    const checked=state.days[day()]||[], total=checked.filter(Boolean).length;
+    const ledger=StoreMarketing.dailySnapshot();
+    const days=Array.from({length:7},(_,i)=>new Date(Date.parse(day())-(6-i)*864e5).toISOString().slice(0,10));
+    const reminderRows=state.reminders.filter(r=>!r.done&&r.date<=day()).sort((a,b)=>a.date.localeCompare(b.date));
+    return '<div class="daily-grid daily-today"><article class="daily-card daily-ledger"><h2>어제 마감</h2>'+
+      (ledger?'<div class="daily-metrics"><div><small>매출</small><strong>'+money(ledger.sales)+'</strong></div><div><small>입력 비용</small><strong>'+money(ledger.cost)+'</strong></div><div><small>입력 차액</small><strong>'+money(ledger.sales-ledger.cost)+'</strong></div></div><p>입력한 항목 기준 · 실제 회계 손익과 다를 수 있습니다.</p>':'<p>이 기기에 어제의 마감 기록이 없습니다.</p>')+
+      link("/operation?marketing=1","매출·비용 기록 / 김실장")+'</article><article class="daily-card daily-task"><h2>오늘 할 일 <span>'+total+' / '+tasks.length+'</span></h2><progress max="'+tasks.length+'" value="'+total+'"></progress>'+
+      '<div class="daily-checks">'+tasks.map((t,i)=>'<label><input type="checkbox" data-daily-task="'+i+'" '+(checked[i]?"checked":"")+'>'+e(t)+'</label>').join("")+'</div>'+
+      '<div class="daily-week" aria-label="최근 7일 완료 현황">'+days.map(d=>'<span'+((state.days[d]||[]).every(Boolean)&&(state.days[d]||[]).length===tasks.length?' class="done"':'')+'>'+d.slice(5).replace("-",".")+' <small>'+((state.days[d]||[]).filter(Boolean).length)+'/'+tasks.length+'</small></span>').join("")+'</div></article>'+
+      '<article class="daily-card daily-due"><h2>놓치지 말아야 할 일</h2>'+(reminderRows.length?'<ul>'+reminderRows.slice(0,4).map(r=>'<li>'+e(r.date)+" · "+e(r.text)+'</li>').join("")+'</ul>':'<p>오늘까지 예정된 알림이 없습니다.</p>')+link("/operation?daily=1&tab=saved","일정 추가·관리")+'</article>'+
+
+      '<article class="daily-card daily-support-card"><h2>최근 지원사업 공고</h2><div id="daily-support" role="status">공고를 불러오는 중입니다.</div>'+link("/support","공고 전체·검색")+"</article>"+
+      dailyGuideCard()+'<article class="daily-card daily-shortcut"><h2>자주 쓰는 서비스</h2><div class="daily-quick">'+
+      [["/operation?marketing=1","오늘 홍보"],["/operation?daily=1&tab=feed","맞춤 광장"],["/tools","사업 계산도구"],["/operation?daily=1&tab=prices","원가 기록"],["/stores","매장 매물"],["/assets","시설·집기"]].map(([url,label])=>link(url,label)).join("")+'</div></article></div>';
+  }
+  function dailyGuideCard(){
+    const all=(window.AM_CONTENTS||[]).filter(c=>slugOk(c.slug)&&!c.industry);
+    const library=state.topics.includes("closure")?all.filter(c=>c.side==="close"):all.filter(c=>c.side!=="close"&&["admin","marketing","labor","staff","tax","repair","stock","equip","supply","it","support","fund"].includes(c.cat));
+    if(!library.length)return "";
+    const c=library[Math.floor(Date.parse(day())/864e5)%library.length];
+    return '<article class="daily-card daily-guide-card"><h2>오늘 읽을 가이드</h2><a href="/content/'+e(c.slug)+'"><strong>'+e(c.title)+'</strong></a><p>'+e(c.lead||"")+'</p>'+bookmarkButton("guide",c.slug,c.title)+' '+link("/operation?daily=1&tab=magazine","매거진")+'</article>';
+  }
+  function options(values,selected){
+    return ['<option value="">전체</option>'].concat(values.map(v=>'<option'+(v===selected?' selected':'')+' value="'+e(v)+'">'+e(v)+'</option>')).join("");
+  }
+  function feedBody(){
+    return '<div class="daily-grid"><article class="daily-card daily-wide"><div class="daily-row"><h2>관심 주제 설정</h2>'+link("/square","전체 광장")+'</div><form id="daily-interests"><div class="daily-chips">'+Object.entries(SQUARE_TABS).map(([k,v])=>'<label><input type="checkbox" name="topic" value="'+k+'" '+(state.topics.includes(k)?"checked":"")+'>'+e(v)+'</label>').join("")+'</div><div class="daily-fields"><label>지역<select name="region">'+options(["전국"].concat((window.AM_REGIONS||[]).map(r=>r.name)),state.region)+'</select></label><label>업종<select name="industry">'+options(SQUARE_INDUSTRIES,state.industry)+'</select></label></div><button class="daily-btn daily-primary">관심 설정 저장</button></form></article>'+
+      '<article class="daily-card daily-wide"><div class="daily-row"><h2>최근 맞춤 글</h2>'+link("/square?tab=diary&write=1&diary=1","장사 일기 쓰기")+'</div><p>선택한 게시판과 지역·업종 태그가 맞는 최근 공개 글을 보여줍니다. 전체 검색은 광장에서 이용하세요.</p><div id="daily-feed" role="status">게시글을 불러오는 중입니다.</div></article>'+
+      setCard("오늘의 투표","운영자가 등록한 투표가 있으면 광장에서 참여할 수 있습니다.","/square?tab=today","투표·자유 이야기")+setCard("질문과 고민","다른 사장님에게 물어보세요.","/square?tab=question&write=1","질문 남기기")+'</div>';
+  }
+  function magazineBody(){
+    return '<article class="daily-card"><div class="daily-row"><h2>사장님 매거진</h2>'+link("/content","모든 가이드")+'</div><p>실제 작성된 가이드를 읽고 필요한 글을 저장하세요. 뉴스가 아닌 운영·창업에 관한 실용 자료입니다.</p><label class="daily-search">가이드 검색<input id="daily-guide-search" type="search" placeholder="원가, 매출, 창업, 철거 등"></label><div id="daily-guides">'+guides("")+'</div></article>';
+  }
+  function guides(q){
+    q=q.trim().toLowerCase();
+    const rows=(window.AM_CONTENTS||[]).filter(c=>slugOk(c.slug)&&(!q||[c.title,c.lead,c.cat].join(" ").toLowerCase().includes(q)));
+    if(!rows.length)return '<p>검색 결과가 없습니다.</p>';
+    return '<ul class="daily-list">'+rows.slice(0,24).map(c=>'<li><div><a href="/content/'+e(c.slug)+'"><strong>'+e(c.title)+'</strong></a><p>'+e(c.lead||"")+'</p></div>'+bookmarkButton("guide",c.slug,c.title)+'</li>').join("")+'</ul>'+(rows.length>24?'<p>처음 24개 글을 표시합니다. 검색하거나 '+link("/content","가이드 전체")+'</p>':"");
+  }
+  function pricesBody(){
+    const latest=state.prices.slice().sort((a,b)=>b.date.localeCompare(a.date));
+    return '<div class="daily-grid"><article class="daily-card daily-wide"><h2>매입 원가 기록</h2><p>직접 입력한 거래 단가를 같은 품목·같은 단위로 비교합니다. 공개 시장이나 실제 공급업체 시세가 아닙니다.</p><form id="daily-price-form"><div class="daily-fields"><label>품목<input required name="name" maxlength="50" placeholder="예: 원두"></label><label>매입일<input required type="date" name="date" value="'+day()+'" max="'+day()+'"></label><label>수량<input required type="number" min="0.001" max="1000000" step="0.001" name="qty"></label><label>단위<select name="unit">'+["kg","g","L","개","박스"].map(u=>'<option>'+u+'</option>').join("")+'</select></label><label>총 매입액(원)<input required name="total" type="number" min="0" max="100000000000" step="1"></label></div><button class="daily-btn daily-primary">원가 기록 추가</button></form><div class="daily-list">'+(latest.length?latest.map((r,i)=>{const previous=latest.slice(i+1).find(p=>p.name===r.name&&p.unit===r.unit);return '<div class="daily-price-row"><div><strong>'+e(r.name)+" · "+money(r.total/r.qty)+"/"+e(r.unit)+'</strong><p>'+e(r.date)+" · "+r.qty.toLocaleString("ko-KR")+e(r.unit)+" · "+money(r.total)+(previous?" · 이전 대비 "+((r.total/r.qty-previous.total/previous.qty)>=0?"+":"")+money(r.total/r.qty-previous.total/previous.qty):"")+'</p></div><button class="daily-btn" type="button" data-daily-remove-price="'+e(r.id)+'">삭제</button></div>';}).join(""):"<p>아직 매입 원가 기록이 없습니다.</p>")+'</div></article>'+
+      '<article class="daily-card"><h2>공개 농산물 시세</h2><p>한국농수산식품유통공사 KAMIS 조사 가격입니다. 실제 납품 견적과 다를 수 있습니다.</p><div class="daily-fields"><label>품목 검색<input type="search" id="daily-kamis-search" placeholder="예: 배추"></label><label>구분<select id="daily-kamis-kind"><option value="">전체</option><option value="02">도매</option><option value="01">소매</option></select></label></div><div id="daily-kamis" role="status">공개 시세를 불러오는 중입니다.</div><a class="daily-link" href="https://www.kamis.or.kr/" target="_blank" rel="noopener noreferrer">KAMIS 원문 보기 →</a></article>'+setCard("원가율 계산","매입한 가격을 기준으로 판매 원가와 마진을 계산하세요.","/tools/cost","원가 계산")+'</div>';
+  }
+  function savedBody(){
+    return '<div class="daily-grid"><article class="daily-card"><h2>내 알림 · 일정</h2><p>지원사업 마감이나 계약·발주 일정을 직접 추가하면 이 화면이 예정일에 알려드립니다.</p><form id="daily-reminder-form"><label>할 일<input required name="text" maxlength="100"></label><label>예정일<input required type="date" name="date" value="'+day()+'"></label><button class="daily-btn daily-primary">일정 추가</button></form><div class="daily-list">'+(state.reminders.length?state.reminders.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(r=>'<div class="daily-reminder"><label><input type="checkbox" data-daily-done="'+e(r.id)+'" '+(r.done?"checked":"")+'><span>'+e(r.text)+'<small>'+e(r.date)+(r.done?" · 완료":r.date<=day()?" · 확인 필요":"")+'</small></span></label><button class="daily-btn" type="button" data-daily-remove-reminder="'+e(r.id)+'">삭제</button></div>').join(""):"<p>등록한 일정이 없습니다.</p>")+'</div></article>'+
+      '<article class="daily-card"><h2>저장한 글</h2><p>삭제되거나 비공개된 글은 원문에서 접근할 수 없습니다.</p>'+(state.saved.length?'<ul class="daily-list">'+state.saved.map(x=>'<li><a href="'+(x.kind==="post"?"/square/post/":"/content/")+encodeURIComponent(x.id)+'"><strong>'+e(x.title)+'</strong></a>'+bookmarkButton(x.kind,x.id,x.title)+'</li>').join("")+'</ul>':"<p>광장 게시글이나 매거진을 저장해 보세요.</p>")+'</article></div>';
+  }
+
+  function supportReminderButton(item){
+    if(!item||typeof item.title!=="string")return "";
+    const match=String(item.period||"").match(/^\s*(\d{4})[-.]?(\d{2})[-.]?(\d{2})\s*[~～–]\s*(\d{4})[-.]?(\d{2})[-.]?(\d{2})\s*$/);
+    if(!match)return "";
+    const date=[match[4],match[5],match[6]].join("-");
+    if(!safeDay(date)||date<day())return "";
+    return '<button type="button" class="daily-btn" data-daily-support-date="'+e(date)+'" data-daily-support-title="'+e(item.title.slice(0,100))+'">마감 일정에 추가</button>';
+  }
+  async function fetchSupport(){
+    const target=document.getElementById("daily-support");if(!target)return;
+    const k=key();try{
+      const r=await fetch("/api/support-feed",{signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error();
+      const data=await r.json();if(!Array.isArray(data.items)||!Number.isFinite(Date.parse(data.refreshed_at)))throw Error();
+      if(!target.isConnected||k!==key())return;
+      const all=data.items.filter(x=>typeof x?.title==="string"&&/^PBLN_\d+$/.test(x.id));
+      const region=state.region&&state.region!=="전국"?state.region:"";
+      const selected=region?all.filter(x=>[x.title,x.tags,x.org].join(" ").includes(region)):all;
+      const stale=Date.now()-Date.parse(data.refreshed_at)>1728e5;
+      target.innerHTML='<p>기업마당 · '+e(new Date(data.refreshed_at).toLocaleString("ko-KR",{timeZone:"Asia/Seoul"}))+(stale?" · 갱신 지연":"")+(region?" · "+e(region)+" 키워드 일치":"")+'<br>접수 여부와 실제 신청 대상은 원문 확인</p>'+
+       (selected.length?'<ul>'+selected.slice(0,3).map(x=>'<li>'+e(x.title)+' '+supportReminderButton(x)+'</li>').join("")+'</ul>':'<p>최근 공고 중 관심 지역 조건에 맞는 공고가 없습니다.</p>');
+    }catch{if(target.isConnected)target.textContent="자동 공고를 불러오지 못했습니다. 지원사업 페이지의 공식 기관 안내에서 확인하세요.";}
+  }
+  async function fetchKamis(){
+    const target=document.getElementById("daily-kamis");if(!target)return;
+    let data;
+    try{
+      const r=await fetch("/api/kamis-feed",{signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error();
+      data=await r.json();if(!Array.isArray(data.items)||!Number.isFinite(Date.parse(data.refreshed_at)))throw Error();
+      if(!target.isConnected)return;
+    }catch{if(target.isConnected)target.textContent="자동 시세를 불러오지 못했습니다. KAMIS 원문에서 확인하세요.";return;}
+    const search=document.getElementById("daily-kamis-search"),kind=document.getElementById("daily-kamis-kind");
+    const draw=()=>{
+      const q=search.value.trim().toLowerCase(),rows=data.items.filter(x=>x&&typeof x.name==="string"&&typeof x.unit==="string"&&safeDay(x.date)&&["01","02"].includes(x.kind)&&Number.isFinite(x.price)&&x.price>=0&&(!q||[x.name,x.category].join(" ").toLowerCase().includes(q))&&(!kind.value||x.kind===kind.value));
+      const stale=Date.now()-Date.parse(data.refreshed_at)>1728e5;
+      target.innerHTML='<p>마지막 수집 '+e(new Date(data.refreshed_at).toLocaleString("ko-KR",{timeZone:"Asia/Seoul"}))+(stale?" · 수집 지연":"")+'</p>'+
+       (rows.length?'<ul class="daily-list">'+rows.slice(0,20).map(x=>'<li><div><strong>'+e(x.name)+'</strong><small>'+e(x.kind==="02"?"도매":"소매")+' · 조사일 '+e(x.date)+'</small></div><strong>'+money(x.price)+' / '+e(x.unit)+'</strong></li>').join("")+'</ul>'+(rows.length>20?'<p>처음 20개 결과입니다. 품목 검색으로 좁혀 보세요.</p>':""):'<p>조건에 맞는 시세가 없습니다.</p>');
+    };
+    search.addEventListener("input",draw);kind.addEventListener("change",draw);draw();
+  }
+  function body(t){return t==="feed"?feedBody():t==="magazine"?magazineBody():t==="prices"?pricesBody():t==="saved"?savedBody():todayBody();}
+  function paint(){
+    const root=document.getElementById("daily-hub");if(!root)return;
+    const focus=document.activeElement, attrs=["data-daily-task","data-daily-done","data-daily-remove-price","data-daily-remove-reminder"];
+    const attr=focus&&attrs.find(a=>focus.hasAttribute(a)), value=attr&&focus.getAttribute(attr);
+    const tmp=document.createElement("div");tmp.innerHTML=page();root.replaceWith(tmp.firstElementChild);mount();
+    if(attr){const same=[...document.querySelectorAll("["+attr+"]")].find(x=>x.getAttribute(attr)===value);if(same)same.focus({preventScroll:true});}
+  }
+  async function fetchFeed(){
+    const target=document.getElementById("daily-feed");if(!target)return;
+    load();const n=++request,k=currentKey;const topics=state.topics.length?state.topics.slice():[""];
+    const result=await Promise.allSettled(topics.map(category=>squareApi("list",{offset:0,...(category?{category}:{}),...(state.region?{region:state.region}:{}),...(state.industry?{industry:state.industry}:{})})));
+    if(n!==request||!target.isConnected||k!==key())return;
+    const ok=result.filter(r=>r.status==="fulfilled"&&Array.isArray(r.value?.posts));
+    if(!ok.length){target.innerHTML='<p>광장을 불러오지 못했습니다.</p><button class="daily-btn" type="button" data-daily-retry>다시 시도</button>';return;}
+    const found=new Map();
+    ok.flatMap(r=>r.value.posts).forEach(p=>{if(p&&idOk(p.id)&&typeof p.title==="string"&&(!state.region||p.region===state.region||p.region==="전국")&&(!state.industry||p.industry===state.industry))found.set(p.id,p);});
+    const seen=state.seen;
+    const posts=[...found.values()].sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).slice(0,30);
+    const recent=seen?posts.filter(p=>String(p.createdAt)>seen).length:0;
+    target.innerHTML=(seen&&recent?'<p>지난 확인 이후 새 글 '+recent+'개</p>':"")+(ok.length<result.length?'<p>일부 게시판을 불러오지 못했습니다. 표시된 글만 확인할 수 있습니다.</p>':"")+(posts.length?'<ul class="daily-list">'+posts.map(p=>'<li><div><small>'+e(SQUARE_TABS[p.category]||"광장")+' · '+e(p.region||"지역 미지정")+' · '+e(p.industry||"업종 미지정")+'</small><a href="/square/post/'+encodeURIComponent(p.id)+'"><strong>'+e(p.title)+'</strong></a></div>'+bookmarkButton("post",p.id,p.title)+'</li>').join("")+'</ul>':'<p>조건에 맞는 최근 글이 없습니다. 관심 설정을 넓히거나 전체 광장을 확인하세요.</p>');
+    if(ok.length===result.length){state.seen=new Date().toISOString();try{localStorage.setItem(currentKey,JSON.stringify(state));}catch{}}
+  }
+  function mount(){const root=document.getElementById("daily-hub");if(!root)return;root.dailyOwner=key();if(active()==="feed")fetchFeed();if(active()==="today")fetchSupport();if(active()==="prices")fetchKamis();}
+  function commit(){persist();paint();}
+  function makeId(){return globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);}
+  document.addEventListener("click",event=>{
+    const b=event.target.closest("[data-daily-bookmark], [data-daily-clear], [data-daily-remove-price], [data-daily-remove-reminder], [data-daily-retry], [data-daily-support-date]");
+    if(!b)return;
+    if(b.hasAttribute("data-daily-bookmark")){saveBookmark(b);return;}
+    if(b.dataset.dailySupportDate){
+      load();const date=b.dataset.dailySupportDate,text=b.dataset.dailySupportTitle;
+      if(!safeDay(date)||!text||state.reminders.length>=90){msg="일정은 최대 90개까지 등록할 수 있습니다.";status(b);return;}
+      if(state.reminders.some(r=>r.date===date&&r.text===text)){msg="이미 등록한 일정입니다.";status(b);return;}
+      state.reminders.unshift({id:makeId(),date,text,done:false});persist();if(b.closest("#daily-hub"))paint();else status(b);return;
+    }
+    const root=b.closest("#daily-hub");if(!root)return;
+    if(root.dailyOwner!==key()){paint();return;}
+    load();
+    if(b.hasAttribute("data-daily-retry")){fetchFeed();return;}
+    if(b.hasAttribute("data-daily-clear")){
+      if(!confirm("이 기기에 저장한 체크리스트, 관심 설정, 저장 글, 알림, 원가 기록을 모두 삭제할까요? 김실장 매출 기록은 삭제하지 않습니다."))return;
+      try{localStorage.removeItem(currentKey);state=blank();msg="내 가게 설정·기록을 지웠습니다.";paint();}catch{msg="저장 공간을 지우지 못했습니다.";status();}
+      return;
+    }
+    if(b.dataset.dailyRemovePrice)state.prices=state.prices.filter(r=>r.id!==b.dataset.dailyRemovePrice);
+    if(b.dataset.dailyRemoveReminder)state.reminders=state.reminders.filter(r=>r.id!==b.dataset.dailyRemoveReminder);
+    commit();
+  });
+  document.addEventListener("change",event=>{
+    const x=event.target,root=x.closest("#daily-hub");if(!root)return;if(root.dailyOwner!==key()){paint();return;}load();
+    if(x.hasAttribute("data-daily-task")){
+      const values=state.days[day()]||tasks.map(()=>false);values[Number(x.dataset.dailyTask)]=x.checked;state.days[day()]=values;
+      state.days=Object.fromEntries(Object.entries(state.days).sort(([a],[b])=>a.localeCompare(b)).slice(-90));commit();
+    }
+    if(x.dataset.dailyDone){const r=state.reminders.find(r=>r.id===x.dataset.dailyDone);if(r){r.done=x.checked;commit();}}
+  });
+  document.addEventListener("input",event=>{
+    if(event.target.id==="daily-guide-search")document.getElementById("daily-guides").innerHTML=guides(event.target.value);
+  });
+  document.addEventListener("submit",event=>{
+    const f=event.target;if(!["daily-interests","daily-price-form","daily-reminder-form"].includes(f.id))return;event.preventDefault();if(f.closest("#daily-hub")?.dailyOwner!==key()){paint();return;}load();
+    const data=new FormData(f);
+    if(f.id==="daily-interests"){
+      state.topics=data.getAll("topic").filter(k=>Object.hasOwn(SQUARE_TABS,k));state.region=String(data.get("region")||"");state.industry=String(data.get("industry")||"");
+    }else if(f.id==="daily-price-form"){
+      const r={id:makeId(),name:String(data.get("name")||"").trim(),date:String(data.get("date")),qty:Number(data.get("qty")),unit:String(data.get("unit")),total:Number(data.get("total"))};
+      if(!r.name||!validPrice(r)||r.date>day()||r.qty>1000000||r.total>1e11||state.prices.length>=200){msg="입력값을 확인하세요. 기록은 최대 200개입니다.";status();return;}
+      state.prices.unshift(r);
+    }else{
+      const r={id:makeId(),text:String(data.get("text")||"").trim(),date:String(data.get("date")),done:false};
+      if(!r.text||!safeDay(r.date)||state.reminders.length>=90){msg="일정 내용을 확인하세요. 최대 90개입니다.";status();return;}
+      state.reminders.unshift(r);
+    }
+    commit();
+  });
+  return {page,mount,bookmarkButton,supportReminderButton};
 })();
