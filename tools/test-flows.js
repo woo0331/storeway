@@ -36,7 +36,7 @@ let pg_=null;
 const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); if(!ok) bad++; };
 (async()=>{
  await new Promise(r=>srv.listen(8377,r));
- const br=await chromium.launch(); const pg=await br.newPage({viewport:{width:1440,height:900}}); pg_=pg;
+ const br=await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,args:["--no-sandbox"]}:{}); const pg=await br.newPage({viewport:{width:1440,height:900}}); pg_=pg;
  const errs=[]; pg.on("pageerror",e=>errs.push(String(e.message)));
  const txt=()=>pg.evaluate(()=>document.getElementById("view").textContent);
  const url=()=>pg.evaluate(()=>location.pathname+location.search);
@@ -77,7 +77,7 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
     카드 셋의 첫 장이 됐습니다** (전문관 넷 + 전체보기는 내려왔습니다).
     카드 전체가 하나의 링크라 카드를 그대로 누릅니다. */
  /* 2026-11-18 메인 개편 — 창업은 히어로 왼쪽 판의 단추입니다 */
- await click('.launch-main-card[href="/startup"]');
+ await click('.launch-main-card[href="/startup#st-ig"]');
  say((await url())==="/startup","메인 히어로 창업 준비 → /startup",await url());
  /* ⚠️⚠️ **2026-10-17 창업 준비 §2 로 업종 고르개가 접혔습니다.**
     주인공이 **서비스 고르기**(§2-B)이고, 고르는 격자 둘이 나란히 있으면
@@ -85,10 +85,9 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
     누릅니다** — 단추에 "업종 고르기 (14개)" 라고 적혀 있습니다.
     ⚠️ `/startup/:업종` 열넷은 색인되어 있어서 **지우면 안 되는 길**
     입니다 (§15). 그래서 여기서 끝까지 눌러 봅니다. */
- await click('button[aria-controls="st-ind"]');
- say(await pg.evaluate(()=>getComputedStyle(document.getElementById("st-ind")).display)!=="none",
-     "업종 고르개가 펼쳐진다");
- await click('.ind-g > li:nth-child(2) > a');
+ await pg.locator("#st-ig .startup-picker-card").first().waitFor();
+ say(await pg.locator("#st-ig").isVisible(),"업종 고르개가 바로 보인다");
+ await click('#st-ig .startup-picker-card[href="/startup/cafe"]');
  say((await url()).startsWith("/startup/"),"업종 고르기 → /startup/:업종",await url());
  await click('details:has(a[href*="how=take"]) > summary');
  say(await pg.locator('a[href*="how=take"]').first().isVisible(),"창업 준비 순서의 인수 선택지가 보인다");
@@ -167,7 +166,7 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
  say((await url())==="/closure","메인 히어로 폐업·철거 → /closure",await url());
  await pg.goto(B+"/",{waitUntil:"networkidle"});
  /* 2026-11-22 — 히어로 소개 문구 아래 창업 · 폐업 두 단추 (첫 화면에서 바로 두 전문관으로) */
- await click('.launch-main-card[href="/startup"] .wp-go');
+ await click('.launch-main-card[href="/startup#st-ig"] .wp-go');
  say((await url())==="/startup","메인 히어로 창업 카드 안 바로가기 → /startup",await url());
  await pg.goto(B+"/",{waitUntil:"networkidle"});
  await click('.launch-main-card[href="/closure"] .wp-go');
@@ -271,8 +270,16 @@ const say=(ok,n,x)=>{ console.log((ok?"  ✅ ":"  ❌ ")+n+(x?"  — "+x:"")); i
  say((await url())==="/content","헤더 정보·가이드 → 이용 가이드",await url());
  /* 통합 검색 — 빈 칸 · 기호 · 분야만 */
  await pg.goto(B+"/",{waitUntil:"networkidle"});
- await pg.fill('#partner-request','평일 저녁 홍보'); await click('.partner-bar button');
- say(await pg.inputValue('#mk-root [name=request]')==='평일 저녁 홍보' && !(await url()).includes('%'),"홍보 요청 → 마케팅 화면");
+ await click('.home-kim-go[href="/operation?marketing=1"]');
+ await pg.locator("#mk-root").waitFor();
+ if(await pg.locator("#mk-profile").isVisible()){
+   say(await pg.locator("#mk-profile [name=name]").isVisible() && await pg.locator("#mk-profile [name=ind]").isVisible() && await pg.locator("#mk-profile [name=area]").isVisible(),"김실장 매장 등록에 매장명·업종·지역 입력 제공");
+   await pg.locator("#mk-root").getByRole("button",{name:"예시로 보기",exact:true}).click();
+ }
+ await pg.locator("#mk-root").getByRole("button",{name:"오늘 할 일",exact:true}).click();
+ await pg.locator("#mk-root [name=request]").waitFor();
+ await pg.fill('#mk-root [name=request]','평일 저녁 홍보');
+ say(await pg.inputValue('#mk-root [name=request]')==='평일 저녁 홍보',"AI 김실장 진입 → 마케팅 요청 입력");
  await pg.goto(B+"/",{waitUntil:"networkidle"});
  for(const q of ["","@@@"]){
    await pg.fill('#hdQ',q); await pg.press('#hdQ','Enter');

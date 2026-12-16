@@ -18,7 +18,7 @@ const { accountsOpen, closed } = require("./_open.js");
 
 const OPS = { otp:1, refresh:1, logout:1, oauth:1, take:1, trace:1, leave_check:1, leave:1 };
 const { session } = require("./_auth.js");
-const { dbRpc } = require("./_db.js");
+const { dbRpc, dbReady } = require("./_db.js");
 const LEAVE_WHY = { done:1, closed:1, other_site:1, privacy:1, hard:1, etc:1 };
 const K = require("./_kakao.js");
 /* 2026-11-18 카카오 간편 로그인 — Supabase Auth 의 kakao 공급자를 그대로 씁니다.
@@ -29,7 +29,7 @@ const K = require("./_kakao.js");
 const PROVIDERS = { kakao:1 };
 /* 2026-11-25 — 이메일을 요청하지 않는 OpenID Connect 길로 바꿨습니다 (api/_kakao.js).
    AUTH_KAKAO=1 + KAKAO_REST_KEY + KAKAO_CLIENT_SECRET + 쿠키 열쇠가 다 있어야 켜집니다. */
-function kakaoOn(){ return K.oidcReady(); }
+function kakaoOn(){ return authReady() && K.oidcReady(); }
 const TIMEOUT = 8000;
 
 function env(n){ const v = process.env[n]; return (typeof v === "string" && v.trim()) ? v.trim() : ""; }
@@ -87,7 +87,7 @@ module.exports = async function handler(req, res){
     if(!LEAVE_WHY[why]) return res.status(400).json({ error:"탈퇴 이유를 골라 주세요" });
     if(b.confirm !== true) return res.status(400).json({ error:"안내를 확인했다고 표시해 주세요" });
     const svc = env("SUPABASE_SERVICE_KEY");
-    if(!svc) return res.status(503).json({ error:"지금은 탈퇴를 처리하지 못합니다. 운영자에게 문의해 주세요" });
+    if(!svc || !dbReady()) return res.status(503).json({ error:"지금은 탈퇴를 처리하지 못합니다. 운영자에게 문의해 주세요" });
     const p = await dbRpc(who.token, "leave_storeway", { p_reason: why });
     if(!p.ok){
       const m = /leave: ([^"\\]+)/.exec(String(p.why || p.error || ""));

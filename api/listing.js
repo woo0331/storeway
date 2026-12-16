@@ -142,11 +142,26 @@ const realHandler = async function handler(req, res){
   if(!authReady() || !bearer(req)) return res.status(401).json({ error:"로그인이 필요합니다" });
   const s = await session(req);
   if(!s.ok) return res.status(401).json({ error:"로그인이 필요합니다" });
-  if(["staff", "admin"].indexOf(s.role) < 0) return res.status(403).json({ error:"직원 · 관리자만 공개할 수 있습니다" });
-
   let b = req.body;
   if(typeof b === "string"){ try{ b = JSON.parse(b); }catch(e){ b = null; } }
-  if(!b || typeof b !== "object") return res.status(400).json({ error:"내용을 읽을 수 없습니다" });
+  if(!b || typeof b !== "object" || Array.isArray(b)) return res.status(400).json({ error:"내용을 읽을 수 없습니다" });
+  if(b.op==="feedback"){
+    const action=b.action,payload=b.payload||{};
+    if(!["mine","queue","submit","resolve"].includes(action)||!payload||typeof payload!=="object"||Array.isArray(payload)||JSON.stringify(payload).length>3000)
+      return res.status(400).json({error:"입력 내용을 확인해 주세요"});
+    if(["queue","resolve"].includes(action)&&!["staff","admin"].includes(s.role))
+      return res.status(403).json({error:"권한이 없습니다"});
+    const result=await dbRpc(s.token,"owner_listing_feedback",{action,payload});
+    if(!result.ok){
+      const err=String(result.why||"");
+      if(/rate limit/.test(err))return res.status(429).json({error:"오늘 처리할 수 있는 요청 수를 초과했습니다"});
+      if(/forbidden|42501/.test(err))return res.status(403).json({error:"이 작업을 할 권한이 없습니다"});
+      if(/22023|invalid input|unavailable/.test(err))return res.status(400).json({error:"매물 상태와 입력 내용을 확인해 주세요"});
+      return res.status(503).json({error:"지금은 처리할 수 없습니다. 잠시 뒤 다시 시도해 주세요"});
+    }
+    return res.status(200).json(result.data||{});
+  }
+  if(["staff", "admin"].indexOf(s.role) < 0) return res.status(403).json({ error:"직원 · 관리자만 공개할 수 있습니다" });
 
   let r;
   if(b.op === "publish"){

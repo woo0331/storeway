@@ -28,11 +28,8 @@ const DB_TIMEOUT = 8000;      /* 8초. 접수 화면의 20초 안에 들어와�
 
 /* 설정이 되어 있는가 — ⚠️ 공백만 있는 값은 **없는 것**으로 봅니다
    (Vercel 에 실수로 빈 칸을 저장하면 "넣었다" 고 착각하게 됩니다) */
-function dbReady(){
-  const u = process.env.SUPABASE_URL, k = process.env.SUPABASE_SERVICE_KEY;
-  return !!(typeof u === "string" && u.trim() &&
-            typeof k === "string" && k.trim());
-}
+const project = require("./_project_guard.js");
+function dbReady(){ return project.serviceReady(); }
 
 function base(){
   return String(process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
@@ -194,7 +191,7 @@ function anonKey(){
 async function callWithPublicKey(token, method, pathAndQuery, body, prefer){
   /* ⚠️ 여기는 service key 가 **필요하지 않습니다** — 주소와 공개 키만
      있으면 그 사람의 토큰으로 읽습니다. dbReady() 를 보면 안 됩니다. */
-  if(!base() || !anonKey()) return { ok:false, why:"nowhere" };
+  if(!project.publicReady()) return { ok:false, why:"nowhere" };
 
   const ctl = new AbortController();
   const timer = setTimeout(function(){ ctl.abort(); }, DB_TIMEOUT);
@@ -214,7 +211,7 @@ async function callWithPublicKey(token, method, pathAndQuery, body, prefer){
     const text = await r.text().catch(function(){ return ""; });
     if(!r.ok)
       return { ok:false, status:r.status,
-               why:"db " + r.status + " " + text.slice(0, 300) };
+               why:"db " + r.status + " " + scrubDbErr(text) };
     let data = null;
     if(text){ try{ data = JSON.parse(text); }catch(e){ data = null; } }
     return { ok:true, data:data };

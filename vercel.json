@@ -53,7 +53,13 @@
       "permanent": true
     }
   ],
+  "crons": [{"path":"/api/support-refresh","schedule":"0 0 * * *"},{"path":"/api/kamis-refresh","schedule":"0 6 * * *"},{"path":"/api/notify-retry","schedule":"15 1 * * *"}],
   "rewrites": [
+    { "source": "/api/daily-backup", "destination": "/api/session?surface=daily-backup" },
+    { "source": "/api/kamis-refresh", "destination": "/api/session?surface=kamis-feed&sync=1" },
+    { "source": "/api/kamis-feed", "destination": "/api/session?surface=kamis-feed" },
+    { "source": "/api/support-refresh", "destination": "/api/session?surface=support-feed&sync=1" },
+    { "source": "/api/support-feed", "destination": "/api/session?surface=support-feed" },
     { "source": "/api/my-shop", "destination": "/api/session?surface=my-shop" },
     { "source": "/api/sales-team", "destination": "/api/session?surface=sales-team" },
     { "source": "/api/square-public", "destination": "/api/session?surface=square-public" },

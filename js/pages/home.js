@@ -588,7 +588,7 @@ function PageMain(){
      (HomeR1Top · HomeR1Find · HomeR1Trade)은 운영 반영 범위에서 뺐습니다 — 함수는 지우지 않았습니다.
      ⚠️ 이 줄을 바꾸면 운영 반영 때 메인 디자인이 같이 바뀝니다. 바꾸지 마세요 (대표 지시). */
   /* 2026-11-28 대표 지시 — 창업 · 폐업 카드 → 검색창 한 줄 → 사진형 서비스 바로 찾기 차례. 나머지 구간은 그 아래 그대로 */
-  return HomeLaunchPaths()+ HomeLaunchTrade()+ HomeBusinessTools()+ HomeRequestStatus()+ HomeLaunchResources()+ HomeSquare()+ HomeWPSteps();
+  return HomeLaunchPaths()+ HomeLaunchPackages()+ HomeBusinessTools()+ HomeLaunchTrade()+ HomeRequestStatus()+ HomeLaunchResources()+ HomeSquare()+ HomeWPSteps();
 }
 
 
@@ -2451,19 +2451,40 @@ function ihPhoto(key, cls, eager, sizes){
 function HomeLaunchPaths(){
   var paths = [
     {label:"창업 준비", title:"창업 준비하기", photo:"home-startup", href:"/startup#st-ig", description:"업종을 고르고 필요한 집기와 예상 예산을 직접 구성하세요.", action:"업종 선택하기"},
-    {label:"가게 정리", title:"가게 정리하기", photo:"home-closure", href:"/closure", description:"가게를 넘길지, 집기를 처분할지, 철거가 필요한지부터 살펴보세요.", action:"가게 정리 안내 보기"}
+    {label:"가게 정리", title:"가게 정리하기", photo:"home-closure", href:"/closure", description:"가게를 넘길지, 집기를 처분할지, 철거가 필요한지부터 살펴보세요.", action:"정리 방법 보기"}
   ];
   return '<section class="bhero ih ih3"><div class="w ih-in">'+
-    '<h1 class="sr-only">창업부터 가게 정리까지</h1>'+
+    '<h1 class="launch-main-title">자영업의 시작과 끝</h1>'+
     '<nav class="home-market-links home-opening-links" aria-label="창업과 가게 정리">'+paths.map(function(item){
       return '<a class="wp-hc ih3-c launch-main-card" href="'+esc(item.href)+'"'+(item.label === "창업 준비" ? ' data-focus="st-ig"' : '')+'>'+
         '<span class="ih3-ph" aria-hidden="true">'+ihPhoto(item.photo,"",true,"(max-width:760px) 46vw, 50vw")+'</span>'+
-        '<div class="ih3-tx"><span class="ih3-tag">'+esc(item.label)+'</span><h2>'+esc(item.title)+'</h2>'+
+        '<div class="ih3-tx"><h2>'+esc(item.title)+'</h2>'+
         '<p class="ihc-p">'+esc(item.description)+'</p><span class="wp-go"><span>'+esc(item.action)+'</span>'+icon("arrow",16)+'</span></div></a>';
     }).join("")+'</nav></div></section>';
 }
 
-/* 사업 계산도구와 김실장은 별개 실기능. 메인에 업종 패키지를 반복하지 않습니다. */
+/* Approved compact entry points; the full industry selector remains /startup. */
+function HomeLaunchPackages(){
+  var options = [
+    ["cafe","카페","커피머신 · 제빙기"],
+    ["restaurant","음식점","주방기기 · 냉장고"],
+    ["hair","미용실","미용의자 · 샴푸대"],
+    ["retail","소매점","진열대 · 매장 설비"]
+  ];
+  return '<section class="w launch-packages" aria-labelledby="launch-package-title">'+
+    '<div class="launch-package-head"><div><h2 id="launch-package-title">업종별 창업 패키지</h2>'+
+    '<p>필수 장비를 확인하고 내 예산에 맞춰 준비하세요.</p></div>'+
+    '<a href="/startup#st-ig" data-focus="st-ig">전체 업종 보기 '+icon("arrow",15)+'</a></div>'+
+    '<div class="launch-package-grid">'+options.map(function(o){
+      var ind=amIndustry(o[0]);
+      return '<a class="launch-package-card" href="/startup/'+esc(o[0])+'">'+
+        '<span class="launch-package-photo" aria-hidden="true">'+picBox(picKey("ind",o[0]),ind.icon,"(max-width:760px) 32vw, 150px")+'</span>'+
+        '<span class="launch-package-copy"><b>'+esc(o[1])+'</b><small>'+esc(o[2])+'</small><span>패키지 보기 '+icon("chev",14)+'</span></span></a>';
+    }).join("")+'</div>'+
+    '<a class="launch-operate" href="/operation"><span><b>이미 매장을 운영 중이신가요?</b><small>매장 시스템 · 시설 관리 · 운영 서비스</small></span><span>매장 운영 '+icon("arrow",16)+'</span></a></section>';
+}
+
+/* 사업 계산도구와 김실장은 별개 실기능. */
 function HomeBusinessTools(){
   var tools = ["cost","bep","premium","closecost"].map(function(k){
     return (window.AM_TOOLS || []).find(function(t){return t.key === k;});
@@ -2475,7 +2496,7 @@ function HomeBusinessTools(){
       }).join("")+'</div><p class="home-business-note">직접 입력한 값으로 계산하는 참고용 금액입니다.</p></div>'+
     '<div class="home-business-col"><div class="home-business-heading"><h2>AI 김실장</h2><a href="/operation?marketing=1">이용하기 '+icon("arrow",14)+'</a></div>'+
       '<div class="home-kim-panel"><div class="home-kim-heading"><span class="home-kim-mark" aria-hidden="true">AI</span><div><b>우리 가게 AI 김실장</b><p>매장 홍보 · 운영 점검 · 매출 기록</p></div></div>'+
-      '<a class="btn btn-b home-kim-go" href="/operation?marketing=1">김실장 이용하기 '+icon("arrow",16)+'</a><p class="home-business-note">내 가게 정보를 등록하면 맞춤 도우미를 이용할 수 있습니다.</p></div></div></section>';
+      '<a class="btn btn-b home-kim-go" href="/operation?marketing=1">김실장 이용하기 '+icon("arrow",16)+'</a><p class="home-business-note">내 가게 정보를 등록하면 맞춤 도우미를 이용할 수 있습니다.</p><a class="home-daily-link" href="/operation?daily=1">오늘의 내 가게 · 매출 기록과 할 일 '+icon("arrow",14)+'</a></div></div></section>';
 }
 
 function HomeRequestStatus(){

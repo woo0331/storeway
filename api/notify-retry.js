@@ -27,25 +27,25 @@ module.exports = async function handler(req, res){
   const due = await dbCallService("due_notify", { p_limit: 20 });
   if (!due.ok) return res.status(503).json({ error: "db_error" });
   const jobs = Array.isArray(due.data) ? due.data : [];
-  const out = { picked: jobs.length, sent: 0, failed: 0 };
+  const out = { picked: jobs.length, sent: 0, failed: 0, skipped:0 };
 
   for (const job of jobs) {
     let info = null;
     if (job.request_id) {
-      const r = await dbSelect("request", "?select=no,form,region,email,request_item(service_id)&id=eq." +
+      const r = await dbSelect("request", "?select=no,form,email&id=eq." +
         encodeURIComponent(job.request_id) + "&limit=1");
       const row = r.ok && r.rows[0];
       if (row) info = { form: row.form || "quote", no: row.no, region: row.region || "",
-        email: row.email || "", services: (row.request_item || []).map(function(x){ return x.service_id; }) };
+        email: row.email || "" };
     } else if (job.apply_id) {
-      const r = await dbSelect("provider_apply", "?select=no,region,services&id=eq." +
+      const r = await dbSelect("provider_apply", "?select=no&id=eq." +
         encodeURIComponent(job.apply_id) + "&limit=1");
       const row = r.ok && r.rows[0];
       if (row) info = { form: "join", no: row.no, region: row.region || "", services: row.services || [] };
     }
     if (!info) { out.failed++; continue; }
     const r = await runJob(job, info);
-    if (r.ok) out.sent++; else out.failed++;
+    if(r.skipped)out.skipped++;else if (r.ok) out.sent++; else out.failed++;
   }
   return res.status(200).json(out);
 };

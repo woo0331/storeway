@@ -131,6 +131,7 @@ function detailLines(d){
 }
 
 module.exports = async function handler(req, res){
+  res.setHeader("Cache-Control","no-store");
   if(req.method !== "POST"){
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "POST 로 보내 주세요" });
@@ -322,8 +323,14 @@ module.exports = async function handler(req, res){
        확인이 늦거나 고장  → 503 — 아직 안 보냈으니 다시 누르시면 됩니다 (자동 비회원 전환 없음)
      ⚠️ 중복 검사보다 **앞**입니다 — 확인 안 된 요청에 먼저 받은 접수번호를 내주지 않습니다. */
   let uid = null;
-  if(kind !== "partner" && authReady() && bearer(req)){
-    const who = await whoami(bearer(req));
+  const sentAuth=String((req.headers||{}).authorization || (req.headers||{}).Authorization || "").trim();
+  if(kind !== "partner" && sentAuth){
+    const token=bearer(req);
+    // Never turn the customer's signed-in submission into a guest request
+    // because the authentication key or token has become unavailable.
+    if(!token) return res.status(401).json({error:"다시 로그인하고 계속해 주세요.",relogin:true});
+    if(!authReady()) return res.status(503).json({error:"로그인을 확인할 수 없어 아직 보내지 않았습니다. 잠시 뒤 다시 눌러 주세요."});
+    const who = await whoami(token);
     if(who.ok) uid = who.sub;
     else if(!who.timeout && (who.status === 401 || who.status === 403)){
       console.warn("[site] 로그인이 풀린 채 보냈습니다 — 저장하지 않고 재로그인을 안내합니다");

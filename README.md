@@ -1,89 +1,37 @@
-# 인수인계
+# 인수인계 (STOREWAY)
 
-고기 사업자의 문제 해결 플랫폼. 고깃집·정육점 사장님이 장사하다 막히면
-물어보는 곳입니다.
+자영업의 시작과 끝을 돕는 서비스 플랫폼. 창업 준비, 매장 운영, 양도양수, 폐업·철거의 네 분야를 중심으로 서비스 탐색과 견적 요청, 매물 조회, 사업 계산도구, 전문가 상담, 사장님 커뮤니티를 제공합니다.
 
-```
-문제 입력 → 이해 → 해결방법 → 업체 찾기 → 견적 비교 → 상담·계약 → 관리
-```
-
-빌드 도구가 없습니다. `index.html` 을 그냥 열면 바로 돕니다.
-
-## 돌려 보기
+## 개발 및 검증
+정적 HTML/JavaScript/CSS와 Vercel 서버리스 API, Supabase Auth 및 PostgreSQL을 사용합니다. 주소별 HTML과 사이트맵은 빌드 시 생성합니다. 파일을 직접 열지 말고 로컬 HTTP 서버를 이용합니다.
 
 ```bash
-node build-pages.js   # 주소마다 HTML + sitemap.xml 을 만듭니다
-node check.js         # 26개 화면 전수 점검 (playwright 필요)
-node tools/test-api.js # 접수 주소 검사
-node tools/make-img.js # 그림 다시 그리기
+node build-pages.js
+node tools/test-gate.js
+node tools/test-auth.js
+node tools/test-intake.js
+node tools/test-daily-api.js
+node tools/test-support-feed.js
+node tools/test-sql.js
+# 로컬 개발 환경에서 playwright 및 @electric-sql/pglite 설치 필요
+node tools/test-daily-sql-pglite.js
+CHROMIUM_PATH=/path/to/chromium node tools/test-home-package.js
+CHROMIUM_PATH=/path/to/chromium node tools/test-listing-launch.js
+CHROMIUM_PATH=/path/to/chromium node tools/test-launch-sweep.js
 ```
 
-`check.js` 는 Vercel 을 흉내 낸 작은 서버를 띄웁니다 — 주소가 진짜
-경로라서 `file://` 로는 확인할 수 없습니다.
+브라우저 테스트는 운영 서비스가 아닌 로컬 서버와 모의 API를 사용합니다. 실제 외부 인증·메일·공공 API·실기기 검증은 별도로 진행해야 합니다. 과거 `tools/test-api.js`는 폐기된 접수 구현용이며 현재 접수 검증은 `test-intake.js`, `test-w02-api.js`, `test-gate.js`를 이용합니다.
 
-## 화면
+## 주요 경로
+- `/startup` 업종별 창업 준비·패키지, `/operation` 운영 서비스, `/transfer` 양도양수, `/closure` 폐업
+- `/stores` 공개 승인 매물, `/listing?id=…` 매물 상세
+- `/square` 커뮤니티, `/support` 지원 정보, `/my` 내 기록과 요청
+- `/quote` 견적 접수, `/admin` 관리자 업무
 
-| 주소 | 화면 | 상태 |
-|---|---|---|
-| `/` | 메인 | 됨 |
-| `/sos` | 사장님 SOS | 됨 |
-| `/check` | 무료 사업진단 (8항목 → 점수 → 항목별 CTA) | 됨 |
-| `/start` | 창업 프로젝트 (20단계 · 체크가 남습니다) | 됨 |
-| `/start/cost` | 창업비 정리표 (13칸) | 됨 |
-| `/quotes` | **견적 비교** (받은 견적을 나란히 · 물어볼 것 9가지) | 됨 |
-| `/partners` | 업체 찾기 (명단이 아니라 **무엇이 필요한지 고르는 화면**) | 됨 |
-| `/request` | 견적 요청 (서비스마다 묻는 칸이 다릅니다) | 됨 |
-| `/lab` · `/lab/:slug` | **사장님 연구소** — 글 12편 | 됨 |
-| `/search` | 검색 (글·서비스·화면을 한 번에) | 됨 |
-| `/my` | MY BUSINESS (이 브라우저에 쌓인 것) | 됨 |
-| `/partner` · `/partner/apply` | 파트너 안내 · 등록 | 됨 |
-| `/about` | 인수인계 소개 | 됨 |
-| `/terms` · `/privacy` | 약관 · 방침 (중개·매칭 기준) | 됨 · **초안** |
-| `/login` · `/signup` | 로그인 · 가입 | 준비 중 (백엔드) |
+공개 매물은 검수된 DB 데이터와 사진만 표시합니다. 사용자 신고와 등록자 변경 요청은 직원 검수를 거치며, 브라우저 찜 기록은 기기 내에 저장됩니다. 공공 API 미설정 또는 장애 시 가짜 수치·목록을 생성하지 않습니다.
 
-**준비 중** 화면은 빈 화면이 아닙니다 — 무엇을 할 곳인지 적고, 지금 할
-수 있는 것을 같이 줍니다. 로그인은 없어도 진단·창업 체크·창업비·견적
-비교가 전부 되고 결과가 `/my` 에 남는다는 것을 그 화면에서 알려 줍니다.
-
-`/my` · `/quotes` · `/search` · `/login` · `/signup` 은 `noindex` 입니다 —
-사람마다 다르거나 무한히 만들어지는 화면입니다.
-
-## 접수가 되게 하려면
-
-`api/quote.js` 는 요청을 **저장하지 않습니다.** 받아서 밖으로 보내기만
-합니다. Vercel → Settings → Environment Variables 에 **둘 중 하나**:
-
-- `INTAKE_WEBHOOK_URL` — 접수 JSON 을 그대로 POST (슬랙 워크플로 주소만
-  넣어도 채널에 바로 뜹니다)
-- `RESEND_API_KEY` + `INTAKE_EMAIL_TO` — 메일로 받기
-
-넣은 뒤 **다시 배포**하고(Vercel 은 이미 떠 있는 함수에 값을 밀어 넣지
-않습니다), `js/data/site.js` 의 `WOW_BIZ.sosReady` 를 `true` 로 바꾸세요.
-그 전에는 폼 위에 "지금은 이 양식으로 접수하지 못합니다" 가 뜹니다.
-
-```bash
-node tools/test-api.js   # 화면이 보낸 칸이 빠짐없이 나가는지 (23개)
-```
-
-## 사진
-
-⚠️ **실제 사진이 한 장도 없습니다.** `img/` 의 15장은 코드로 그린
-벡터 그림입니다.
-
-```bash
-node tools/make-img.js   # img/*.svg 를 다시 그립니다
-```
-
-그림을 바꾸려면 `tools/img-scenes.js`(장면)와 `tools/img-lib.js`(사람 ·
-쇼케이스 · 후드 같은 조각)를 고치고 다시 돌리세요. `img/` 안의 SVG 를
-손으로 고치면 다음에 돌릴 때 덮어써집니다.
-
-실제 사진이 생기면 `img/` 에 넣고 `js/data/photos.js` 의 경로만 바꾸면
-됩니다. 실제 고깃집 · 정육점 · 주방 · 덕트 · 쇼케이스 · 사장 · 작업현장
-사진을 씁니다 — 접시에 담긴 고기 사진이 아닙니다.
-
-## 작업 규칙
-
-`CLAUDE.md` 를 먼저 읽으세요. 실제로 겪은 버그와 그 이유가 전부 적혀
-있습니다 — 특히 **지어낸 숫자를 화면에 내지 않는다**, **하지 않은 일을
-했다고 말하지 않는다** 두 가지입니다.
+## 릴리스 주의사항
+- 데이터베이스 스키마 99는 개발 검증 대상입니다. 운영 스키마 97에 대한 신규 0098 및 0099 적용은 승인 후 별도 작업입니다 (0099와 새 알림 코드는 함께 전환).
+- 서비스 환경변수, 실계정 권한, 개인정보·약관, 사업자 정보, 제휴업체 및 접수 운영 여부를 오픈 직전에 확인합니다. 키·비밀값은 소스나 결과물에 기록하지 않습니다.
+- `db/README.md`, `db/verify.sql`, `docs/DAILY-HUB-RELEASE.md`의 세부 절차를 확인합니다.
+- 승인 없는 운영 DB 변경, 원격 브랜치 푸시, 병합, 배포 금지. 접수 상태와 운영 인력 준비 여부를 확인한 후 공개합니다.

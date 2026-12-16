@@ -39,7 +39,7 @@ function ok(name, cond, extra) {
 (async () => {
   await new Promise(res => srv.listen(0, res));
   const base = "http://127.0.0.1:" + srv.address().port;
-  const br = await chromium.launch();
+  const br = await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,args:["--no-sandbox"]}:{});
 
   async function fresh(width, height) {
     const ctx = await br.newContext({ viewport:{ width:width||1440, height:height||900 } });

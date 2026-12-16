@@ -86,7 +86,7 @@ async function deliver(kind, payload, subject, text){
   if(!hook && !(key && to.length)) return { ok:false, why:"nowhere" };
 
   const errs = [];
-  let hookOk = false, mailOk = 0;
+  let hookOk = false, mailOk = 0, uncertain = false;
   if(hook){
     try{
       const r = await fetch(hook, Object.assign({
@@ -95,7 +95,7 @@ async function deliver(kind, payload, subject, text){
         body: JSON.stringify(Object.assign({ kind:kind, text:subject+"\n\n"+text }, payload))
       }, cut()));
       if(r.ok) hookOk = true; else errs.push("webhook " + r.status);
-    }catch(e){ errs.push("webhook " + (aborted(e) ? "시간 초과" : (e && e.message))); }
+    }catch(e){ uncertain = true; errs.push("webhook " + (aborted(e) ? "시간 초과" : (e && e.message))); }
   }
   if(key && to.length){
     const from = process.env.INTAKE_EMAIL_FROM || process.env.ORDER_EMAIL_FROM || "onboarding@resend.dev";
@@ -108,12 +108,12 @@ async function deliver(kind, payload, subject, text){
         }, cut()));
         if(r.ok) mailOk++;
         else errs.push("resend " + r.status + " (받는 사람 " + (i + 1) + "/" + to.length + ")");
-      }catch(e){ errs.push("resend " + (aborted(e) ? "시간 초과" : "error") + " (받는 사람 " + (i + 1) + "/" + to.length + ")"); }
+      }catch(e){ uncertain = true; errs.push("resend " + (aborted(e) ? "시간 초과" : "error") + " (받는 사람 " + (i + 1) + "/" + to.length + ")"); }
     }
   }
   if(errs.length) console.warn("[site] 알림 일부를 못 보냈습니다 — " + errs.join(" / "));
   if(hookOk || mailOk) return { ok:true, hook:hookOk, mail:mailOk, mailTotal:to.length };
-  return { ok:false, why: errs.join(" / ") || "unknown" };
+  return { ok:false, why: errs.join(" / ") || "unknown", uncertain:uncertain };
 }
 
 /* ════════════════════════════════════════════════════════════════════
@@ -178,7 +178,7 @@ async function customerAck(to, no){
   L.push("이 메일은 신청하신 건의 접수 안내이며 광고가 아닙니다.");
 
   try{
-    const r = await fetch("https://api.resend.com/emails", {
+    const r = await fetch("https://api.resend.com/emails", Object.assign({
       method:"POST",
       headers:{ "content-type":"application/json", authorization:"Bearer " + key },
       body: JSON.stringify({
@@ -189,10 +189,10 @@ async function customerAck(to, no){
         subject: "[접수] 신청이 접수되었습니다" + (no ? " (" + clean(no, 20) + ")" : ""),
         text: L.join("\n")
       })
-    });
+    },cut()));
     if(r.ok) return { ok:true };
     return { ok:false, why:"resend " + r.status };
-  }catch(e){ return { ok:false, why:"resend " + (e && e.message) }; }
+  }catch(e){ return { ok:false, why:"resend " + (e && e.message),uncertain:true }; }
 }
 
 /* 줄바꿈·제어문자를 지우고 길이를 자릅니다 — 메일 제목에 개행이

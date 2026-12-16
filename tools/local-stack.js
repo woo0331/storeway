@@ -36,7 +36,7 @@ const ENV = {
   SUPABASE_URL:"http://127.0.0.1:" + GW, SUPABASE_ANON_KEY:ANON, SUPABASE_SERVICE_KEY:SERVICE,
   STOREWAY_ACCOUNTS_OPEN:"1", STOREWAY_INTAKE_OPEN:(process.env.LS_OPEN || "quote,close,sell,join"), ADMIN_PASSWORD,
   INTAKE_BUCKET:"request-photos",   /* 아래 "저장소 대역" 이 받습니다 (로컬 디스크 · 원격 아님) */
-  VERCEL_ENV:"preview"            /* 운영(production) 이 아님 — 알림 · 조회 어댑터가 운영 쪽으로 가지 않게 */
+  STOREWAY_LOCAL_QA:"1", VERCEL_ENV:"preview"            /* 운영(production) 이 아님 — 알림 · 조회 어댑터가 운영 쪽으로 가지 않게 */
 };
 /* 알림 · 메일 · cron 변수는 일부러 비웁니다 (실제 채널로 나가지 않게) */
 for(const k of ["INTAKE_WEBHOOK_URL","DEAL_WEBHOOK_URL","RESEND_API_KEY","CUSTOMER_EMAIL_FROM","PARTNER_EMAIL_FROM","INTAKE_EMAIL_TO","CRON_SECRET"]) delete process.env[k];

@@ -25,9 +25,12 @@ module.exports = async function square(req, res, publicList = false) {
   const token = publicList ? "" : bearer(req);
   if (!read && !accountsOpen()) return fail(503, '지금은 광장에 글을 남길 수 없습니다.');
   if (!token && !read) return fail(401, '로그인 후 이용해 주세요.');
-  const args = { action: payload.action, payload };
-  const result = token ? await callAs(token, 'POST', '/rpc/owner_square', args) :
-    await dbAnonRpc('owner_square', args);
+  const searching=read&&payload.action==="list"&&["q","region","industry"].some(k=>payload[k]!=null&&payload[k]!=="");
+  if(searching&&(["q","region","industry","category"].some(k=>payload[k]!=null&&(typeof payload[k]!=="string"||payload[k].length>80))||
+     payload.q!=null&&payload.q.trim().length<2))return fail(400,"검색 조건을 확인해 주세요.");
+  const rpc=searching?"owner_square_search":"owner_square";
+  const args=searching?{payload}:{action:payload.action,payload};
+  const result = token ? await callAs(token, "POST", "/rpc/"+rpc, args) : await dbAnonRpc(rpc,args);
   if (!result.ok) {
     if (result.status === 401) return fail(401, '다시 로그인해 주세요.');
     if (result.status === 404 && !result.why.includes('PGRST202')) return fail(404, '글이나 신고를 찾을 수 없습니다.');

@@ -1203,8 +1203,8 @@ input:focus-visible,textarea:focus-visible,.sel:focus-visible,select:focus-visib
   .hd-lgn{ padding:0 10px; font-size:13px; }
   .hd-lgn > svg{ display:none; }
 }
-/* 아주 좁은 폰(420px 아래) — 한 줄로는 '무료 견적 신청' · 메뉴와 겹칩니다. 잘리지 않게 두 줄(로그인 및 / 회원가입)로 접습니다 */
-@media (max-width:420px){
+/* 좁은 폰(480px 이하) — 한 줄로는 '무료 견적 신청' · 메뉴와 겹칩니다. 잘리지 않게 두 줄(로그인 및 / 회원가입)로 접습니다 */
+@media (max-width:480px){
   .hd-lgn{ padding:0 8px; }
   .hd-lgn-t{ white-space:normal; width:4.6em; text-align:center; line-height:1.2; word-break:keep-all; }
 }
@@ -1245,7 +1245,9 @@ input:focus-visible,textarea:focus-visible,.sel:focus-visible,select:focus-visib
 /* 메뉴가 접힌 PC 폭(901~1264px)에서는 오른쪽 덩이(검색 · 로그인 · 내 기록 · 견적 · 햄버거)를 오른쪽 끝에 붙입니다.
    ⚠️ 900px 아래는 원래 규칙(.hd-in justify-content:space-between)이 같은 일을 합니다. */
 @media (max-width:1264px){ .hd .hd-r{ margin-left:auto; } }
-@media(min-width:360px) and (max-width:600px){.hd.is-home .hd-ic-s{display:inline-flex}}
+/* 390px 로그인 가능 상태에서는 돋보기까지 있으면 헤더가 7px 넘칩니다.
+   좁은 화면에서는 메뉴 안 통합검색을 쓰고, 충분한 폭부터 직접 검색을 표시합니다. */
+@media(min-width:520px) and (max-width:600px){.hd.is-home .hd-ic-s{display:inline-flex}}
 @media(min-width:1265px){.hd.is-home .hd-lg-t i{width:11em;max-width:11em;text-wrap:balance;word-break:keep-all}}
 
 /* 김실장과 매장·창업 보조 링크도 손가락으로 누를 수 있게 합니다. */

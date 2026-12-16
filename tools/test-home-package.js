@@ -35,10 +35,12 @@ const server=http.createServer((req,res)=>{
       assert.equal(await page.locator(".home-opening-links .launch-main-card").count(),2);
       assert.equal(await page.locator(".home-bid-banner").count(),0);
       assert.equal(await page.locator("#view h1").count(),1);
-      const order=await page.locator("#view > section").evaluateAll(els=>els.map(e=>["bhero","square-home","launch-trade","home-business-tools","home-request-status","launch-resources","bstep"].find(c=>e.classList.contains(c))));
-      assert.deepEqual(order,["bhero","launch-trade","home-business-tools","home-request-status","launch-resources","square-home","bstep"]);
+      const order=await page.locator("#view > section").evaluateAll(els=>els.map(e=>["bhero","square-home","launch-trade","home-business-tools","launch-packages","home-request-status","launch-resources","bstep"].find(c=>e.classList.contains(c))));
+      assert.deepEqual(order,["bhero","launch-packages","home-business-tools","launch-trade","home-request-status","launch-resources","square-home","bstep"]);
       assert.equal(await page.locator(".launch-trade a[href='/assets']").count(),1);
       assert.equal(await page.locator("#view .iind-g").count(),0);
+      assert.equal(await page.locator(".launch-package-card").count(),4);
+      for(const k of ["cafe","restaurant","hair","retail"])assert.equal(await page.locator(".launch-package-card[href='/startup/"+k+"']").count(),1);
       assert.equal(await page.locator(".home-business-grid a").count(),4);
       for(const k of ["cost","bep","premium","closecost"]) assert.equal(await page.locator(".home-business-grid a[href='/tools/"+k+"']").count(),1);
       assert.equal(await page.locator(".home-kim-go[href='/operation?marketing=1']").count(),1);

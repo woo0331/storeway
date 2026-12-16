@@ -49,23 +49,29 @@ function opsMessage(info){
 /* 작업 하나를 보내고 결과를 적습니다. 실패를 던지지 않습니다.
    돌려주는 것: { kind, ok, state } */
 async function runJob(job, info){
-  let ok = false, why = "";
+  const claimed=await dbCallService("claim_notify",{p_job:job.id});
+  if(!claimed.ok)return {kind:job.kind,ok:false,state:"unavailable"};
+  if(!claimed.data)return {kind:job.kind,ok:false,skipped:true,state:"skip"};
+  const claim=claimed.data;
+  let ok = false, why = "", uncertain=false;
+  try{
   if (job.kind === "customer_ack") {
     if (!info.email) { why = "no_email"; }
     else {
       const r = await customerAck(info.email, info.no);
-      ok = !!r.ok; why = r.ok ? "" : r.why;
+      ok = !!r.ok; why = r.ok ? "" : r.why; uncertain=!!r.uncertain;
     }
   } else {
     const m = opsMessage(info);
     const r = await deliver(info.form === "join" ? "partner" : "quote", m.payload, m.subject, m.text);
-    ok = !!r.ok; why = r.ok ? "" : r.why;
+    ok = !!r.ok; why = r.ok ? "" : r.why; uncertain=!!r.uncertain;
   }
+  }catch(_){uncertain=true;why="error";}
   const code = ok ? null : errCode(why);
-  const mk = await dbCallService("mark_notify", { p_job: job.id, p_ok: ok, p_err: code });
+  const mk = await dbCallService("finish_notify", {p_job:job.id,p_claim:claim,p_ok:ok,p_err:code,p_uncertain:uncertain});
   if (!mk.ok) console.error("[site] 알림 결과를 적지 못했습니다 — " + job.id);
   if (!ok) console.warn("[site] 알림을 보내지 못했습니다 (" + job.kind + " · " + info.no + ") — " + code);
-  return { kind: job.kind, ok: ok, state: mk.ok ? mk.data : "unknown" };
+  return { kind: job.kind, ok: ok && mk.ok && mk.data==="sent", state: mk.ok ? mk.data : "unknown" };
 }
 
 module.exports = { runJob, opsMessage, adminUrl, errCode, FORM_NAME };

@@ -190,7 +190,9 @@ try{
                   "db/migrations/0092_storeway_leave.sql",
                   "db/migrations/0093_storeway_listing.sql",
                   "db/migrations/0094_sales_team_application.sql",
-                  "db/migrations/0095_square_topics.sql"];
+                  "db/migrations/0095_square_topics.sql",
+                  "db/migrations/0096_support_feed.sql",
+                  "db/migrations/0097_daily_hub.sql","db/migrations/0098_listing_feedback.sql","db/migrations/0099_notify_claim.sql"];
   for(const f of ["db/test/00_stub_auth.sql"].concat(MIGS)){
     let e = "";
     try{ psqlFile(f); }catch(err){ /* ⚠️⚠️ NOTICE 가 먼저 쏟아져서 앞 세 줄만 보면 **진짜
@@ -2744,6 +2746,28 @@ try{
     psql("delete from request where id in ('" + RA + "','" + RB + "','" + RC + "')");
     psql("delete from account where id='cccccccc-0000-0000-0000-0000000000c4'");
     psql("delete from provider where id='pv-c4'");
+  }
+
+  console.log("\n── Daily hub private backup, public snapshots, and search");
+  {
+    const a="11111111-1111-1111-1111-111111111111", b="22222222-2222-2222-2222-222222222222";
+    // These seeded users have been touched by other tests; make sure they exist.
+    psql("insert into auth.users(id,email) values ('"+a+"','daily-a@test'),('"+b+"','daily-b@test') on conflict (id) do nothing");
+    const service=sql=>psql("set role service_role; "+sql);
+    const first=JSON.parse(service("select store_daily_backup('"+a+"','save','{\"daily\":true}',null)"));
+    ok("backup created with a version",!!first.version);
+    ok("anonymous and authenticated direct backup access denied",denied("set role anon; select * from daily_hub_backup").no&&denied("set role authenticated; select * from daily_hub_backup").no);
+    ok("authenticated direct backup RPC denied",denied("set role authenticated; select store_daily_backup('"+a+"','get',null,null)").no);
+    ok("other account has no backup",JSON.parse(service("select store_daily_backup('"+b+"','get',null,null)")).state===null);
+    ok("stale write prevented",JSON.parse(service("select store_daily_backup('"+a+"','save','{}',null)")).conflict===true);
+    ok("owner version delete succeeds",JSON.parse(service("select store_daily_backup('"+a+"','delete',null,'"+first.version+"')")).deleted===true);
+    service("select store_kamis_feed('[{\"price\":100}]',now())");
+    ok("public table direct price read denied",denied("set role anon; select * from kamis_feed").no);
+    ok("service price snapshot readable",service("select count(*) from kamis_feed")==="1");
+    psql("insert into square_post(category,title,body,region,industry,hidden) values ('diary','dailytestunique','public','전국','외식업',false),('diary','dailytestunique hidden','hidden','전국','외식업',true)");
+    const found=JSON.parse(psql("set role anon; select owner_square_search('{\"q\":\"dailytestunique\",\"category\":\"diary\",\"industry\":\"외식업\"}')"));
+    ok("diary search excludes hidden posts and author IDs",found.posts.length===1&&!Object.hasOwn(found.posts[0],"author_id"));
+    psql("delete from square_post where title like 'dailytestunique%'");
   }
 
   console.log("\n── 한 번에 붙여 넣는 파일이 실제로 도는가 (db/apply-from-0008.sql)");

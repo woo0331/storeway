@@ -155,7 +155,7 @@ const ADM_DEAL = [
 (async () => {
   await new Promise(r => srv.listen(0, r));
   const base = "http://127.0.0.1:" + srv.address().port;
-  const br = await chromium.launch();
+  const br = await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,args:["--no-sandbox"]}:{});
 
   /* 한 역할로 /my 를 엽니다. me 는 /api/me 가 돌려줄 몸통입니다. */
   async function openMy(sess, me, opt) {

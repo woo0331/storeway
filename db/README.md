@@ -89,7 +89,15 @@ db/migrations/0092_storeway_leave.sql            ← ⚠️ 승인 전 · 인수
 db/migrations/0093_storeway_listing.sql          ← 인수인계 검수 매물·사진 전용 표
 db/migrations/0094_sales_team_application.sql   ← 재택 영업팀 참여 신청 (관리자 검토)
 db/migrations/0095_square_topics.sql            ← 광장 글 주제·업종 선택지 확장
+db/migrations/0096_support_feed.sql              ← 기업마당 공개 공고 스냅샷
+db/migrations/0097_daily_hub.sql                 ← 내 가게 계정 백업 · KAMIS 시세 스냅샷
+db/migrations/0098_listing_feedback.sql          ← 매물 신고 · 소유자 수정 요청 및 직원 검수
+db/migrations/0099_notify_claim.sql               ← 알림 중복 전송 방지 · 불확실한 작업은 수동 확인
 ```
+
+지원사업 자동 갱신(기업마당 공식 API: https://www.bizinfo.go.kr/apiDetail.do?id=bizinfoApi)은 0096을 시험 DB에서 먼저 검증한 후 운영 DB에 적용하고 Vercel Production에 `BIZINFO_API_KEY`와 `CRON_SECRET`을 설정합니다.
+매일 한국시간 오전 9시대에 최신 공고를 읽습니다. 최초 동기화는 배포 후 `/api/support-refresh`에 Cron 인증으로 GET 요청하고, `/api/support-feed`에서 저장 시각을 확인합니다.
+갱신에 실패하면 마지막 저장본이 유지됩니다. 인증키가 없거나 API 원문 검증이 실패하면 신규 공고를 저장하지 않습니다. 목록은 확인된 최신 동기화 시점의 공고이며, 접수 가능 여부와 지원 조건은 항상 원문에서 확인합니다.
 
 #### ⚠️⚠️ 이미 `0007` 까지 돌리셨으면 — **한 번에 붙여 넣는 파일**이 있습니다
 
@@ -167,9 +175,9 @@ Supabase 에서만 드러나는 둘(**auth.users 트리거** · **auth.uid()**)�
 안 생기거나, 상태를 바꾸는 모든 문이 "변경자를 모릅니다" 로 거절합니다.
 
 ```sql
--- ① ⚠️ 판 번호가 **95까지** 들어왔는가
+-- ① ⚠️ 판 번호가 **99까지** 들어왔는가
 --    ⚠️⚠️ 2026-11-18 — 운영 DB 는 골프올인원 때문에 20~81 이 이미 들어 있습니다.
---    인수인계 새 마이그레이션은 0082 부터이고, 저장소에는 0001~0019 · 0082~0084 · 0090~0095가 있습니다.
+--    인수인계 새 마이그레이션은 0082 부터이고, 저장소에는 0001~0019 · 0082~0084 · 0090~0099가 있습니다.
 --    ⚠️ 운영에 apply-from-0008.sql 을 다시 붙여 넣지 마세요 — 0008~0019 는 이미 돌았고
 --    0012 의 상품 씨앗이 지금 파일과 다릅니다. 운영 schema_version을 확인하고 이미 적용된 번호 다음부터 대표 승인 뒤에 차례대로 돌립니다.
 select * from schema_version order by n;
@@ -349,3 +357,8 @@ pg_restore -d "$NEW_DB_URL" --clean --if-exists backup-….dump
 감사 기록에 수정 정책을 넣고 · 업체가 수수료를 확정할 수 있게 하고 ·
 계약완료에서 정산으로 바로 가는 길을 만들어 보니 **다섯 다 빌드가
 멈췄습니다.**
+
+
+### 0099 적용 주의 (배포 승인 전에는 운영에 실행 금지)
+- 기존 접수·알림 작업을 일시 중지하고 백업/시험 DB에서 0098, 0099 순으로 검증합니다. 0099는 이전 mark_notify 호출을 차단하므로 새 서버 코드와 함께 전환해야 합니다. 기존 코드로 롤백할 때에는 새 작업을 중단하고 미확정 claim을 대조한 후 별도 검토합니다.
+- 외부 전송 전에 claim_notify로 작업 하나를 점유하고 finish_notify로 같은 claim의 결과만 기록합니다. 전달 결과가 불명확하거나 15분 넘은 claim은 자동 재전송하지 않고 gave_up/delivery_review로 남깁니다. 운영자가 실제 수신 여부를 대조해야 합니다.

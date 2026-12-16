@@ -20,14 +20,26 @@ function PageStores(){
   mkLiveLoad("store");
   var lvS = (window.AM_LIVE || {}).store;
   var loaded = typeof amStores === "function" && Array.isArray(window.AM_STORES);
-  var list = loaded ? amStores({region:reg || null}) : [];
+  var filters = {industry:ind || null,region:reg || null,kind:nowQS("kd") || null,withEquip:nowQS("eq")==="1"};
+  (window.AM_STORE_RANGES || []).forEach(function(g){ filters[g.key]=nowQS(g.key); });
+  var list = loaded ? amStores(filters) : [];
   var total = loaded ? amStores({}).length : 0;
+  var active = mkActive("/stores");
   var direction = nowQS("t");
   var industry = ind && typeof amIndustry === "function" ? amIndustry(ind) : null;
   return '<section class="store-feed" aria-labelledby="store-feed-title"><div class="w">'+
     '<header class="store-feed-head"><h1 id="store-feed-title">매장 매물</h1>'+
       '<a class="btn btn-b" href="/sell'+(reg ? '?r='+encodeURIComponent(reg) : '')+'">글쓰기</a></header>'+
-    '<div class="store-feed-region">'+RegionSelect("fil-r", reg, "mkGo('/stores')")+'</div>'+
+    '<div class="store-filter-box"><div class="store-filter-primary">'+
+      RegionSelect("fil-r",reg,"mkGo('/stores')")+IndustrySelect("fil-i",ind,"mkGo('/stores')")+
+      '<a class="btn btn-o" href="/my?v=records#saved-listings">찜한 매물 '+icon("chev",14)+'</a></div>'+
+      '<details class="store-filter-more"'+(active.some(function(a){return a.k!=="i"&&a.k!=="r";})?' open':'')+'><summary>상세 조건 '+icon("sliders",16)+'</summary>'+
+      '<div class="store-filter-grid">'+(window.AM_STORE_RANGES||[]).map(function(g){return mkRangeSel(g,nowQS(g.key),"/stores");}).join("")+
+      '<select class="sel" id="fil-kd" aria-label="거래 유형" onchange="mkGo(\'/stores\')"><option value="">거래 유형 전체</option><option value="transfer"'+(nowQS("kd")==="transfer"?' selected':'')+'>매장 양도</option><option value="lease"'+(nowQS("kd")==="lease"?' selected':'')+'>임대</option></select>'+
+      mkCk("eq","시설 포함",filters.withEquip,"/stores")+'</div></details>'+
+      (active.length?'<div class="store-filter-active">'+active.map(function(a){return '<a class="chip" href="'+esc(a.href)+'" aria-label="'+esc(a.t)+' 조건 풀기">'+esc(a.t)+' ×</a>';}).join("")+'<a class="store-filter-reset" href="/stores">전체 초기화</a></div>':'')+
+      '</div>'+
+    mkHead(list.length,total,loaded&&lvS!=="wait"&&lvS!=="fail","매물")+
     (list.length ? mkLiveFail("store") : "")+
     (list.length
       ? '<ul class="store-feed-list">'+list.slice(0, amShown(list.length)).map(StoreFeedRow).join("")+'</ul>'+
@@ -70,9 +82,15 @@ function StoreFeedRow(store){
   var industry = store.industry ? amIndustryName(store.industry) : "";
   var meta = [region, industry].filter(Boolean).join(" · ");
   var photo = (store.images || [])[0];
+  var terms=[];
+  if(store.pyeong!=null)terms.push("면적 "+store.pyeong+"평");
+  if(store.deposit!=null)terms.push("보증금 "+won(store.deposit)+"만원");
+  if(store.rent!=null)terms.push("월세 "+won(store.rent)+"만원");
+  if(store.premium!=null)terms.push("권리금 "+won(store.premium)+"만원");
   return '<li><a class="store-feed-row" href="'+esc(mkHref(store, "s"))+'"><span>'+
     '<strong>'+esc(store.title)+'</strong>'+
-    (meta ? '<small>'+esc(meta)+'</small>' : '')+'</span>'+
+    (meta ? '<small>'+esc(meta)+'</small>' : '')+
+    (terms.length?'<span class="store-feed-terms">'+esc(terms.join(" · "))+'</span>':'')+'</span>'+
     (photo ? '<img src="'+esc(photo)+'" alt="" loading="lazy" decoding="async">' : '')+
     '</a></li>';
 }
@@ -557,6 +575,7 @@ function PageStoreOne(s){
     (tags.length ? '<ul class="chip-g">'+tags.map(function(t){
       return '<li><span class="chip chip-flat">'+esc(t)+'</span></li>'; }).join("")+'</ul>' : '')+
 
+    mkListingTools(s,"s")+
     /* ⚠️ 결정에 쓰는 값이 맨 위입니다 */
     mkSpecs([
       ["면적",      s.pyeong  != null ? s.pyeong + "평" : null],
@@ -638,6 +657,7 @@ function PageAssetOne(a){
     (tags.length ? '<ul class="chip-g">'+tags.map(function(t){
       return '<li><span class="chip chip-flat">'+esc(t)+'</span></li>'; }).join("")+'</ul>' : '')+
 
+    mkListingTools(a,"a")+
     mkSpecs([
       ["가격",   a.price != null ? won(a.price) + "만원" + (a.nego ? " (협의 가능)" : "") : "협의"],
       ["제조사", a.brand  || null],
@@ -1112,11 +1132,13 @@ window.mkLiveLoad = function(kind){
       }, function(e){ clearTimeout(tm); throw e; });
   })
   .then(function(d){
+    if(d && d.ready!==false && (d.ready!==true || !Array.isArray(d.listings)))throw new Error("invalid listing response");
     window.AM_LIVE[kind] = "done";
     if(d && d.ready && Array.isArray(d.listings) && Array.isArray(window[arr])){
-      var have = {}; window[arr].forEach(function(x){ have[x.id] = 1; });
-      var add = d.listings.map(mkFromLive).filter(function(x){ return !have[x.id]; });
-      if(add.length) Array.prototype.push.apply(window[arr], add);
+      var kept = window[arr].filter(function(x){return !x.live;});
+      var have = new Set(kept.map(function(x){return x.id;}));
+      var add = d.listings.filter(function(x){return x && /^L[0-9a-f]{12}$/.test(x.slug) && x.kind===kind;}).map(mkFromLive).filter(function(x){if(have.has(x.id))return false;have.add(x.id);return true;});
+      window[arr].splice.apply(window[arr],[0,window[arr].length].concat(kept,add));
     }
     redraw();
   })
@@ -1141,25 +1163,150 @@ window.mkLiveRetry = function(kind){ window.AM_LIVE[kind] = ""; mkLiveLoad(kind)
 window.AM_LISTING = window.AM_LISTING || {};
 function PageListing(){
   var id = String(nowQS("id") || "").trim();
+  if(!/^L[0-9a-f]{12}$/.test(id))return mkListingUnavailable(false);
   var got = window.AM_LISTING[id];
   if(got && got.item) return got.item.cat === "asset" ? PageAssetOne(got.item) : PageStoreOne(got.item);
-  if(got && got.gone) return PgHero({ crumb: Crumb([["매장 매물","/stores"],["매물"]]), h1:"이 매물은 지금 볼 수 없습니다", tight:true })+
-    '<section class="sec sec-white"><div class="w">'+
-      '<p class="note" id="lst-gone">내려갔거나 아직 공개 전인 매물입니다. 다른 매물을 찾아보세요.</p>'+
-      '<div class="btn-row"><a class="btn btn-b" href="/stores">매장 매물 보기</a><a class="btn btn-o" href="/assets">시설 · 집기 보기</a></div>'+
-    '</div></section>';
+  if(got && (got.gone||got.fail))return mkListingUnavailable(!!got.fail,id);
   if(!got){
     window.AM_LISTING[id] = { wait:true };
-    var path = nowPath() + location.search;
-    fetch("/api/listing?id=" + encodeURIComponent(id), { headers:{ "accept":"application/json" } })
-      .then(function(r){ return r.json().catch(function(){ return null; }); })
-      .then(function(d){
-        window.AM_LISTING[id] = (d && d.listing) ? { item: mkFromLive(d.listing) } : { gone:true };
-        if(nowPath() + location.search === path && typeof window.rerender === "function") window.rerender(true);
-      })
-      .catch(function(){ window.AM_LISTING[id] = { gone:true };
-        if(nowPath() + location.search === path && typeof window.rerender === "function") window.rerender(true); });
+    var current = nowPath() + location.search;
+    var ctl = new AbortController(),tm=setTimeout(function(){ctl.abort();},10000);
+    fetch("/api/listing?id=" + encodeURIComponent(id), { headers:{ "accept":"application/json" },signal:ctl.signal })
+      .then(function(r){
+        if(r.status===404)return {gone:true};
+        if(!r.ok)throw Error("listing fetch");
+        return r.json().then(function(d){
+          if(d && d.ready===false)return {gone:true};
+          if(!d||d.ready!==true||!d.listing||d.listing.slug!==id||!["store","asset"].includes(d.listing.kind))throw Error("invalid listing");
+          return {item:mkFromLive(d.listing)};
+        });
+      }).then(function(result){window.AM_LISTING[id]=result;})
+      .catch(function(){window.AM_LISTING[id]={fail:true};})
+      .finally(function(){clearTimeout(tm);if(nowPath()+location.search===current && typeof window.rerender==="function")window.rerender(true);});
   }
-  /* ⚠️ 뼈대를 흉내내지 않습니다 — 한 줄만 */
-  return '<section class="sec sec-white"><div class="w"><p class="note" id="lst-wait" aria-live="polite">매물을 불러오는 중입니다.</p></div></section>';
+  return PgHero({crumb:Crumb([["매장 매물","/stores"],["매물"]]),h1:"매물 정보 확인",tight:true})+
+    '<section class="sec sec-white"><div class="w"><p class="note" id="lst-wait" role="status">매물을 불러오는 중입니다.</p></div></section>';
 }
+function mkListingUnavailable(fail,id){
+ return PgHero({crumb:Crumb([["매장 매물","/stores"],["매물"]]),h1:fail?"매물을 불러오지 못했습니다":"이 매물은 지금 볼 수 없습니다",tight:true})+
+  '<section class="sec sec-white"><div class="w"><p class="note" id="lst-gone">'+(fail?"통신 상태를 확인하고 다시 불러와 주세요. 매물이 내려갔다는 뜻은 아닙니다.":"내려갔거나 아직 공개 전인 매물입니다. 다른 매물을 찾아보세요.")+'</p>'+
+  '<div class="btn-row">'+(fail?'<button type="button" class="btn btn-b" id="listing-retry" onclick="mkListingRetry()">다시 불러오기</button>':'')+
+  '<a class="btn btn-o" href="/stores">매장 매물 보기</a><a class="btn btn-o" href="/assets">시설 · 집기 보기</a></div></div></section>';
+}
+window.mkListingRetry=function(){var id=String(nowQS("id")||"");if(/^L[0-9a-f]{12}$/.test(id)){delete window.AM_LISTING[id];rerender(true);}};
+/* Saved listings are public metadata, in this browser only. No personal or transaction data. */
+var MK_SAVED_KEY="am.listing.saved.v1";
+function mkSavedListings(){
+ var v=amGet(MK_SAVED_KEY,[]);
+ return Array.isArray(v)?v.filter(function(x){return x&&typeof x.id==="string"&&/^[A-Za-z0-9_-]{1,80}$/.test(x.id)&&["s","a"].includes(x.kind)&&typeof x.title==="string"&&x.title.length<=120;}).slice(0,100):[];
+}
+function mkListingTools(x,kind){
+ var saved=mkSavedListings().some(function(s){return s.id===x.id&&s.kind===kind;});
+ var region=amRegionName(x.region,x.gu);
+ return '<div class="listing-tools"><button type="button" class="btn btn-o" data-listing-id="'+esc(x.id)+'" data-listing-kind="'+kind+'" aria-pressed="'+saved+'" onclick="mkToggleListing(this)">'+icon("star",18)+' <span>'+(saved?"찜 해제":"매물 찜하기")+'</span></button>'+
+    '<a class="btn btn-o" href="/my?v=records#saved-listings">찜한 매물</a>'+
+    (region?'<a class="btn btn-o" target="_blank" rel="noopener noreferrer" href="https://map.kakao.com/link/search/'+encodeURIComponent(region)+'">'+icon("pin",16)+' 지역 지도 보기</a>':'')+
+    (x.live?'<button type="button" class="btn btn-o" onclick="mkOpenReport()">매물 신고</button>':'')+'</div>'+
+    (region?'<p class="note">공개된 시·군·구의 지역 지도입니다. 실제 매장 위치가 아닙니다.</p>':'')+
+    '<p id="listing-save-status" class="note" role="status"></p>'+
+    (x.live?mkListingReportForm(x.id):"");
+}
+window.mkToggleListing=function(btn){
+ var id=btn.dataset.listingId,kind=btn.dataset.listingKind;
+ var x=kind==="s"?amStore(id):amAsset(id);
+ if(!x&&window.AM_LISTING[id])x=window.AM_LISTING[id].item;
+ if(!x)return;
+ var list=mkSavedListings(),idx=list.findIndex(function(e){return e.id===id&&e.kind===kind;});
+ var adding=idx<0;
+ if(adding)list.unshift({id:id,kind:kind,title:String(x.title||"매물").slice(0,120),live:!!x.live});
+ else list.splice(idx,1);
+ amSet(MK_SAVED_KEY,list.slice(0,100));
+ var success=mkSavedListings().some(function(e){return e.id===id&&e.kind===kind;})===adding;
+ var status=document.getElementById("listing-save-status");if(status)status.textContent=success?(adding?"이 브라우저에 저장했습니다.":"찜 목록에서 지웠습니다."):"저장하지 못했습니다. 브라우저 설정을 확인해 주세요.";
+ if(success){btn.setAttribute("aria-pressed",String(adding));btn.querySelector("span").textContent=adding?"찜 해제":"매물 찜하기";}
+};
+function mkSavedListingBand(){
+ var list=mkSavedListings();
+ return '<div class="my-next" id="saved-listings"><h2>찜한 매물</h2><p class="note">이 브라우저에만 저장됩니다. 공개 여부와 조건은 상세 화면에서 다시 확인하세요.</p>'+
+  (list.length?'<ul class="listing-saved-list">'+list.map(function(x){return '<li><a href="'+esc(mkHref(x,x.kind))+'">'+esc(x.title)+icon("chev",15)+'</a><button type="button" class="btn btn-o" data-listing-id="'+esc(x.id)+'" data-listing-kind="'+x.kind+'" onclick="mkRemoveSaved(this)">삭제</button></li>';}).join("")+'</ul>':'<p>아직 찜한 매물이 없습니다.</p>')+
+  '<div class="row-cta"><a class="btn btn-o" href="/stores">매장 찾기</a><a class="btn btn-o" href="/assets">집기 찾기</a></div></div>';
+}
+window.mkRemoveSaved=function(btn){amSet(MK_SAVED_KEY,mkSavedListings().filter(function(x){return x.id!==btn.dataset.listingId||x.kind!==btn.dataset.listingKind;}));rerender(true);};
+
+/* Feedback is an authenticated database record, not a pretend toast or mail.
+   Ownership is checked at the RPC; displaying the form grants no authority. */
+var MK_REASONS={outdated:"이미 거래됐거나 오래된 매물",false:"사실과 다른 조건",spam:"광고 · 부적절한 내용",other:"기타",modify:"공개 정보 수정",withdraw:"매물 내리기"};
+function mkListingReportForm(id){
+ return '<details class="listing-feedback" id="listing-feedback"><summary>매물 신고</summary>'+
+    '<form data-feedback-kind="report" data-feedback-slug="'+esc(id)+'" onsubmit="return mkSubmitListingFeedback(event)">'+
+    '<label>신고 사유<select name="reason" required><option value="">선택해 주세요</option>'+["outdated","false","spam","other"].map(function(k){return '<option value="'+k+'">'+esc(MK_REASONS[k])+'</option>';}).join("")+'</select></label>'+
+    '<label>추가 설명 (선택, 500자 이내)<textarea name="note" maxlength="500" rows="3" placeholder="확인할 내용만 적어 주세요"></textarea></label>'+
+    '<p class="note">신고 내용은 공개되지 않습니다. 연락처나 이메일 등 개인정보는 적지 마세요. 신고 접수와 검수 결과는 내 계정에서 확인할 수 있습니다.</p>'+
+    '<button type="submit" class="btn btn-b">신고 접수</button> <a href="/my">내 계정</a><p class="note" role="status"></p></form></details>';
+}
+window.mkOpenReport=function(){var e=document.getElementById("listing-feedback");if(e){e.open=true;e.scrollIntoView({block:"start",behavior:"smooth"});}};
+async function mkFeedbackCall(action,payload){
+ if(!amAuthToken())return {error:"로그인 후 이용해 주세요",status:401};
+ try{
+  var reply=await fetch("/api/listing",{method:"POST",headers:Object.assign({"Content-Type":"application/json"},window.amAuthHeaders()),body:JSON.stringify({op:"feedback",action:action,payload:payload||{}}),signal:AbortSignal.timeout(10000)});
+  var json=await reply.json().catch(function(){return {};});
+  return reply.ok?json:{error:json.error||"지금은 처리하지 못했습니다",status:reply.status};
+ }catch(e){return {error:"연결하지 못했습니다. 다시 시도해 주세요",status:0};}
+}
+window.mkSubmitListingFeedback=async function(e){
+ e.preventDefault();var form=e.currentTarget,button=form.querySelector('[type="submit"]'),status=form.querySelector('[role="status"]');
+ if(button.disabled)return false;
+ if(!amAuthToken()){status.textContent="로그인 후 이용해 주세요. 내 계정에서 카카오 로그인을 할 수 있습니다.";return false;}
+ button.disabled=true;status.textContent="접수 중…";
+ var d=await mkFeedbackCall("submit",{kind:form.dataset.feedbackKind,slug:form.dataset.feedbackSlug,reason:form.elements.reason.value,note:form.elements.note.value});
+ button.disabled=false;
+ if(d.ok){status.textContent=d.duplicate?"이미 검수 대기 중인 요청이 있습니다.":"접수했습니다. 운영자가 확인한 뒤 처리합니다.";form.reset();}
+ else status.textContent=d.error||"처리하지 못했습니다.";
+ return false;
+};
+function mkFeedbackPanel(mode){
+ return '<div class="my-next listing-feedback-panel" id="listing-review-'+mode+'"><h2>'+(mode==="queue"?"매물 신고 · 수정 검수":"내 매물 및 신고 내역")+'</h2>'+
+  '<p class="note">'+(mode==="queue"?"신고 및 수정 요청을 검토하고 기존 매물 공개 관리에서 필요한 변경을 한 뒤 처리해 주세요.":"본인 계정으로 등록한 공개 매물의 변경을 요청하고 신고·수정 상태를 확인합니다.")+'</p>'+
+  '<button type="button" class="btn btn-o" data-mode="'+mode+'" onclick="mkLoadFeedback(this.dataset.mode)">내역 불러오기</button><div class="listing-feedback-results" role="region" aria-label="매물 검수 내역"><p class="note" role="status"></p></div></div>';
+}
+function mkFeedbackResult(mode,data){
+ var stateLabel={open:"검수 대기",reviewed:"검수 완료",dismissed:"처리하지 않음"};
+ var items=Array.isArray(data.items)?data.items:[];
+ var owned=Array.isArray(data.owned)?data.owned:[];
+ var html='';
+ if(mode==="mine"){
+  html+='<h3>내가 등록한 매물</h3>'+(owned.length?'<ul class="listing-feedback-list">'+owned.map(function(l){
+   return '<li><b>'+esc(l.title)+'</b><span class="note">'+(l.state==="live"?"공개 중":"숨김 상태")+'</span>'+
+      (l.state==="live"?'<a href="/listing?id='+encodeURIComponent(l.slug)+'">공개 화면</a>':'')+
+      '<details><summary>정보 수정 · 내리기 요청</summary><form data-feedback-kind="edit" data-feedback-slug="'+esc(l.slug)+'" onsubmit="return mkSubmitListingFeedback(event)">'+
+      '<label>요청 종류<select name="reason" required><option value="modify">공개 정보 수정</option><option value="withdraw">매물 내리기</option></select></label>'+
+      '<label>수정할 내용<textarea name="note" maxlength="500" rows="3" placeholder="예: 월세를 100만원으로 수정 바랍니다"></textarea></label>'+
+      '<p class="note">개인 연락처를 적지 마세요. 공개 내용은 담당자가 확인 후 변경합니다.</p><button type="submit" class="btn btn-b">변경 요청</button><p role="status" class="note"></p></form></details></li>';
+  }).join("")+'</ul>':'<p class="note">이 계정으로 등록된 매물이 없습니다.</p>');
+ }
+ html+='<h3>'+(mode==="queue"?"검수 대기 목록":"신고 · 수정 요청 내역")+'</h3>';
+ if(!items.length)return html+'<p class="note">해당 내역이 없습니다.</p>';
+ return html+'<ul class="listing-feedback-list">'+items.map(function(i){
+  return '<li><b>'+esc(i.title)+'</b><p>'+esc(MK_REASONS[i.reason]||"검수 요청")+' · '+esc(stateLabel[i.state]||"검수 대기")+'</p>'+
+   '<span class="note">'+esc(String(i.created_at||"").slice(0,10))+'</span>'+
+   (mode==="queue"?'<p>'+esc(i.note||"추가 설명 없음")+'</p><p class="note">매물 '+esc(i.slug)+(i.request_no?' · 접수 '+esc(i.request_no):'')+'</p>'+
+    (i.listing_state==="live"?'<a href="/listing?id='+encodeURIComponent(i.slug)+'">공개 매물 보기</a>':'')+
+    '<div class="listing-review-buttons"><a class="btn btn-o" href="/admin">접수 관리</a><button type="button" class="btn btn-b" data-id="'+esc(i.id)+'" data-resolution="reviewed" onclick="mkResolveFeedback(this)">검수 완료</button><button type="button" class="btn btn-o" data-id="'+esc(i.id)+'" data-resolution="dismissed" onclick="mkResolveFeedback(this)">처리하지 않음</button></div><p role="status" class="note"></p>':'')+'</li>';
+ }).join("")+'</ul>';
+}
+window.mkLoadFeedback=async function(mode){
+ if(!["mine","queue"].includes(mode))return;
+ var panel=document.getElementById("listing-review-"+mode),o=panel&&panel.querySelector(".listing-feedback-results");if(!o)return;
+ o.innerHTML='<p class="note" role="status">불러오는 중…</p>';
+ var d=await mkFeedbackCall(mode,{});
+ if(!o.isConnected)return;
+ o.innerHTML=d.error?'<p class="notice-bad" role="status">'+esc(d.error)+'</p>':mkFeedbackResult(mode,d);
+};
+window.mkResolveFeedback=async function(btn){
+ if(btn.disabled)return;
+ if(!confirm(btn.dataset.resolution==="reviewed"?"실제 검수를 완료했습니까? 이 버튼은 매물 문구를 자동으로 바꾸지 않습니다.":"이 요청을 처리하지 않기로 기록하시겠습니까?"))return;
+ btn.disabled=true;
+ var d=await mkFeedbackCall("resolve",{id:btn.dataset.id,state:btn.dataset.resolution});
+ if(d.ok)await mkLoadFeedback("queue");
+ else{btn.disabled=false;var status=btn.closest("li").querySelector('[role="status"]');if(status)status.textContent=d.error||"이미 처리됐거나 변경하지 못했습니다.";}
+};

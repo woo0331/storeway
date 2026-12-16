@@ -577,12 +577,14 @@ function noscriptFor(W, r, route){
     h2("창업 준비하기");
     p("업종을 고르고 필요한 집기와 예상 예산을 직접 구성하세요. 업종 선택하기.");
     h2("가게 정리하기");
-    p("가게를 넘길지, 집기를 처분할지, 철거가 필요한지부터 살펴보세요. 가게 정리 안내 보기.");
-    h2("매장·집기 거래");
-    p("가게를 넘기거나 필요한 장비를 찾아보세요. 매장 찾기, 집기 찾기.");
+    p("가게를 넘길지, 집기를 처분할지, 철거가 필요한지부터 살펴보세요. 정리 방법 보기.");
+    h2("업종별 창업 패키지");
+    p("필수 장비를 확인하고 내 예산에 맞춰 준비하세요. 카페, 음식점, 미용실, 소매점.");
     h2("사업 계산도구");
     h2("AI 김실장");
     p("매장 홍보 · 운영 점검 · 매출 기록");
+    h2("매장·집기 거래");
+    p("가게를 넘기거나 필요한 장비를 찾아보세요. 매장 찾기, 집기 찾기.");
     h2("신청 진행 확인");
     p("받은 견적과 진행 상태를 확인하세요.");
     h2("창업·폐업 준비에 함께 보세요");
@@ -3570,7 +3572,7 @@ function checkMigDocs(W){
   let top = 0;
   migs.forEach(function(f){
     const m = fs.readFileSync(path.join(dir, f), "utf8")
-      .match(/insert\s+into\s+schema_version[\s\S]{0,200}?values\s*\(\s*([0-9]+)/i);
+      .match(/insert\s+into\s+(?:public\.)?schema_version[\s\S]{0,200}?values\s*\(\s*([0-9]+)/i);
     if(m) top = Math.max(top, Number(m[1]));
   });
   if(top && doc.indexOf("**" + top + "까지**") < 0)
@@ -4303,7 +4305,7 @@ function writeMigList(){
   const said = {};
   files.forEach(function(f){
     const sql = fs.readFileSync(path.join(dir, f), "utf8");
-    const blocks = sql.match(/insert\s+into\s+schema_version[\s\S]*?;/gi) || [];
+    const blocks = sql.match(/insert\s+into\s+(?:public\.)?schema_version[\s\S]*?;/gi) || [];
     blocks.forEach(function(b){
       const re = /\(\s*([0-9]+)\s*,\s*'([^']+)'/g;
       let m;

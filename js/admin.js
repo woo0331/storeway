@@ -66,10 +66,10 @@ function adHealthView(h){
   ];
 
   return '<div class="ad-h '+(ready ? "ad-h-on" : "ad-h-off")+'">'+
-      '<b>'+(ready ? "접수가 실제로 들어옵니다" : "지금은 접수가 되지 않습니다")+'</b>'+
+      '<b>'+(ready ? "알림 전달 설정 확인됨" : "알림 전달 설정을 확인해 주세요")+'</b>'+
       '<p>'+(ready
-        ? 'SOS · 견적 · 파트너 세 가지 모두 받을 곳이 있습니다.'
-        : '받을 곳이 하나도 없어서 <b>손님이 다 적고 누르면 503</b> 이 납니다. '+
+        ? 'SOS · 견적 · 파트너 세 가지 모두 받을 곳이 설정되어 있습니다. 실제 접수와 전달은 실환경에서 별도로 확인해야 합니다.'
+        : '일부 또는 전체 알림 전달처가 빠져 있습니다. 접수 저장 상태는 아래 DB 상태를 함께 확인하세요. '+
           'Vercel → Settings → Environment Variables 에 <code>INTAKE_WEBHOOK_URL</code> '+
           '하나를 넣거나 <code>RESEND_API_KEY</code> 와 <code>INTAKE_EMAIL_TO</code> 를 '+
           '같이 넣고 <b>다시 배포</b>하세요.')+'</p>'+
@@ -102,7 +102,7 @@ function adHealthView(h){
       return '<li><span>'+esc(r[0])+'</span>'+
         '<em class="'+(r[1] ? "on" : "off")+'">'+(r[1] ? "설정됨" : "없음")+'</em></li>';
     }).join("")+'</ul>'+
-    adHealthDb(h)+
+    adHealthDb(h)+adHealthDaily(h)+
     '<p class="ad-note">값은 안 보여 드립니다 — 있는지 없는지만 봅니다. '+
       '환경변수를 넣은 뒤에는 <b>반드시 다시 배포</b>해야 반영됩니다.</p>';
 }
@@ -132,20 +132,22 @@ function adHealthMig(d){
     return '<p class="ad-note">지금 DB 가 <b>몇 번째 판인지 읽지 못했습니다.</b> '+
       '<code>db/verify.sql</code> 을 Supabase SQL Editor 에 붙여 넣어 보세요 '+
       '(<code>docs/GO-LIVE.md</code> 1번).</p>';
-  if(m.at >= m.want)
+  var missing=Array.isArray(m.left)?m.left:[], wrong=Array.isArray(m.mismatch)?m.mismatch:[];
+  if(m.at >= m.want && !missing.length && !wrong.length)
     return '<div class="ad-h ad-h-on"><p><b>DB 가 저장소와 같은 판입니다 '+
       '(판 '+esc(String(m.at))+').</b> 마이그레이션은 더 돌리실 것이 없습니다.'+
       (m.at > m.want ? ' ⚠️ DB 가 저장소보다 앞섭니다 — 배포가 옛것이거나 '+
         '저장소에 없는 SQL 을 돌리신 것입니다.' : '')+'</p></div>';
   return '<div class="ad-h ad-h-off"><p><b>마이그레이션이 '+
-    esc(String(m.want - m.at))+'개 남았습니다</b> — 지금 판 '+
+    esc(String(missing.length))+'개 남았습니다</b> — 지금 판 '+
     esc(String(m.at))+' · 저장소는 판 '+esc(String(m.want))+'. '+
     '안 돌리시면 <b>견적 · 항목별 배정 · 회원 저장 · 사진</b>이 '+
     '조용히 안 됩니다 (에러가 안 납니다).</p>'+
-    '<ul class="ad-rows">'+m.left.map(function(f){
+    (wrong.length?'<p><b>같은 번호의 이름이 다른 마이그레이션 '+esc(String(wrong.length))+'개</b> — 자동 적용하지 말고 DB 이력을 대조하세요.</p>':'')+
+    '<ul class="ad-rows">'+missing.map(function(f){
       return '<li><span>db/migrations/'+esc(f)+'</span><em class="off">남음</em></li>';
-    }).join("")+'</ul>'+
-    '<p class="ad-note">Supabase → SQL Editor 에 <b>통째로</b> 붙여 넣고 '+
+    }).join("")+wrong.map(function(f){return '<li><span>db/migrations/'+esc(f)+'</span><em class="off">이력 불일치</em></li>';}).join("")+'</ul>'+
+    '<p class="ad-note">백업 및 시험 DB 확인 후 승인된 마이그레이션만 적용하세요. '+
     '<b>번호 차례대로</b> Run 하세요. 끝나면 <code>db/verify.sql</code> 로 '+
     '열세 줄이 ✅ 인지 보세요 (<code>docs/GO-LIVE.md</code> 1번).</p></div>';
 }
@@ -175,6 +177,27 @@ function adHealthBucket(d){
   return '⚠️⚠️ 버킷 설정에 손보실 것이 있습니다 — <br>· '+bad.join('<br>· ');
 }
 
+function adHealthDaily(h){
+  if(!h || !h.daily)return "";
+  var d=h.daily;
+  var flag=function(v){return v===null?"미확인":v?"확인":"미설정";};
+  var feed=function(schema,key,snapshot){
+    if(schema!==true)return schema===null?"DB 미확인":"DB 적용 필요";
+    if(!key||!d.cronKey)return "API·Cron 설정 필요";
+    if(!snapshot)return "첫 수집 확인 필요";
+    var when=new Date(snapshot.at);
+    return (snapshot.fresh?"최근 수집 ":"갱신 지연 ")+(Number.isFinite(when.getTime())?when.toLocaleString("ko-KR",{timeZone:"Asia/Seoul"}):"");
+  };
+  var rows=[
+    ["내 가게 계정 백업 / DB 판",flag(d.backupSchema),d.backupSchema===true],
+    ["기업마당 공식 공고",feed(d.supportSchema,d.supportKey,d.support),d.supportSchema&&d.supportKey&&d.cronKey&&d.support?.fresh],
+    ["KAMIS 공개 시세",feed(d.kamisSchema,d.kamisKey,d.kamis),d.kamisSchema&&d.kamisKey&&d.cronKey&&d.kamis?.fresh],
+    ["AI 김실장 생성형 AI",d.ai?"환경 설정 확인 · 실제 대화 시험 필요":"생성형 AI 미설정 · 기본 도우미",d.ai]
+  ];
+  return '<h3 class="ad-h3">매일 방문 서비스 · 운영 준비</h3><ul class="ad-rows">'+rows.map(function(r){
+    return '<li><span>'+esc(r[0])+'</span><em class="'+(r[2]?"on":"off")+'">'+esc(r[1])+'</em></li>';
+  }).join("")+'</ul><p class="ad-note">DB 판 번호와 마지막 수집 시각은 실제 연결 상태를 보여줍니다. 계정 백업·게시물 생성·생성형 AI는 시험 계정으로 별도 검증해야 합니다.</p>';
+}
 function adHealthDb(h){
   if(!h || !h.db)
     return '<p class="ad-note">DB · 로그인 상태는 이 배포에 아직 없습니다 — '+
@@ -192,9 +215,10 @@ function adHealthDb(h){
   if(typeof d.bucket !== "undefined")
     rows.push(["사진 버킷 (INTAKE_BUCKET)", d.bucket]);
   var msg;
-  if(d.store && d.auth)
-    msg = '<b>DB 와 로그인이 다 설정되어 있습니다.</b> 접수가 저장되고 '+
-      '접수번호가 나가며, <code>/my</code> 와 이 화면의 <b>접수 · 배정</b> 칸이 섭니다.';
+  if(d.isolation && (!d.isolation.target || (d.anonKey&&!d.isolation.publicKey) || (d.svcKey&&!d.isolation.serviceKey)))
+    msg = '<b>DB 연결 안전 검사에서 차단되었습니다.</b> 운영/시험 프로젝트와 공개·서버 키의 역할을 확인하세요. 설정값은 표시하지 않습니다.';
+  else if(d.store && d.auth)
+    msg = '<b>DB 와 로그인이 다 설정되어 있습니다.</b> 연결 설정 검사를 통과했습니다. 실제 접수·로그인·권한과 알림 전달은 별도 시험으로 확인해야 합니다.';
   else if(d.store && !d.auth)
     msg = '<b>접수 저장은 되는데 로그인이 안 됩니다.</b> '+
       '<code>SUPABASE_ANON_KEY</code> 가 빠졌습니다 — 그 키는 '+

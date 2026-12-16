@@ -33,7 +33,8 @@ function world(o){
           jobs: [{ id: "j-ops", kind: fn === "submit_apply" ? "ops_new_apply" : "ops_new" }]
             .concat(body.p.email && fn === "submit_intake" ? [{ id: "j-ack", kind: "customer_ack" }] : []) });
       }
-      if(fn === "mark_notify") return resp(200, body.p_ok ? "sent" : "failed");
+      if(fn === "claim_notify") return resp(200,"claim-token");
+      if(fn === "finish_notify") return resp(200, body.p_ok ? "sent" : "failed");
       if(fn === "due_notify") return resp(200, o.due || []);
       return resp(404, { message: "no fn" });
     }
@@ -79,7 +80,7 @@ const Q = { kind: "quote", name: "합성고객김", tel: "010-9999-1111", email:
     const fns = w.rpc.map(x => x.fn);
     ok(fns[0] === "submit_intake", "저장은 submit_intake 한 번", fns);
     ok(fns.filter(f => f === "submit_intake").length === 1, "submit_intake 는 딱 한 번");
-    ok(fns.indexOf("mark_notify") > 0, "알림 결과를 mark_notify 로 적음", fns);
+    ok(fns.indexOf("finish_notify") > 0, "알림 결과를 finish_notify 로 적음", fns);
     const p = w.rpc[0].body.p;
     ok(p.consent && p.consent.notice_ver && p.consent.keep, "동의 고지문(버전 · 보유기간)을 같이 보냄", p.consent);
     ok(p.form === "quote" && Array.isArray(p.items) && p.items[0].id === "interior", "양식 · 서비스 항목을 보냄");
@@ -98,7 +99,7 @@ const Q = { kind: "quote", name: "합성고객김", tel: "010-9999-1111", email:
   console.log("\n▶ T05 알림 장애 — 접수는 유지 · 실패를 적음");
   { const h = load("quote.js"); const w = world({ hookDown: true }); const r = res(); await h(req(Q), r);
     ok(r.code === 200 && r.body.no, "웹훅이 500 이어도 접수는 200", r.body);
-    const mk = w.rpc.filter(x => x.fn === "mark_notify" && x.body.p_job === "j-ops")[0];
+    const mk = w.rpc.filter(x => x.fn === "finish_notify" && x.body.p_job === "j-ops")[0];
     ok(mk && mk.body.p_ok === false && mk.body.p_err === "webhook_500", "실패를 짧은 코드로 적음", mk && mk.body); }
 
   console.log("\n▶ T03 중복 — DB 가 먼저 받은 번호");
@@ -166,6 +167,11 @@ const Q = { kind: "quote", name: "합성고객김", tel: "010-9999-1111", email:
   /* 2026-11-28 (SW-F65J-ZKVY) — 토큰을 보냈는데 확인이 안 되면 **저장하지 않습니다.**
      전에는 계정 없이 그대로 저장해서 로그인한 줄 아는 손님의 신청이 모르는 사이 비회원 접수가 됐습니다. */
   console.log("▶ 로그인한 채 보내기 — 계정 연결 · 풀린 토큰은 저장하지 않음");
+  { const h=load("quote.js");const w=world();const r=res();await h(req(Q,{authorization:"Bearer good.jwt.sig"}),r);
+    ok(r.code===503&&w.rpc.length===0&&w.gets.length===0,"인증 설정이 빠져도 토큰을 보낸 신청을 비회원으로 저장하지 않음",r.body); }
+  { const h=load("quote.js",{SUPABASE_ANON_KEY:"anon-x"});const w=world();const r=res();await h(req(Q,{authorization:"Bearer malformed"}),r);
+    ok(r.code===401&&r.body.relogin&&w.rpc.length===0&&w.gets.length===0,"형식이 맞지 않는 토큰은 재로그인 안내 · 저장 없음",r.body); }
+
   { const h = load("quote.js", { SUPABASE_ANON_KEY: "anon-x" }); const w = world(); const r = res(); await h(req(Q), r);
     const si = w.rpc.filter(x => x.fn === "submit_intake")[0];
     ok(r.code === 200 && si && si.body.p.user_id === null && !w.who, "토큰을 안 보내면 묻지도 않고 비회원 접수 (예전과 같음)", { code: r.code, who: w.who }); }
@@ -199,7 +205,7 @@ const Q = { kind: "quote", name: "합성고객김", tel: "010-9999-1111", email:
     ok(t === "접수번호  " + r.body.no + "\n관리자    https://storeway.co.kr/admin", "본문은 접수번호와 관리자 링크 두 줄뿐", t);
     ok(!/interior|인테리어|서울|합성고객김|9999|비밀스러운|syn@test/.test(JSON.stringify(mails)), "서비스 · 지역 · 성함 · 연락처 · 내용이 메일에 없음");
     ok(w.hooks.some(x => !x.mail), "웹훅도 같이 감 (웹훅이 성공해도 메일을 보냄)");
-    ok(w.rpc.some(x => x.fn === "mark_notify" && x.body.p_ok === true), "알림 결과 성공으로 적음"); }
+    ok(w.rpc.some(x => x.fn === "finish_notify" && x.body.p_ok === true), "알림 결과 성공으로 적음"); }
   { const h = load("quote.js", TWO); const w = world(); const r = res();
     const base = global.fetch; let n = 0;
     global.fetch = async function(u, init){

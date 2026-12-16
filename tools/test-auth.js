@@ -1382,13 +1382,14 @@ console.log("\n── /api/admin-health — 값은 안 돌려준다");
      아직 null 이라 **검사가 터집니다** (실제로 그랬습니다). */
   const MIGS_ALL = require(path.join(ROOT, "api", "_migrations.js"));
   const TOP = MIGS_ALL[MIGS_ALL.length - 1][0];
+  const healthReq=()=>req({method:"GET",headers:{authorization:"Basic "+Buffer.from("test:pw-test").toString("base64")}});
   /* 판 번호 · 버킷을 어떻게 돌려줄지 — 갈래마다 바꿔 끼웁니다 */
-  let svN = TOP, bucketRow = { name:"intake", public:false,
+  let svN = TOP, omitN = null, wrongN = null, bucketRow = { name:"intake", public:false,
     file_size_limit:8388608,
     allowed_mime_types:["image/jpeg","image/png","image/webp","application/pdf"] };
   function healthMock(){
     mock([
-      [/schema_version/, function(){ return body(200, svN === null ? [] : [{ n:svN }]); }],
+      [/schema_version/, function(){ return body(200, svN === null ? [] : MIGS_ALL.filter(m=>m[0]<=svN&&m[0]!==omitN).map(m=>({n:m[0],name:m[0]===wrongN?"unexpected":m[1].replace(/\.sql$/,"")}))); }],
       [/\/storage\/v1\/bucket\//, function(){
         return bucketRow === null ? body(404, {}) : body(200, bucketRow); }]
     ]);
@@ -1397,15 +1398,19 @@ console.log("\n── /api/admin-health — 값은 안 돌려준다");
   envAll(); healthMock();
   delete process.env.ADMIN_PASSWORD;
   let r = res();
-  await Hhealth(req({ method:"GET" }), r);
+  await Hhealth(healthReq(), r);
   ok("관리자 잠금이 없으면 아무것도 안 알려 준다", r.code === 503, r.body);
   ok("잠금이 없으면 DB 를 두드리지도 않는다", calls.length === 0, calls.map(c => c.url));
 
   process.env.ADMIN_PASSWORD = "pw-test";
   process.env.INTAKE_BUCKET  = "intake";
+  healthMock(); r=res(); await Hhealth(req({method:"GET"}),r);
+  ok("비밀번호 없는 함수 직접 호출 차단",r.code===401&&calls.length===0,r.body);
+  healthMock(); r=res(); await Hhealth(req({method:"GET",headers:{authorization:"Basic "+Buffer.from("test:wrong").toString("base64")}}),r);
+  ok("잘못된 관리자 비밀번호 차단",r.code===401&&calls.length===0,r.body);
   healthMock();
   r = res();
-  await Hhealth(req({ method:"GET" }), r);
+  await Hhealth(healthReq(), r);
   ok("DB · 로그인 상태를 같이 돌려준다",
      r.body.db && r.body.db.store === true && r.body.db.auth === true, r.body.db);
   /* ⚠️⚠️ 주소도 · 키도 · 길이도 안 나갑니다 */
@@ -1419,19 +1424,19 @@ console.log("\n── /api/admin-health — 값은 안 돌려준다");
      쪽이 빠졌는지 모르고, 그 차이가 그대로 사장님이 겪는 증상입니다
      (접수번호는 나오는데 로그인만 안 되는 꼴). */
   setEnv({ SUPABASE_URL:URL_, SUPABASE_SERVICE_KEY:SVC });
-  healthMock(); r = res(); await Hhealth(req({ method:"GET" }), r);
+  healthMock(); r = res(); await Hhealth(healthReq(), r);
   ok("공개 키만 빠지면 로그인만 꺼진다",
      r.body.db.store === true && r.body.db.auth === false, r.body.db);
 
   setEnv({ SUPABASE_URL:URL_, SUPABASE_ANON_KEY:ANON });
-  healthMock(); r = res(); await Hhealth(req({ method:"GET" }), r);
+  healthMock(); r = res(); await Hhealth(healthReq(), r);
   ok("서버 키만 빠지면 저장만 꺼진다",
      r.body.db.store === false && r.body.db.auth === true, r.body.db);
 
   /* ⚠️ 공백만 있는 값은 **없는 것**입니다 — Vercel 에 빈 칸을
      저장하면 "넣었다" 고 착각하게 됩니다. */
   setEnv({ SUPABASE_URL:URL_, SUPABASE_ANON_KEY:"   ", SUPABASE_SERVICE_KEY:SVC });
-  healthMock(); r = res(); await Hhealth(req({ method:"GET" }), r);
+  healthMock(); r = res(); await Hhealth(healthReq(), r);
   ok("공백만 있는 값은 없는 것으로 본다", r.body.db.auth === false, r.body.db);
 
   /* ── 지금 DB 가 몇 번째 판인가 (2026-10-21) ────────────────────
@@ -1440,7 +1445,7 @@ console.log("\n── /api/admin-health — 값은 안 돌려준다");
      있습니다" 라고만 했습니다. */
   envAll(); process.env.INTAKE_BUCKET = "intake";
   svN = TOP; healthMock();
-  r = res(); await Hhealth(req({ method:"GET" }), r);
+  r = res(); await Hhealth(healthReq(), r);
   ok("다 돌렸으면 남은 것이 없다",
      r.body.db.mig && r.body.db.mig.known === true &&
      r.body.db.mig.at === TOP && r.body.db.mig.left.length === 0, r.body.db.mig);
@@ -1451,24 +1456,28 @@ console.log("\n── /api/admin-health — 값은 안 돌려준다");
   /* ⚠️ 번호가 이어지지 않습니다 (0019 다음이 0082 · 운영 DB 의 골프 판 20~81 때문 — W02).
      "TOP - 3" 으로 빼면 남는 파일이 하나뿐이라, 목록에서 뒤로 세 칸 간 자리를 씁니다. */
   svN = MIGS_ALL[MIGS_ALL.length - 4][0]; healthMock();
-  r = res(); await Hhealth(req({ method:"GET" }), r);
+  r = res(); await Hhealth(healthReq(), r);
   ok("덜 돌렸으면 남은 파일 이름을 낸다",
      r.body.db.mig.left.length === 3 &&
      r.body.db.mig.left.every(f => /^[0-9]{4}_.+\.sql$/.test(f)), r.body.db.mig);
+
+  svN=TOP;omitN=MIGS_ALL[4][0];wrongN=MIGS_ALL[5][0];healthMock();r=res();await Hhealth(healthReq(),r);
+  ok("최고 버전이 맞아도 빠진 이력·다른 이름을 감지",r.body.db.mig.at===TOP&&r.body.db.mig.left.length===1&&r.body.db.mig.mismatch.length===1,r.body.db.mig);
+  omitN=null;wrongN=null;
 
   /* ⚠️⚠️ **못 읽은 것을 "안 돌렸습니다" 로 적지 않습니다** — 멀쩡한
      DB 를 고치러 가시게 됩니다 (알림이 실패해도 상태를 안 되돌리는
      것과 같은 규칙: 모르는 것은 모른다고 합니다). */
   mock([[/schema_version/, function(){ return body(500, {}); }],
         [/\/storage\/v1\/bucket\//, function(){ return body(200, bucketRow); }]]);
-  r = res(); await Hhealth(req({ method:"GET" }), r);
+  r = res(); await Hhealth(healthReq(), r);
   ok("못 읽으면 모른다고 한다",
      r.body.db.mig.known === false && r.body.db.mig.at === null, r.body.db.mig);
 
   /* 저장이 꺼져 있으면 두드리지 않습니다 — 두드릴 키가 없습니다 */
   setEnv({ SUPABASE_URL:URL_, SUPABASE_ANON_KEY:ANON });
   healthMock();
-  r = res(); await Hhealth(req({ method:"GET" }), r);
+  r = res(); await Hhealth(healthReq(), r);
   ok("저장이 꺼져 있으면 DB 를 두드리지 않는다",
      !r.body.db.mig && calls.length === 0, calls.map(c => c.url));
 
@@ -1480,7 +1489,7 @@ console.log("\n── /api/admin-health — 값은 안 돌려준다");
   bucketRow = { name:"intake", public:false, file_size_limit:8388608,
     allowed_mime_types:["image/jpeg","image/png","image/webp","application/pdf"] };
   svN = TOP; healthMock();
-  r = res(); await Hhealth(req({ method:"GET" }), r);
+  r = res(); await Hhealth(healthReq(), r);
   ok("맞게 선 버킷은 넷 다 참",
      r.body.db.bucketCheck && r.body.db.bucketCheck.found &&
      r.body.db.bucketCheck.priv && r.body.db.bucketCheck.size &&
@@ -1488,12 +1497,12 @@ console.log("\n── /api/admin-health — 값은 안 돌려준다");
 
   bucketRow = { name:"intake", public:true, file_size_limit:8388608,
     allowed_mime_types:["image/jpeg","image/png","image/webp","application/pdf"] };
-  healthMock(); r = res(); await Hhealth(req({ method:"GET" }), r);
+  healthMock(); r = res(); await Hhealth(healthReq(), r);
   ok("공개 버킷이면 잡는다", r.body.db.bucketCheck.priv === false, r.body.db.bucketCheck);
 
   bucketRow = { name:"intake", public:false, file_size_limit:null,
     allowed_mime_types:null };
-  healthMock(); r = res(); await Hhealth(req({ method:"GET" }), r);
+  healthMock(); r = res(); await Hhealth(healthReq(), r);
   ok("상한이 안 걸려 있으면 잡는다",
      r.body.db.bucketCheck.size === false && r.body.db.bucketCheck.mime === false,
      r.body.db.bucketCheck);
@@ -1502,19 +1511,19 @@ console.log("\n── /api/admin-health — 값은 안 돌려준다");
      버킷이면 마지막 자물쇠가 풀린 것입니다 */
   bucketRow = { name:"intake", public:false, file_size_limit:52428800,
     allowed_mime_types:["image/jpeg","image/png","image/webp","application/pdf"] };
-  healthMock(); r = res(); await Hhealth(req({ method:"GET" }), r);
+  healthMock(); r = res(); await Hhealth(healthReq(), r);
   ok("8MB 보다 헐거우면 잡는다", r.body.db.bucketCheck.size === false,
      r.body.db.bucketCheck);
 
   /* ⚠️ 형식이 **하나라도 더** 있으면 다릅니다 (gif 를 받으면 안 됩니다) */
   bucketRow = { name:"intake", public:false, file_size_limit:8388608,
     allowed_mime_types:["image/jpeg","image/png","image/webp","application/pdf","image/gif"] };
-  healthMock(); r = res(); await Hhealth(req({ method:"GET" }), r);
+  healthMock(); r = res(); await Hhealth(healthReq(), r);
   ok("형식이 하나라도 더 있으면 잡는다", r.body.db.bucketCheck.mime === false,
      r.body.db.bucketCheck);
 
   bucketRow = null; healthMock();
-  r = res(); await Hhealth(req({ method:"GET" }), r);
+  r = res(); await Hhealth(healthReq(), r);
   ok("그 이름의 버킷이 없으면 못 찾았다고 한다",
      r.body.db.bucketCheck.found === false, r.body.db.bucketCheck);
 
@@ -1524,7 +1533,7 @@ console.log("\n── /api/admin-health — 값은 안 돌려준다");
   bucketRow = { name:"intake-secret", public:false, file_size_limit:8388608,
     allowed_mime_types:["image/jpeg","image/png","image/webp","application/pdf"] };
   process.env.INTAKE_BUCKET = "intake-secret";
-  healthMock(); r = res(); await Hhealth(req({ method:"GET" }), r);
+  healthMock(); r = res(); await Hhealth(healthReq(), r);
   ok("버킷 이름이 답에 안 나간다",
      JSON.stringify(r.body).indexOf("intake-secret") < 0, r.body.db);
   delete process.env.INTAKE_BUCKET;
@@ -1648,6 +1657,9 @@ console.log("\n── W03 /api/auth — 브라우저 대신 Supabase 로 전함 
   r = res(); await Hauth(req({ method:"POST", headers:{ origin:"https://evil.example", host:"storeway.co.kr" }, body:{ op:"oauth", provider:"kakao" } }), r);
   ok("카카오 — 다른 출처 403", r.code === 403, r);
   /* 2026-11-28 — 시험(Preview) 배포별 주소에서는 카카오로 안 보내고 브랜치 주소로 옮긴다 */
+  const testRef="aaaaaaaaaaaaaaaaaaaa", liveRef=require("../api/_project_guard.js").ACTIVE_STOREWAY_REF;
+  const stageEnv=ref=>{const testKey=role=>"e30."+Buffer.from(JSON.stringify({ref,role})).toString("base64url")+".fake";setEnv({SUPABASE_URL:"https://"+ref+".supabase.co",SUPABASE_ANON_KEY:testKey("anon"),SUPABASE_SERVICE_KEY:testKey("service_role")});};
+  process.env.STOREWAY_PREVIEW_REF=testRef; stageEnv(testRef);
   process.env.VERCEL_ENV = "preview"; process.env.VERCEL_BRANCH_URL = "storeway-git-claude-preview-intake-test-team.vercel.app";
   const OD = { origin:"https://storeway-abc123-team.vercel.app", host:"storeway-abc123-team.vercel.app" };
   calls = []; r = res(); await Hauth(req({ method:"POST", headers:OD, body:{ op:"oauth", provider:"kakao", path:"/my?no=SW-AB12-CD34" } }), r);
@@ -1661,10 +1673,10 @@ console.log("\n── W03 /api/auth — 브라우저 대신 Supabase 로 전함 
   r = res(); await Hauth(req({ method:"POST", headers:OB, body:{ op:"oauth", provider:"kakao", path:"/my" } }), r);
   ok("시험 — 브랜치 주소면 그대로 카카오 (콜백도 브랜치 주소)", r.code === 200 && !r.body.move &&
      new URL(r.body.url).searchParams.get("redirect_uri") === "https://storeway-git-claude-preview-intake-test-team.vercel.app/api/auth-kakao", r.body);
-  process.env.VERCEL_ENV = "production";
+  process.env.VERCEL_ENV = "production"; stageEnv(liveRef);
   r = res(); await Hauth(req({ method:"POST", headers:O, body:{ op:"oauth", provider:"kakao", path:"/my" } }), r);
   ok("운영 — 옮기지 않는다 (오늘과 같음)", r.code === 200 && !r.body.move && /kauth\.kakao\.com/.test(r.body.url), r.body);
-  delete process.env.VERCEL_ENV; delete process.env.VERCEL_BRANCH_URL;
+  delete process.env.VERCEL_ENV; delete process.env.VERCEL_BRANCH_URL; delete process.env.STOREWAY_PREVIEW_REF; envAll();
 
   /* 콜백 — 정상 */
   const CB = function(q, cookie){ return req({ method:"GET", query:q, headers:{ host:"storeway.co.kr", cookie: cookie || "" } }); };

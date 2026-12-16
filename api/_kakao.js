@@ -100,7 +100,7 @@ function traceId(){ return b64u(crypto.randomBytes(5)).replace(/[^A-Za-z0-9]/g, 
 async function trace(step, id){
   if(env("VERCEL_ENV") !== "preview") return;
   const base = env("SUPABASE_URL").replace(/\/+$/, ""), key = env("SUPABASE_ANON_KEY");
-  if(!base || !key) return;
+  if(!require("./_project_guard.js").publicReady()) return;
   const q = "sw_trace=" + String(step || "").replace(/[^a-z0-9_-]/gi, "").slice(0, 40) +
             "&sw_id=" + String(id || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 12);
   const ctl = new AbortController(); const t = setTimeout(function(){ ctl.abort(); }, 1500);

@@ -46,7 +46,7 @@ var PROBE_MS = 4000;
 async function ask(pathAndQuery){
   var url = String(process.env.SUPABASE_URL || "").trim().replace(/\/+$/, "");
   var key = String(process.env.SUPABASE_SERVICE_KEY || "").trim();
-  if(!url || !key) return null;
+  if(!require("./_project_guard.js").serviceReady()) return null;
   var ctl = new AbortController();
   var t = setTimeout(function(){ ctl.abort(); }, PROBE_MS);
   try{
@@ -71,13 +71,19 @@ async function ask(pathAndQuery){
 async function migState(){
   var top = MIGS.length ? MIGS[MIGS.length - 1][0] : 0;
   if(!top) return { known:false, want:0, at:null, left:[] };
-  var rows = await ask("/rest/v1/schema_version?select=n&order=n.desc&limit=1");
+  var rows = await ask("/rest/v1/schema_version?select=n,name&order=n.desc");
   if(!Array.isArray(rows))
     return { known:false, want:top, at:null, left:[] };   /* 못 읽었습니다 */
-  var at = rows.length ? Number(rows[0].n) : 0;
+  // Migration numbers are sparse and there can be holes below the maximum.
+  // Check each expected name as well as its version, never infer from MAX(n).
+  if(rows.some(function(r){return !r || !Number.isInteger(Number(r.n)) || typeof r.name !== "string";}))
+    return {known:false,want:top,at:null,left:[],mismatch:[]};
+  const recorded=new Map(rows.map(function(r){return [Number(r.n),r.name];}));
+  var at=rows.length?Math.max(...recorded.keys()):0;
   return {
-    known: true, want: top, at: at,
-    left: MIGS.filter(function(m){ return m[0] > at; }).map(function(m){ return m[1]; })
+    known:true,want:top,at:at,
+    left:MIGS.filter(function(m){return !recorded.has(m[0]);}).map(function(m){return m[1];}),
+    mismatch:MIGS.filter(function(m){return recorded.has(m[0]) && recorded.get(m[0])!==m[1].replace(/\.sql$/,"");}).map(function(m){return m[1];})
   };
 }
 
@@ -118,8 +124,23 @@ const realHandler = async function handler(req, res){
 
   /* 미들웨어가 앞에서 막지만, 잠금 자체가 설정되지 않았으면 여기서도
      아무것도 알려 주지 않습니다. */
+  res.setHeader("Cache-Control","no-store");
+  res.setHeader("X-Robots-Tag","noindex");
   if(!has("ADMIN_PASSWORD"))
     return res.status(503).json({ error: "관리자 잠금이 설정되지 않았습니다" });
+  // Defense in depth: direct function invocation must authenticate even if
+  // the edge middleware matcher is accidentally removed in a future deploy.
+  const header=String((req.headers||{}).authorization || (req.headers||{}).Authorization || "");
+  let supplied="";
+  if(/^Basic [A-Za-z0-9+/]+={0,2}$/.test(header)){
+    try{const decoded=Buffer.from(header.slice(6),"base64").toString("utf8");const i=decoded.indexOf(":");if(i>=0)supplied=decoded.slice(i+1);}catch(_){}
+  }
+  const crypto=require("node:crypto");
+  const digest=x=>crypto.createHash("sha256").update(x).digest();
+  if(!crypto.timingSafeEqual(digest(supplied),digest(process.env.ADMIN_PASSWORD))){
+    res.setHeader("WWW-Authenticate",'Basic realm="Admin", charset="UTF-8"');
+    return res.status(401).json({error:"관리자 인증이 필요합니다"});
+  }
 
   var common = {
     webhook: has("INTAKE_WEBHOOK_URL") || has("ORDER_WEBHOOK_URL"),
@@ -164,8 +185,9 @@ const realHandler = async function handler(req, res){
        (api/upload.js 가 답에 버킷 경로를 안 싣는 것과 같은 까닭). */
     bucket:  has("INTAKE_BUCKET")
   };
-  db.store = db.url && db.svcKey;    /* 접수 저장 · 접수번호 (api/_db.js) */
-  db.auth  = db.url && db.anonKey;   /* 로그인 · 마이페이지 (api/_auth.js) */
+  db.isolation = require("./_project_guard.js").status();
+  db.store = db.isolation.serviceKey;    /* 접수 저장 · 접수번호 (api/_db.js) */
+  db.auth  = db.isolation.publicKey;   /* 로그인 · 마이페이지 (api/_auth.js) */
   /* 사진 · 서류 첨부 — api/upload.js 의 upReady() 와 **같은 규칙**입니다
      (dbReady() && bucket()). 두 곳이 어긋나면 화면에는 칸이 없는데
      이 칸만 "됩니다" 라고 말합니다. */
@@ -184,6 +206,32 @@ const realHandler = async function handler(req, res){
     if(db.bucket){ try{ db.bucketCheck = await bucketState(); }catch(e){} }
   }
 
+  /* Read only: configuration and last successful snapshot. Never expose keys,
+     credentials, private backup rows, or the incoming data feed. */
+  function migrationOK(n){const m=MIGS.find(x=>x[0]===n);return !!m&&!db.mig.left.includes(m[1])&&!db.mig.mismatch.includes(m[1]);}
+  const daily={
+    backupSchema: db.mig?.known===true ? migrationOK(97) : null,
+    supportSchema: db.mig?.known===true ? migrationOK(96) : null,
+    kamisSchema: db.mig?.known===true ? migrationOK(97) : null,
+    supportKey:has("BIZINFO_API_KEY"),
+    kamisKey:has("KAMIS_API_KEY")&&has("KAMIS_API_ID"),
+    cronKey:has("CRON_SECRET"),
+    ai:has("OPENAI_API_KEY")&&process.env.STOREWAY_MARKETING_AI==="1",
+    support:null,kamis:null
+  };
+  function snapshotStatus(rows){
+    var at=Array.isArray(rows)&&rows[0]?.refreshed_at;
+    if(!at||!Number.isFinite(Date.parse(at)))return null;
+    return {at:at,fresh:Date.now()-Date.parse(at)<=48*60*60*1000};
+  }
+  if(db.store&&(daily.supportSchema||daily.kamisSchema)){
+    var results=await Promise.all([
+      daily.supportSchema?ask("/rest/v1/support_feed?id=eq.1&select=refreshed_at"):null,
+      daily.kamisSchema?ask("/rest/v1/kamis_feed?id=eq.1&select=refreshed_at"):null
+    ]);
+    daily.support=snapshotStatus(results[0]);daily.kamis=snapshotStatus(results[1]);
+  }
+
   /* 캐시하면 다시 배포한 뒤에도 옛 답이 나옵니다 — 그게 제일 헷갈립니다 */
   res.setHeader("cache-control", "no-store");
   res.setHeader("x-robots-tag", "noindex");
@@ -194,6 +242,7 @@ const realHandler = async function handler(req, res){
     kinds: kinds,
     allReady: allReady,
     db: db,
+    daily: daily,
     /* 어느 환경에서 도는 중인지. Production 아닌 곳에서만 되는 일이
        실제로 생깁니다 (CLAUDE.md 의 경고). */
     env: process.env.VERCEL_ENV || "unknown"

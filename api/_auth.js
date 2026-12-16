@@ -34,9 +34,7 @@ function env(name){
 }
 
 /* 로그인이 설정되어 있는가 */
-function authReady(){
-  return !!(env("SUPABASE_URL") && env("SUPABASE_ANON_KEY"));
-}
+function authReady(){ return require("./_project_guard.js").publicReady(); }
 
 function base(){
   return env("SUPABASE_URL").replace(/\/+$/, "");
@@ -88,7 +86,7 @@ async function whoami(token){
   /* ⚠️ 돌려주는 글에 토큰을 넣지 마세요. 길이도 자릅니다. */
   if(!r.ok || !r.data || !r.data.id)
     return { ok:false, status:r.status,
-             why:"auth " + r.status + " " + String(r.text || "").slice(0, 200) };
+             why:"auth " + r.status };
   return { ok:true, sub:r.data.id, email:r.data.email || "" };
 }
 

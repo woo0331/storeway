@@ -68,7 +68,12 @@ window.AM_GNB = [
       { to:"/providers",  name:"분야별 업체 찾기" },
       { to:"/quote",      name:"견적 · 상담 신청", form:"quote", off:"/intake", offName:"접수 안내" },
       { to:"/join",       name:"파트너 입점 안내" } ] },
-  { to:"/square",    name:"사장님 커뮤니티" },
+  { to:"/square",    name:"사장님 커뮤니티", sub:[
+      { to:"/operation?daily=1", name:"오늘의 내 가게" },
+      { to:"/square", name:"사장님 광장" },
+      { to:"/square?tab=diary", name:"장사 일기" },
+      { to:"/operation?daily=1&tab=magazine", name:"사장님 매거진" },
+      { to:"/operation?daily=1&tab=saved", name:"저장 · 내 일정" } ] },
   { to:"/content",   name:"정보·가이드", sub:[
       { to:"/content",  name:"이용 가이드" },
       { to:"/tools",    name:"계산도구 13개" },

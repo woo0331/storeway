@@ -12,7 +12,7 @@ const srv = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split
 const res = []; const ok = (c, m, x) => { res.push((c ? "✅ " : "❌ ") + m + (c ? "" : "  " + JSON.stringify(x || ""))); };
 (async () => {
   await new Promise(r => srv.listen(PORT, r));
-  const b = await chromium.launch();
+  const b = await chromium.launch(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH,args:["--no-sandbox"]}:{});
   for (const W of [360, 390, 1440]) {
     const ctx = await b.newContext({ viewport: { width: W, height: 900 } });
     await ctx.addInitScript(() => { let w; Object.defineProperty(window, "WOW_BIZ", { configurable:true, get(){ return w; }, set(v){ v.sosReady = true; w = v; } });
