@@ -1,17 +1,67 @@
-var SQUARE_TABS = { today:"오늘 장사", question:"질문 있어요", review:"써봤어요" };
+var SQUARE_TABS = {
+  today:"자유 이야기", question:"질문·고민", review:"후기·노하우", diary:"장사 일기", startup:"창업 준비",
+  operation:"매장 운영", support:"지원사업·정보", transfer:"매장·집기 거래", closure:"폐업·정리"
+};
+var SQUARE_INDUSTRIES = [
+  "외식업", "카페·베이커리", "주점", "정육·식품", "소매업", "편의점·무인매장",
+  "미용·뷰티", "교육업", "운동·여가", "숙박업", "온라인 판매", "도매업", "제조·가공업", "서비스업", "기타"
+];
 
 function HomeSquare(){
-  return '<section class="w square-home" aria-labelledby="square-home-title"><div class="square-home-card">'+
-    '<div class="square-home-copy"><span class="square-home-label">'+icon("chat",19)+'자영업자 커뮤니티</span>'+
-    '<h2 id="square-home-title">사장님 광장</h2>'+
-    '<p>전국 사장님과 오늘 장사 이야기, 운영 고민, 직접 써본 경험을 나눠보세요.</p>'+
-    '<a href="/square" class="square-button">커뮤니티 둘러보기 '+icon("arrow",18)+'</a></div>'+
-    '</div></section>';
+  return '<section class="w square-home" aria-labelledby="square-home-title"><div class="square-home-card home-square-board">'+
+    '<div class="square-home-copy"><h2 id="square-home-title">사장님 광장</h2>'+
+      '<p>장사 고민을 물어보고 다른 사장님의 경험을 살펴보세요.</p>'+
+      '<div class="square-actions">'+squareLink("/square?tab=question&write=1","질문 남기기")+
+        squareLink("/square","광장 전체 보기","square-outline")+'</div>'+
+      '<nav class="home-square-topics" aria-label="광장 주제">'+
+        ["question","review","operation","support"].map(function(topic){
+          return squareLink(squareBoardPath(topic),SQUARE_TABS[topic],"square-outline");
+        }).join("")+'</nav></div>'+
+    '<div class="home-square-recent"><h3>최근 글</h3><div id="home-square-recent" aria-live="polite">'+
+      '<p>게시글을 불러오는 중입니다.</p></div></div></div></section>';
+}
+
+async function homeSquareLoad(){
+  var feed = document.getElementById("home-square-recent");
+  if(!feed) return;
+  try{
+    var data = await squareApi("list",{offset:0});
+    if(!Array.isArray(data.posts)) throw new Error("게시글 응답 오류");
+    if(!feed.isConnected) return;
+    var posts = data.posts.slice(0,3);
+    feed.innerHTML = posts.length ? '<ul>'+posts.map(function(post){
+      return '<li><a href="'+squarePostPath(post.id)+'"><span>'+
+        esc(SQUARE_TABS[post.category] || "사장님 이야기")+'</span><b>'+esc(post.title)+'</b></a></li>';
+    }).join("")+'</ul>' : '<p>아직 게시글이 없어요. 첫 질문을 남겨주세요.</p>';
+  }catch(error){
+    if(feed.isConnected) feed.innerHTML = '<p>최근 글을 불러오지 못했어요.</p>'+squareLink("/square","광장에서 다시 보기","square-outline");
+  }
 }
 
 function PageSquare(){
   return '<div class="square-surface"><section class="square" id="square">'+
-    '<div role="status" class="square-state">광장을 불러오는 중입니다.</div></section></div>';
+    squareList(null, squareCategory(new URLSearchParams(location.search)), 0)+
+    '</section></div>';
+}
+
+function squareCategory(query){
+  return Object.keys(SQUARE_TABS).includes(query.get("tab")) ? query.get("tab") : "";
+}
+
+function squareBoardPath(category, options){
+  var query = new URLSearchParams(options);
+  if(category) query.set("tab",category);
+  return "/square" + (query.size ? "?" + query.toString() : "");
+}
+
+function squareAuth(){
+  var timer;
+  return Promise.race([
+    amAuthAsk(),
+    new Promise(function(resolve, reject){
+      timer = setTimeout(function(){ reject(new Error("로그인 확인이 지연되고 있습니다.")); }, 10000);
+    })
+  ]).finally(function(){ clearTimeout(timer); });
 }
 
 function squarePostPath(id){ return "/square/post/" + encodeURIComponent(id); }
@@ -32,9 +82,9 @@ function squareTags(post){
 }
 
 async function squareApi(action, payload, write){
-  var url = "/api/square";
-  var headers = await amAuthAsk().then(amAuthHeaders);
-  var options = { headers:headers, signal:AbortSignal.timeout(12000) };
+  var headers = amAuthHeaders();
+  var url = !write && action === "list" && !headers.authorization ? "/api/square-public" : "/api/square";
+  var options = { headers:headers };
   var data = Object.assign({action:action}, payload);
   if(write){
     options.method = "POST";
@@ -43,11 +93,22 @@ async function squareApi(action, payload, write){
   }else{
     url += "?" + new URLSearchParams(data).toString();
   }
-  var response = await fetch(url, options);
-  if(response.status === 401 && !write && headers.authorization){
-    response = await fetch(url, { signal:AbortSignal.timeout(12000) });
+  var controller = new AbortController();
+  var timer = setTimeout(function(){ controller.abort(); }, 12000);
+  var response, value;
+  try{
+    options.signal = controller.signal;
+    response = await fetch(url, options);
+    if(response.status === 401 && !write && headers.authorization){
+      response = await fetch(url, { signal:controller.signal });
+    }
+    value = await response.json().catch(function(){ return null; });
+  }catch(error){
+    throw new Error(write ? "글을 저장했는지 확인하지 못했습니다. 목록에서 확인해 주세요." :
+      "광장을 불러오지 못했습니다. 다시 시도해 주세요.");
+  }finally{
+    clearTimeout(timer);
   }
-  var value = await response.json().catch(function(){ return null; });
   if(!response.ok || value === null){
     var error = new Error(value && value.message || "광장을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.");
     error.status = response.status;
@@ -57,40 +118,58 @@ async function squareApi(action, payload, write){
 }
 
 function squareSidebar(category){
-  var boards = Object.keys(SQUARE_TABS).map(function(key){
-    return '<a href="/square?tab='+key+'"'+(category === key ? ' aria-current="page"' : '')+
-      '>'+(key === "question" ? "자영업 Q&A" : SQUARE_TABS[key])+'</a>';
+  var boards = Object.entries(Object.assign({"":"전체 글"},SQUARE_TABS)).map(function(entry){
+    return '<a href="'+squareBoardPath(entry[0])+'"'+(category === entry[0] ? ' aria-current="page"' : '')+
+      '>'+esc(entry[1])+'</a>';
   }).join("");
-  return '<nav class="square-sidebar" aria-label="광장 게시판 및 매물">'+
-    '<h2>게시판</h2>'+boards+
-    '<h2>매장·집기 거래</h2><a href="/stores">매장 매물 보기</a><a href="/assets">집기 매물 보기</a>'+
-    '<h2>사장님 도구</h2><a href="/support">소상공인 지원사업</a><a href="/closure?plan=choose">가게 정리 계획서</a></nav>';
+  return '<nav class="square-sidebar" aria-label="광장 게시판">'+boards+'</nav>';
 }
 
-function squareList(data, category, offset){
-  var poll = data.poll;
+function squareFilters(query){
+  var filter={};
+  var q=(query.get("q")||"").trim().slice(0,80);
+  var regions=["전국"].concat((window.AM_REGIONS||[]).map(r=>r.name));
+  if(q.length>=2)filter.q=q;
+  if(regions.includes(query.get("region")))filter.region=query.get("region");
+  if(SQUARE_INDUSTRIES.includes(query.get("industry")))filter.industry=query.get("industry");
+  return filter;
+}
+function squareSearchForm(category,filters){
+  var opt=function(values,current){return '<option value="">전체</option>'+values.map(function(v){return '<option value="'+esc(v)+'"'+(v===current?' selected':'')+'>'+esc(v)+'</option>';}).join("");};
+  return '<form class="square-search daily-card" action="/square" method="get" data-square-search><h2>광장 검색</h2>'+
+    (category?'<input type="hidden" name="tab" value="'+esc(category)+'">':'')+
+    '<div class="daily-fields"><label>검색어<input type="search" name="q" minlength="2" maxlength="80" value="'+esc(filters.q||"")+'" placeholder="제목 또는 내용"></label>'+
+    '<label>지역<select name="region">'+opt(["전국"].concat((window.AM_REGIONS||[]).map(r=>r.name)),filters.region)+'</select></label>'+
+    '<label>업종<select name="industry">'+opt(SQUARE_INDUSTRIES,filters.industry)+'</select></label></div>'+
+    '<div class="daily-actions"><button class="daily-btn daily-primary">검색</button>'+squareLink(squareBoardPath(category),"초기화","square-outline")+'</div></form>';
+}
+function squareList(data, category, offset, failure){
+  var filters=squareFilters(new URLSearchParams(location.search));
+  var poll = data && !Object.keys(filters).length && (!category || category === "today") && data.poll;
   var pollLink = poll && squarePostPath(poll.id);
-  var write = '/square?tab='+category+'&write=1';
+  var write = squareBoardPath(category,{write:"1"});
   return '<p class="square-community-label">자영업자 커뮤니티</p><h1>사장님 광장</h1>'+
-    '<nav class="square-actions square-write-actions" aria-label="글과 매물 등록">'+
-      squareLink(write,"광장 글쓰기")+squareLink("/sell","매장 매물 올리기","square-outline")+
-      squareLink("/sell?t=asset","집기 매물 올리기","square-outline")+'</nav>'+
-    '<div class="square-layout">'+squareSidebar(category)+'<div class="square-list-main">'+
-    '<section class="square-poll"><p class="square-kicker">오늘의 투표</p>'+
-    (poll ? '<h2><a href="'+pollLink+'">'+esc(poll.title)+'</a></h2>'+
+    '<div class="square-actions square-write-actions">'+squareLink(write,"광장 글쓰기")+squareLink("/square?tab=question&write=1","질문 남기기","square-outline")+squareLink("/square?tab=diary&write=1&diary=1","장사 일기 쓰기","square-outline")+'</div>'+
+    '<div class="square-layout">'+squareSidebar(category)+'<div class="square-list-main">'+squareSearchForm(category,filters)+
+    (!data ? '<p class="square-state" role="'+(failure ? 'alert' : 'status')+'">'+
+      (failure ? esc(failure) : '게시글을 불러오는 중입니다.')+'</p>'+
+      (failure ? squareButton("다시 시도","retry") : '') :
+    (poll ? '<section class="square-poll"><p class="square-kicker">오늘의 투표</p>'+
+      '<h2><a href="'+pollLink+'">'+esc(poll.title)+'</a></h2>'+
       (poll.pollDate === squareToday() ? '' : '<p>최근 투표 · '+esc(poll.pollDate)+'</p>')+
       '<div class="square-actions">'+poll.choices.map(function(choice,i){
         return squareLink(pollLink+"?vote="+i, choice, i ? "square-outline" : "");
-      }).join("")+'</div>' : '<p>아직 진행 중인 투표가 없습니다.</p>')+'</section>'+
-    "<h2>"+(category === "question" ? "자영업 Q&A" : SQUARE_TABS[category])+"</h2>"+
+      }).join("")+'</div></section>' : '')+
+    "<h2>"+(SQUARE_TABS[category] || "전체 글")+"</h2>"+
     (data.posts.length ? '<ul class="square-feed">'+data.posts.slice(0,20).map(function(post){
       return '<li><a href="'+squarePostPath(post.id)+'"><strong>'+esc(post.title)+'</strong>'+
-        '<div>'+squareTags(post)+'<time datetime="'+esc(post.createdAt)+'">'+squareDate(post.createdAt)+'</time></div></a></li>';
+        '<div>'+(!category && SQUARE_TABS[post.category] ? '<span class="square-tag">'+esc(SQUARE_TABS[post.category])+'</span>' : '')+
+        squareTags(post)+'<time datetime="'+esc(post.createdAt)+'">'+squareDate(post.createdAt)+'</time></div></a></li>';
     }).join("")+'</ul>' : '<p class="square-state">아직 이야기가 없어요. 첫 글을 남겨보세요.</p>')+
     '<div class="square-actions">'+
-    (offset ? squareLink("/square?tab="+category+"&page="+offset/20,"이전 목록","square-outline") : "")+
-    (data.posts.length > 20 ? squareLink("/square?tab="+category+"&page="+(offset/20+2),"다음 목록","square-outline") : "")+
-    (data.admin ? squareLink("/square?reports=1","신고 관리","square-outline") : "")+'</div></div></div>';
+    (offset ? squareLink(squareBoardPath(category,Object.assign({page:offset/20},filters)),"이전 목록","square-outline") : "")+
+    (data.posts.length > 20 ? squareLink(squareBoardPath(category,Object.assign({page:offset/20+2},filters)),"다음 목록","square-outline") : "")+
+    (data.admin ? squareLink("/square?reports=1","신고 관리","square-outline") : "")+'</div>')+'</div></div>';
 }
 
 function squareToday(){
@@ -113,27 +192,26 @@ function squareForm(post, category, admin, back){
   post = post || {};
   var regions = ["전국"].concat(window.AM_REGIONS.map(function(region){ return region.name; }));
   if(post.region && !regions.includes(post.region)) regions.push(post.region);
-  var industries = ["외식업","소매업","서비스업","도매업","온라인 판매","제조·가공업",
-                    "숙박업","미용·뷰티","교육업","운동·여가","기타"];
+  var topics = post.pollDate ? {today:SQUARE_TABS.today} : SQUARE_TABS;
+  var currentTopic = post.category || category || "today";
+  var diary = !editing && (category==="diary" || new URLSearchParams(location.search).get("diary")==="1");
   var tags = function(names){
     return Object.fromEntries([""].concat(names).map(function(name){ return [name,name || "선택 안 함"]; }));
   };
-  return squareLink(back,"← 돌아가기","square-outline")+'<h1>'+(editing ? "글 수정" : "글쓰기")+'</h1>'+
+  return squareLink(back,"← 돌아가기","square-outline")+'<h1>'+(editing ? "글 수정" : diary ? "장사 일기 쓰기" : "글쓰기")+'</h1>'+
     '<form class="square-form" data-square-form="'+(editing ? "edit" : "create")+'">'+
-    '<label>게시판<select name="category">'+squareOptions(SQUARE_TABS,post.category || category)+'</select></label>'+
+    '<div class="square-fields"><label>글 주제<select name="category" required>'+squareOptions(topics,currentTopic)+'</select></label>'+
+    '<label>업종 (선택)<select name="industry">'+squareOptions(tags(SQUARE_INDUSTRIES),post.industry || "")+'</select></label></div>'+
     '<label>제목<input name="title" maxlength="100" required value="'+esc(post.title || "")+'"></label>'+
-    '<label>본문<textarea name="body" rows="7" maxlength="5000" required>'+esc(post.body || "")+'</textarea></label>'+
-    '<div class="square-fields"><label>업종 (선택)<select name="industry">'+
-    squareOptions(tags(industries),post.industry || "")+'</select></label>'+
-    '<label>지역 (선택)<select name="region">'+squareOptions(tags(regions),post.region || "")+'</select></label></div>'+
+    '<label>본문<textarea name="body" rows="7" maxlength="5000" required'+(diary ? ' placeholder="오늘 장사에서 배운 점, 잘된 일, 다음에 시도할 일. 개인 연락처와 고객 정보는 제외해 주세요."' : '')+'>'+esc(post.body || "")+'</textarea></label>'+
+    '<label>지역 (선택)<select name="region">'+squareOptions(tags(regions),post.region || "")+'</select></label>'+
     '<label class="square-check"><input type="checkbox" name="sponsored" value="true"'+(post.sponsored ? ' checked' : '')+'> 협찬받은 글</label>'+
     (admin ? '<label>관련 도구 (선택)<select name="resource">'+
       squareOptions({"":"선택 안 함",cost:"원가율 · 마진 계산",closure:"폐업 · 철거 상담"},post.resource || "")+'</select></label>' : '')+
-    (admin && !editing ? '<details><summary>투표 추가 (운영자)</summary>'+
-      '<p>‘오늘 장사’ 게시판에서 투표를 예약할 수 있어요.</p>'+
-      '<label>게시일 (한국 시간)<input name="pollDate" type="date"></label>'+
+    (admin && !editing ? '<details data-square-poll'+(currentTopic === "today" ? '' : ' hidden')+'><summary>투표 추가 (운영자)</summary>'+
+      '<fieldset'+(currentTopic === "today" ? '' : ' disabled')+'><label>게시일 (한국 시간)<input name="pollDate" type="date"></label>'+
       '<label>선택지 1<input name="choiceA" maxlength="40"></label>'+
-      '<label>선택지 2<input name="choiceB" maxlength="40"></label></details>' : '')+
+      '<label>선택지 2<input name="choiceB" maxlength="40"></label></fieldset></details>' : '')+
     '<button class="square-button">'+(editing ? "수정하기" : "게시하기")+'</button></form>';
 }
 
@@ -155,9 +233,9 @@ function squareDetail(post, signedIn, canLogin, query, offset){
   var path = squarePostPath(post.id);
   var login = signedIn ? "" : squareLogin(path);
   var selected = query.has("vote") ? Number(query.get("vote")) : -1;
-  return '<div class="square-row">'+squareLink("/square?tab="+post.category,"← 사장님 광장","square-outline")+
-    squareButton("공유","share")+'</div><article class="square-article">'+
-    '<span class="square-tag">'+SQUARE_TABS[post.category]+'</span><h1>'+esc(post.title)+'</h1>'+
+  return '<div class="square-row">'+squareLink(squareBoardPath(post.category),"← 사장님 광장","square-outline")+
+    squareButton("공유","share")+(!post.hidden ? DailyHub.bookmarkButton("post",post.id,post.title) : "")+'</div><article class="square-article">'+
+    '<span class="square-tag">'+esc(SQUARE_TABS[post.category] || "게시글")+'</span><h1>'+esc(post.title)+'</h1>'+
     '<div class="square-meta">'+squareTags(post)+
     (post.hidden ? '<span class="square-tag">숨김</span>' : '')+
     '<time datetime="'+esc(post.createdAt)+'">'+squareDate(post.createdAt)+'</time></div>'+
@@ -211,14 +289,16 @@ async function squareLoad(){
   var loading = {};
   root.squareLoading = loading;
   var query = new URLSearchParams(location.search);
-  var category = Object.keys(SQUARE_TABS).includes(query.get("tab")) ? query.get("tab") : "today";
+  var category = squareCategory(query);
   var id = nowPath().split("/")[3];
   var path = nowPath() + location.search;
-  var back = id ? squarePostPath(id) : "/square?tab="+category;
-  var html;
+  var back = id ? squarePostPath(id) : squareBoardPath(category);
+  var html, signedIn = false;
+  var writing = query.has("write"), reports = query.has("reports");
+  var offset = squareOffset(query,"page",20);
   try{
-    var auth = await amAuthAsk();
-    var signedIn = auth.signedIn && !!amAuthToken();
+    var auth = id || writing || reports ? await squareAuth() : amAuthNow();
+    signedIn = auth.signedIn && !!amAuthToken();
     if(id){
       var commentOffset = squareOffset(query,"comments",50);
       var post = await squareApi("detail",{id:id,offset:commentOffset});
@@ -231,13 +311,16 @@ async function squareLoad(){
       html = squareLink(back,"← 사장님 광장","square-outline")+'<h1>글쓰기</h1>'+
         '<p>로그인하면 사장님 광장에 글을 올릴 수 있어요.</p>'+
         (auth.kakao ? squareLink(squareLogin(path),"로그인 · 회원가입") : '<p>지금은 로그인할 수 없습니다.</p>');
+    }else if(writing){
+      html = squareForm(null,category,["staff","admin"].includes(auth.role),back);
     }else{
-      var offset = squareOffset(query,"page",20);
-      var list = await squareApi("list",{category:category,offset:offset});
-      html = query.has("write") ? squareForm(null,category,list.admin,back) : squareList(list,category,offset);
+      var list = await squareApi("list",Object.assign(category ? {category:category,offset:offset} : {offset:offset},squareFilters(query)));
+      html = squareList(list,category,offset);
     }
   }catch(error){
-    if(error.status === 401 && !signedIn){
+    if(!id && !writing && !reports){
+      html = squareList(null,category,offset,error.message);
+    }else if(error.status === 401 && !signedIn){
       html = '<h1>사장님 광장</h1>'+squareLink(squareLogin(path),"로그인");
     }else{
       html = '<h1>사장님 광장</h1><p class="square-state" role="alert">'+esc(error.message)+'</p>'+
@@ -256,6 +339,13 @@ async function squareLoad(){
   root.onclick = function(event){
     var button = event.target.closest("[data-square-action]");
     if(button) squareAction(root,button,id,back);
+  };
+  root.onchange = function(event){
+    if(event.target.name !== "category") return;
+    var poll = root.querySelector("[data-square-poll]");
+    if(!poll) return;
+    poll.hidden = event.target.value !== "today";
+    poll.querySelector("fieldset").disabled = poll.hidden;
   };
   root.onsubmit = async function(event){
     var form = event.target.closest("[data-square-form]");

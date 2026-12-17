@@ -579,12 +579,16 @@ function OpsCalcBand(){
 }
 
 function PageOperation(){
+  if(nowQS("daily")==="1")return DailyHub.page();
+  if(nowQS("marketing")==="1")return StoreMarketing.page();
   var ind = (typeof amIndustry === "function") ? amIndustry(nowQS("i")) : null;
 
   var opPicked = ["cost","mkt","fix","hr"].indexOf(nowQS("need")) >= 0;
   var picking = nowQS("p") === "pick";
   return PgHero({h1raw:"매장 운영",cls:"pgh-form",tight:true})+
     '<section class="sec sec-white simple-start-core"><div class="w">'+
+    '<a class="ai-entry" href="/operation?daily=1"><span><b>장사노트</b><small>매출 · 할 일 · 맞춤 광장 · 저장한 정보</small></span>→</a>'+
+    '<a class="ai-entry" href="/operation?marketing=1"><span><b>✦ 우리 가게 AI 김실장</b><small>내 가게 홍보글 · 카드 · 숏폼 만들기</small></span>→</a>'+
       CategoryServices("ops", [["it/pos","POS · 결제"],["admin/tax-agent","세무 · 회계"],
         ["repair","시설 · 장비 수리"],["staff","직원 채용"]], ind && ind.key)+
       '<p class="simple-start-tool"><a href="/providers?j=operation">운영 업체 찾기</a></p>'+
@@ -902,16 +906,20 @@ function PageAcquisition(){
 
   return PgHero({h1raw:"매장 양도양수",cls:"pgh-form",tight:true})+
     '<section class="sec sec-white simple-start-core"><div class="w">'+
-      CategoryServices("transfer", [["transfer/store-transfer","매장 양도·인수 상담"],["transfer/premium","권리금 상담"],
-        ["law/lease","임대차 계약 검토"],["asset/furniture","시설 · 집기 인계"]], ind && ind.key)+
-      '<p class="simple-start-tool"><a href="/stores'+esc(iq)+'">매물 보기</a> · '+
-        '<a href="/sell" data-cta="on" data-cta-form="sell" hidden>내 매물 올리기</a>'+
-        '<a href="/intake?f=sell" data-cta="off" data-cta-form="sell">매물 등록 안내</a></p>'+
+      '<nav class="launch-trade-actions" aria-label="매장과 집기 거래">'+
+        '<a href="/stores'+esc(iq)+'">매장 찾기</a>'+
+        '<a href="/sell" data-cta="on" data-cta-form="sell" hidden>매장 내놓기</a>'+
+        '<a href="/sell?t=asset" data-cta="on" data-cta-form="sell" hidden>집기 팔기</a>'+
+        '<a href="/intake?f=sell" data-cta="off" data-cta-form="sell">매물 등록 안내</a></nav>'+
     '</div></section>'+
     '<div class="w simple-start-more">'+
       StartDetailFold("조건으로 매물 찾기", AcqSearch(ind)+mkt, false)+
       StartDetailFold("거래 순서 · 준비 사항", AcqWhich(t,ind,iq,true)+
         (t === "out" ? AcqPrep(ind) : "")+AcqProcess(t,ind), !!nowQS("t"))+
+      StartDetailFold("양도양수 상담", CategoryServices("transfer", [
+        ["transfer/store-transfer","매장 양도·인수 상담"],["transfer/premium","권리금 상담"],
+        ["law/lease","임대차 계약 검토"],["asset/furniture","시설 · 집기 인계"]
+      ], ind && ind.key), false)+
       StartDetailFold("다른 서비스 고르기", sel, nowQS("p") === "pick")+
       StartDetailFold("가이드 · 권리금 계산", AcqKpCalc(t)+AcqKpPros(ind)+
         ReadBand({cat:"transfer",side:"both",limit:3,title:"양도양수 가이드"}), false)+

@@ -10815,3 +10815,64 @@ html.ivh #view .launch-operate{display:flex;align-items:center;justify-content:s
 .listing-review-buttons{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .listing-review-buttons .btn{min-height:44px}
 @media(max-width:640px){.store-filter-primary{grid-template-columns:repeat(2,minmax(0,1fr))}.store-filter-primary .btn{grid-column:1/-1;justify-self:start}.store-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* 장사노트 — 기존 웜톤과 DailyHub 화면을 유지하며 장부만 강화. */
+.note-overview{background:#f8f4ed;border-color:#ded3c3}
+.note-kicker{font-size:13px;font-weight:700;color:#8a6745;margin:0}
+.note-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 10px}
+.note-metrics>div{padding:15px 12px;border:1px solid #e4dbce;border-radius:10px;background:#fff}
+.note-metrics small{display:block;color:#756a5f;margin-bottom:6px}
+.note-metrics strong{font-size:clamp(15px,2vw,24px);color:#4c3828;display:block;overflow-wrap:anywhere;line-height:1.25}
+.note-meta{font-size:13px;color:#71675c}
+.note-empty{padding:16px;background:#fff;border-radius:9px;margin:14px 0}
+.note-month{font-size:13px;white-space:nowrap}.note-month select{display:block;min-width:100px}
+.note-bars{display:grid;gap:12px;margin:18px 0 24px}.note-bars>div{display:grid;grid-template-columns:44px minmax(0,1fr) minmax(80px,auto);gap:8px;align-items:center;font-size:13px}.note-bar{height:10px;background:#e8dfd3;border-radius:8px;overflow:hidden}.note-bar i{display:block;height:100%;background:#94704e;border-radius:8px}.note-bars b{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.note-cost>div,.note-history>div{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #e5dfd4;justify-content:space-between}.note-history span{flex:1;min-width:0;overflow-wrap:anywhere}.note-history strong{white-space:nowrap}.note-cost b{overflow-wrap:anywhere}
+@media(max-width:700px){.daily-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.daily-nav a{font-size:13px;padding:8px 4px}.note-metrics{gap:6px}.note-metrics>div{padding:10px 7px}.note-history>div{flex-wrap:wrap;gap:5px}.note-history span{flex-basis:100%;order:3}.note-bars>div{grid-template-columns:40px minmax(0,1fr) minmax(75px,auto)}} 
+
+.note-month select{font:inherit;color:#3f342a;padding:9px 12px;border:1px solid #d9cebf;border-radius:8px;background:white}
+
+/* 장사노트 화이트 · 오렌지 확정안 — 장사노트에만 적용 */
+body:has(#daily-hub) { background:#ffffff !important; color:#171c23; }
+body:has(#daily-hub) #view { background:#fff !important; }
+#daily-hub { color:#1d2530; }
+#daily-hub .daily-head h1 { color:#17212e;font-weight:800; }
+#daily-hub .daily-head p { color:#505b68; }
+#daily-hub .daily-head .daily-date { color:#77543a; }
+#daily-hub .daily-nav { border-color:#dce1e7; gap:6px; }
+#daily-hub .daily-nav a { color:#384350;background:#F9F7F4;border-color:#e1e5ea;font-weight:700; }
+#daily-hub .daily-nav a[aria-current=page] { background:#C84A09;border-color:#C84A09;color:white; }
+#daily-hub .daily-card { background:#fff;border-color:#dce1e6;box-shadow:0 3px 14px rgba(28,42,58,.055); }
+#daily-hub .daily-card h2 { color:#17212e;font-weight:800; }
+#daily-hub .daily-card p, #daily-hub .daily-card h2 span, #daily-hub .note-meta { color:#56616e; }
+#daily-hub .daily-link { color:#B5470A; font-weight:750; }
+#daily-hub .daily-btn { border-color:#cbd3dd;color:#C84A09; }
+#daily-hub .daily-primary { background:#C84A09;color:#fff;border-color:#C84A09; }
+#daily-hub .note-overview { background:#fff;border:1px solid #F4D7C1;box-shadow:0 4px 15px rgba(30,50,70,.075); }
+#daily-hub .note-kicker { color:#77543a; }
+#daily-hub .note-metrics>div { background:#FFF5EC;border-color:#F7E4D5; }
+#daily-hub .note-metrics strong { color:#17212e;font-weight:800; }
+#daily-hub .note-metrics>div:first-child strong { color:#C84A09; }
+#daily-hub .note-metrics small, #daily-hub .daily-metrics small { color:#536171; }
+#daily-hub .daily-metrics { background:#FFF5EC; }
+#daily-hub .daily-metrics strong { color:#17212e; font-weight:800; }
+#daily-hub .daily-card progress, #daily-hub .note-bar { background:#e6ebf1; }
+#daily-hub .daily-card progress::-webkit-progress-bar { background:#e6ebf1; }
+#daily-hub .daily-card progress::-webkit-progress-value, #daily-hub .note-bar i { background:#F28B43; }
+#daily-hub .daily-week span { background:#f2f5f8;color:#465363; }
+#daily-hub .daily-fields input,#daily-hub .daily-fields select,#daily-hub .daily-card form>label input,#daily-hub .daily-search input,#daily-hub .note-month select { border-color:#c4cdd7;color:#202a35; }
+#daily-hub .daily-chips label { border-color:#cfd7e0; }
+#daily-hub .daily-chips label:has(input:checked),#daily-hub .daily-btn[aria-pressed=true] { background:#FFF0E1;border-color:#D88E58; }
+#daily-hub input[type=checkbox] { accent-color:#C84A09; }
+#daily-hub .daily-list a { color:#C84A09; }
+#daily-hub .daily-quick .daily-link { background:#f6f8fa;border-color:#e0e5ea; }
+#daily-hub .note-overview .daily-link:last-child { padding:10px 16px; border-radius:8px;background:#C84A09;color:white;text-decoration:none; }
+#daily-hub .daily-card .daily-row .daily-link { background:transparent;color:#B5470A;padding:0;text-decoration:underline; }
+@media(min-width:701px) {
+ #daily-hub .daily-today .note-overview{grid-column:1/-1;grid-row:1}
+ #daily-hub .daily-today .daily-ledger{grid-row:2}
+ #daily-hub .daily-today .daily-task{grid-row:2/span 2}
+ #daily-hub .daily-today .daily-due{grid-row:3}
+ #daily-hub .daily-today .daily-support-card,#daily-hub .daily-today .daily-guide-card{grid-row:4}
+ #daily-hub .daily-today .daily-shortcut{grid-row:5}
+}

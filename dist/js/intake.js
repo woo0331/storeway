@@ -27,8 +27,48 @@ function rqDraw(){
       '<h2>접수 · 배정</h2>'+
       rqBody()+
     '</section>'+
-    (RQ.signedIn ? rqMoney() + rqFees() + rqSettles() + rqApplies() + rqProvs() : "");
+    (RQ.signedIn ? rqMoney() + rqFees() + rqSettles() + rqApplies() + rqProvs() + rqSalesTeam() : "");
 }
+
+function rqSalesTeam(){
+  if(RQ.role !== "admin") return "";
+  return '<section class="ad-s rq-s rq-s-sales"><h2>재택 영업팀 신청</h2>'+
+    '<button type="button" class="btn btn-o" onclick="rqSalesLoad(this)">신청 목록 불러오기</button>'+
+    '<div role="status" data-sales-applications></div></section>';
+}
+
+window.rqSalesLoad = function(button){
+  var output = button.parentElement.querySelector("[data-sales-applications]");
+  button.disabled = true;
+  output.textContent = "신청 목록을 불러오는 중입니다.";
+  return fetch("/api/sales-team", {headers:amAuthHeaders()}).then(function(response){
+    if(!response.ok) throw new Error("조회 실패");
+    return response.json();
+  }).then(function(data){
+    var list = data.applications || [];
+    output.innerHTML = list.length ? '<ul class="tick-l">'+list.map(function(entry){
+      return '<li><div><strong>'+esc(entry.name)+'</strong> · '+esc(entry.phone)+' · '+esc(entry.region)+
+        '<p>'+esc(entry.plan)+'</p><small>'+esc(String(entry.created_at || "").slice(0,10))+'</small>'+
+        ' <button class="btn btn-o btn-sm" type="button" data-id="'+esc(entry.id)+'" onclick="rqSalesDelete(this)">검토 종료·삭제</button></div></li>';
+    }).join("")+'</ul>' : '<p>접수된 신청이 없습니다.</p>';
+  }).catch(function(){
+    output.textContent = "신청 목록을 불러오지 못했습니다.";
+  }).finally(function(){ button.disabled = false; });
+};
+
+window.rqSalesDelete = function(button){
+  if(!window.confirm("검토를 끝내고 신청 정보를 삭제할까요?")) return;
+  var section = button.closest(".rq-s-sales");
+  button.disabled = true;
+  fetch("/api/sales-team?id="+encodeURIComponent(button.dataset.id), {method:"DELETE",headers:amAuthHeaders()})
+    .then(function(response){
+      if(!response.ok) throw new Error("삭제 실패");
+      return rqSalesLoad(section.querySelector("button"));
+    }).catch(function(){
+      toast("신청을 삭제하지 못했습니다. 다시 시도해 주세요.");
+      button.disabled = false;
+    });
+};
 
 function rqBody(){
   if(!RQ.signedIn) return rqSignIn();
@@ -115,6 +155,7 @@ function rqList(){
 
   if(RQ.stage) shown = shown.filter(function(r){ return window.amDealStage(r) === RQ.stage; });
   if(RQ.mine) shown = shown.filter(rqIsMine);
+  if(RQ.unowned) shown = shown.filter(function(r){ return !r.owner_id; });
 
   return '<p class="ad-lead">'+
       '<b>목록에는 성함이 없고 연락처는 가려서만 보입니다</b> (010-****-1234) — '+
@@ -126,7 +167,7 @@ function rqList(){
       '알림이 실패하면 슬랙에는 없고 여기에만 있습니다.</p>'+
     rqStages(L)+
     rqChips(L)+
-    '<div class="rq-g">'+ shown.map(rqRow).join("") +'</div>'+
+    '<div class="rq-g">'+ (shown.length ? shown.map(rqRow).join("") : '<p class="ad-empty">이 조건에 해당하는 접수가 없습니다.</p>') +'</div>'+
     '<p class="rq-note">위 숫자는 <b>최근 '+L.length+'건에서 센 값</b>입니다. '+
       '전체 누적이 아닙니다.</p>'+
     rqOutRow();
@@ -138,8 +179,10 @@ function rqChips(L){
 
   var meN = L.filter(rqIsMine).length;
   var out = '<div class="chip-g chip-g-fil rq-fil">'+
-    '<button class="chip'+(!RQ.fil && !RQ.mine ? " on" : "")+'" type="button" '+
+    '<button class="chip'+(!RQ.fil && !RQ.mine && !RQ.unowned && !RQ.stage ? " on" : "")+'" type="button" '+
       'onclick="rqFil(\'\')">전체 '+L.length+'</button>'+
+    '<button class="chip'+(RQ.unowned ? " on" : "")+'" type="button" onclick="rqUnowned()">담당자 미지정 '+
+      L.filter(function(r){ return !r.owner_id; }).length+'</button>'+
     (RQ.me ? '<button class="chip'+(RQ.mine ? " on" : "")+'" type="button" '+
       'onclick="rqMineGo()">내 건 '+meN+'</button>' : '');
   (window.AM_DEAL_ST || []).forEach(function(s){
@@ -150,7 +193,7 @@ function rqChips(L){
   return out + '</div>';
 }
 
-window.rqFil = function(k){ RQ.fil = k; RQ.stage = ""; RQ.mine = false; RQ.open = ""; RQ.to = ""; rqDraw(); };
+window.rqFil = function(k){ RQ.fil = k; RQ.stage = ""; RQ.mine = false; RQ.unowned = false; RQ.open = ""; RQ.to = ""; rqDraw(); };
 
 function rqStages(L){
   var n = {};
@@ -161,8 +204,13 @@ function rqStages(L){
         'data-stage="'+esc(g.key)+'" onclick="rqStage(\''+esc(g.key)+'\')">'+esc(g.name)+' '+(n[g.key] || 0)+'</button>';
     }).join("")+'</div>';
 }
-window.rqStage = function(k){ RQ.stage = (RQ.stage === k) ? "" : k; RQ.fil = ""; RQ.mine = false; RQ.open = ""; RQ.to = ""; rqDraw(); };
-window.rqMineGo = function(){ RQ.mine = !RQ.mine; RQ.fil = ""; RQ.open = ""; rqDraw(); };
+window.rqStage = function(k){ RQ.stage = (RQ.stage === k) ? "" : k; RQ.fil = ""; RQ.mine = false; RQ.unowned = false; RQ.open = ""; RQ.to = ""; rqDraw(); };
+window.rqMineGo = function(){ RQ.mine = !RQ.mine; RQ.unowned = false; RQ.stage = ""; RQ.fil = ""; RQ.open = ""; rqDraw(); };
+window.rqUnowned = function(){
+  var selected = !RQ.unowned;
+  RQ.fil = ""; RQ.stage = ""; RQ.mine = false; RQ.unowned = selected;
+  RQ.open = ""; RQ.to = ""; rqDraw();
+};
 function rqIsMine(r){ return !!(RQ.me && r.owner_id === RQ.me); }
 
 function rqStaffName(id){
@@ -224,7 +272,7 @@ function rqContactRow(r){
              esc(String(c.tel).replace(/[^0-9+]/g, ""))+'">'+esc(c.tel)+'</a></dd>' : '')+
           rqConItem("이메일", c.email)+
           rqConItem("넘기고 싶은 시점", c.want_at)+
-          rqConItem("필요한 것", c.body)+
+          rqConItem("필요한 것", c.body, "rq-con-request")+
           rqConDetail(c.detail)+
         '</dl>'+
         '<p class="f-h">⚠️ 업체에 넘기는 것은 <b>배정</b>이고, 그때 상호를 '+
@@ -232,10 +280,10 @@ function rqContactRow(r){
   '</div>';
 }
 
-function rqConItem(k, v){
+function rqConItem(k, v, cls){
 
   if(v == null || String(v).trim() === "") return "";
-  return '<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>';
+  return '<dt>'+esc(k)+'</dt><dd'+(cls ? ' class="'+esc(cls)+'"' : '')+'>'+esc(v)+'</dd>';
 }
 
 function rqConDetail(d){
@@ -2200,7 +2248,7 @@ function rqLstSeed(rq, L){
   var gu = rq.gu || d["시군구"] || "";
   var py = rqLstNum(d["평수"]);
   var title = store
-    ? [gu, py ? py + "평" : "", ind && window.amIndustryName ? amIndustryName(ind) : "", d["거래 방식"] === "임대" ? "임대" : "양도"].filter(Boolean).join(" ")
+    ? (d["제목"] || [gu, py ? py + "평" : "", ind && window.amIndustryName ? amIndustryName(ind) : "", d["거래 방식"] === "임대" ? "임대" : "양도"].filter(Boolean).join(" "))
     : [d["품목"] || "", d["상태"] ? "(" + d["상태"] + ")" : ""].filter(Boolean).join(" ");
   var ph = (rq.request_photo || []).map(function(x){ return x.id; });
   return { title:title.slice(0, 80), industry:ind, region:reg, gu:gu, deal:store ? (d["거래 방식"] === "임대" ? "lease" : "transfer") : "",

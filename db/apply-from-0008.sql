@@ -1,9 +1,9 @@
 /* ==================================================================
-   0008 ~ 0092 를 한 번에 —
+   0008 ~ 0097 를 한 번에 —
    Supabase SQL 편집기에 **이 파일을 통째로** 붙여 넣고 Run 하세요.
    ==================================================================
    WARN 빌드가 만드는 파일입니다 — 손으로 고치지 마세요.
-   db/migrations 의 18개를 번호 차례로 이어 붙인 것이고
+   db/migrations 의 23개를 번호 차례로 이어 붙인 것이고
    한 글자도 바꾸지 않았습니다.
 
    이미 0007 까지 돌려 두신 DB 에 쓰는 것입니다.
@@ -3710,4 +3710,383 @@ revoke execute on function public.leave_other_footprint(uuid) from authenticated
 
 insert into schema_version (n, name) values (92, '0092_storeway_leave');
 
+commit;
+
+/* ---------------------------- 0093_storeway_listing.sql ---------------------------- */
+-- 인수인계 매물 공개 전용 테이블. 기존 listing과 독립적으로 운영합니다.
+begin;
+
+create table if not exists storeway_listing (
+  id           uuid primary key default gen_random_uuid(),
+  slug         text not null unique default ('L' || substr(replace(gen_random_uuid()::text, '-', ''), 1, 12)),
+  kind         text not null,
+  request_id   uuid unique references request(id) on delete set null,
+  state        text not null default 'live',
+  title        text not null,
+  industry     text,
+  region       text,
+  gu           text,
+  deal         text,
+  pyeong       numeric,
+  deposit      bigint,
+  rent         bigint,
+  premium      bigint,
+  equip_cost   bigint,
+  since        int,
+  want_at      text,
+  with_equip   boolean not null default false,
+  sales        bigint,
+  item         text,
+  brand        text,
+  year         int,
+  qty          int,
+  price        bigint,
+  cond         text,
+  body         text,
+  cover_photo  uuid,
+  published_by uuid,
+  published_at timestamptz,
+  created_at   timestamptz not null default now(),
+  updated_at   timestamptz not null default now(),
+  constraint listing_kind_ok  check (kind in ('store','asset')),
+  constraint listing_state_ok check (state in ('live','hidden')),
+  constraint listing_title_ok check (btrim(title) <> '' and length(title) <= 80),
+  constraint listing_body_ok  check (body is null or length(body) <= 3000),
+  constraint listing_gu_ok    check (gu is null or length(gu) <= 20),
+  -- ⚠️ 공개 문구에 전화번호를 못 넣게 — 숫자 아홉 개 이상이 이어지면(하이픈 · 공백 사이 포함) 거절
+  constraint listing_no_tel   check (coalesce(title,'') || ' ' || coalesce(body,'') !~ '[0-9][0-9 \-\.]{7,}[0-9]')
+);
+create index if not exists storeway_listing_state_idx on storeway_listing (kind, state, published_at desc);
+
+create table if not exists storeway_listing_photo (
+  listing_id uuid not null references storeway_listing(id) on delete cascade,
+  photo_id   uuid not null references request_photo(id) on delete cascade,
+  sort       int  not null default 0,
+  primary key (listing_id, photo_id)
+);
+
+alter table storeway_listing enable row level security;
+alter table storeway_listing_photo enable row level security;
+drop policy if exists listing_live on storeway_listing;
+create policy listing_live on storeway_listing for select using (state = 'live');
+drop policy if exists listing_staff on storeway_listing;
+create policy listing_staff on storeway_listing for select using (my_role() in ('staff','admin'));
+drop policy if exists lphoto_staff on storeway_listing_photo;
+create policy lphoto_staff on storeway_listing_photo for select using (my_role() in ('staff','admin'));
+grant select on storeway_listing, storeway_listing_photo to authenticated;
+-- ⚠️ 공개 목록은 서버(service key)가 읽습니다 — Supabase 기본 권한에 기대지 않고 적습니다 (0001 GRANT 사고).
+--   쓰기는 주지 않습니다: 바꾸는 길은 아래 두 문뿐입니다.
+grant select on storeway_listing, storeway_listing_photo, request_photo to service_role;
+
+-- 공개하기 (새로 · 다시) ────────────────────────────────────────────
+create or replace function publish_storeway_listing(p jsonb) returns jsonb
+language plpgsql security definer set search_path = public as $$
+declare
+  v_uid  uuid := auth.uid();
+  v_req  request%rowtype;
+  v_kind text;
+  v_id   uuid;
+  v_slug text;
+  v_ph   uuid[];
+  v_cov  uuid;
+  i      int;
+begin
+  if v_uid is null then raise exception 'listing: 변경자를 모릅니다'; end if;
+  if coalesce(my_role()::text, '') not in ('staff','admin') then raise exception 'listing: 매물 공개는 직원 · 관리자만'; end if;
+  select * into v_req from request where id = nullif(p->>'request','')::uuid;
+  if not found then raise exception 'listing: 그런 접수가 없습니다'; end if;
+  if v_req.form <> 'sell' then raise exception 'listing: 매물 등록 접수가 아닙니다'; end if;
+  v_kind := case when v_req.cat = 'asset' then 'asset' else 'store' end;
+
+  select coalesce(array_agg(x::uuid), '{}') into v_ph from jsonb_array_elements_text(coalesce(p->'photos','[]'::jsonb)) x;
+  -- ⚠️ 고른 사진이 **그 접수의 사진**인지 봅니다 (남의 매물 사진을 끼워 넣지 못하게)
+  if exists (select 1 from unnest(v_ph) u where not exists (select 1 from request_photo rp where rp.id = u and rp.request_id = v_req.id)) then
+    raise exception 'listing: 이 접수의 사진이 아닌 것이 섞였습니다';
+  end if;
+  v_cov := nullif(p->>'cover','')::uuid;
+  if array_length(v_ph, 1) > 0 and (v_cov is null or not (v_cov = any(v_ph))) then
+    raise exception 'listing: 대표 사진을 공개할 사진 가운데서 골라 주세요';
+  end if;
+  if coalesce(array_length(v_ph, 1), 0) = 0 then v_cov := null; end if;
+
+  insert into storeway_listing as l (kind, request_id, state, title, industry, region, gu, deal, pyeong, deposit, rent, premium,
+                            equip_cost, since, want_at, with_equip, sales, item, brand, year, qty, price, cond, body,
+                            cover_photo, published_by, published_at, updated_at)
+  values (v_kind, v_req.id, 'live', btrim(p->>'title'), nullif(p->>'industry',''), nullif(p->>'region',''), nullif(p->>'gu',''),
+          nullif(p->>'deal',''), nullif(p->>'pyeong','')::numeric, nullif(p->>'deposit','')::bigint, nullif(p->>'rent','')::bigint,
+          nullif(p->>'premium','')::bigint, nullif(p->>'equip_cost','')::bigint, nullif(p->>'since','')::int, nullif(p->>'want_at',''),
+          coalesce((p->>'with_equip')::boolean, false), nullif(p->>'sales','')::bigint, nullif(p->>'item',''), nullif(p->>'brand',''),
+          nullif(p->>'year','')::int, nullif(p->>'qty','')::int, nullif(p->>'price','')::bigint, nullif(p->>'cond',''), nullif(p->>'body',''),
+          v_cov, v_uid, now(), now())
+  on conflict (request_id) do update set
+    state='live', title=excluded.title, industry=excluded.industry, region=excluded.region, gu=excluded.gu, deal=excluded.deal,
+    pyeong=excluded.pyeong, deposit=excluded.deposit, rent=excluded.rent, premium=excluded.premium, equip_cost=excluded.equip_cost,
+    since=excluded.since, want_at=excluded.want_at, with_equip=excluded.with_equip, sales=excluded.sales, item=excluded.item,
+    brand=excluded.brand, year=excluded.year, qty=excluded.qty, price=excluded.price, cond=excluded.cond, body=excluded.body,
+    cover_photo=excluded.cover_photo, published_by=v_uid, published_at=now(), updated_at=now()
+  returning l.id, l.slug into v_id, v_slug;
+
+  delete from storeway_listing_photo where listing_id = v_id;
+  if coalesce(array_length(v_ph, 1), 0) > 0 then
+    for i in 1 .. array_length(v_ph, 1) loop
+      insert into storeway_listing_photo (listing_id, photo_id, sort) values (v_id, v_ph[i], case when v_ph[i] = v_cov then 0 else i end);
+    end loop;
+  end if;
+
+  update request set listing_state = 'approved' where id = v_req.id;
+  -- ⚠️ 기록에 공개 문구 · 사진 경로를 안 싣습니다 — 무엇을 했는지만
+  insert into audit_log (obj, obj_id, from_state, to_state, by_user, by_role, data)
+  values ('listing', v_id::text, null, 'live', v_uid, my_role(), jsonb_build_object('photos', coalesce(array_length(v_ph,1),0), 'request', v_req.no));
+  return jsonb_build_object('id', v_id, 'slug', v_slug, 'state', 'live');
+end $$;
+revoke all on function publish_storeway_listing(jsonb) from public, anon;
+grant execute on function publish_storeway_listing(jsonb) to authenticated;
+
+-- 숨기기 · 다시 공개 ─────────────────────────────────────────────────
+create or replace function set_storeway_listing_state(p_listing uuid, p_state text, p_why text default null) returns void
+language plpgsql security definer set search_path = public as $$
+declare v_uid uuid := auth.uid(); v_from text;
+begin
+  if v_uid is null then raise exception 'listing: 변경자를 모릅니다'; end if;
+  if coalesce(my_role()::text, '') not in ('staff','admin') then raise exception 'listing: 매물 공개는 직원 · 관리자만'; end if;
+  if p_state not in ('live','hidden') then raise exception 'listing: 모르는 상태 %', p_state; end if;
+  select state into v_from from storeway_listing where id = p_listing;
+  if not found then raise exception 'listing: 그런 매물이 없습니다'; end if;
+  update storeway_listing set state = p_state, updated_at = now() where id = p_listing;
+  insert into audit_log (obj, obj_id, from_state, to_state, by_user, by_role, why)
+  values ('listing', p_listing::text, v_from, p_state, v_uid, my_role(), nullif(left(coalesce(p_why,''), 200), ''));
+end $$;
+revoke all on function set_storeway_listing_state(uuid, text, text) from public, anon;
+grant execute on function set_storeway_listing_state(uuid, text, text) to authenticated;
+
+insert into schema_version (n, name) values (93, '0093_storeway_listing');
+
+commit;
+
+/* ---------------------------- 0094_sales_team_application.sql ---------------------------- */
+begin;
+
+create table public.sales_team_application (
+  id uuid primary key,
+  name text not null check (char_length(btrim(name)) between 1 and 40),
+  phone text not null check (phone ~ '^01[016789][0-9]{7,8}$'),
+  region text not null check (char_length(btrim(region)) between 1 and 40),
+  plan text not null check (char_length(btrim(plan)) between 1 and 500),
+  agreed_at timestamptz not null,
+  created_at timestamptz not null default now()
+);
+
+create index sales_team_application_recent on public.sales_team_application (created_at desc);
+alter table public.sales_team_application enable row level security;
+revoke all on public.sales_team_application from public, anon, authenticated;
+grant select, delete on public.sales_team_application to authenticated;
+grant insert, select on public.sales_team_application to service_role;
+create policy sales_team_admin_read on public.sales_team_application
+  for select to authenticated using (public.my_role() = 'admin');
+create policy sales_team_admin_delete on public.sales_team_application
+  for delete to authenticated using (public.my_role() = 'admin');
+
+insert into schema_version (n, name) values (94, '0094_sales_team_application');
+
+commit;
+
+/* ---------------------------- 0095_square_topics.sql ---------------------------- */
+begin;
+
+set local lock_timeout = '3s';
+
+alter table public.square_post
+  drop constraint square_post_category_check,
+  add constraint square_post_category_check check (category in (
+    'today', 'question', 'review', 'startup', 'operation', 'support', 'transfer', 'closure'
+  )),
+  drop constraint square_post_industry_check,
+  add constraint square_post_industry_check check (industry in (
+    '외식업', '카페·베이커리', '주점', '정육·식품', '소매업', '편의점·무인매장',
+    '미용·뷰티', '교육업', '운동·여가', '숙박업', '온라인 판매', '도매업', '제조·가공업', '서비스업', '기타'
+  ));
+
+insert into schema_version (n, name) values (95, '0095_square_topics');
+
+commit;
+
+/* ---------------------------- 0096_support_feed.sql ---------------------------- */
+begin;
+
+create table if not exists public.support_feed (
+  id integer primary key check (id = 1),
+  items jsonb not null check (jsonb_typeof(items) = 'array'),
+  refreshed_at timestamptz not null
+);
+alter table public.support_feed enable row level security;
+revoke all on public.support_feed from public, anon, authenticated;
+grant select, insert, update on public.support_feed to service_role;
+create policy support_feed_service on public.support_feed for all to service_role using (true) with check (true);
+
+create or replace function public.store_support_feed(p_items jsonb, p_refreshed_at timestamptz)
+returns void language sql set search_path = '' as $$
+  insert into public.support_feed (id, items, refreshed_at)
+  values (1, p_items, p_refreshed_at)
+  on conflict (id) do update set items = excluded.items, refreshed_at = excluded.refreshed_at
+  where support_feed.refreshed_at < excluded.refreshed_at;
+$$;
+revoke all on function public.store_support_feed(jsonb, timestamptz) from public, anon, authenticated;
+grant execute on function public.store_support_feed(jsonb, timestamptz) to service_role;
+notify pgrst, 'reload schema';
+insert into schema_version (n, name) values (96, '0096_support_feed');
+
+commit;
+
+/* ---------------------------- 0097_daily_hub.sql ---------------------------- */
+begin;
+set local lock_timeout = '3s';
+
+-- All account backup access is server-side. Session identity is verified by the
+-- API; no browser receives service credentials or a general-purpose read path.
+create table if not exists public.daily_hub_backup (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  state jsonb not null check (jsonb_typeof(state) = 'object' and octet_length(state::text) <= 160000),
+  version uuid not null default gen_random_uuid(),
+  updated_at timestamptz not null default now()
+);
+alter table public.daily_hub_backup enable row level security;
+revoke all on public.daily_hub_backup from public, anon, authenticated;
+grant select, insert, update, delete on public.daily_hub_backup to service_role;
+create policy daily_backup_service on public.daily_hub_backup for all to service_role using (true) with check (true);
+
+create or replace function public.store_daily_backup(
+  p_who uuid, p_action text, p_state jsonb, p_expected uuid
+) returns jsonb language plpgsql set search_path = '' as $$
+declare
+  v public.daily_hub_backup%rowtype;
+begin
+  if p_who is null then raise exception 'identity required'; end if;
+  if p_action = 'get' then
+    select * into v from public.daily_hub_backup where user_id = p_who;
+    return jsonb_build_object('state',v.state,'version',v.version,'updatedAt',v.updated_at);
+  elsif p_action = 'save' then
+    if p_state is null or jsonb_typeof(p_state) <> 'object' or octet_length(p_state::text)>160000 then
+      raise exception 'invalid backup';
+    end if;
+    if p_expected is null then
+      insert into public.daily_hub_backup(user_id,state) values(p_who,p_state)
+      on conflict (user_id) do nothing returning * into v;
+    else
+      update public.daily_hub_backup set state=p_state, version=gen_random_uuid(),updated_at=now()
+        where user_id=p_who and version=p_expected returning * into v;
+    end if;
+    if not found then return jsonb_build_object('conflict',true); end if;
+    return jsonb_build_object('version',v.version,'updatedAt',v.updated_at);
+  elsif p_action = 'delete' then
+    delete from public.daily_hub_backup where user_id=p_who and version=p_expected returning * into v;
+    if not found then return jsonb_build_object('conflict',true); end if;
+    return jsonb_build_object('deleted',true);
+  end if;
+  raise exception 'invalid action';
+end $$;
+revoke all on function public.store_daily_backup(uuid,text,jsonb,uuid) from public,anon,authenticated;
+grant execute on function public.store_daily_backup(uuid,text,jsonb,uuid) to service_role;
+
+-- Separate official KAMIS snapshot with the source survey date per item.
+create table if not exists public.kamis_feed (
+  id integer primary key check (id=1),
+  items jsonb not null check (jsonb_typeof(items)='array' and octet_length(items::text)<=300000),
+  refreshed_at timestamptz not null
+);
+alter table public.kamis_feed enable row level security;
+revoke all on public.kamis_feed from public,anon,authenticated;
+grant select,insert,update on public.kamis_feed to service_role;
+create policy kamis_feed_service on public.kamis_feed for all to service_role using (true) with check (true);
+create or replace function public.store_kamis_feed(p_items jsonb,p_refreshed_at timestamptz)
+returns void language sql set search_path = '' as $$
+  insert into public.kamis_feed(id,items,refreshed_at) values(1,p_items,p_refreshed_at)
+  on conflict(id) do update set items=excluded.items,refreshed_at=excluded.refreshed_at
+  where kamis_feed.refreshed_at<excluded.refreshed_at;
+$$;
+revoke all on function public.store_kamis_feed(jsonb,timestamptz) from public,anon,authenticated;
+grant execute on function public.store_kamis_feed(jsonb,timestamptz) to service_role;
+
+-- Preserve shared-login account leave behavior: remove Storeway private backup
+-- even when a Golf All-in-One footprint means auth.users must remain.
+create or replace function public.leave_storeway_own() returns text[]
+  language sql immutable set search_path = '' as $$
+  select array['account','user_state','square_post','square_comment','square_vote','square_report','request','daily_hub_backup']
+$$;
+
+create or replace function public.leave_storeway(p_reason text) returns jsonb
+  language plpgsql security definer set search_path = '' as $$
+declare
+  v_uid uuid := auth.uid(); v_c jsonb; v_role public.app_role; v_other boolean;
+begin
+  if v_uid is null then raise exception 'leave: 로그인이 필요합니다'; end if;
+  if p_reason is null or p_reason not in ('done','closed','other_site','privacy','hard','etc') then
+    raise exception 'leave: 탈퇴 이유를 골라 주세요';
+  end if;
+  v_c := public.leave_check();
+  v_role := (v_c->>'role')::public.app_role;
+  if v_role in ('staff','admin') then
+    raise exception 'leave: 직원 · 관리자 계정은 여기서 탈퇴할 수 없습니다. 역할을 넘긴 뒤 운영자에게 요청해 주세요';
+  end if;
+  if (v_c->>'open_assignments')::int > 0 then
+    raise exception 'leave: 진행 중인 배정 건이 있어 지금은 탈퇴할 수 없습니다. 운영자에게 정리를 요청해 주세요';
+  end if;
+
+  update public.request        set user_id = null   where user_id = v_uid;
+  delete from public.user_state where account_id = v_uid;
+  delete from public.daily_hub_backup where user_id = v_uid;
+  update public.square_post    set author_id = null where author_id = v_uid;
+  update public.square_comment set author_id = null where author_id = v_uid;
+  delete from public.square_vote   where voter_id = v_uid;
+  delete from public.square_report where reporter_id = v_uid;
+  update public.account set name = null where id = v_uid;
+  -- nick 은 운영 DB 에만 있습니다 (골프 판에서 생긴 칸) — 있을 때만 비웁니다
+  if exists (select 1 from information_schema.columns
+             where table_schema = 'public' and table_name = 'account' and column_name = 'nick') then
+    execute 'update public.account set nick = null where id = $1' using v_uid;
+  end if;
+
+  v_other := public.leave_other_footprint(v_uid);
+  insert into public.account_leave (role, reason, login_kept) values (v_role, p_reason, v_other);
+  return jsonb_build_object('ok', true, 'other', v_other);
+end $$;
+
+
+-- Blog-like owner diary keeps anonymous author identity and existing moderation.
+alter table public.square_post drop constraint square_post_category_check,
+  add constraint square_post_category_check check (category in
+  ('today','question','review','diary','startup','operation','support','transfer','closure'));
+
+-- Search is server-side and returns only the existing public projection;
+-- hidden, deleted and future-dated polls are never returned.
+create or replace function public.owner_square_search(payload jsonb default '{}')
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare
+  viewer uuid := auth.uid();
+  staff boolean := coalesce(public.my_role()::text in ('staff','admin'),false);
+  term text := nullif(btrim(payload->>'q'),'');
+  area text := nullif(payload->>'region','');
+  industry_arg text := nullif(payload->>'industry','');
+  category_arg text := nullif(payload->>'category','');
+  off integer := least(100000,greatest(0,coalesce((payload->>'offset')::integer,0)));
+  today date := (now() at time zone 'Asia/Seoul')::date;
+begin
+  if (term is not null and char_length(term) not between 2 and 80)
+      or coalesce(char_length(area),0)>30 or coalesce(char_length(industry_arg),0)>30
+      or coalesce(char_length(category_arg),0)>30 then raise exception 'invalid search'; end if;
+  return jsonb_build_object('admin',staff,'poll',null,'posts',coalesce((
+    select jsonb_agg(public.square_public_post(p,viewer) order by p.created_at desc,p.id desc)
+      from (select * from public.square_post s
+      where not s.hidden and not s.deleted and (s.poll_date is null or s.poll_date<=today)
+        and (category_arg is null or s.category=category_arg)
+        and (area is null or s.region=area or s.region='전국')
+        and (industry_arg is null or s.industry=industry_arg)
+        and (term is null or strpos(lower(s.title || ' ' || s.body),lower(term))>0)
+      order by s.created_at desc,s.id desc offset off limit 21) p
+  ),'[]'::jsonb));
+end $$;
+revoke all on function public.owner_square_search(jsonb) from public;
+grant execute on function public.owner_square_search(jsonb) to anon,authenticated;
+
+notify pgrst, 'reload schema';
+insert into schema_version (n, name) values (97, '0097_daily_hub');
 commit;

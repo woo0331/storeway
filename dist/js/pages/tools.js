@@ -96,6 +96,8 @@ function tlAfter(key){
                           : iq) ]);
 
   if(read) items.push([ "book", read.title, "/content/" + read.slug ]);
+  if(["bep", "delivery", "margin"].includes(key)) items.push([ "chat",
+    "다른 사장님에게 운영 고민 물어보기", "/square?tab=question" ]);
 
   return '<p class="tl-est">'+icon("info",15)+
       '<span>적으신 값으로 계산한 <b>추정치</b>입니다. 실제 견적은 '+
