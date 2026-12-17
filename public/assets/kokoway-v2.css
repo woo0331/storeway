@@ -165,3 +165,6 @@ dialog{border-radius:19px;box-shadow:0 25px 75px #10264d65}
   .footer-brand .brand-symbol{display:none}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* Keep the people and their surroundings within the editorial image crop. */
+@media(min-width:831px){.journey-photo{height:clamp(155px,15vw,210px)}.journey[data-journey="recent"] .journey-photo{object-position:center 16%}.journey[data-journey="work"] .journey-photo{object-position:center 17%}}
