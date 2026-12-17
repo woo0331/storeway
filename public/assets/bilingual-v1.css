@@ -1,0 +1,51 @@
+/* English first, Korean support beneath; avoid adding a second language in Korean/Vietnamese mode. */
+html[lang="en"] .kw-bi-pair{display:inline-flex;flex-direction:column;align-items:inherit;justify-content:center;vertical-align:middle;min-width:0;max-width:100%;white-space:normal;font:inherit;color:inherit;letter-spacing:inherit}
+html[lang="en"] .kw-bi-primary{display:block;min-width:0;max-width:100%;font:inherit;letter-spacing:inherit;line-height:inherit;white-space:normal}
+html[lang="en"] .kw-bi-ko{display:block;min-width:0;max-width:100%;font-family:Inter,system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;font-size:.74em;font-weight:500;letter-spacing:-.015em;line-height:1.4;color:inherit;margin-top:3px;opacity:.82;word-break:keep-all;overflow-wrap:anywhere;text-transform:none}
+html[lang="en"] h1>.kw-bi-pair>.kw-bi-ko{font-size:.49em;line-height:1.35;font-weight:650;letter-spacing:-.045em;margin-top:9px}
+html[lang="en"] h2>.kw-bi-pair>.kw-bi-ko{font-size:.64em;font-weight:600;letter-spacing:-.025em;margin-top:5px}
+html[lang="en"] h3>.kw-bi-pair>.kw-bi-ko{font-size:.73em;font-weight:600;margin-top:4px}
+html[lang="en"] p>.kw-bi-pair>.kw-bi-ko,html[lang="en"] li>.kw-bi-pair>.kw-bi-ko,html[lang="en"] .notice>.kw-bi-pair>.kw-bi-ko,html[lang="en"] .info-note>.kw-bi-pair>.kw-bi-ko{font-size:.91em;margin-top:5px;line-height:1.48}
+html[lang="en"] .desktop-nav .kw-bi-ko,html[lang="en"] .auto-nav .kw-bi-ko,html[lang="en"] .footer-links .kw-bi-ko{font-size:11px;line-height:1.35;margin-top:2px}
+html[lang="en"] .desktop-nav .kw-bi-pair,html[lang="en"] .auto-nav .kw-bi-pair{align-items:center;text-align:center}
+html[lang="en"] button>.kw-bi-pair,html[lang="en"] .action>.kw-bi-pair,html[lang="en"] .detail-primary>.kw-bi-pair,html[lang="en"] .detail-secondary>.kw-bi-pair,html[lang="en"] .live-link>.kw-bi-pair{align-items:center;text-align:center}
+html[lang="en"] .hero h1 .kw-bi-ko{color:#dbe9ff;opacity:1;font-size:clamp(19px,2.05vw,27px)}
+html[lang="en"] .hero-kicker .kw-bi-ko{font-size:10px}
+html[lang="en"] .hero p .kw-bi-ko{color:#dce7f9;opacity:1}
+html[lang="en"] .hero-text{max-width:100%}
+html[lang="en"] .kw-bi-search-hint{display:block;color:#dce7f9;font-size:11px;margin-top:5px;line-height:1.35}
+html[lang="en"] .category small{display:block;color:#596a80;text-align:center}
+html[lang="en"] .assistant-card .kw-bi-ko,html[lang="en"] .partner-card .kw-bi-ko,html[lang="en"] .banner .kw-bi-ko,html[lang="en"] .auto-hero .kw-bi-ko,html[lang="en"] .detail-hero .kw-bi-ko,html[lang="en"] .launch-hero .kw-bi-ko{opacity:.91}
+html[lang="en"] .assistant-card small .kw-bi-ko{font-size:9px}
+html[lang="en"] .banner-copy span.kw-bi-primary,html[lang="en"] .banner-copy span.kw-bi-ko{font-size:inherit;font-weight:inherit;letter-spacing:inherit;color:inherit}
+html[lang="en"] .banner-copy .kw-bi-ko{font-size:.75em!important;font-weight:500!important}
+html[lang="en"] .footer-links{flex-wrap:wrap}
+html[lang="en"] .launch label>.kw-bi-pair,html[lang="en"] .launch label>.kw-bi-pair>.kw-bi-ko,html[lang="en"] .field .kw-bi-pair{align-items:flex-start;text-align:left}
+html[lang="en"] .status-pill .kw-bi-ko{margin-top:1px;font-size:.82em}
+html[lang="en"] .status-pill .kw-bi-pair{align-items:center;text-align:center}
+html[lang="en"] .bottom-nav .kw-bi-pair{align-items:center;text-align:center;line-height:1.2}
+html[lang="en"] .bottom-nav .kw-bi-ko{font-size:9px;margin-top:2px;line-height:1.15;opacity:1}
+@media(max-width:830px){
+ html[lang="en"] .assistant-card .kw-bi-pair{max-width:100%}
+ html[lang="en"] .hero h1 .kw-bi-ko{font-size:21px}
+ html[lang="en"] .auto-nav .kw-bi-ko{font-size:10px}
+}
+@media(max-width:520px){
+ html[lang="en"] .hero h1 .kw-bi-ko{font-size:17px;line-height:1.35;margin-top:7px}
+ html[lang="en"] .hero-text{padding-bottom:20px}
+ html[lang="en"] .hero p .kw-bi-ko{font-size:11px;line-height:1.5}
+ html[lang="en"] .category{min-height:108px;padding:8px 3px;gap:6px}
+ html[lang="en"] .category small{font-size:9px;line-height:1.3;margin-top:-3px;word-break:keep-all;overflow-wrap:anywhere;max-width:100%}
+ html[lang="en"] .assistant-card small .kw-bi-ko{font-size:9px}
+ html[lang="en"] .bottom-nav{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+ html[lang="en"] .footer-inner{padding-bottom:112px}
+ html[lang="en"] .quick .kw-bi-ko{font-size:9px}
+ html[lang="en"] .hero-kicker .kw-bi-ko{font-size:9px}
+ html[lang="en"] .section-heading h2 .kw-bi-ko{font-size:13px}
+ html[lang="en"] .footer-links{gap:10px}
+ html[lang="en"] .launch-card h1 .kw-bi-ko,html[lang="en"] .auto-hero h1 .kw-bi-ko{font-size:18px}
+}
+
+html[lang="en"] .auto-header .wrap{min-width:0}
+html[lang="en"] .desktop-nav a,html[lang="en"] .desktop-nav button{min-width:0}
+html[lang="en"] .kw-bi-pair .kw-bi-primary{color:inherit}
