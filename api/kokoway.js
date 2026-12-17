@@ -1,0 +1,39 @@
+"use strict";
+const {createHmac}=require("node:crypto");
+const ADMIN_COOKIE="__Host-kokoway-admin", allowed=new Set(["submit","track","reply","cancel","erase","catalog","admin_list","admin_detail","admin_reply","admin_status","admin_offer","admin_offer_hide","admin_revenue","admin_me"]);
+const config=()=>({url:process.env.KOKOWAY_DB_URL,key:process.env.KOKOWAY_DB_PUBLIC_KEY,gate:process.env.KOKOWAY_DB_GATE});
+function cookie(req){return (req.headers.cookie||"").split(";").map(x=>x.trim()).find(x=>x.startsWith(ADMIN_COOKIE+"="))?.split("=")[1]||""}
+function setCookie(res,v,age){res.setHeader("Set-Cookie",ADMIN_COOKIE+"="+v+"; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age="+age)}
+function json(res,status,body){res.statusCode=status;res.setHeader("Content-Type","application/json; charset=utf-8");res.setHeader("Cache-Control","no-store");res.setHeader("X-Content-Type-Options","nosniff");res.end(JSON.stringify(body))}
+async function rpc(cfg,op,data,ip,token=""){const headers={apikey:cfg.key,"Content-Type":"application/json"};if(token)headers.Authorization="Bearer "+token;const r=await fetch(cfg.url+"/rest/v1/rpc/kokoway_dispatch",{method:"POST",headers,body:JSON.stringify({p_key:cfg.gate,p_op:op,p_data:data,p_ip:ip}),signal:AbortSignal.timeout(10000)});const v=await r.json().catch(()=>null);if(!r.ok){let m=v?.message||"";let code=["not_found","personal_data","invalid_input","rate_limited","closed","message_limit","forbidden","unauthorized"].includes(m)?m:"request_failed";if(v?.code==="23514"||v?.code==="23502"||v?.code==="22P02")code="invalid_input";const e=new Error(code);e.status=code==="rate_limited"?429:code==="not_found"?404:["forbidden","unauthorized"].includes(code)||r.status===401?403:code==="request_failed"?503:400;throw e}return v}
+module.exports=async function handler(req,res){
+ const cfg=config();
+ res.setHeader("Vary","Origin");res.setHeader("Cache-Control","no-store");
+ if(req.method!=="POST"){res.setHeader("Allow","POST");return json(res,405,{error:"method_not_allowed"})}
+ if(!cfg.gate||!cfg.key||!cfg.url)return json(res,503,{error:"unavailable"});
+ const host=String(req.headers.host||"").toLowerCase(),origin=req.headers.origin;
+ if(origin&&origin!=="https://"+host&&!(process.env.NODE_ENV==="test"&&origin==="http://"+host))return json(res,403,{error:"forbidden"});
+ if(req.headers["sec-fetch-site"]==="cross-site"||!String(req.headers["content-type"]||"").startsWith("application/json"))return json(res,403,{error:"forbidden"});
+ if(Number(req.headers["content-length"]||0)>12000)return json(res,413,{error:"invalid_input"});
+ let body;try{body=typeof req.body==="string"?JSON.parse(req.body):req.body;if(!body||Array.isArray(body)||typeof body!=="object"||JSON.stringify(body).length>12000)throw Error()}catch{return json(res,400,{error:"invalid_input"})}
+ const op=body.op,data=body.data??{};if(!data||Array.isArray(data)||typeof data!=="object")return json(res,400,{error:"invalid_input"});
+ // On Vercel the platform-supplied forwarded IP is used. Only a keyed digest is persisted.
+ const rawIP=String(req.headers["x-vercel-forwarded-for"]||req.headers["x-forwarded-for"]||req.socket?.remoteAddress||"unknown").split(",")[0].trim().slice(0,100);
+ const ip=createHmac("sha256",cfg.gate).update(rawIP).digest("hex");
+ try{
+  if(op==="login"){
+   await rpc(cfg,"login_rate",{},ip);
+   if(typeof data.email!=="string"||typeof data.password!=="string"||data.email.length>254||data.password.length>256||!data.email.includes("@")||!data.password)return json(res,400,{error:"invalid_input"});
+   const r=await fetch(cfg.url+"/auth/v1/token?grant_type=password",{method:"POST",headers:{apikey:cfg.key,"Content-Type":"application/json"},body:JSON.stringify({email:data.email.trim(),password:data.password}),signal:AbortSignal.timeout(10000)});
+   const v=await r.json().catch(()=>null);if(!r.ok||!v?.access_token)return json(res,403,{error:"login_failed"});
+   // Do not give the browser a token until the DB confirms an existing operator account.
+   try{await rpc(cfg,"admin_me",{},ip,v.access_token)}catch{return json(res,403,{error:"login_failed"})}
+   setCookie(res,v.access_token,Math.min(Number(v.expires_in)||3600,3600));return json(res,200,{ok:true})
+  }
+  if(op==="logout"){const tok=cookie(req);setCookie(res,"",0);if(tok)try{await fetch(cfg.url+"/auth/v1/logout?scope=local",{method:"POST",headers:{apikey:cfg.key,Authorization:"Bearer "+tok},signal:AbortSignal.timeout(5000)})}catch{}return json(res,200,{ok:true})}
+  if(!allowed.has(op))return json(res,400,{error:"invalid_input"});
+  const token=op.startsWith("admin_")?cookie(req):"";
+  if(op.startsWith("admin_")&&!token)return json(res,401,{error:"auth_required"});
+  let v=await rpc(cfg,op,data,ip,token);return json(res,200,{data:v})
+ }catch(e){let status=Number(e.status)||503;return json(res,status,{error:status===503?"unavailable":e.message})}
+};
