@@ -8,3 +8,32 @@ dialog{border:1px solid #dce4f6;padding:0;border-radius:23px;width:min(100% - 32
 /* Anchor navigation must leave room for the sticky header. */
 .top{scroll-margin-top:95px}
 @media(max-width:520px){.top{scroll-margin-top:80px}}
+/* The mobile home keeps the original concept's all-service grid above the assistant. */
+.hero{scroll-margin-top:95px}
+@media(max-width:520px){
+  main{display:flex;flex-direction:column}
+  .top{display:contents}
+  .hero{order:0;min-height:246px;width:calc(100% - 28px);margin:12px auto 0;scroll-margin-top:80px;background-position:right center}
+  .hero::before{background:linear-gradient(90deg,#091d49f2 0%,#10285cce 52%,#10295e83 100%)}
+  .hero-text{padding:20px 15px 18px}
+  .hero-kicker{font-size:10px;margin-bottom:9px}
+  .hero h1{font-size:31px;margin-bottom:9px;letter-spacing:-1.15px;line-height:1.13}
+  .hero p{font-size:12px;line-height:1.45;margin-bottom:13px;max-width:270px}
+  .search input{padding:8px 0}.search button{padding:9px 11px}
+  .quick{margin-top:8px}.quick button{padding:5px 8px}
+  .services{order:1;margin-top:18px}
+  .services .section-heading{margin-bottom:10px}
+  .services .section-heading h2{font-size:20px}.services .section-heading p{font-size:11px;margin-top:3px}
+  .category-grid{gap:7px}
+  .category{min-height:81px;padding:7px 3px;gap:6px}
+  .category .tile-icon{height:35px;width:35px;border-radius:10px}
+  .category .tile-icon .icon{width:23px;height:23px}
+  .category strong{font-size:10.5px;line-height:1.25}
+  .banner{order:2;margin-top:15px}
+  .assistant-card{order:3;width:calc(100% - 28px);margin:15px auto 0;grid-template-columns:57px 1fr}
+  .bot-visual{transform:none;position:relative;overflow:visible;width:57px;height:48px}
+  .bot-visual .orbit,.bot-visual .bot-spark{display:none}
+  .bot-visual .bot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.47)}
+  #recommended{order:4}#partners{order:5}.steps{order:6}
+  .bottom-nav a,.bottom-nav button{font-size:9px}
+}
