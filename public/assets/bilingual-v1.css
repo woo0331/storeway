@@ -49,3 +49,6 @@ html[lang="en"] .bottom-nav .kw-bi-ko{font-size:9px;margin-top:2px;line-height:1
 html[lang="en"] .auto-header .wrap{min-width:0}
 html[lang="en"] .desktop-nav a,html[lang="en"] .desktop-nav button{min-width:0}
 html[lang="en"] .kw-bi-pair .kw-bi-primary{color:inherit}
+/* Keep the bilingual consultation band aligned with the rest of the homepage. */
+html[lang="en"] .live-shell.wrap{margin-left:auto;margin-right:auto}
+@media(max-width:520px){html[lang="en"] .category small{font-size:10px}}
