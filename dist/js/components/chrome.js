@@ -9,11 +9,11 @@ window.AM_GNB = [
       { to:"/g/build",      name:"인테리어 · 설비" },
       { to:"/tools/cost",   name:"창업 비용 계산" },
       { to:"/franchise",    name:"프랜차이즈" } ] },
-  { to:"/transfer",  name:"매장 양도양수", sub:[
+  { to:"/stores", name:"매장 매물", sub:[
       { to:"/stores",          name:"매장 매물 찾기" },
       { to:"/assets",          name:"시설 · 장비 매물" },
-      { to:"/sell",            name:"매물 등록", form:"sell", off:"/transfer?t=out", offName:"매장 넘기는 순서" },
-      { to:"/transfer?t=in",   name:"매장 인수 순서" },
+      { to:"/sell",            name:"매물 등록", form:"sell", off:"/stores?t=out#store-guide", offName:"매장 넘기는 순서" },
+      { to:"/stores?t=in#store-guide", name:"매장 인수 순서" },
       { to:"/tools/premium",   name:"권리금 계산" } ] },
   { to:"/closure",   name:"폐업·철거", sub:[
       { to:"/closure",              name:"정리 방법 찾기" },
@@ -26,7 +26,12 @@ window.AM_GNB = [
       { to:"/providers",  name:"분야별 업체 찾기" },
       { to:"/quote",      name:"견적 · 상담 신청", form:"quote", off:"/intake", offName:"접수 안내" },
       { to:"/join",       name:"파트너 입점 안내" } ] },
-  { to:"/square",    name:"사장님 커뮤니티" },
+  { to:"/square",    name:"사장님 커뮤니티", sub:[
+      { to:"/operation?daily=1", name:"장사노트" },
+      { to:"/square", name:"사장님 광장" },
+      { to:"/square?tab=diary", name:"장사 일기" },
+      { to:"/operation?daily=1&tab=magazine", name:"사장님 매거진" },
+      { to:"/operation?daily=1&tab=saved", name:"저장 · 내 일정" } ] },
   { to:"/content",   name:"정보·가이드", sub:[
       { to:"/content",  name:"이용 가이드" },
       { to:"/tools",    name:"계산도구 13개" },
@@ -376,7 +381,6 @@ function gnbQuoteHref(){
 
 function paintGnb(){
   var p = nowPath();
-
   var hd = document.querySelector(".hd");
   if(hd) hd.classList.toggle("is-home", p === "/");
 
@@ -457,7 +461,7 @@ function Footer(){
                   ["/sell","매장 내놓기"],
                   ["/assets","시설 · 집기"],["/franchise","프랜차이즈"],
                   ["/support","창업 · 폐업 지원"],["/quote","견적 요청"]]],
-    ["파트너",   [["/join","파트너 입점"]]],
+    ["파트너",   [["/join","파트너 입점"],["/sales-team","재택 영업팀"]]],
     ["고객지원", [["/faq","자주 묻는 질문"],["/terms","이용약관"],
                   ["/privacy","개인정보처리방침"]]]
   ];
@@ -563,6 +567,7 @@ window.hdSearch = function(e){
   e.preventDefault();
   var el = $("hdQ"), v = ((el && el.value) || "").trim();
   if(!v){ toast("찾으실 것을 적어 주세요"); if(el) el.focus(); return false; }
+  if(!/[0-9A-Za-zㄱ-ㆎ가-힣]/.test(v)){ toast("글자나 숫자로 적어 주세요"); el.focus(); return false; }
   go("/search?q=" + encodeURIComponent(v));
   if(el) el.blur();
   return false;

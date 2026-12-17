@@ -47,6 +47,8 @@ var META = {
                  "정리하시는 매장과 쓰시던 시설 · 장비를 내놓으실 수 있습니다. 평수 · 보증금 · 월세 · 권리금 조건 그대로 올리고 문의를 전달합니다."],
   "/join":      ["업체 입점하기",
                  "창업과 폐업을 준비하는 사장님이 직접 찾아옵니다. 지역과 전문 분야가 맞는 요청만 받아 보세요. 기본 입점은 무료입니다."],
+  "/sales-team": ["인수인계 재택 영업팀",
+                  "인수인계 서비스를 소개하고, 도움이 필요한 사장님과 지역 업체를 연결합니다."],
   "/my":        ["MY",
                  "내 창업 · 내 폐업 진행 상황과 받은 견적, 저장한 업체를 한 화면에서 이어서 하실 수 있습니다."],
   "/listing":   ["공개 매물",
@@ -176,6 +178,7 @@ window.routeInfo = function(path){
     "/sell":      "sell",
     "/sample":    "sample",
     "/join":      "join",
+    "/sales-team": "sales-team",
     "/my":        "my",
     "/search":    "search",
     "/compare":   "compare",
@@ -325,6 +328,7 @@ window.routeInfo = function(path){
 
 window.go = function(url, opt){
   opt = opt || {};
+  url = url.replace(/^\/transfer(?=[?#]|$)/, "/stores");
   if(categoryQuoteEmbedded(nowPath()) && /^\/quote(?:[?#]|$)/.test(url)){
     var embedded = new URL(url, location.origin);
     embedded.searchParams.set("panel", "1");
@@ -472,7 +476,7 @@ function render(){
     case "stage":           html = PageStage(r.stage);              break;
     case "startup":         html = PageStartup();                   break;
     case "operation":       html = PageOperation();                 break;
-    case "acquisition":     html = PageAcquisition();               break;
+    case "acquisition":     html = PageStores();               break;
     case "startupIndustry": html = PageStartupIndustry(r.industry); break;
     case "closure":         html = PageClosure();                   break;
     case "closureIndustry": html = PageClosureIndustry(r.industry);  break;
@@ -515,6 +519,7 @@ function render(){
     case "tool-closecost":  html = PageToolCloseCost();             break;
     case "faq":             html = PageFaq();                       break;
     case "intake":          html = PageIntake();                    break;
+    case "sales-team":      html = PageSalesTeam();                 break;
     case "about":           html = PageAbout();                     break;
     case "terms":           html = PageTerms();                     break;
     case "privacy":         html = PagePrivacy();                   break;
@@ -525,15 +530,20 @@ function render(){
     var cb = { startup:["start"], startupIndustry:["start",{industry:r.industry && r.industry.key}],
                operation:["ops"], acquisition:["transfer"],
                closure:["close"], closureIndustry:["close",{from:"closure-ind"}] }[r.view];
-    if(cb) html += CatBar(cb[0], cb[1]);
+    if(cb && !(r.view==="operation" && (nowQS("marketing")==="1" || nowQS("daily")==="1"))) html += CatBar(cb[0], cb[1]);
   }
 
   document.documentElement.classList.toggle("ivh", nowPath() === "/");
   $("view").className = sideOf(r);
   $("view").innerHTML = html;
+  StoreMarketing.mount();
+  DailyHub.mount();
+  if(r.view === "support") supportFeedMount();
+  startupPackageMount();
   paintTones();
   paintMeta(r);
   if(r.view === "square") squareLoad();
+  if(r.view === "main") homeSquareLoad();
   paintChrome();
   initReveal();
 

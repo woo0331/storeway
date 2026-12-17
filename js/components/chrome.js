@@ -69,7 +69,7 @@ window.AM_GNB = [
       { to:"/quote",      name:"견적 · 상담 신청", form:"quote", off:"/intake", offName:"접수 안내" },
       { to:"/join",       name:"파트너 입점 안내" } ] },
   { to:"/square",    name:"사장님 커뮤니티", sub:[
-      { to:"/operation?daily=1", name:"오늘의 내 가게" },
+      { to:"/operation?daily=1", name:"장사노트" },
       { to:"/square", name:"사장님 광장" },
       { to:"/square?tab=diary", name:"장사 일기" },
       { to:"/operation?daily=1&tab=magazine", name:"사장님 매거진" },

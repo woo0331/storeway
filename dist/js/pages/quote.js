@@ -441,11 +441,87 @@ function QMore(id, inner){
     '<div class="q-more-b">'+inner+'</div></details>';
 }
 
+function QuoteProjectOptions(){
+  return [
+    {key:"close", title:"가게 정리", description:"철거 · 원상복구 · 집기 처분", href:"/quote?mode=close&project=close"},
+    {key:"interior", title:"인테리어", description:"매장 공사 범위 · 일정 · 견적", href:"/quote?side=start&sv=interior&project=interior"},
+    {key:"startup", title:"창업 준비", description:"주방 설비 · 집기 · 매장 운영 장비", href:"/quote?side=start&sv=equip&project=startup"}
+  ];
+}
+
+function QuoteProjectBand(){
+  return '<section class="w launch-resources quote-projects" aria-labelledby="quote-project-title">'+
+    '<h2 id="quote-project-title">업체 견적 요청하기</h2><p><a href="/quote?view=bids">입찰 센터 미리보기 →</a></p>'+
+    '<div class="quote-project-grid">'+QuoteProjectOptions().map(function(project){
+      return '<a href="'+esc(project.href)+'"><b>'+esc(project.title)+'</b><span>'+esc(project.description)+'</span>'+icon("arrow",18)+'</a>';
+    }).join("")+'</div></section>';
+}
+
+function QuoteProjectIntro(key){
+  var project=QuoteProjectOptions().find(function(option){ return option.key===key; });
+  if(!project) return "";
+  return '<div class="note-box quote-project-intro"><b>'+esc(project.title)+' 견적 요청</b>'+
+    '<p>서비스 한 가지를 골라 신청해 주세요. 운영팀이 접수 내용을 확인합니다.'+
+    ' 로그인해서 신청하면 등록된 견적을 <a href="/my">내 기록</a>에서 확인할 수 있어요.</p></div>';
+}
+
+function BidPreviewCategories(){
+  return [
+    {key:"property", title:"상가 찾기", detail:"중개업체 매물 제안", href:"/stores"},
+    ...QuoteProjectOptions().map(function(project){
+      return {...project, detail:project.description};
+    }),
+    {key:"equipment", title:"집기 판매", detail:"업체 매입가 · 직접 판매", href:"/sell?t=asset"}
+  ];
+}
+
+function BidPreviewOffers(category){
+  var offers={
+    property:[["상가 제안 A","보증금 2,000만 원","월세 165만 원 · 27평","덕트와 가스 배관 확인 필요"],["상가 제안 B","보증금 2,500만 원","월세 150만 원 · 30평","기존 덕트 있음 · 입주일 협의"]],
+    close:[["철거 제안 A","280만 원","폐기물 처리 포함","바닥 원상복구 별도 · 24일 가능"],["철거 제안 B","320만 원","폐기물 · 바닥 원상복구 포함","부가세 포함 · 26일 가능"]],
+    interior:[["시공 제안 A","1,850만 원","바닥 · 조명 · 도장","전기 증설 별도 · 18일 소요"],["시공 제안 B","2,070만 원","바닥 · 조명 · 도장 · 전기 증설","부가세 포함 · 21일 소요"]],
+    startup:[["장비 제안 A","470만 원","냉장고 · 작업대 · 싱크대","중고 혼합 · 배송 설치 포함"],["장비 제안 B","630만 원","냉장고 · 작업대 · 싱크대","전 품목 신품 · 설치 및 보증 포함"]],
+    equipment:[["매입 제안 A","85만 원 받기","냉장고 · 작업대 일괄 매입","무료 수거 · 23일 가능"],["매입 제안 B","100만 원 받기","냉장고 · 작업대 일괄 매입","수거비 10만 원 별도 · 26일 가능"]]
+  };
+  return offers[category.key];
+}
+
+function PageBidPreview(){
+  var categories=BidPreviewCategories();
+  var category=categories.find(function(item){ return item.key===nowQS("kind"); }) || categories[2];
+  var offers=BidPreviewOffers(category);
+  var chosen=nowQS("choice");
+  var selected=chosen==="1" ? offers[0] : chosen==="2" ? offers[1] : null;
+  var slug="/quote?view=bids&amp;kind="+esc(category.key);
+  return '<section class="bid-hero"><div class="w bid-hero-inner">'+
+    '<div class="bid-hero-content"><span class="bid-kicker">인수인계 / 입찰 센터 미리보기</span>'+
+    '<h1>내 가게에 맞는<br>제안을 받으세요.</h1>'+
+    '<p>상가부터 철거까지. 필요한 일을 올리고 가격과 조건을 한곳에서 비교하세요.</p>'+
+    '<a class="bid-gold" href="#bid-categories">견적 분야 고르기 '+icon("arrow",18)+'</a></div></div></section>'+
+    '<div class="w bid-shell"><nav id="bid-categories" class="bid-tabs" aria-label="입찰 분야">'+
+      categories.map(function(item){
+        return '<a '+(item.key===category.key?'aria-current="page" ':'')+'href="/quote?view=bids&amp;kind='+esc(item.key)+'#bid-summary"><b>'+esc(item.title)+'</b><small>'+esc(item.detail)+'</small></a>';
+      }).join("")+'</nav>'+
+    '<section id="bid-summary" class="bid-panel"><div class="bid-panel-head"><div>'+
+      '<p class="bid-kicker">견적 비교 체험 · 예시 데이터</p><h2>'+esc(category.title)+' 제안 2건</h2>'+
+      '<p>안양 음식점 · 아래 금액과 조건은 화면 시연용입니다.</p></div>'+
+      '<a class="btn btn-o" href="'+esc(category.href)+'">'+(category.key==="property"?"매장 매물 보기":category.key==="equipment"?"집기 등록 열기":"실제 견적 신청서 열기")+'</a></div>'+
+      (category.key==="equipment"?'<div class="bid-market"><a href="/assets">중고 집기 장터 보기 →</a></div>':"")+
+      (selected?'<div class="bid-confirm" role="status"><b>'+esc(selected[0])+' 선택</b><p>체험 화면에서만 선택됐어요.</p><a href="'+slug+'#bid-summary">다시 비교하기</a></div>':"")+
+      '<div class="bid-offers">'+offers.map(function(offer,index){
+        return '<article class="bid-offer"><h3>'+esc(offer[0])+'</h3><strong>'+esc(offer[1])+'</strong>'+
+        '<p>'+esc(offer[2])+'</p><small>'+esc(offer[3])+'</small>'+
+        '<a class="bid-offer-action" href="'+slug+'&amp;choice='+(index+1)+'#bid-summary">'+(selected===offer?"선택됨":"이 제안 선택하기")+'</a></article>';
+      }).join("")+'</div></section></div>';
+}
+
 function PageQuote(){
+  if(nowQS("view") === "bids") return PageBidPreview();
   if(nowQS("mode") === "close") return PageQuoteClose();
   var list = quoteServices();
   var cat  = nowQS("c");
   var ind  = nowQS("i"), reg = nowQS("r");
+  var packageMemo = startupPackageMemo(ind);
   var side = nowQS("side") || "start";
   var bud  = nowQS("bud"), when = nowQS("when");
   var py   = (nowQS("py") || "").replace(/[^0-9]/g, "").slice(0, 5);
@@ -475,6 +551,7 @@ function PageQuote(){
     '<div class="notice-bad q-off" data-cta="off" data-cta-form="quote" id="q-off"><b>지금은 견적 접수가 중단되어 보내실 수 없습니다.</b>'+
       '<p>적으신 조건은 <b>이 브라우저에 임시저장</b>해 두셨다가 접수가 열리면 이어서 신청하실 수 있습니다 (성함 · 연락처는 저장하지 않으며, 저장은 접수가 아닙니다).</p>'+
       '<p class="btn-row"><button class="btn btn-o" type="button" onclick="quoteDraftJump()">임시저장 칸으로 가기</button></p></div>'+
+    QuoteProjectIntro(["startup","interior"].includes(nowQS("project")) ? nowQS("project") : "")+
     QuoteOfferBand()+
     QuoteListingNote()+
     '<form id="q-f" onsubmit="return quoteSend(event)">'+
@@ -485,7 +562,7 @@ function PageQuote(){
       QAskStep("q", list[0] || null, "",
         '<label for="q-when">희망 일정 <i>(선택)</i></label>'+
         '<input id="q-when" value="'+esc(when||"")+'" placeholder="예: 다음 달 말">')+
-      '<div class="qs" id="qs-where">'+QStepHd("3", "매장 지역", "")+
+      '<div class="qs" id="qs-where">'+QStepHd("2", "매장 위치", "")+
         '<div class="f-2">'+
           '<div class="f-r"><label for="q-reg">시 · 도 <b>*</b></label>'+
             RegionSelect("q-reg", reg, "", "지역을 골라 주세요", true)+'</div>'+
@@ -494,7 +571,7 @@ function PageQuote(){
         '</div>'+
       '</div>'+
 
-      '<div class="qs">'+QStepHd("4", "이름 · 휴대폰", "")+
+      '<div class="qs">'+QStepHd("3", "이름 · 휴대폰", "")+
         '<div class="f-2">'+
           '<div class="f-r"><label for="q-name">이름 <b>*</b></label>'+
             '<input id="q-name" required autocomplete="name"></div>'+
@@ -514,8 +591,8 @@ function PageQuote(){
         '</div>'+
         '<div class="f-r"><label for="q-ind">업종</label>'+IndustrySelect("q-ind", ind)+'</div>'+
         '<div class="f-r"><label for="q-q">추가 요청</label>'+
-          '<textarea id="q-q" rows="4" placeholder="지금 상황이나 꼭 전하실 것이 있으면 적어 주세요."></textarea></div>'+
-        QuoteDraftBox())+
+          '<textarea id="q-q" rows="4" placeholder="지금 상황이나 꼭 전하실 것이 있으면 적어 주세요.">'+esc(packageMemo)+'</textarea></div>'+
+        QuoteDraftBox()).replace('id="q-more"', packageMemo ? 'id="q-more" open' : 'id="q-more"')+
 
       AgreeBox("q-ag","이름 · 휴대폰 · 지역 · 고르신 서비스 · 적어 주신 추가 정보(선택)",
                "견적 요청 접수와 상담 안내","접수일로부터 1년")+
@@ -772,7 +849,7 @@ function amReloginKeep(f){
   var ph = 0;
   [].slice.call(f.querySelectorAll('input[type=file]')).forEach(function(e){ ph += (e.files && e.files.length) || 0; });
   try{ if(f.__ph && f.__ph.items) ph = Math.max(ph, f.__ph.items.length); }catch(e){}
-  [].slice.call(f.querySelectorAll("[data-ph]")).forEach(function(w){ try{ if(w.__ph && w.__ph.items) ph = Math.max(ph, w.__ph.items.length); }catch(e){} });
+  [].slice.call(f.querySelectorAll(".phup, [data-ph]")).forEach(function(w){ try{ if(w.__ph && w.__ph.items) ph = Math.max(ph, w.__ph.items.length); }catch(e){} });
   try{ sessionStorage.setItem(AM_RL_KEY, JSON.stringify({ p: location.pathname + location.search, at: Date.now(), k: keep, ph: ph, f: f.id || "" })); }catch(e){}
 }
 function amReloginDrop(){ try{ sessionStorage.removeItem(AM_RL_KEY); }catch(e){} }
@@ -791,13 +868,14 @@ window.amReloginRestore = function(){
     if(!e) return;
     if(e.type === "checkbox" || e.type === "radio"){ if(e.checked !== !!v){ e.checked = !!v; n++; } }
     else if(e.value !== v){ e.value = v; n++; }
-    if(n){ var dt = e.closest && e.closest("details"); if(dt && v) dt.open = true; }
+    if(n){ var dt = e.closest && e.closest("details"); while(dt && v){ dt.open = true; dt = dt.parentElement.closest("details"); } }
     try{ e.dispatchEvent(new Event("change", { bubbles:true })); }catch(_){}
   });
   var f = d.f ? document.getElementById(d.f) : null;
 
-  if(f && d.ph){
+  if(f && Number.isSafeInteger(d.ph) && d.ph > 0){
     var pp = f.querySelector(".phup, [data-ph]") ;
+    for(var wrap=pp && pp.closest("details"); wrap; wrap=wrap.parentElement.closest("details")) wrap.open=true;
     var nt = document.createElement("p");
     nt.className = "note-box q-rl-ph"; nt.setAttribute("role", "status");
     nt.innerHTML = "다시 로그인하기 전에 고르셨던 <b>사진 " + d.ph + "장</b>은 브라우저가 들고 올 수 없어 비어 있습니다. 아래에서 다시 골라 주세요.";
@@ -844,7 +922,7 @@ function amSendNow(failId, body, again, done){
       var isQuote = !!(body && body.kind === "quote" && body.form !== "sell");
       if(isQuote && box){
         box.innerHTML = QuoteDone({ no:no, dup:dup, state:(x.j && x.j.state) || "", linked:!!(x.j && x.j.linked),
-                                    left:qLeftAfter(body) });
+                                    service:dup ? "" : (body.serviceName || ""), left:qLeftAfter(body) });
         var phBox = box.querySelector("[data-qd-ph]");
         var phOn = (typeof amPhotoSubmit === "function") ? amPhotoSubmit(frm, phBox, no, (body && body.tel) || "") : false;
 
@@ -959,6 +1037,7 @@ function QuoteDone(o){
     '<h2 class="qd-h" id="qd-h" tabindex="-1" data-qd-h>'+icon("check",22)+
       (o.dup ? '이미 접수된 신청입니다' : '견적 신청이 접수됐습니다')+'</h2>'+
     (o.no ? '<div class="qd-no"><span>접수번호</span><b>'+esc(o.no)+'</b>'+(mine ? copyBtn("btn-o btn-sm") : '')+'</div>' : '')+
+    (o.service ? '<div class="qd-st"><span>신청 서비스</span><b>'+esc(o.service)+'</b></div>' : '')+
     (cv ? '<div class="qd-st"><span>현재 상태</span><em class="myq-st myq-'+esc(cv.tone)+'">'+esc(cv.name)+'</em></div>' : '')+
     '<div class="qd-ph" data-qd-ph></div>'+
     '<p class="qd-next">'+esc(cv ? cv.next : "운영자가 내용을 확인한 뒤 연락드립니다.")+
@@ -1171,50 +1250,111 @@ function PageQuoteClose(){
 
   var preIds = Object.keys(pre).filter(function(k){ return opts.some(function(sv){ return sv.id === k; }); });
   var pre1 = preIds[0] || "";
-  return PgHero({
-    kicker:"매장 정리 상담",
-    h1raw:"폐업 · 철거 견적 신청",
-    lead:"필요한 것을 고르고 연락처를 남겨 주세요. 무료입니다.",
-    cls:"pgh-form",
-    tight:true
-  })+
-  '<section class="sec sec-white sec-form"><div class="w form-wrap cq qf">'+
+  return '<header class="demolition-banner"><div><h1>폐업 · 철거 견적 신청</h1>'+
+    '<p>철거부터 집기 처분까지, 필요한 작업을 골라 주세요.</p></div></header>'+
+  '<section class="sec sec-white sec-form demolition-layout"><div class="w form-wrap cq qf">'+
     '<div class="notice-bad" data-cta="off" data-cta-form="close" role="status"><b>지금은 매장 정리 상담을 받지 않습니다.</b>'+
       '<p>적으셔도 보내지지 않습니다. 그동안 <a href="/closure">폐업·철거 순서</a>와 '+
       '<a href="/tools/closecost">폐업 예상비용 계산</a>을 먼저 보실 수 있습니다.</p></div>'+
     '<p class="note-box cq-area">'+icon("mappin",16)+'<span>지금은 <b>'+esc(SC.gu.join(" · "))+'</b>의 매장을 연결해 드립니다.</span></p>'+
+    QuoteProjectIntro(nowQS("project") === "close" ? "close" : "")+
     '<form id="cq-f" onsubmit="return closeSend(event)" novalidate>'+
       QSvcOne("cq", opts, pre1, preIds.length, pre1 ? "" : cqHint(pre, opts))+
-      QAskStep("cq", pre1 ? amPickOne(pre1) : null, "close",
-        '<label for="cq-when">정리 희망일 <i>(선택)</i></label><input id="cq-when" type="date" min="'+iso+'">')+
-      '<div class="qs" id="qs-where">'+QStepHd("3", "매장 지역", "")+
+      '<div class="qs" id="qs-where">'+QStepHd("2", "매장 위치", "")+
         '<div class="f-r"><label for="cq-gu">시 · 군 <b>*</b></label>'+
           '<select class="sel" id="cq-gu" onchange="closeAreaPaint()"><option value="">골라 주세요</option>'+
             SC.gu.map(function(g){ return '<option value="'+esc(g)+'"'+(nowQS("gu") === g ? " selected" : "")+'>경기 '+esc(g)+'</option>'; }).join("")+
             '<option value="out">그 밖의 지역</option></select></div>'+
+        '<div class="f-r"><label for="cq-address">도로명 · 지번 주소 <i>(선택)</i></label>'+
+          '<input id="cq-address" maxlength="160" autocomplete="off" placeholder="예: 매장 도로명과 건물 번호">'+
+          '<button type="button" class="btn btn-o" aria-controls="cq-postcode" aria-expanded="false" onclick="closeAddressSearch(this)">주소 검색</button>'+
+          '<div id="cq-postcode" hidden style="width:100%;min-width:0"></div>'+
+          '<p class="note" id="cq-address-status" role="status"></p></div>'+
+        '<div class="f-r"><label for="cq-address-detail">상세주소 <i>(선택)</i></label>'+
+          '<input id="cq-address-detail" maxlength="100" autocomplete="off" placeholder="예: 2층 203호"></div>'+
         '<div class="notice-bad cq-out" id="cq-out" hidden role="status"><b>'+esc(window.AM_CLOSE_OUT_SAY || "")+'</b>'+
           '<p><a href="/closure">폐업·철거 순서</a>와 <a href="/tools/closecost">예상비용 계산</a>은 지역과 상관없이 쓰실 수 있습니다.</p></div>'+
       '</div>'+
-      '<div class="qs">'+QStepHd("4", "이름 · 휴대폰", "")+
+      '<div class="qs">'+QStepHd("3", "이름 · 휴대폰", "")+
         '<div class="f-2">'+
           '<div class="f-r"><label for="cq-name">이름 <b>*</b></label><input id="cq-name" autocomplete="name"></div>'+
           '<div class="f-r"><label for="cq-tel">휴대폰 <b>*</b></label><input id="cq-tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="010-0000-0000"></div>'+
         '</div>'+
       '</div>'+
+      '<details class="simple-start-fold"><summary>사진 · 추가 요청 (선택)'+icon("chevd",18)+'</summary>'+
+      QAskStep("cq", pre1 ? amPickOne(pre1) : null, "close",
+        '<label for="cq-when">정리 희망일 <i>(선택)</i></label><input id="cq-when" type="date" min="'+iso+'">')+
       PhotoPick("cq", { say:"철거 · 원상복구할 자리나 처분할 집기 사진이 있으면 견적이 정확해집니다. 없어도 신청할 수 있습니다." })+
       QMore("cq-more",
         '<div class="f-r"><label for="cq-ind">업종</label>'+IndustrySelect("cq-ind", ind, "", "골라 주세요")+'</div>'+
         '<div class="f-r"><label for="cq-q">추가 요청</label>'+
           '<textarea id="cq-q" rows="4" placeholder="예: 30평 음식점, 다음 달 말 계약 만료. 주방 기기는 팔고 싶습니다.">'+esc(planMemo)+'</textarea></div>')+
-      AgreeBox("cq-ag","이름 · 휴대폰 · 지역 · 필요한 서비스 · 적어 주신 추가 정보(선택)",
+      '</details>'+
+      AgreeBox("cq-ag","이름 · 휴대폰 · 지역 · 필요한 서비스 · 현장 주소(선택) · 기타 추가 정보(선택)",
                "매장 정리 상담 접수와 업체 연결 안내","접수일로부터 1년")+
       '<div id="cq-fail"></div>'+
       '<button class="btn btn-b btn-lg btn-full" id="cq-go" type="submit" disabled data-gate="close">'+
-        (categoryQuoteEmbedded(nowPath()) ? "신청 완료" : "견적 신청하기")+icon("arrow",18)+'</button>'+
+        "동의하고 신청하기"+icon("arrow",18)+'</button>'+
       '<p class="note note-mid">회신 시점과 업체 연결을 약속드리지는 않습니다. 결제는 이 화면에서 하지 않습니다.</p>'+
     '</form>'+
   '</div></section>';
 }
+
+window.closeAddressSearch = function(button){
+  var address = $("cq-address");
+  var status = $("cq-address-status");
+  var detail = $("cq-address-detail");
+  var region = $("cq-gu");
+
+  var panel = $("cq-postcode");
+
+  function closeSearch(){
+    panel.hidden = true;
+    panel.replaceChildren();
+    button.setAttribute("aria-expanded", "false");
+    button.textContent = "주소 검색";
+  }
+
+  if(!panel.hidden){
+    closeSearch();
+    return;
+  }
+
+  function unavailable(){
+    closeSearch();
+    status.textContent = "주소 검색을 열지 못했습니다. 주소를 직접 입력해 주세요.";
+  }
+
+  function openSearch(){
+    if(!address.isConnected) return;
+    if(!window.kakao || !window.kakao.Postcode){ unavailable(); return; }
+    try{
+      panel.hidden = false;
+      button.setAttribute("aria-expanded", "true");
+      button.textContent = "주소 검색 닫기";
+      new window.kakao.Postcode({ width:"100%", height:400, oncomplete:function(result){
+        if(!address.isConnected) return;
+        closeSearch();
+        address.value = String(result.address || "").slice(0, address.maxLength);
+        var city = String(result.sigungu || "").split(" ")[0];
+        var inScope = result.sido === "경기" && window.AM_CLOSE_SCOPE.gu.indexOf(city) >= 0;
+        region.value = inScope ? city : "out";
+        closeAreaPaint();
+        if(inScope) detail.focus();
+        else region.focus();
+      } }).embed(panel, {autoClose:false});
+    }catch(err){ unavailable(); }
+  }
+
+  status.textContent = "";
+  if(window.kakao && window.kakao.Postcode){ openSearch(); return; }
+  button.disabled = true;
+  var script = document.createElement("script");
+  script.src = "https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js";
+  script.onload = function(){ button.disabled = false; openSearch(); };
+  script.onerror = function(){ button.disabled = false; script.remove(); unavailable(); };
+  document.head.appendChild(script);
+};
 
 window.cqSvcOpen = function(b){ window.qSvcOpen(b, "cq"); };
 
@@ -1257,7 +1397,8 @@ window.closeSend = function(ev){
     items:quoteItems(list, "close"),
     idem:amIdem("close"),
     detail:amDropEmpty({ "상황":"폐업·철거", "업종":ind ? amIndustryName(ind) : "",
-                         "시군구":gu, "정리 희망일":qWhen("cq", list[0], "close"),
+                         "시군구":gu, "현장 주소":$("cq-address").value.trim().slice(0, 160),
+                         "상세주소":$("cq-address-detail").value.trim().slice(0, 100), "정리 희망일":qWhen("cq", list[0], "close"),
                          "신청 서비스":names.join(" · ") }),
     src:closeSrc(),
     agree:true
