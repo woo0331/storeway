@@ -1,89 +1,26 @@
-# 인수인계
+# KokoWay — Phase 1
+A standalone static, responsive foreign-resident lifestyle platform. This branch replaces the former site tree, while its main branch and Git history remain unchanged until a separately verified production cutover.
 
-고기 사업자의 문제 해결 플랫폼. 고깃집·정육점 사장님이 장사하다 막히면
-물어보는 곳입니다.
+## Preview
+Run `python3 -m http.server 8787 --directory public` and visit http://localhost:8787.
+The build requires no third party dependencies. Configure Vercel static output using vercel.json.
 
-```
-문제 입력 → 이해 → 해결방법 → 업체 찾기 → 견적 비교 → 상담·계약 → 관리
-```
+## Implemented
+- Responsive home, 12 service categories, keyword search, relevant service routes (accessible dialogs).
+- English, Korean and Vietnamese interface and guides.
+- Service checklist and saved services persisted locally on the device.
+- Deterministic multilingual service routing; no external AI or real-time offers.
+- Landing information for planned B2B services.
 
-빌드 도구가 없습니다. `index.html` 을 그냥 열면 바로 돕니다.
+## Next stages
+1. Verified partner onboarding and permission-scoped admin, new data model and audit logs.
+2. Real internet, mobile, rental and moving offers plus comparison and application lifecycle.
+3. Authentication and privacy controls; server-side saved items and localization QA.
+4. AI integration, human escalation, abuse handling, verified jobs/housing marketplace and transaction tracking.
+5. Paid business subscriptions and reconciliation.
 
-## 돌려 보기
+This preview accepts no PII, submits no applications, displays no invented prices, discounts, partner or customer counts, and is blocked from search indexing. It does not call the prior site's APIs or databases. Do not deploy to production until partner terms, privacy policies, regulatory checks, end-to-end testing and operational readiness are verified.
 
-```bash
-node build-pages.js   # 주소마다 HTML + sitemap.xml 을 만듭니다
-node check.js         # 26개 화면 전수 점검 (playwright 필요)
-node tools/test-api.js # 접수 주소 검사
-node tools/make-img.js # 그림 다시 그리기
-```
+The hero photograph is AI generated for this project, not a photograph of real customers. KokoWay is a working brand name; trademark clearance is still pending.
 
-`check.js` 는 Vercel 을 흉내 낸 작은 서버를 띄웁니다 — 주소가 진짜
-경로라서 `file://` 로는 확인할 수 없습니다.
-
-## 화면
-
-| 주소 | 화면 | 상태 |
-|---|---|---|
-| `/` | 메인 | 됨 |
-| `/sos` | 사장님 SOS | 됨 |
-| `/check` | 무료 사업진단 (8항목 → 점수 → 항목별 CTA) | 됨 |
-| `/start` | 창업 프로젝트 (20단계 · 체크가 남습니다) | 됨 |
-| `/start/cost` | 창업비 정리표 (13칸) | 됨 |
-| `/quotes` | **견적 비교** (받은 견적을 나란히 · 물어볼 것 9가지) | 됨 |
-| `/partners` | 업체 찾기 (명단이 아니라 **무엇이 필요한지 고르는 화면**) | 됨 |
-| `/request` | 견적 요청 (서비스마다 묻는 칸이 다릅니다) | 됨 |
-| `/lab` · `/lab/:slug` | **사장님 연구소** — 글 12편 | 됨 |
-| `/search` | 검색 (글·서비스·화면을 한 번에) | 됨 |
-| `/my` | MY BUSINESS (이 브라우저에 쌓인 것) | 됨 |
-| `/partner` · `/partner/apply` | 파트너 안내 · 등록 | 됨 |
-| `/about` | 인수인계 소개 | 됨 |
-| `/terms` · `/privacy` | 약관 · 방침 (중개·매칭 기준) | 됨 · **초안** |
-| `/login` · `/signup` | 로그인 · 가입 | 준비 중 (백엔드) |
-
-**준비 중** 화면은 빈 화면이 아닙니다 — 무엇을 할 곳인지 적고, 지금 할
-수 있는 것을 같이 줍니다. 로그인은 없어도 진단·창업 체크·창업비·견적
-비교가 전부 되고 결과가 `/my` 에 남는다는 것을 그 화면에서 알려 줍니다.
-
-`/my` · `/quotes` · `/search` · `/login` · `/signup` 은 `noindex` 입니다 —
-사람마다 다르거나 무한히 만들어지는 화면입니다.
-
-## 접수가 되게 하려면
-
-`api/quote.js` 는 요청을 **저장하지 않습니다.** 받아서 밖으로 보내기만
-합니다. Vercel → Settings → Environment Variables 에 **둘 중 하나**:
-
-- `INTAKE_WEBHOOK_URL` — 접수 JSON 을 그대로 POST (슬랙 워크플로 주소만
-  넣어도 채널에 바로 뜹니다)
-- `RESEND_API_KEY` + `INTAKE_EMAIL_TO` — 메일로 받기
-
-넣은 뒤 **다시 배포**하고(Vercel 은 이미 떠 있는 함수에 값을 밀어 넣지
-않습니다), `js/data/site.js` 의 `WOW_BIZ.sosReady` 를 `true` 로 바꾸세요.
-그 전에는 폼 위에 "지금은 이 양식으로 접수하지 못합니다" 가 뜹니다.
-
-```bash
-node tools/test-api.js   # 화면이 보낸 칸이 빠짐없이 나가는지 (23개)
-```
-
-## 사진
-
-⚠️ **실제 사진이 한 장도 없습니다.** `img/` 의 15장은 코드로 그린
-벡터 그림입니다.
-
-```bash
-node tools/make-img.js   # img/*.svg 를 다시 그립니다
-```
-
-그림을 바꾸려면 `tools/img-scenes.js`(장면)와 `tools/img-lib.js`(사람 ·
-쇼케이스 · 후드 같은 조각)를 고치고 다시 돌리세요. `img/` 안의 SVG 를
-손으로 고치면 다음에 돌릴 때 덮어써집니다.
-
-실제 사진이 생기면 `img/` 에 넣고 `js/data/photos.js` 의 경로만 바꾸면
-됩니다. 실제 고깃집 · 정육점 · 주방 · 덕트 · 쇼케이스 · 사장 · 작업현장
-사진을 씁니다 — 접시에 담긴 고기 사진이 아닙니다.
-
-## 작업 규칙
-
-`CLAUDE.md` 를 먼저 읽으세요. 실제로 겪은 버그와 그 이유가 전부 적혀
-있습니다 — 특히 **지어낸 숫자를 화면에 내지 않는다**, **하지 않은 일을
-했다고 말하지 않는다** 두 가지입니다.
+Test: `node --check public/assets/kokoway-v1.js`. Browser smoke test: `node test.mjs` with Playwright installed and Chromium available. Set CHROME_PATH to use a system Chromium, or let Playwright launch its bundled browser. 

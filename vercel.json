@@ -1,128 +1,17 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
-  "redirects": [
-    {
-      "source": "/home",
-      "destination": "/",
-      "permanent": true
-    },
-    {
-      "source": "/closing",
-      "destination": "/closure",
-      "permanent": true
-    },
-    {
-      "source": "/acquisition",
-      "destination": "/transfer",
-      "permanent": true
-    },
-    {
-      "source": "/transfer",
-      "destination": "/stores",
-      "permanent": true
-    },
-    {
-      "source": "/companies",
-      "destination": "/providers",
-      "permanent": true
-    },
-    {
-      "source": "/companies/sample-interior",
-      "destination": "/sample",
-      "permanent": true
-    },
-    {
-      "source": "/companies/:cat",
-      "destination": "/providers/:cat",
-      "permanent": true
-    },
-    {
-      "source": "/guides",
-      "destination": "/content",
-      "permanent": true
-    },
-    {
-      "source": "/guides/:slug",
-      "destination": "/content",
-      "permanent": true
-    },
-    {
-      "source": "/partners",
-      "destination": "/join",
-      "permanent": true
-    }
-  ],
-  "rewrites": [
-    {"source":"/api/revenue","destination":"/api/session?surface=revenue"},
-    { "source": "/api/kamis-feed", "destination": "/api/session?surface=kamis-feed" },
-    { "source": "/api/support-feed", "destination": "/api/session?surface=support-feed" },
-    { "source": "/api/my-shop", "destination": "/api/session?surface=my-shop" },
-    { "source": "/api/sales-team", "destination": "/api/session?surface=sales-team" },
-    { "source": "/api/square-public", "destination": "/api/session?surface=square-public" },
-    { "source": "/api/square", "destination": "/api/session?surface=square" },
-    { "source": "/square/post/:id", "destination": "/square" },
-    { "source": "/square/kakao/:id", "destination": "/square" },
-    { "source": "/square/instagram/:id", "destination": "/square" }
-  ],
+  "buildCommand": "node --check public/assets/kokoway-v1.js",
+  "installCommand": "echo 'Static site: no dependencies'",
+  "outputDirectory": "public",
   "headers": [
-    {
-      "source": "/(.*)\\.(css|js)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
-      ]
-    },
-    {
-      "source": "/img/(.*)\\.(jpg|jpeg|png|webp|avif)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=31536000, immutable"
-        }
-      ]
-    },
-    {
-      "source": "/((?!.*\\.(?:css|js|jpg|jpeg|png|webp|avif|svg|ico|webmanifest)).*)",
-      "headers": [
-        {
-          "key": "Cache-Control",
-          "value": "public, max-age=0, must-revalidate"
-        }
-      ]
-    },
-    {
-      "source": "/(.*)",
-      "headers": [
-        {
-          "key": "X-Content-Type-Options",
-          "value": "nosniff"
-        },
-        {
-          "key": "Referrer-Policy",
-          "value": "strict-origin-when-cross-origin"
-        },
-        {
-          "key": "X-Frame-Options",
-          "value": "SAMEORIGIN"
-        },
-        {
-          "key": "Permissions-Policy",
-          "value": "geolocation=(), microphone=(self), camera=(), payment=()"
-        },
-        {
-          "key": "Strict-Transport-Security",
-          "value": "max-age=31536000; includeSubDomains"
-        },
-        {
-          "key": "Content-Security-Policy",
-          "value": "default-src 'self'; media-src 'self' blob:; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; img-src 'self' data: blob: https://igignylgzjphtnyxhhsd.supabase.co https://gxjzlkvdbafzfjuunvyx.supabase.co; script-src 'self' 'unsafe-inline' https://t1.kakaocdn.net; frame-src 'self' https://postcode.map.kakao.com https://postcode.map.daum.net; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://igignylgzjphtnyxhhsd.supabase.co https://gxjzlkvdbafzfjuunvyx.supabase.co"
-        }
-      ]
-    }
-  ],
-  "buildCommand": "node build-pages.js && node tools/make-restore-public.js",
-  "outputDirectory": "restore-public"
+    {"source": "/(.*)", "headers": [
+      {"key": "X-Content-Type-Options", "value": "nosniff"},
+      {"key": "Referrer-Policy", "value": "strict-origin-when-cross-origin"},
+      {"key": "X-Frame-Options", "value": "SAMEORIGIN"},
+      {"key": "Permissions-Policy", "value": "geolocation=(), microphone=(), camera=(), payment=()"},
+      {"key": "X-Robots-Tag", "value": "noindex, nofollow"},
+      {"key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'self'; form-action 'self'"}
+    ]}
+  ]
 }

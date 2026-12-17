@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="KokoWay — All the essentials for life in Korea, in your language.">
+<meta name="theme-color" content="#102b65">
+<meta name="robots" content="noindex,nofollow">
+<title>KokoWay | Your life in Korea, made easier</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/kokoway-v1.css">
+<script defer src="/assets/kokoway-v1.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header">
+  <div class="header-inner wrap">
+    <a class="brand" href="#home" aria-label="KokoWay home"><span>Koko<span class="brand-way">Way</span></span><span class="brand-dot">.</span></a>
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a href="#services" data-t="navServices">Services</a>
+      <a href="#recommended" data-t="navRecommend">Getting started</a>
+      <button data-action="assistant" data-t="navAssistant">Life assistant</button>
+      <a href="#partners" data-t="navPartners">For businesses</a>
+    </nav>
+    <div class="header-actions">
+      <label class="language"><span data-icon="globe"></span><select id="language" aria-label="Language"><option value="en">English</option><option value="ko">한국어</option><option value="vi">Tiếng Việt</option></select></label>
+      <button class="account" data-action="saved"><span data-icon="bookmark"></span><span data-t="saved">Saved</span><span class="saved-count" hidden>0</span></button>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <section class="wrap top" id="home">
+    <div class="hero">
+      <div class="hero-text">
+        <div class="hero-kicker"><span class="pulse"></span><span data-t="heroKicker">Your everyday companion in Korea</span></div>
+        <h1 data-t="headline">Your life in Korea,<br>made easier.</h1>
+        <p data-t="heroSub">Find the services you need, compare your options and take the next step — all in your language.</p>
+        <form id="search-form" class="search" role="search">
+          <span class="search-icon" data-icon="search"></span>
+          <input id="search" type="search" autocomplete="off" data-placeholder="searchPlaceholder" placeholder="What do you need today?" aria-label="Search services">
+          <button data-t="searchButton">Search</button>
+        </form>
+        <div class="quick" aria-label="Quick searches">
+          <button data-category="mobile" data-t="quickMobile">SIM card</button><button data-category="home" data-t="quickHome">Find a home</button><button data-category="jobs" data-t="quickJobs">Find a job</button>
+        </div>
+      </div>
+      <span class="hero-location"><span data-icon="pin"></span> Seoul, Korea</span>
+    </div>
+    <aside class="assistant-card">
+      <div class="assistant-top"><span class="assistant-label"><span data-icon="sparkles"></span> <span data-t="assistantTag">KOKOWAY ASSIST</span></span><span class="preview-dot" data-t="preview">Preview</span></div>
+      <div class="bot-visual" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="bot"><div class="bot-antenna"></div><div class="bot-face"><i></i><i></i><b></b></div><div class="ear left"></div><div class="ear right"></div></div><div class="bot-spark">✦</div><div class="bot-spark small">✧</div></div>
+      <h2 data-t="assistantTitle">Need a little help?</h2>
+      <p data-t="assistantSub">Tell us what you're looking for. We'll guide you to the right service.</p>
+      <button class="assistant-cta" data-action="assistant"><span data-t="assistantButton">Ask KokoWay</span><span data-icon="arrow-right"></span></button>
+      <small data-t="assistantNote">Guided help · AI connection in development</small>
+    </aside>
+  </section>
+  <section class="wrap services section" id="services">
+    <div class="section-heading">
+      <div><h2 data-t="serviceTitle">Everything you need</h2><p data-t="serviceSub">Explore life in Korea, one service at a time.</p></div>
+      <button class="text-button" id="reset-search" hidden data-t="allServices">All services</button>
+    </div>
+    <div id="search-status" class="search-status" role="status" hidden></div>
+    <div id="categories" class="category-grid"></div>
+  </section>
+  <section class="wrap banner">
+    <div class="banner-symbol" data-icon="wifi"></div>
+    <div class="banner-copy"><span data-t="bannerTag">START WITH THE ESSENTIALS</span><h2 data-t="bannerTitle">Get connected in Korea.</h2><p data-t="bannerSub">Internet, mobile and home essentials — find out what to prepare.</p></div>
+    <button data-category="internet"><span data-t="bannerButton">Explore internet & TV</span><span data-icon="arrow-right"></span></button>
+  </section>
+  <section class="wrap section" id="recommended">
+    <div class="section-heading"><div><h2 data-t="recommendTitle">What brings you here?</h2><p data-t="recommendSub">Choose the situation that fits you best.</p></div></div>
+    <div id="journeys" class="journey-grid"></div>
+  </section>
+  <section class="wrap section" id="partners">
+    <div class="partner-card"><div class="partner-visual" aria-hidden="true"><span data-icon="building"></span><span data-icon="message"></span><span data-icon="chart"></span></div><div class="partner-copy"><div class="eyebrow" data-t="businessTag">FOR BUSINESSES</div><h2 data-t="businessTitle">Connect with new customers in Korea.</h2><p data-t="businessSub">Reach international residents, publish service information and manage multilingual inquiries.</p></div><button class="outline-button" data-action="partner"><span data-t="businessButton">Explore partner program</span><span data-icon="arrow-right"></span></button></div>
+  </section>
+  <section class="wrap steps section">
+    <div class="section-heading"><div><h2 data-t="howTitle">How KokoWay works</h2></div></div>
+    <div id="steps" class="steps-grid"></div>
+  </section>
+</main>
+<footer class="footer"><div class="wrap footer-inner"><div><a class="brand footer-brand" href="#home">Koko<span class="brand-way">Way</span><span class="brand-dot">.</span></a><p data-t="footerText">Your everyday companion in Korea.</p></div><div class="footer-links"><button data-action="about" data-t="about">About this preview</button><button data-action="partner" data-t="navPartners">For businesses</button></div><div class="footer-note" data-t="footerNote">Development preview · Live listings, applications and offers are not yet available.</div></div></footer>
+<nav class="bottom-nav" aria-label="Mobile navigation">
+  <a href="#home" class="active"><span data-icon="home"></span><span data-t="homeNav">Home</span></a>
+  <a href="#services"><span data-icon="grid"></span><span data-t="navServices">Services</span></a>
+  <button data-action="assistant" class="floating-ai"><span data-icon="sparkles"></span><span data-t="assistantNav">Assist</span></button>
+  <a href="#recommended"><span data-icon="compass"></span><span data-t="navRecommend">Guide</span></a>
+  <button data-action="saved"><span data-icon="bookmark"></span><span data-t="saved">Saved</span></button>
+</nav>
+<dialog id="modal" aria-labelledby="modal-title"><div class="dialog-head"><button class="dialog-back" data-action="close" data-t="back">Back</button><button class="close" data-action="close" aria-label="Close">×</button></div><div id="modal-content"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<noscript><p class="wrap">Please enable JavaScript to explore KokoWay services.</p></noscript>
+</body>
+</html>
