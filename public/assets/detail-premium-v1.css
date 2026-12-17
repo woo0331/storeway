@@ -212,7 +212,7 @@ html[lang="en"] .detail-page .detail-hero p .kw-bi-ko{font-size:.91em;opacity:1;
   .detail-page .hero-disclaimer{font-size:10px;margin:10px 0 0;line-height:1.35}
   .detail-page .hero-disclaimer .kw-bi-ko{font-size:10px;margin-top:2px}
   .detail-page .detail-main>:not(.breadcrumb):not(.detail-hero){width:calc(100% - 24px);margin-left:auto;margin-right:auto}
-  .detail-page #live-intake-banner{position:relative;z-index:3;margin-top:-11px;padding:13px;border-radius:15px;gap:11px}
+  .detail-page #live-intake-banner{position:relative;z-index:3;margin:-11px auto 0;padding:13px;border-radius:15px;gap:11px}
   .detail-page #live-intake-banner strong{font-size:16px;line-height:1.25}
   .detail-page #live-intake-banner strong .kw-bi-ko{font-size:12px;margin-top:3px}
   .detail-page #live-intake-banner p{font-size:12px;line-height:1.45;margin-top:5px}
