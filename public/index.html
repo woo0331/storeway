@@ -10,8 +10,8 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/kokoway-v2.css">
 <script defer src="/assets/kokoway-v2.js"></script>
-<link rel="stylesheet" href="/assets/launch-v1.css"><script defer src="/assets/live-links-v1.js"></script><link rel="stylesheet" href="/assets/bilingual-v1.css"><script defer src="/assets/bilingual-data-v1.js"></script><script defer src="/assets/bilingual-v1.js"></script></head>
-<body>
+<link rel="stylesheet" href="/assets/launch-v1.css"><script defer src="/assets/live-links-v1.js"></script><link rel="stylesheet" href="/assets/bilingual-v1.css"><script defer src="/assets/bilingual-data-v1.js"></script><script defer src="/assets/bilingual-v1.js"></script><link rel="stylesheet" href="/assets/mobile-home-v1.css"><link rel="preload" as="image" href="/assets/seoul-mobile-v1.webp" media="(max-width:640px)"></head>
+<body class="home-page">
 <a class="skip" href="#main">Skip to content</a>
 <header class="header">
   <div class="header-inner wrap">
@@ -24,7 +24,7 @@
     </nav>
     <div class="header-actions">
       <label class="language"><span data-icon="globe"></span><select id="language" aria-label="Language"><option value="en">English</option><option value="ko">한국어</option><option value="vi">Tiếng Việt</option></select></label>
-      <button class="account" data-action="saved" aria-label="Saved"><span data-icon="bookmark"></span><span data-t="saved">Saved</span><span class="saved-count" hidden>0</span></button>
+      <a class="mobile-inbox mobile-only" href="/inbox" aria-label="My request inbox"><span data-icon="message"></span></a><button class="account" data-action="saved" aria-label="Saved"><span data-icon="bookmark"></span><span data-t="saved">Saved</span><span class="saved-count" hidden>0</span></button>
     </div>
   </div>
 </header>
@@ -65,7 +65,7 @@
   </section>
   <section class="wrap banner">
     <div class="banner-symbol" data-icon="wifi"></div>
-    <div class="banner-copy"><span data-t="bannerTag">START WITH THE ESSENTIALS</span><h2 data-t="bannerTitle">Get connected in Korea.</h2><p data-t="bannerSub">Internet, mobile and home essentials — find out what to prepare.</p></div>
+    <div class="banner-copy"><span data-t="bannerTag">START WITH THE ESSENTIALS</span><h2 class="desktop-banner-title" data-t="bannerTitle">Get connected in Korea.</h2><h2 class="mobile-only" data-t="mobileBannerTitle">Internet &amp; TV essentials</h2><p data-t="bannerSub">Internet, mobile and home essentials — find out what to prepare.</p></div>
     <button data-category="internet"><span data-t="bannerButton">Explore internet & TV</span><span data-icon="arrow-right"></span></button>
   </section>
   <section class="wrap section" id="recommended">
@@ -85,8 +85,8 @@
   <a href="#home" class="active"><span data-icon="home"></span><span data-t="homeNav">Home</span></a>
   <a href="#services"><span data-icon="grid"></span><span data-t="navServices">Services</span></a>
   <button data-action="assistant" class="floating-ai"><span data-icon="sparkles"></span><span data-t="assistantNav">Assist</span></button>
-  <a href="#recommended"><span data-icon="compass"></span><span data-t="navRecommend">Guide</span></a>
-  <button data-action="saved"><span data-icon="bookmark"></span><span data-t="saved">Saved</span></button>
+  <a href="/services/benefits"><span data-icon="gift"></span><span data-t="benefitsNav">Benefits</span></a>
+  <button data-action="saved"><span data-icon="bookmark"></span><span data-t="myPlansNav">My plans</span></button>
 </nav>
 <dialog id="modal" aria-labelledby="modal-title"><div class="dialog-head"><button class="dialog-back" data-action="close" data-t="back">Back</button><button class="close" data-action="close" aria-label="Close">×</button></div><div id="modal-content"></div></dialog>
 <div id="toast" role="status" hidden></div>
