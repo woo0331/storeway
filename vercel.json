@@ -1,7 +1,7 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
-  "buildCommand": "node --check public/assets/kokoway-v1.js",
+  "buildCommand": "node --check public/assets/kokoway-v2.js",
   "installCommand": "echo 'Static site: no dependencies'",
   "outputDirectory": "public",
   "headers": [
