@@ -2496,7 +2496,7 @@ function HomeBusinessTools(){
       }).join("")+'</div><p class="home-business-note">직접 입력한 값으로 계산하는 참고용 금액입니다.</p></div>'+
     '<div class="home-business-col"><div class="home-business-heading"><h2>AI 김실장</h2><a href="/operation?marketing=1">이용하기 '+icon("arrow",14)+'</a></div>'+
       '<div class="home-kim-panel"><div class="home-kim-heading"><span class="home-kim-mark" aria-hidden="true">AI</span><div><b>우리 가게 AI 김실장</b><p>매장 홍보 · 운영 점검 · 매출 기록</p></div></div>'+
-      '<a class="btn btn-b home-kim-go" href="/operation?marketing=1">김실장 이용하기 '+icon("arrow",16)+'</a><p class="home-business-note">내 가게 정보를 등록하면 맞춤 도우미를 이용할 수 있습니다.</p><a class="home-daily-link" href="/operation?daily=1">오늘의 내 가게 · 매출 기록과 할 일 '+icon("arrow",14)+'</a></div></div></section>';
+      '<a class="btn btn-b home-kim-go" href="/operation?marketing=1">김실장 이용하기 '+icon("arrow",16)+'</a><p class="home-business-note">내 가게 정보를 등록하면 맞춤 도우미를 이용할 수 있습니다.</p><a class="home-daily-link" href="/operation?daily=1">장사노트 · 매출·비용과 할 일 '+icon("arrow",14)+'</a></div></div></section>';
 }
 
 function HomeRequestStatus(){

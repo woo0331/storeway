@@ -779,6 +779,7 @@ body.sl-locked{ overflow:hidden; }
 .rq-con dt{ font-weight:700; color:var(--ink2); white-space:nowrap; }
 .rq-con dd{ margin:0; color:var(--ink); word-break:keep-all;
   overflow-wrap:anywhere; }
+.rq-con .rq-con-request{ white-space:pre-wrap; }
 
 .rq-tel{ display:inline-flex; align-items:center; min-height:44px;
   padding:0 var(--s2); margin:-2px 0 0 -4px;

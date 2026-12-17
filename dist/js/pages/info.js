@@ -9,6 +9,7 @@ function PageSupport(){
     lead:"창업자금 · 정책자금 · 폐업지원 · 철거비 지원. 저희가 심사하지 않습니다 — 어디에 무엇이 있는지 모아 드립니다.",
     tight:true, photo:"service-support"
   })+
+  SupportFeedPanel(side)+
   '<section class="sec sec-white"><div class="w">'+
     '<ul class="chip-g chip-g-fil">'+
       '<li><a class="chip'+(side?"":" on")+'" href="/support">전체</a></li>'+
@@ -233,7 +234,7 @@ function PageContent(c){
 
     photo:picKey("cat", c.cat)
   })+
-  '<section class="sec sec-white"><div class="w read">'+
+  '<section class="sec sec-white"><div class="w read"><div class="daily-row">'+DailyHub.bookmarkButton("guide",c.slug,c.title)+ '<a href="/operation?daily=1&amp;tab=magazine">매거진 둘러보기</a></div>'+
 
     ((c.sum||[]).length ? '<div class="rd-sum">'+
       '<p class="rd-sum-h">'+icon("listck",16)+'세 줄 요약</p>'+
@@ -437,11 +438,91 @@ function FaqBand(){
   '</div></section>';
 }
 
+function PageSalesTeam(){
+  return PgHero({
+    h1:"인수인계 재택 영업팀",
+    lead:"자영업 사장님에게 인수인계를 소개하고, 필요한 서비스를 제공하는 지역 업체를 찾아 연결하는 일입니다.",
+    photo:"insu-operations",
+    tight:true
+  })+
+  '<section class="sec sec-white"><div class="w two-list">'+
+    '<div><h2>맡는 일</h2><ul class="tick-l">'+
+      '<li>'+icon("check",16)+'<span><strong>서비스 알리기</strong><br>창업·매장 운영·매장 거래·폐업에 필요한 인수인계 서비스와 신청 링크를 소개합니다.</span></li>'+
+      '<li>'+icon("check",16)+'<span><strong>지역 업체 찾기</strong><br>업체의 공개 연락처, 서비스 분야, 활동 지역을 확인하고 제휴에 관심 있는 곳을 찾습니다.</span></li>'+
+      '<li>'+icon("check",16)+'<span><strong>상담과 제휴 연결하기</strong><br>사장님에게 신청 링크를 보내고, 제휴에 관심을 보인 업체는 운영팀에 연결합니다.</span></li>'+
+    '</ul></div>'+
+    '<div><h2>활동 방식</h2><ul class="tick-l">'+
+      '<li>'+icon("check",16)+'<span>휴대폰이나 컴퓨터로 재택에서 활동합니다.</span></li>'+
+      '<li>'+icon("check",16)+'<span>안내할 서비스, 활동 지역과 가능한 시간은 참여 전에 협의합니다.</span></li>'+
+      '<li>'+icon("check",16)+'<span>고객은 사이트에서 직접 신청하고, 이후 접수 확인과 업체 배정은 운영팀이 맡습니다.</span></li>'+
+    '</ul></div>'+
+  '</div></section>'+
+  '<section class="sec sec-note"><div class="w">'+
+    '<div class="note-box"><h2>참여 안내</h2><p>활동하고 싶은 지역과 소개 방법을 간단히 남겨 주세요.</p>'+
+    '<button class="btn btn-b" type="button" aria-controls="sales-team-apply" aria-expanded="false" onclick="salesTeamOpen(this)">신청하기'+icon("arrow",16)+'</button></div>'+
+  '</div></section>'+
+  '<section class="sec sec-white sec-form" id="sales-team-apply" aria-labelledby="sales-team-form-title" hidden><div class="w form-wrap">'+
+    '<h2 id="sales-team-form-title">재택 영업팀 참여 신청</h2>'+
+    '<form onsubmit="return salesTeamSubmit(event)">'+
+      '<div class="f-2">'+Field("sales-team-name","이름","",true,"text","name")+
+      Field("sales-team-phone","휴대폰","010-0000-0000",true,"tel","tel")+'</div>'+
+      '<div class="f-r"><label for="sales-team-region">활동 지역 <b>*</b></label>'+
+        '<input id="sales-team-region" required maxlength="40" placeholder="예: 경기 안양, 온라인 전국"></div>'+
+      '<div class="f-r"><label for="sales-team-plan">어떤 방식으로 활동하고 싶으세요? <b>*</b></label>'+
+        '<textarea id="sales-team-plan" rows="4" required maxlength="500" placeholder="예: 지역 자영업자에게 인수인계를 소개하고, 안양·군포 철거 업체를 알아보고 싶습니다."></textarea></div>'+
+      '<div class="agree"><label class="agree-l"><input id="sales-team-agree" type="checkbox" required>'+
+        '<span>개인정보 수집·이용에 동의합니다 <b>*</b></span></label>'+
+        '<ul class="agree-u"><li><b>수집 항목</b> 이름 · 휴대폰 · 활동 지역 · 활동 계획</li>'+
+        '<li><b>이용 목적</b> 참여 신청 검토 및 연락</li><li><b>보유 기간</b> 신청 검토가 끝날 때까지</li></ul>'+
+        '<a href="/privacy">개인정보처리방침</a></div>'+
+      '<p role="status" class="f-h" id="sales-team-status"></p>'+
+      '<button type="submit" class="btn btn-b btn-lg">신청서 보내기'+icon("arrow",16)+'</button>'+
+    '</form></div></section>';
+}
+
+window.salesTeamOpen = function(button){
+  var section = document.getElementById("sales-team-apply");
+  section.hidden = false;
+  button.setAttribute("aria-expanded", "true");
+  document.getElementById("sales-team-name").focus();
+};
+
+window.salesTeamSubmit = function(event){
+  event.preventDefault();
+  var form = event.currentTarget;
+  var button = form.querySelector('button[type="submit"]');
+  if(button.disabled) return false;
+  var val = function(key){ return document.getElementById("sales-team-"+key).value.trim(); };
+  var status = document.getElementById("sales-team-status");
+  button.disabled = true;
+  status.textContent = "신청서를 보내는 중입니다.";
+  var controller = new AbortController();
+  var timer = setTimeout(function(){ controller.abort(); }, 12000);
+  Promise.resolve().then(function(){
+    form.dataset.application = form.dataset.application || crypto.randomUUID();
+    return fetch("/api/sales-team", {method:"POST", signal:controller.signal,
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({id:form.dataset.application, name:val("name"), phone:val("phone"), region:val("region"),
+        plan:val("plan"), agree:document.getElementById("sales-team-agree").checked})});
+  }).then(function(response){
+    return response.json().then(function(data){
+      if(!response.ok || !data.ok) throw new Error(data.error || "지금 신청을 접수하지 못했습니다.");
+      form.innerHTML = '<p class="notice-ok" role="status" tabindex="-1">참여 신청을 접수했습니다. 검토 후 연락드립니다.</p>';
+      form.firstElementChild.focus();
+    });
+  }).catch(function(error){
+    status.textContent = error.name === "AbortError" ? "접수 응답이 늦어지고 있습니다. 다시 보내도 중복 접수되지 않습니다." :
+      (error.message && /^지금 |^이름|^사이트/.test(error.message) ? error.message : "연결이 끊겼습니다. 잠시 뒤 다시 시도해 주세요.");
+    button.disabled = false;
+  }).finally(function(){ clearTimeout(timer); });
+  return false;
+};
+
 function PageAbout(){
   var B = window.AM_BRAND || {};
   var yes = [
     "필요한 업체 · 전문가 · 프랜차이즈를 분류와 지역으로 찾아 드립니다.",
-    "한 번 적으신 내용을 조건이 맞는 여러 곳에 같이 전달합니다.",
+    "신청 내용을 확인한 뒤 상담할 업체를 안내합니다. 연락처는 전달에 동의하신 뒤에 공유합니다.",
     "정리하시는 사장님의 점포 · 시설 · 집기를 시작하시는 사장님께 이어 드립니다.",
     "창업과 폐업 과정에서 확인해야 할 것을 정리해 드립니다."
   ];
@@ -559,4 +640,96 @@ function ctMainAct(c){
     '<p class="rd-main-t">'+icon(a.ic,18)+'<span><b>이 글 다음에 할 일</b><i>'+esc(a.why)+'</i></span></p>'+
     '<a class="btn btn-b" href="'+esc(a.href)+'">'+esc(a.t)+icon("arrow",16)+'</a>'+
   '</div>';
+}
+
+function SupportFeedPanel(side){
+  return '<section class="sec"><div class="w"><div class="sw-planner" id="support-feed" data-side="'+esc(side)+'">'+
+    '<h2>정부·지자체 지원사업 공고</h2><p>기업마당에서 수집한 최근 공고입니다. 접수 중인 공고만을 뜻하지 않으며 신청 대상과 마감은 원문에서 확인하세요.</p>'+
+    '<ul class="chip-g chip-g-fil">'+
+      '<li><a class="chip'+(side?"":" on")+'" href="/support">전체</a></li>'+
+      '<li><a class="chip'+(side==="start"?" on":"")+'" href="/support?side=start">창업</a></li>'+
+      '<li><a class="chip'+(side==="close"?" on":"")+'" href="/support?side=close">폐업</a></li>'+
+    '</ul>'+
+    '<label>공고 검색 <input type="search" data-support-search placeholder="예: 안양, 예비창업, 소상공인"></label>'+
+    '<p class="sw-planner-btns"><button class="btn btn-o" aria-pressed="false" data-support-saved>저장한 공고만 보기</button></p>'+
+    '<p data-support-status role="status">공고를 불러오는 중입니다.</p><ul class="sp-l" data-support-list></ul>'+
+    '</div></div></section>';
+}
+
+async function supportFeedMount(){
+  var panel = document.getElementById("support-feed");
+  if(!panel) return;
+  var status = panel.querySelector("[data-support-status]");
+  var search = panel.querySelector("[data-support-search]");
+  var toggle = panel.querySelector("[data-support-saved]");
+  var list = panel.querySelector("[data-support-list]");
+  var storageKey = "storeway-support-bookmarks."+ (window.amAuthUid?.()||"guest");
+  var bookmarks = new Map();
+  var notices = new Map();
+  var savedOnly = false;
+  try {
+    var saved = JSON.parse(localStorage.getItem(storageKey));
+    if(Array.isArray(saved)) bookmarks = new Map(saved.filter(function(item){ return item && item.id; }).map(function(item){ return [item.id,item]; }));
+  } catch(e) {}
+  function save(){
+    if(storageKey !== "storeway-support-bookmarks."+(window.amAuthUid?.()||"guest")){status.textContent="계정이 변경되었습니다. 화면을 다시 열어 주세요.";return;}
+    try { localStorage.setItem(storageKey, JSON.stringify(Array.from(bookmarks.values()).slice(0,200))); }
+    catch(e){ status.textContent = "이 브라우저에 공고를 저장할 수 없습니다."; }
+  }
+  function draw(){
+    var source = savedOnly ? bookmarks : notices;
+    var terms = search.value.trim().toLowerCase().split(/\s+/);
+    var side = panel.dataset.side;
+    var matches = Array.from(source.values()).filter(function(item){
+      var title = [item.title,item.tags,item.audience].join(" ");
+      if(!savedOnly && side === "start" && !/창업|예비창업|신사업/.test(title)) return false;
+      if(!savedOnly && side === "close" && !/폐업|철거|재기|재창업|희망리턴/.test(title)) return false;
+      var haystack = (title+" "+item.org).toLowerCase();
+      return terms.every(function(term){ return haystack.includes(term); });
+    });
+    list.innerHTML = matches.map(function(item){
+      var url;
+      try { url = new URL(item.url); } catch(e) { return ""; }
+      if(url.protocol !== "https:" || !["bizinfo.go.kr","www.bizinfo.go.kr"].includes(url.hostname) || url.username || url.password || url.port || !/^\/web\/lay1\/bbs\/[^/]+\/AS\/\d+\/view\.do$/.test(url.pathname) || url.searchParams.get("pblancId") !== item.id) return "";
+      return '<li class="sp"><b>'+esc(item.title)+'</b><span>'+esc([item.org,item.audience,item.period].filter(Boolean).join(" · "))+'</span>'+
+        (savedOnly && !notices.has(item.id) ? '<span>저장 당시 정보 · 최신 내용은 원문 확인</span>' : '')+
+        '<div class="sw-planner-btns"><a class="sp-go" target="_blank" rel="noopener" href="'+esc(url.href)+'">공고 원문 보기</a>'+
+        '<button class="btn btn-o" data-save-notice="'+esc(item.id)+'" aria-pressed="'+bookmarks.has(item.id)+'">'+
+          (bookmarks.has(item.id) ? "저장 취소" : "공고 저장")+'</button>'+DailyHub.supportReminderButton(item)+'</div></li>';
+    }).join("") || '<li class="sp">표시할 공고가 없습니다.</li>';
+  }
+  search.addEventListener("input",draw);
+  toggle.addEventListener("click",function(){
+    savedOnly = !savedOnly;
+    toggle.setAttribute("aria-pressed",String(savedOnly));
+    toggle.textContent = savedOnly ? "전체 공고 보기" : "저장한 공고만 보기";
+    draw();
+  });
+  list.addEventListener("click",function(event){
+    var button = event.target.closest("[data-save-notice]");
+    if(!button) return;
+    var id = button.dataset.saveNotice;
+    if(bookmarks.has(id)) bookmarks.delete(id);
+    else if(notices.has(id) && bookmarks.size<200) bookmarks.set(id,notices.get(id));
+    else if(bookmarks.size>=200){status.textContent="공고는 최대 200개까지 저장할 수 있습니다.";return;}
+    save();
+    draw();
+    (Array.from(list.querySelectorAll("[data-save-notice]")).find(function(el){return el.dataset.saveNotice === id;}) || toggle).focus();
+  });
+  try {
+    var response = await fetch("/api/support-feed",{signal:AbortSignal.timeout(8000)});
+    if(!response.ok) throw new Error("feed unavailable");
+    var data = await response.json();
+    if(!Array.isArray(data.items) || !data.items.length || !Number.isFinite(Date.parse(data.refreshed_at))) throw new Error("feed invalid");
+    notices = new Map(data.items.filter(function(item){return item && /^PBLN_\d+$/.test(item.id) && typeof item.title === "string";}).map(function(item){ return [item.id,item]; }));
+    var stale = Date.now() - Date.parse(data.refreshed_at) > 48 * 60 * 60 * 1000;
+    status.textContent = "마지막 동기화 "+new Date(data.refreshed_at).toLocaleString("ko-KR",{timeZone:"Asia/Seoul"})+(stale ? " · 갱신이 지연 중입니다. 공고 원문에서 최신 내용을 확인하세요." : "");
+    if(bookmarks.size){
+      bookmarks.forEach(function(item,id){ if(notices.has(id)) bookmarks.set(id,notices.get(id)); });
+      save();
+    }
+  } catch(e) {
+    status.textContent = "자동 공고를 불러오지 못했습니다. 아래의 공식 기관 안내에서 확인할 수 있습니다.";
+  }
+  draw();
 }
