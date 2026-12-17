@@ -24,3 +24,10 @@ This preview accepts no PII, submits no applications, displays no invented price
 The hero photograph is AI generated for this project, not a photograph of real customers. KokoWay is a working brand name; trademark clearance is still pending.
 
 Test: `node --check public/assets/kokoway-v2.js`. Browser smoke test: `node test.mjs` with Playwright installed and Chromium available. Set CHROME_PATH to use a system Chromium, or let Playwright launch its bundled browser. 
+
+## Phase 2 — first category: Internet · TV
+Standalone route `/services/internet` with reusable category-detail styling and English/Korean/Vietnamese localization. Main service grid, search, saved services, journey and assistant pathways lead to this page; other categories retain their existing guide dialogs.
+- Educational speed comparison (100/500/1 Gbps categories), usage-based suggestion and selectable comparison table.
+- Installation requirement form, local-only request summary and downloadable text file. No personal information, partner transmission, address-availability lookup, carrier quotes or actual application submission.
+- Saved service and installation checklist use the same local storage keys as the homepage.
+- Responsive layout and localized FAQs.

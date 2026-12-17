@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#112b57">
+<title>Internet · TV | KokoWay</title><link rel="icon" href="/assets/favicon.svg"><link rel="stylesheet" href="/assets/kokoway-v2.css"><link rel="stylesheet" href="/assets/service-detail-v1.css"><script defer src="/assets/internet-v1.js"></script>
+</head>
+<body class="detail-page">
+<a class="skip" href="#main" data-t="skip">Skip to content</a>
+<header class="header"><div class="header-inner wrap">
+<a class="brand" href="/" aria-label="KokoWay home"><span class="brand-symbol" aria-hidden="true"></span><span class="brand-word">Koko<span class="brand-way">Way</span><span class="brand-dot">.</span></span></a>
+<nav class="desktop-nav" aria-label="Main navigation"><a href="/#services" data-t="allServices">All services</a><a href="#plans" data-t="compare">Compare options</a><a href="#prepare" data-t="prepare">Prepare a request</a><a href="#faq" data-t="faq">FAQ</a></nav>
+<div class="header-actions"><label class="language"><span data-icon="globe"></span><select id="language" aria-label="Language"><option value="en">English</option><option value="ko">한국어</option><option value="vi">Tiếng Việt</option></select></label><button class="account" id="save-service" aria-label="Save service" aria-pressed="false"><span data-icon="bookmark"></span><span id="save-label">Save</span></button></div>
+</div></header>
+<main id="main" class="wrap detail-main">
+<nav class="breadcrumb" aria-label="Breadcrumb"><a href="/" data-t="home">Home</a><span>›</span><a href="/#services" data-t="allServices">All services</a><span>›</span><strong data-t="service">Internet · TV</strong></nav>
+<section class="detail-hero" aria-labelledby="page-title">
+  <div class="detail-hero-copy"><div class="detail-kicker"><span data-icon="wifi"></span><span data-t="service">Internet · TV</span></div><h1 id="page-title" data-t="headline">Get connected.<br>Feel at home.</h1><p data-t="intro">Find an internet setup that suits your home in Korea. Compare speed options and prepare for your installation, in your language.</p><div class="hero-actions"><a class="detail-primary" href="#prepare" data-t="start">Find my internet</a><a class="detail-secondary" href="#plans" data-t="compare">Compare options</a></div><span class="hero-disclaimer" data-t="heroNote">Planning guide · Provider offers are not live yet</span></div>
+  <div class="detail-hero-photo" role="img" aria-label="Illustrative apartment interior with a view of Seoul"></div>
+</section>
+<section class="benefit-strip" aria-label="Why use KokoWay">
+  <div><span class="benefit-icon" data-icon="globe"></span><span><strong data-t="benefit1">Your language</strong><small data-t="benefit1d">Understand every step</small></span></div>
+  <div><span class="benefit-icon" data-icon="sliders"></span><span><strong data-t="benefit2">Compare by need</strong><small data-t="benefit2d">Speed, TV and contract terms</small></span></div>
+  <div><span class="benefit-icon" data-icon="shield"></span><span><strong data-t="benefit3">Plan with confidence</strong><small data-t="benefit3d">Know what to ask a provider</small></span></div>
+</section>
+<section class="detail-section" id="plans">
+<div class="detail-heading"><div><h2 data-t="planTitle">Find the right internet speed</h2><p data-t="planSub">Choose the options that match your everyday life. These are speed categories, not carrier offers.</p></div></div>
+<div class="usage-filter"><span data-t="usage">Your everyday usage</span><div id="usage-buttons" class="chips"></div></div>
+<div id="plans-grid" class="plans-grid"></div>
+<div class="compare-surface"><div class="compare-top"><div><h3 data-t="compareTitle">Compare selected speeds</h3><p id="compare-status" role="status"></p></div><button class="subtle-btn" id="reset-compare" data-t="reset">Reset</button></div><div id="comparison"></div><p class="note" data-t="planNote">Actual speed, monthly charges, availability and installation fees depend on the provider and address. Confirm your final quote before signing.</p></div>
+</section>
+<section class="detail-section" id="prepare">
+<div class="detail-heading"><div><h2 data-t="prepareTitle">Prepare your installation request</h2><p data-t="prepareSub">Choose your requirements. We'll match a speed category and generate a request summary you can keep or share with a provider.</p></div></div>
+<div class="request-grid">
+<form id="request-form" class="surface request-form">
+  <div class="surface-heading"><span class="section-icon" data-icon="sliders"></span><div><h3 data-t="conditions">Your requirements</h3><p data-t="conditionNote">No name, phone number or ID needed.</p></div></div>
+  <fieldset><legend data-t="connection">Service type</legend><div id="connection-options" class="option-row"></div></fieldset>
+  <div class="field-grid"><label><span data-t="region">Region</span><select id="region" required></select></label><label><span data-t="residence">Residence</span><select id="residence" required></select></label><label><span data-t="period">Preferred contract period</span><select id="period" required></select></label><label><span data-t="speed">Preferred speed</span><select id="speed" required></select></label></div>
+  <fieldset><legend data-t="usage">Your everyday usage</legend><div id="form-usage" class="option-row"></div></fieldset>
+  <button class="detail-primary full" type="submit" data-t="makeDraft">Create my request summary</button>
+  <p class="form-note" data-t="draftPrivacy">Your request is saved only on this device. No application is sent, and no partner is contacted.</p>
+</form>
+<aside class="surface summary" id="summary"><div class="surface-heading"><span class="section-icon" data-icon="document"></span><div><h3 data-t="draftTitle">Your request summary</h3><p data-t="draftSub">Review and keep your requirements.</p></div></div><div id="draft-empty"><div class="empty-icon" data-icon="document"></div><p data-t="emptyDraft">Select your conditions and create a summary to see it here.</p></div><div id="draft-result" hidden></div><div id="draft-actions" hidden><button type="button" class="detail-primary full" id="download-draft"><span data-icon="download"></span><span data-t="download">Download summary</span></button><button type="button" class="subtle-btn" id="clear-draft" data-t="clear">Clear saved summary</button></div><div id="draft-status" role="status"></div></aside>
+</div>
+</section>
+<section class="detail-section" id="checklist">
+<div class="detail-heading"><div><h2 data-t="checkTitle">Before installation</h2><p data-t="checkSub">Keep track of what to prepare before contacting a provider.</p></div></div>
+<div class="surface checklist-surface"><div class="check-progress"><span id="check-count"></span><progress id="check-progress" max="4" value="0"></progress></div><div id="check-items"></div></div>
+</section>
+<section class="detail-section" id="faq"><div class="detail-heading"><div><h2 data-t="faqTitle">Frequently asked questions</h2><p data-t="faqSub">Useful questions to confirm with your chosen provider.</p></div></div><div class="faq-list" id="faq-list"></div></section>
+<div class="detail-end"><div><h2 data-t="nextTitle">More essentials for your home</h2><p data-t="nextSub">Explore other services as you settle in.</p></div><a class="detail-secondary" href="/#services" data-t="browse">Browse all services</a></div>
+</main>
+<footer class="footer"><div class="wrap footer-inner"><div><a class="brand footer-brand" href="/"><span class="brand-symbol" aria-hidden="true"></span><span class="brand-word">Koko<span class="brand-way">Way</span><span class="brand-dot">.</span></span></a><p data-t="foot">Your everyday companion in Korea.</p></div><div class="footer-note" data-t="footerNote">Development preview · No live provider offers or application submission.</div></div></footer>
+<nav class="detail-bottom" aria-label="Quick actions"><a href="/#services"><span data-icon="grid"></span><span data-t="services">Services</span></a><a href="#plans"><span data-icon="sliders"></span><span data-t="compare">Compare options</span></a><a class="detail-primary" href="#prepare" data-t="start">Find my internet</a></nav>
+<noscript><p class="wrap">Please enable JavaScript to compare and save your requirements.</p></noscript>
+</body></html>
