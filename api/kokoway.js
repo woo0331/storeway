@@ -1,11 +1,13 @@
 "use strict";
 const {createHmac}=require("node:crypto");
 const ADMIN_COOKIE="__Host-kokoway-admin", allowed=new Set(["submit","track","reply","cancel","erase","catalog","admin_list","admin_detail","admin_reply","admin_status","admin_offer","admin_offer_hide","admin_revenue","admin_me"]);
+const autoOps=new Set(["match_view","match_accept","match_action","vault_create","vault_list","vault_claim","vault_delete","partner_auto_dashboard","partner_auto_ready","partner_auto_action","admin_auto_dashboard","admin_auto_provider","admin_auto_pause","admin_auto_settlement","admin_auto_ai","admin_auto_prospect","guide_quota"]);
+const guideCategories=new Set(["internet","mobile","moving","home","rental","car","jobs","visa","shopping","used","community","benefits"]), guideRegions=new Set(["seoul","metro","other","unknown"]), guideStages=new Set(["new","settled","planning"]), guideLangs=new Set(["en","ko","vi"]);
 const config=()=>({url:process.env.KOKOWAY_DB_URL,key:process.env.KOKOWAY_DB_PUBLIC_KEY,gate:process.env.KOKOWAY_DB_GATE});
 function cookie(req){return (req.headers.cookie||"").split(";").map(x=>x.trim()).find(x=>x.startsWith(ADMIN_COOKIE+"="))?.split("=")[1]||""}
 function setCookie(res,v,age){res.setHeader("Set-Cookie",ADMIN_COOKIE+"="+v+"; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age="+age)}
 function json(res,status,body){res.statusCode=status;res.setHeader("Content-Type","application/json; charset=utf-8");res.setHeader("Cache-Control","no-store");res.setHeader("X-Content-Type-Options","nosniff");res.end(JSON.stringify(body))}
-async function rpc(cfg,op,data,ip,token=""){const headers={apikey:cfg.key,"Content-Type":"application/json"};if(token)headers.Authorization="Bearer "+token;const r=await fetch(cfg.url+"/rest/v1/rpc/kokoway_dispatch",{method:"POST",headers,body:JSON.stringify({p_key:cfg.gate,p_op:op,p_data:data,p_ip:ip}),signal:AbortSignal.timeout(10000)});const v=await r.json().catch(()=>null);if(!r.ok){let m=v?.message||"";let code=["not_found","personal_data","invalid_input","rate_limited","closed","message_limit","forbidden","unauthorized"].includes(m)?m:"request_failed";if(v?.code==="23514"||v?.code==="23502"||v?.code==="22P02")code="invalid_input";const e=new Error(code);e.status=code==="rate_limited"?429:code==="not_found"?404:["forbidden","unauthorized"].includes(code)||r.status===401?403:code==="request_failed"?503:400;throw e}return v}
+async function rpc(cfg,op,data,ip,token=""){const headers={apikey:cfg.key,"Content-Type":"application/json"};if(token)headers.Authorization="Bearer "+token;const r=await fetch(cfg.url+"/rest/v1/rpc/"+(autoOps.has(op)?"kokoway_automation":"kokoway_dispatch"),{method:"POST",headers,body:JSON.stringify({p_key:cfg.gate,p_op:op,p_data:data,p_ip:ip}),signal:AbortSignal.timeout(10000)});const v=await r.json().catch(()=>null);if(!r.ok){let m=v?.message||"";let code=["not_found","personal_data","invalid_input","rate_limited","closed","message_limit","forbidden","unauthorized"].includes(m)?m:"request_failed";if(v?.code==="23514"||v?.code==="23502"||v?.code==="22P02")code="invalid_input";const e=new Error(code);e.status=code==="rate_limited"?429:code==="not_found"?404:["forbidden","unauthorized"].includes(code)||r.status===401?403:code==="request_failed"?503:400;throw e}return v}
 module.exports=async function handler(req,res){
  const cfg=config();
  res.setHeader("Vary","Origin");res.setHeader("Cache-Control","no-store");
@@ -31,7 +33,20 @@ module.exports=async function handler(req,res){
    setCookie(res,v.access_token,Math.min(Number(v.expires_in)||3600,3600));return json(res,200,{ok:true})
   }
   if(op==="logout"){const tok=cookie(req);setCookie(res,"",0);if(tok)try{await fetch(cfg.url+"/auth/v1/logout?scope=local",{method:"POST",headers:{apikey:cfg.key,Authorization:"Bearer "+tok},signal:AbortSignal.timeout(5000)})}catch{}return json(res,200,{ok:true})}
-  if(!allowed.has(op))return json(res,400,{error:"invalid_input"});
+  if(op==="guide"){
+   if(!guideCategories.has(data.category)||!guideRegions.has(data.region)||!guideStages.has(data.stage)||!guideLangs.has(data.lang))return json(res,400,{error:"invalid_input"});
+   const credential=process.env.AI_GATEWAY_API_KEY||process.env.VERCEL_OIDC_TOKEN;
+   if(!credential)return json(res,200,{data:{mode:"rules",reason:"not_configured"}});
+   let quota;try{quota=await rpc(cfg,"guide_quota",{},ip)}catch(e){if(e.message==="rate_limited")return json(res,200,{data:{mode:"rules",reason:"limit"}});throw e}
+   if(!quota.enabled)return json(res,200,{data:{mode:"rules",reason:"disabled"}});
+   try{
+    const response=await fetch("https://ai-gateway.vercel.sh/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+credential},body:JSON.stringify({model:"google/gemini-2.5-flash-lite",messages:[{role:"system",content:"You are KokoWay's practical Korea settlement checklist helper. Give 3 concise generic steps in the requested language. Do not provide legal, financial, immigration or medical advice, prices, specific partners, guarantees or URLs. For regulated subjects, recommend official verification. Do not request personal data."},{role:"user",content:JSON.stringify({category:data.category,region:data.region,stage:data.stage,language:data.lang})}],max_tokens:350,temperature:0.2}),signal:AbortSignal.timeout(7000)});
+    const result=await response.json();const advice=result?.choices?.[0]?.message?.content;
+    if(response.ok&&typeof advice==="string"&&advice.trim())return json(res,200,{data:{mode:"ai",advice:advice.slice(0,2400)}});
+   }catch{}
+   return json(res,200,{data:{mode:"rules",reason:"fallback"}});
+  }
+  if(op==="guide_quota"||(!allowed.has(op)&&!autoOps.has(op)))return json(res,400,{error:"invalid_input"});
   const token=op.startsWith("admin_")?cookie(req):"";
   if(op.startsWith("admin_")&&!token)return json(res,401,{error:"auth_required"});
   let v=await rpc(cfg,op,data,ip,token);return json(res,200,{data:v})

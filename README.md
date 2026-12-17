@@ -47,3 +47,12 @@ Production integration is intentionally not live: no real provider offers, addre
 - Data scope: private inbox requests expire in 30 days, no phone/email signup; existing admin email password auth is separately available. Support staff must check admin queue for new messages (email/SMS notification not wired).
 - Security QA: direct anon SQL data access denied; no public table reads; gate required, admin role enforced, receipt isolation, retry idempotency, PII pattern check, consent, reply, cancellation, deletion, partner approval, offer publication/hide, manual revenue record. Do not populate with fictitious providers. 
 - Launch hardening: `db/kokoway_launch_hardening.sql` narrows operator access to the initially verified existing Storeway email-admin allowlist, checks live Supabase Auth session IDs, hides withdrawn partner offers, and limits public offers to those verified within 30 days. No role is assigned to an unrelated customer or partner.
+
+## 운영 자동화 (2026-12-18)
+- /advisor: 12개 서비스별 영어·한국어·베트남어 체크리스트. AI Gateway 연결 코드는 포함하지만 실제 AI 사용은 기본 비활성화. 운영센터에서 비용/예산 승인 후 활성화해야 하며 연결 실패 시 명시적으로 기준형 안내로 전환. 사용자 입력 원문/상담 내용은 모델에 전송하지 않음. 하루 5회/IP, 전체 50회, 고정 30일 윈도우 500회 제한.
+- /account: 180일 익명 관리키를 이용한 고객 상담 묶음. 원본 상담키를 보유한 경우에만 연결, 원본 상담 30일 만료는 그대로 적용. 복구 불가/키 보관 필요.
+- /matching: 검증되고 준비 완료한 인터넷·휴대폰·이사·가전 제휴사만 자동 후보 선정 (분야·지역·언어·수용량·최근 배정수). 고객이 명시적으로 특정 업체를 선택하고 제공에 동의해야 배정. 수락 기한 24시간. 기존 상담 본문은 공유하지 않고 전용 메시지만 교환. 파트너가 없어도 기존 상담은 운영센터에 유지. 만료·취소는 다음 API 이용 시 자동 반영.
+- /partner-center: 승인받은 신청키로 제휴사 수락·거절·답변·실제 완료 신고. 계약조건은 운영자가 외부 증빙을 확인 후 등록. 고객이 완료 여부를 별도 확인. 누적 수익/수수료 검증·입금은 자동 계산 후 운영자가 증빙 확인 및 기록 (결제·송금은 미제공).
+- /operations: 기존 관리자 세션과 허용 목록을 사용. 실제 상담/매칭/검증 수수료/수납 지표, 후보 업체/진행 상태, 계약조건 및 수용량 검증, 수납 기록 및 AI 설정. 기존 수동 수익 기록과 신규 검증 정산 장부는 별도이므로 중복 합산하지 않는다.
+- 개인정보 정책: 기존 상담 본문은 제휴사에 공유되지 않으며 데이터 접근은 RPC의 비밀 게이트+권한/키 검증. 외부 문자·메일, 법률·금융 중개, 실결제는 미활성화. 새 기능의 만료/기록 정리는 요청 시 실행; 별도 상시 스케줄러 없음.
+- DB: db/kokoway_automation.sql (기존 kokoway_private 영역 외 변경 없음; RLS 및 게이트 RPC). 제휴 영업 후보 8개는 공개 서비스 페이지 조사 결과이며 제휴사로 승인되지 않음. 실제 영업 연락·조건 협의·계약을 수행하지 않았음.

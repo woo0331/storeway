@@ -20,7 +20,7 @@ await page.route('**/api/kokoway',async route=>{let {op,data}=route.request().po
  else code=400;
  await route.fulfill({status:code,contentType:'application/json',body:JSON.stringify(code===200?{data:d}:{error:code===404?'not_found':'auth_required'})})});
 try{
- await page.goto(base+'/');await page.locator('#live-intake-banner').waitFor();assert(await page.locator('#live-intake-banner a').count()===2);
+ await page.goto(base+'/');await page.locator('#live-intake-banner').waitFor();assert(await page.locator('#live-intake-banner a').count()===3);
  for(const c of ['internet','mobile','rental','moving','home','car','jobs','visa','shopping','used','community','benefits']){
   await page.goto(base+'/services/'+c);await page.locator('#live-intake-banner').waitFor();assert((await page.locator('#live-intake-banner a').first().getAttribute('href')).includes(c),c);
  }
