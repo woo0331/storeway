@@ -54,6 +54,7 @@
     }
   ],
   "rewrites": [
+    {"source":"/api/revenue","destination":"/api/session?surface=revenue"},
     { "source": "/api/kamis-feed", "destination": "/api/session?surface=kamis-feed" },
     { "source": "/api/support-feed", "destination": "/api/session?surface=support-feed" },
     { "source": "/api/my-shop", "destination": "/api/session?surface=my-shop" },
