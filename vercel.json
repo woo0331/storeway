@@ -1,7 +1,7 @@
 {
   "cleanUrls": true,
   "trailingSlash": false,
-  "buildCommand": "node --check public/assets/category-checks-v1.js && node --check public/assets/category-data-v1.js && node --check public/assets/category-ui-v1.js && node --check public/assets/internet-v1.js && node --check public/assets/kokoway-v1.js && node --check public/assets/kokoway-v2.js && node --check public/assets/my-plans-v1.js && node --check public/assets/partner-v1.js",
+  "buildCommand": "node validate.mjs",
   "installCommand": "echo 'Static site: no dependencies'",
   "outputDirectory": "public",
   "headers": [
