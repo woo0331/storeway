@@ -55,4 +55,10 @@ function walk(dir, rel = '') {
   }
 }
 walk(root);
+// Explicitly publish the three footer-only advertising assets; no internal sources.
+for (const file of ['revenue-v1.css','revenue-config-v1.js','revenue-client-v1.js']) {
+  fs.copyFileSync(path.join(root,file),path.join(out,file));
+  if (!fs.statSync(path.join(out,file)).size) throw new Error('Missing advertising asset: '+file);
+}
+
 console.log('Restoration public output: ' + pages + ' HTML pages, ' + fonts + ' font file(s); no source, SQL or internal docs.');
