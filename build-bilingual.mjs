@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import vm from "node:vm";
 const directory="public/assets/";
-const files=["kokoway-v2.js","category-data-v1.js","category-checks-v1.js","category-ui-v1.js","internet-v1.js","my-plans-v1.js","partner-v1.js","launch-v1.js","automation-v1.js","live-links-v1.js"];
+const files=["kokoway-v2.js","category-data-v1.js","category-checks-v1.js","category-ui-v1.js","internet-v1.js","my-plans-v1.js","partner-v1.js","launch-v1.js","automation-v1.js","live-links-v1.js","growth-v1.js"];
 const normalize=s=>s.replace(/<br\s*\/?\s*>/gi," ").replace(/\s+/g," ").trim();
 const maps={};
 const pair=/\[\s*("(?:\\.|[^"\\])*")\s*,\s*("(?:\\.|[^"\\])*")\s*,\s*("(?:\\.|[^"\\])*")|\bL\(\s*("(?:\\.|[^"\\])*")\s*,\s*("(?:\\.|[^"\\])*")\s*,\s*("(?:\\.|[^"\\])*")/g;
