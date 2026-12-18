@@ -84,3 +84,9 @@ Production integration is intentionally not live: no real provider offers, addre
 - `/invites`: 기존 정산 검수 기반 비현금 포인트 정책 유지, 추천 링크와 다국어 안내 문구 복사. 실제 현금/상품권 보상은 승인 및 법적 검토 전 미제공. `/business` 기존 실제 문의 접수 및 `/sales` 후속 관리, 유료 구독은 별도 협의.
 - DB: `db/kokoway_sales.sql`, private schema RLS default-deny, 기존 비밀 게이트/관리자 JWT 세션 검증. 운영 DB의 초기 후보는 기존 조사 자료로 등록했으며 실제 연락이나 계약은 아님. 고객 사례나 테스트 캠페인은 운영 DB에 넣지 않는다.
 - QA: `CHROME_PATH=/path/to/chromium node sales-test.mjs` (로컬 mock API, 실제 고객 접수 없음).
+
+### Daily life hub (2026-12-19)
+- `/daily?tab=apps|phrases|map|budget`: homepage shortcut and companion tools for frequent visits. 17 independent official services/Android listings; searchable categories, on-device favorites; 17 prepared Korean phrases with English/Vietnamese meaning and copy; public-region/facility search terms with KakaoMap external links; KRW monthly cost calculator with explicit device save/clear. No automatic third-party requests or customer records.
+- Reviewed default content in English (with Korean labels), Korean, and Vietnamese. Existing 31-language selector retained; the other languages have a clearly labeled English/Korean fallback, not complete translation.
+- No representation that listed services are partners, no account/single-sign-on, external API, location permission, live price data, financial transactions, or new database requirements. The map results and external account/app requirements are controlled by each provider; actual compatibility and customer journeys need partner verification.
+- Tests: `node validate.mjs`, `CHROME_PATH=/tmp/chromium node daily-test.mjs`, `CHROME_PATH=/tmp/chromium node sales-test.mjs` passed against a local static server and mocked API (no live customer requests). Chromium tested 360/390/1440 widths, clipboard, filters, favorites, regional choice, language change, valid/invalid calculation, save/clear and back navigation.
