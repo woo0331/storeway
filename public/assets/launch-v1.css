@@ -12,3 +12,6 @@
 @media(max-width:750px){.launch{padding:16px 0 90px}.launch-hero{padding:26px 20px;border-radius:15px}.launch-grid,.launch .two{grid-template-columns:1fr;gap:0}.launch-card{padding:18px}.launch .stats{grid-template-columns:repeat(2,1fr)}.launch .actions button{flex:1}.live-shell{padding:16px}.live-shell-links{width:100%}.live-shell-links .live-link{flex:1}}
 /* Keep the expanded account/administration footer inside narrow screens. */
 @media(max-width:750px){#launch-app .footer-inner{grid-template-columns:minmax(0,1fr)}#launch-app .footer-links{flex-wrap:wrap;min-width:0;align-items:flex-start}#launch-app .footer-links a{max-width:100%;overflow-wrap:anywhere}}
+
+/* The operator's long case form should not be obscured by the customer sticky header. */
+body[data-page="admin"] .header{position:static}
