@@ -94,3 +94,8 @@ Production integration is intentionally not live: no real provider offers, addre
 ### Release QA
 - Fixed mobile overflow on the launch/account administration footer by wrapping its links and constraining the mobile grid. Updated the launch test to exercise the actual inbox link and visible 31-language selector. Added `route-test.cjs` for all public/admin entry pages and daily-topic paths, against the deployed CSP and mock-only API.
 - Verified `node validate.mjs`, `test.mjs`, `launch-test.mjs`, `sales-test.mjs`, `daily-test.mjs`, `route-test.cjs` in Chromium; route-level checks: 46 routes x 3 widths (360, 390, 1440) = 138, no horizontal overflow, missing assets, automatic external requests or JS page errors. Authenticated and unauthenticated admin layout tested with synthetic API data. No live customer submissions, partner dispatch, AI billing or financial operations.
+
+### 통합 업무센터 (2026-12-19)
+- `/workdesk`: 기존 인증된 운영자 전용 조회 API 5개를 재사용해 접수, 업체 매칭, 영업 후속, 상품 검수, 수납 및 월별 운영비를 한 화면에 표시합니다. 고객상담/운영·영업 업무 필터, 접수 24시간 경과, 후속 기한, 분쟁, 정산 검수, 매출 분야 준비 현황, 해당 월 상담 전환 상태, 연결된 기존 관리 화면을 제공합니다. 목록 기준 건수·집계 중복·미확인 데이터를 명시하고 현재 표시된 탭에서 60초마다 새로 조회합니다. 외부 알림·자동 발송·계약·결제 및 신규 DB 변경을 수행하지 않습니다.
+- 기존 관리자 화면에 접수 단계/24시간 경과 링크 필터, 한국어·영어·베트남어 고정 답변 초안 추가(검수 및 기존 발송 버튼 필요), 매칭 상태 및 영업 후속일 필터 연결을 추가했습니다. 기존 세션과 권한 검증을 유지하며 실제 계약 등은 직접 증빙 검수해야 합니다.
+- `CHROME_PATH=/tmp/chromium node workdesk-test.mjs`는 인증 거절/세션 종료, 5개 조회 소스, 일부 장애와 0건 상태, 업무 분류, 링크별 필터, 360/390/1440 반응형, 고객 언어 초안(자동 전송 없음)을 테스트합니다. `SCREENSHOT_DIR`를 지정하면 예시 데이터가 명시된 검수 화면을 생성합니다. 운영 DB에 테스트 데이터는 생성하지 않습니다.
