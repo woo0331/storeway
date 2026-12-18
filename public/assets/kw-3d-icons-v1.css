@@ -1,0 +1,124 @@
+/* Premium, original KokoWay studio-product icon atlas. Functional navigation icons stay unchanged. */
+.home-page #categories .category .tile-icon,
+.home-page #life-home .life-icon,
+.home-page #life-summary .life-icon,
+.home-page #journeys .journey-icon,
+.daily-topic-grid .daily-icon,
+.daily-tool-grid .daily-icon,
+.daily-tabs .daily-icon,
+.daily-topic-card .daily-icon,
+.detail-page .plan-icon,
+.detail-page .related-service .section-icon,
+.detail-page .detail-kicker::before{
+  background-color:transparent;
+  background-image:url('/assets/kw-3d-icons-v1.webp');
+  background-repeat:no-repeat;
+  background-size:500% 500%;
+  background-position:var(--kw-art-x,0%) var(--kw-art-y,0%);
+  border:0; border-radius:0; box-shadow:none;
+  padding:0; flex-shrink:0;
+}
+.home-page #categories .category .tile-icon svg,
+.home-page #life-home .life-icon svg,
+.home-page #life-summary .life-icon svg,
+.home-page #journeys .journey-icon svg,
+.daily-topic-grid .daily-icon svg,
+.daily-tool-grid .daily-icon svg,
+.daily-tabs .daily-icon svg,
+.daily-topic-card .daily-icon svg,
+.detail-page .plan-icon svg,
+.detail-page .related-service .section-icon svg,
+.detail-page .detail-kicker > svg,
+.detail-page .detail-kicker > [data-icon]{display:none}
+.home-page #categories .category .tile-icon{width:68px;height:68px}
+.home-page #categories .category{min-height:140px;gap:8px}
+.home-page #categories .category small{margin-top:-3px}
+.home-page #life-home .life-icon,.home-page #life-summary .life-icon{width:48px;height:48px}
+.home-page #journeys .journey-icon{width:43px;height:43px}
+.daily-topic-grid a .daily-icon{width:63px;height:63px}
+.daily-topic-grid a{min-height:109px}
+.daily-tool-grid a .daily-icon,.daily-tabs .daily-icon{width:48px;height:48px}
+.daily-topic-card .daily-icon{width:62px;height:62px}
+.detail-page .plan-icon{width:54px;height:54px}
+.detail-page .related-service .section-icon{width:44px;height:44px}
+.detail-page .detail-kicker::before{content:"";display:block;width:32px;height:32px}
+@media(max-width:750px){
+  .home-page #categories .category .tile-icon{width:49px;height:49px}
+  .home-page #categories .category{min-height:93px;gap:4px;padding:5px 2px}
+  .home-page #categories .category small{margin-top:0}
+  .home-page #life-home .life-icon,.home-page #life-summary .life-icon{width:39px;height:39px}
+  .home-page #journeys .journey-icon{width:34px;height:34px}
+  .daily-topic-grid a .daily-icon{width:52px;height:52px}
+  .daily-topic-grid a{min-height:101px}
+  .daily-tool-grid a .daily-icon,.daily-tabs .daily-icon{width:39px;height:39px}
+  .daily-topic-card .daily-icon{width:52px;height:52px}
+  .detail-page .plan-icon{width:46px;height:46px}
+}
+@media(max-width:360px){.home-page #categories .category .tile-icon{width:45px;height:45px}.home-page #categories .category{min-height:88px}}
+.home-page #categories .category[data-category="internet"] .tile-icon,
+.detail-page[data-service="internet"] .plan-icon,
+.detail-page[data-service="internet"] .detail-kicker::before,
+.detail-page .related-service[href="/services/internet"] .section-icon{--kw-art-x:0%;--kw-art-y:0%}
+.home-page #categories .category[data-category="mobile"] .tile-icon,
+.detail-page[data-service="mobile"] .plan-icon,
+.detail-page[data-service="mobile"] .detail-kicker::before,
+.detail-page .related-service[href="/services/mobile"] .section-icon,
+.home-page #life-home .life-phone{--kw-art-x:25%;--kw-art-y:0%}
+.home-page #categories .category[data-category="rental"] .tile-icon,
+.detail-page[data-service="rental"] .plan-icon,
+.detail-page[data-service="rental"] .detail-kicker::before,
+.detail-page .related-service[href="/services/rental"] .section-icon{--kw-art-x:50%;--kw-art-y:0%}
+.home-page #categories .category[data-category="moving"] .tile-icon,
+.detail-page[data-service="moving"] .plan-icon,
+.detail-page[data-service="moving"] .detail-kicker::before,
+.detail-page .related-service[href="/services/moving"] .section-icon{--kw-art-x:75%;--kw-art-y:0%}
+.home-page #categories .category[data-category="home"] .tile-icon,
+.detail-page[data-service="home"] .plan-icon,
+.detail-page[data-service="home"] .detail-kicker::before,
+.detail-page .related-service[href="/services/home"] .section-icon,
+.home-page #life-home .life-home,
+.home-page #journeys [data-journey="settle"] .journey-icon{--kw-art-x:100%;--kw-art-y:0%}
+.home-page #categories .category[data-category="car"] .tile-icon,
+.detail-page[data-service="car"] .plan-icon,
+.detail-page[data-service="car"] .detail-kicker::before,
+.detail-page .related-service[href="/services/car"] .section-icon{--kw-art-x:0%;--kw-art-y:25%}
+.home-page #categories .category[data-category="jobs"] .tile-icon,
+.detail-page[data-service="jobs"] .plan-icon,
+.detail-page[data-service="jobs"] .detail-kicker::before,
+.detail-page .related-service[href="/services/jobs"] .section-icon,
+.home-page #life-home .life-briefcase,
+.home-page #journeys [data-journey="work"] .journey-icon{--kw-art-x:25%;--kw-art-y:25%}
+.home-page #categories .category[data-category="visa"] .tile-icon,
+.detail-page[data-service="visa"] .plan-icon,
+.detail-page[data-service="visa"] .detail-kicker::before,
+.detail-page .related-service[href="/services/visa"] .section-icon{--kw-art-x:50%;--kw-art-y:25%}
+.home-page #categories .category[data-category="shopping"] .tile-icon,
+.detail-page[data-service="shopping"] .plan-icon,
+.detail-page[data-service="shopping"] .detail-kicker::before,
+.detail-page .related-service[href="/services/shopping"] .section-icon{--kw-art-x:75%;--kw-art-y:25%}
+.home-page #categories .category[data-category="used"] .tile-icon,
+.detail-page[data-service="used"] .plan-icon,
+.detail-page[data-service="used"] .detail-kicker::before,
+.detail-page .related-service[href="/services/used"] .section-icon{--kw-art-x:100%;--kw-art-y:25%}
+.home-page #categories .category[data-category="community"] .tile-icon,
+.detail-page[data-service="community"] .plan-icon,
+.detail-page[data-service="community"] .detail-kicker::before,
+.detail-page .related-service[href="/services/community"] .section-icon,
+.home-page #life-home .life-users{--kw-art-x:0%;--kw-art-y:50%}
+.home-page #categories .category[data-category="benefits"] .tile-icon,
+.detail-page[data-service="benefits"] .plan-icon,
+.detail-page[data-service="benefits"] .detail-kicker::before,
+.detail-page .related-service[href="/services/benefits"] .section-icon{--kw-art-x:25%;--kw-art-y:50%}
+.daily-topic-grid [data-topic="health"] .daily-icon,.daily-topic-card[data-topic="health"] .daily-icon{--kw-art-x:50%;--kw-art-y:50%}
+.daily-topic-grid [data-topic="transit"] .daily-icon,.daily-topic-card[data-topic="transit"] .daily-icon{--kw-art-x:75%;--kw-art-y:50%}
+.daily-topic-grid [data-topic="education"] .daily-icon,.daily-topic-card[data-topic="education"] .daily-icon{--kw-art-x:100%;--kw-art-y:50%}
+.daily-topic-grid [data-topic="banking"] .daily-icon,.daily-topic-card[data-topic="banking"] .daily-icon{--kw-art-x:0%;--kw-art-y:75%}
+.daily-topic-grid [data-topic="food"] .daily-icon,.daily-topic-card[data-topic="food"] .daily-icon{--kw-art-x:25%;--kw-art-y:75%}
+.daily-topic-grid [data-topic="neighborhood"] .daily-icon,.daily-topic-card[data-topic="neighborhood"] .daily-icon{--kw-art-x:50%;--kw-art-y:75%}
+.daily-tool-grid a[href="/daily?tab=phrases"] .daily-icon,.daily-tabs a[href="?tab=phrases"] .daily-icon{--kw-art-x:75%;--kw-art-y:75%}
+.daily-tool-grid a[href="/daily?tab=map"] .daily-icon,.daily-tabs a[href="?tab=map"] .daily-icon{--kw-art-x:100%;--kw-art-y:75%}
+.daily-tool-grid a[href="/daily?tab=budget"] .daily-icon,.daily-tabs a[href="?tab=budget"] .daily-icon{--kw-art-x:0%;--kw-art-y:100%}
+.home-page #journeys [data-journey="recent"] .journey-icon{--kw-art-x:25%;--kw-art-y:100%}
+.daily-tabs a[href="?tab=life"] .daily-icon,
+.home-page #life-home .life-document{--kw-art-x:50%;--kw-art-y:100%}
+.home-page #life-summary .life-icon{--kw-art-x:75%;--kw-art-y:100%}
