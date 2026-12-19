@@ -1,0 +1,17 @@
+"use strict";
+(()=>{
+const L=(en,ko,vi)=>document.documentElement.lang==="ko"?ko:document.documentElement.lang==="vi"?vi:en;
+const el=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;return x};
+window.KWOfferRating={mount(container,credential,a){
+ if(!container||container.querySelector(".kw-rating-panel")||!a||!["verified","settled"].includes(a.status)||!window.KWOfferCards)return;
+ const api=window.KWOfferCards.api,box=el("section","launch-card kw-rating-panel"),title=el("h2","",L("Verified service rating","실제 거래 후기","Đánh giá dịch vụ đã xác minh")),open=el("button","secondary",L("Rate this provider","업체 후기 작성","Đánh giá nhà cung cấp")),body=el("div");open.type="button";body.hidden=true;box.append(title,open,body);container.append(box);
+ const note=el("p","",L("Optional anonymous rating. Only an aggregate of at least three verified customers is public. Your rating can be changed or removed while your receipt is valid.","선택형 익명 별점입니다. 검증된 고객 3명 이상일 때 업체 평균만 공개됩니다. 조회키 유효기간 내 수정·삭제 가능합니다.","Đánh giá ẩn danh tự nguyện. Chỉ công khai trung bình khi có ít nhất ba khách đã xác minh. Có thể sửa hoặc xóa khi mã còn hiệu lực."));
+ const select=el("select");select.setAttribute("aria-label",L("Rating out of five","5점 만점 별점","Điểm trên 5"));for(let n=1;n<=5;n++){const o=el("option","",n+"/5");o.value=n;select.append(o)}select.value="5";
+ const consent=el("input");consent.type="checkbox";const label=el("label");label.append(consent,el("span","",L("I agree to include my rating in the anonymous provider aggregate.","내 별점을 익명 업체 통계에 사용하는 데 동의합니다.","Tôi đồng ý đưa điểm vào thống kê ẩn danh của nhà cung cấp.")));
+ const buttons=el("div","actions"),save=el("button","",L("Save rating","후기 저장","Lưu đánh giá")),remove=el("button","secondary",L("Remove rating","후기 삭제","Xóa đánh giá")),status=el("p");save.type=remove.type="button";status.setAttribute("role","status");buttons.append(save,remove);body.append(note,select,label,buttons,status);
+ let eligible=false,busy=false,existing=null;function sync(){save.disabled=busy||!eligible||!consent.checked;remove.disabled=busy||!eligible||existing==null;select.disabled=busy||!eligible;consent.disabled=busy||!eligible}
+ function show(v){eligible=v?.eligible===true;existing=Number.isInteger(v?.rating)?v.rating:null;if(existing)select.value=String(existing);status.textContent=eligible?(existing?L("Current rating","현재 별점","Điểm hiện tại")+" "+existing+"/5":L("No rating yet","아직 작성한 후기가 없습니다.","Chưa có đánh giá")):L("The transaction is not eligible for ratings yet.","아직 후기 작성이 가능한 검증 거래가 아닙니다.","Giao dịch chưa đủ điều kiện đánh giá.");consent.checked=false;sync()}
+ async function request(action){if(busy)return;busy=true;sync();try{show(await api(action?"offer_review_save":"offer_review_get",{...credential,id:a.id,...(action?{action,rating:Number(select.value),consent:"rating-v1"}:{})}));if(action)status.textContent=action==="remove"?L("Rating removed","후기를 삭제했습니다.","Đã xóa đánh giá"):L("Rating saved","후기를 저장했습니다.","Đã lưu đánh giá")}catch{status.textContent=L("Unable to verify or save. Try again.","검증 또는 저장 실패. 다시 시도하세요.","Không thể xác minh hoặc lưu. Thử lại.")}finally{busy=false;sync()}}
+ consent.onchange=sync;open.onclick=()=>{body.hidden=!body.hidden;if(!body.hidden)request(null)};save.onclick=()=>{if(eligible&&consent.checked&&!busy)request("save")};remove.onclick=()=>{if(eligible&&existing!=null&&!busy)request("remove")};sync();
+}};
+})();
