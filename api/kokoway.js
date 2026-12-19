@@ -1,6 +1,7 @@
 "use strict";
 const {createHmac}=require("node:crypto");
 const ADMIN_COOKIE="__Host-kokoway-admin", allowed=new Set(["submit","track","reply","cancel","erase","catalog","admin_list","admin_detail","admin_reply","admin_status","admin_offer","admin_offer_hide","admin_revenue","admin_me"]);
+const threadOps=new Set(["vault_thread_list","vault_thread_enable","vault_thread_read","vault_thread_reply","vault_thread_revoke","receipt_thread_revoke"]);
 const autoOps=new Set(["match_view","match_accept","match_action","vault_create","vault_list","vault_claim","vault_delete","partner_auto_dashboard","partner_auto_ready","partner_auto_action","admin_auto_dashboard","admin_auto_provider","admin_auto_pause","admin_auto_settlement","admin_auto_ai","admin_auto_prospect","guide_quota"]);
 const salesOps=new Set(["campaign_bundle","admin_sales_dashboard","admin_sales_prospect_add","admin_sales_prospect_update","admin_sales_business_update","admin_sales_campaign_create","admin_sales_campaign_toggle"]);
 const financeOps=new Set(["admin_finance_get","admin_finance_save"]);
@@ -10,7 +11,7 @@ const config=()=>({url:process.env.KOKOWAY_DB_URL,key:process.env.KOKOWAY_DB_PUB
 function cookie(req){return (req.headers.cookie||"").split(";").map(x=>x.trim()).find(x=>x.startsWith(ADMIN_COOKIE+"="))?.split("=")[1]||""}
 function setCookie(res,v,age){res.setHeader("Set-Cookie",ADMIN_COOKIE+"="+v+"; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age="+age)}
 function json(res,status,body){res.statusCode=status;res.setHeader("Content-Type","application/json; charset=utf-8");res.setHeader("Cache-Control","no-store");res.setHeader("X-Content-Type-Options","nosniff");res.end(JSON.stringify(body))}
-async function rpc(cfg,op,data,ip,token=""){const headers={apikey:cfg.key,"Content-Type":"application/json"};if(token)headers.Authorization="Bearer "+token;const r=await fetch(cfg.url+"/rest/v1/rpc/"+(salesOps.has(op)?"kokoway_sales":financeOps.has(op)?"kokoway_finance":growthOps.has(op)?"kokoway_growth":autoOps.has(op)?"kokoway_automation":"kokoway_dispatch"),{method:"POST",headers,body:JSON.stringify({p_key:cfg.gate,p_op:op,p_data:data,p_ip:ip}),signal:AbortSignal.timeout(10000)});const v=await r.json().catch(()=>null);if(!r.ok){let m=v?.message||"";let code=["not_found","personal_data","invalid_input","rate_limited","closed","message_limit","forbidden","unauthorized"].includes(m)?m:"request_failed";if(v?.code==="23514"||v?.code==="23502"||v?.code==="22P02")code="invalid_input";const e=new Error(code);e.status=code==="rate_limited"?429:code==="not_found"?404:["forbidden","unauthorized"].includes(code)||r.status===401?403:code==="request_failed"?503:400;throw e}return v}
+async function rpc(cfg,op,data,ip,token=""){const headers={apikey:cfg.key,"Content-Type":"application/json"};if(token)headers.Authorization="Bearer "+token;const r=await fetch(cfg.url+"/rest/v1/rpc/"+(threadOps.has(op)?"kokoway_customer_threads":salesOps.has(op)?"kokoway_sales":financeOps.has(op)?"kokoway_finance":growthOps.has(op)?"kokoway_growth":autoOps.has(op)?"kokoway_automation":"kokoway_dispatch"),{method:"POST",headers,body:JSON.stringify({p_key:cfg.gate,p_op:op,p_data:data,p_ip:ip}),signal:AbortSignal.timeout(10000)});const v=await r.json().catch(()=>null);if(!r.ok){let m=v?.message||"";let code=["not_found","personal_data","invalid_input","rate_limited","closed","message_limit","forbidden","unauthorized"].includes(m)?m:"request_failed";if(v?.code==="23514"||v?.code==="23502"||v?.code==="22P02")code="invalid_input";const e=new Error(code);e.status=code==="rate_limited"?429:code==="not_found"?404:["forbidden","unauthorized"].includes(code)||r.status===401?403:code==="request_failed"?503:400;throw e}return v}
 module.exports=async function handler(req,res){
  const cfg=config();
  res.setHeader("Vary","Origin");res.setHeader("Cache-Control","no-store");
@@ -49,7 +50,7 @@ module.exports=async function handler(req,res){
    }catch{}
    return json(res,200,{data:{mode:"rules",reason:"fallback"}});
   }
-  if(op==="guide_quota"||(!allowed.has(op)&&!autoOps.has(op)&&!growthOps.has(op)&&!financeOps.has(op)&&!salesOps.has(op)))return json(res,400,{error:"invalid_input"});
+  if(op==="guide_quota"||(!allowed.has(op)&&!autoOps.has(op)&&!growthOps.has(op)&&!financeOps.has(op)&&!salesOps.has(op)&&!threadOps.has(op)))return json(res,400,{error:"invalid_input"});
   const token=op.startsWith("admin_")?cookie(req):"";
   if(op.startsWith("admin_")&&!token)return json(res,401,{error:"auth_required"});
   let v=await rpc(cfg,op,data,ip,token);return json(res,200,{data:v})
