@@ -115,7 +115,11 @@ Ask about total costs and contract terms|询问总费用和合同条款|詢問�
 Add details to request|添加到咨询内容|加入諮詢內容|Tambahkan rincian ke permintaan|เพิ่มรายละเอียดในคำขอ
 Review the details before sending. Nothing is sent automatically.|发送前请检查内容，不会自动发送。|發送前請檢查內容，不會自動發送。|Tinjau rincian sebelum mengirim. Tidak ada pengiriman otomatis.|ตรวจสอบรายละเอียดก่อนส่ง ระบบไม่ส่งอัตโนมัติ
 If internet is included, ask your landlord about the existing service first.|如果房租包含网络，请先向房东确认现有服务。|如果房租包含網路，請先向房東確認現有服務。|Jika internet termasuk sewa, tanyakan layanan yang sudah ada kepada pemilik rumah terlebih dahulu.|หากค่าเช่ารวมอินเทอร์เน็ต ให้สอบถามเจ้าของบ้านเกี่ยวกับบริการเดิมก่อน
-Copied|已复制|已複製|Disalin|คัดลอกแล้ว`;
+Copied|已复制|已複製|Disalin|คัดลอกแล้ว
+Explore Korea|探索韩国|探索韓國|Jelajahi Korea|สำรวจเกาหลี
+Where to stay|住宿|住宿|Tempat menginap|ที่พัก
+Attractions · stays · activities · my trip|景点 · 住宿 · 体验 · 我的旅行|景點 · 住宿 · 體驗 · 我的旅行|Wisata · penginapan · aktivitas · perjalanan saya|สถานที่ท่องเที่ยว · ที่พัก · กิจกรรม · ทริปของฉัน
+Explore|探索|探索|Jelajahi|สำรวจ`;
 const table=Object.fromEntries(rows.split('\n').map(r=>{const [k,...v]=r.split('|');return [k,v]}));
 const preferred=()=>{try{const x=JSON.parse(localStorage.getItem('kokoway.locale.v2')||localStorage.getItem('kokoway.lang.v1')||'"en"');return codes.includes(x)?x:'en'}catch{return 'en'}};
 const translate=(code,en,fallback=en)=>{const ix=packs.indexOf(code);return ix>=0?table[en]?.[ix]||fallback:fallback};
