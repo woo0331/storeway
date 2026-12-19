@@ -16,3 +16,5 @@
 /* The operator's long case form should not be obscured by the customer sticky header. */
 body[data-page="admin"] .header{position:static}
 .receipt-import{margin-top:18px;border:1px solid var(--kw-border);border-radius:12px;padding:14px}.receipt-import summary{cursor:pointer;font-weight:650;color:var(--kw-navy)}.receipt-import input[type=file]{width:100%;max-width:100%;min-width:0;font-size:12px}.receipt-import #key-import-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.receipt-import #key-import-status{font-size:12px}
+.reply-language-note{font-size:.85rem;color:#56657b;margin:-4px 0 14px;line-height:1.5}
+.quote-prep{border:1px solid #d9e4f3;border-radius:12px;background:#f5f9ff;padding:12px;margin:0 0 14px}.quote-prep summary{font-weight:750;color:#244782;cursor:pointer;min-height:30px;line-height:30px}.quote-prep[open] summary{margin-bottom:8px}.quote-prep p{color:#56657b;font-size:.85rem;margin:8px 0;line-height:1.5}

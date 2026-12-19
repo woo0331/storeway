@@ -12,3 +12,5 @@
 #life-region{max-width:none;overflow:visible;text-overflow:clip;white-space:normal;line-height:1.2}
 @media(min-width:641px){.home-page main{display:flex;flex-direction:column}.home-page .top{order:0}.home-page #life-home{order:1}.home-page #life-summary{order:2}.home-page #services{order:3}.home-page .banner{order:4}.home-page #recommended{order:5}.home-page #live-intake-banner{order:6}.home-page .growth-home{order:7}.home-page #partners{order:8}.home-page .steps{order:9}}
 @media(max-width:640px){.home-page #life-region{max-width:93px;overflow-wrap:anywhere;white-space:normal;text-align:center}}
+.life-persona{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 12px;margin:0 0 8px;border:1px solid #dce6f5;background:#fff;border-radius:12px;color:#16315c;font-size:.86rem;font-weight:700}
+.life-persona span{min-width:0;line-height:1.35}.life-persona select{min-height:38px;max-width:52%;min-width:0;border:1px solid #c4d5ed;border-radius:8px;background:#f6f9ff;color:#174386;font:inherit;padding:5px 8px;cursor:pointer}
