@@ -160,3 +160,10 @@ Only published, unexpired, admin-reviewed partner results returned by the existi
 - `/partner-review`: 기존 관리자 인증 필수. 검수 대기 목록, 운영자의 실제 상품·조건·업종 자격·사진 권한 확인과 명시적 공개 승인, 보완 요청. 검수 확인 시 기존 offers/offer_terms/offer_photos에 원자적으로 반영하고 중복 공개 방지. 기존 상품 숨김/검수 및 매칭 경로 유지. 운영 업무센터에 검수 대기 자동 분류. 신규 로그인·자동 결제·업체 영업/외부 메시지 없음.
 - `db/kokoway_partner_studio.sql`: RLS/게이트/키 소유권 및 기존 관리자 세션, 낙관적 충돌 검증, 외부 고객 개인정보 수집 금지. 원본 신청 삭제 시 신규 제출·사진 제거 및 해당 공개 상품 숨김. 기존 데이터 보존. 배포 순서 DB → API/UI, 앱 롤백 시 신규 테이블 보존.
 - 테스트: validate, partner-studio-api-test, partner-studio-db-test (PGlite actual hardened dispatch with synthetic auth & data), partner-studio-ui-test (Playwright, mock API, no live submissions) 및 route-test, workdesk-test, launch-test. 실제 업체 자격 증빙·약관·수수료 계약·개인정보 정책 검토 및 실제 운영자 로그인/입점은 별도.
+
+### 파트너 직원 및 업무 관리
+- `/partner-team`: 기존 승인된 업체 전용 조회키로 업체 직원 표시 이름/사번, 기본 직무 또는 맞춤 권한, 활동 여부를 등록·수정한다. 직원 비밀번호/이메일/전화번호는 수집하지 않는다. 업체 조회키 공유 금지. 이 키는 업체 인증일 뿐 대표 개인 신원 인증이 아니다.
+- `/partner-team?demo=1`: 서버를 호출하지 않는 체험용 직원 등록·권한 조정·직원 화면·상담 배정/처리·정산 예시. 권한별 직원 화면은 가상 데이터만 표시한다. 실제 직원 로그인, 인증, 초대, 계정 연결, 직원별 실제 고객 메시지 및 상품·일정·정산 접근은 보류한다. 권한 설정은 추후 인증 연결 시 서버에서 강제해야 한다.
+- 기존 고객 명시적 연결 동의가 있는 해당 업체의 진행 중 상담만 표시한다. 대표가 내부 담당을 수동 지정하거나 버튼으로 최대 50건을 업무 권한이 있는 활동 직원의 미완료 건수 기준으로 배정한다. 내부 완료는 기존 상담/계약/설치/정산 상태를 변경하지 않는다. 직원 활동 중지 또는 업무 권한 해제 시 내부 배정 해제. 최근 변경 기록은 업체 수준이며 개인별 인증 이력은 아니다.
+- `db/kokoway_partner_team.sql`: 기존 스키마에 비공개 RLS 테이블 3개와 제한된 RPC를 추가. 기존 승인/만료/업체 범위 및 고객 연결 동의 검증, 수정 버전과 재시도 방어, 최대 100명/업무 100건 표시, 개인정보 최소화. 기존 상품/매칭/정산 로직 유지.
+- QA: `node partner-team-api-test.cjs`, `PGLITE_MODULE=... node partner-team-db-test.mjs`, `CHROME_PATH=... node partner-team-ui-test.mjs`.
