@@ -1,0 +1,16 @@
+"use strict";
+const {timingSafeEqual,createHmac}=require("node:crypto");
+module.exports=async(req,res)=>{
+ res.setHeader("Cache-Control","no-store");res.setHeader("Content-Type","application/json");
+ const end=(status,body)=>{res.statusCode=status;res.end(JSON.stringify(body))};
+ if(req.method!=="GET")return end(405,{error:"method_not_allowed"});
+ const secret=process.env.CRON_SECRET,actual=Buffer.from(String(req.headers.authorization||"")),expected=Buffer.from("Bearer "+(secret||""));
+ if(!secret||expected.length!==actual.length||!timingSafeEqual(actual,expected))return end(401,{error:"auth_required"});
+ const {KOKOWAY_DB_URL:url,KOKOWAY_DB_PUBLIC_KEY:key,KOKOWAY_DB_GATE:gate}=process.env;
+ if(!url||!key||!gate)return end(503,{error:"unavailable"});
+ try{
+  const r=await fetch(url+"/rest/v1/rpc/kokoway_operations_plus",{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({p_key:gate,p_op:"plus_maintenance",p_data:{},p_ip:createHmac("sha256",gate).update("kokoway-maintenance").digest("hex")}),signal:AbortSignal.timeout(10000)});
+  if(!r.ok)return end(503,{error:"unavailable"});
+  return end(200,{ok:true});
+ }catch{return end(503,{error:"unavailable"})}
+};

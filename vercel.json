@@ -34,5 +34,11 @@
         }
       ]
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/kw-maintenance",
+      "schedule": "15 0 * * *"
+    }
   ]
 }

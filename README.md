@@ -133,3 +133,17 @@ Only published, unexpired, admin-reviewed partner results returned by the existi
 - /matching: optional 1–5 rating after verified/settled transaction, scoped original or dashboard key, no free text, one rating per assignment, edit or delete. Ratings disappear with the consultation/assignment data and public aggregate only includes valid non-cancelled records. DB migration: db/kokoway_offer_cards.sql. No payment, unsolicited review, provider contact or real transaction is created.
 - /workdesk category readiness expands to all twelve categories; five existing automated matching categories remain gated; others route to manual operations and must be legally cleared. Existing verified commission accounting unchanged. /compare suppresses internet new-contract offers where already included.
 - Original full language support en/ko/vi and clearly stated other language fallback preserved; actual native-speaker review and partner inventory/contracts are external dependencies.
+
+## 운영 안정화 2차 — 상담 일정·복구·갱신·수납 자동화 (2026-12-20 KST)
+- `/service-desk`: 고객 비공개 진행 현황, 답변/상태 변화 감지(45초, 화면이 열려 있을 때), 선택형 브라우저 기기 알림(메시지/개인정보 미포함), 매칭 수락 후 상담 시간 요청·취소, 일회용 사전 발급 복구키 및 관리함 키 재발급. 원본 상담키는 변경하지 않으며 기존 만료 기간 유지. 사전 복구키가 없는 경우 자동 복구 불가.
+- `/service-desk?mode=partner`: 검수 완료 업체가 향후 14일 30분 슬롯 관리, 고객 선택/동의 및 업체 확정, 2시간 임시 보류, 취소/완료, 만료 전 갱신 신청. 운영 증빙 검수 후 갱신하며 준비 확인을 다시 해야 한다. 실제 계약/결제 아님.
+- `/service-desk?mode=admin`: 기존 운영자 인증, 월별 검수 수수료/실제 수납/감액/환수/미수액, 증빙 확인 필수, 익명화된 정산 맥락의 별도 보관 및 CSV, 상담 예약 및 갱신 대기/공개상품/준비 완료 업체 지표. 기존 총액과 중복 합산 금지. 실제 결제/송금 없음.
+- 7개 언어의 정해진 상담 문구와 한국어 원문 복사. 업그레이드 화면의 완전 UI 번역은 한·영·베, 기존 전역 31개 언어 선택은 유지. 메시지 임의 번역/외부 AI 발송, SMS/메일/카카오, 페이지 닫힌 뒤의 푸시는 미활성화. 실제 상품이나 계약을 만들지 않는다.
+- `db/kokoway_operations_plus.sql`은 KokoWay 영역만 additive migration. RLS 직접 접근 거부, 게이트, 역할·키 검증, 정산 감액 이벤트 ID 중복 방지, 예약 동시성 제한. 이전 정산 API의 실제 수납 처리는 새 장부의 검증 함수로 통합. 배포 순서: DB migration → API/UI 배포. 앱 롤백 시 새 DB 객체는 남겨 기존 데이터를 삭제하지 않는다(새 감액/환수 기록이 있는 경우 정산 화면을 되돌리기 전에 운영자가 대조).
+- `/api/kw-maintenance`: 기존 환경의 CRON_SECRET을 이용한 인증 전용 GET. 매일 09:15 KST 예약(호스팅 제공자의 실행 시각 허용 오차 적용). 상태 만료 및 예약/갱신 수명주기 정리; 유효 고객 데이터 삭제/외부 알림 발송 없음. 접근 실패 시 외부 오류 내용 반환 금지. Vercel 스케줄 등록/최초 실행 확인은 별도 운영 점검.
+- 실제 상품 데이터, 제휴 약관·사업자 정보·개인정보 처리/위탁·관련 업종 등록 검토와 검색 색인 개방은 별도. 검색 색인 차단 유지. 실제 고객 접수/외부 전송/실결제 없이 시험한다.
+- 검수: `node validate.mjs`, `node ops-plus-api-test.cjs`, `PGLITE_MODULE=/path/to/pglite/dist/index.js node ops-plus-db-test.mjs` (별도 일회성 로컬 DB), `CHROME_PATH=/path/to/chromium node ops-plus-ui-test.mjs`, `node route-test.cjs` (Playwright 및 Chromium 필요). 기존 테스트도 실행한다.
+
+### 배포 조정 — 로그인 보류
+- 기존 로그인·회원가입·조회키는 변경하지 않는다. 신규 관리함 복구 기능은 API/DB 모두 비활성화하고 고객 공개 화면에서 숨긴다.
+- 자동 유지관리 성공 시각을 비개인정보 단일 상태 레코드로 남기고 관리자 업무함에서 최근 성공 및 36시간 이상 지연 여부를 확인한다. 기존 로그인으로만 볼 수 있다.
