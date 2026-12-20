@@ -122,6 +122,6 @@ Attractions · stays · activities · my trip|景点 · 住宿 · 体验 · 我�
 Explore|探索|探索|Jelajahi|สำรวจ`;
 const table=Object.fromEntries(rows.split('\n').map(r=>{const [k,...v]=r.split('|');return [k,v]}));
 const preferred=()=>{try{const x=JSON.parse(localStorage.getItem('kokoway.locale.v2')||localStorage.getItem('kokoway.lang.v1')||'"en"');return codes.includes(x)?x:'en'}catch{return 'en'}};
-const translate=(code,en,fallback=en)=>{const ix=packs.indexOf(code);return ix>=0?table[en]?.[ix]||fallback:fallback};
+const translate=(code,en,fallback=en)=>{const ix=packs.indexOf(code);return (ix>=0?table[en]?.[ix]:undefined)||window.KWSupportLanguage?.packs[code]?.labels[en]||fallback};
 window.KWCustomerLang={codes,names,packs,preferred,translate};
 })();
