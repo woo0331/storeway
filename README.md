@@ -153,3 +153,10 @@ Only published, unexpired, admin-reviewed partner results returned by the existi
 - 기존 31개 선택 언어에 고정 상담 UI 9개 용어, 운영 답변 초안 3종, 고객 빠른 문구 2~5종(7개 언어 5종, 24개 언어 2종)을 제공한다. 모든 문구는 현지 사용자 검수가 필요하며 전문 분야 자유문 자동 번역이나 사이트 전체 번역을 의미하지 않는다.
 - `db/kokoway_customer_care.sql`은 기존 상담에 연결하는 신규 비공개 테이블 2개만 추가한다. 이전 상담을 수정·이관하지 않고, 상담 삭제·만료와 함께 부가 데이터를 삭제한다. RLS, 게이트, 기존 인증, 전송 중복 방지 및 낙관적 버전 충돌 검증. 배포 순서 DB → API/UI. 앱 롤백 때 새 테이블은 보존한다.
 - 테스트: `node validate.mjs`, `node customer-care-api-test.cjs`, `PGLITE_MODULE=... node customer-care-db-test.mjs`, `CHROME_PATH=... node customer-care-ui-test.mjs`, 기존 회귀 및 전체 route-test. PGlite 및 모의 API로 테스트만 수행. 실제 운영 계정 인증과 실고객/외부 전송은 제외.
+
+### 제휴 영업 준비 · 파트너 센터
+- `/partner-join`: 12개 서비스 입점 안내, 기존 제휴 문의로 연결. 수수료는 실제 협의하며 고객·제휴 수·입점 수익을 보장하지 않는다.
+- `/partner-studio`: 승인되고 유효한 기존 제휴 신청키만 사용. 가격·초기 비용·약정·검증 언어(en/ko/vi)·서비스 조건·사용 권한 있는 사진(JPEG로 리사이즈) 제출, 대기/보완/공개/철회 상태 및 업체 본인의 보존된 매칭/검수 거래·수수료 확인. 미확정 금액은 공란 유지, 방문/전체 기간 매출로 표현하지 않는다. 기존 상담·일정 관리로 연결. `?demo=1`은 별도 인메모리 예시로 실제 API 또는 저장 없음.
+- `/partner-review`: 기존 관리자 인증 필수. 검수 대기 목록, 운영자의 실제 상품·조건·업종 자격·사진 권한 확인과 명시적 공개 승인, 보완 요청. 검수 확인 시 기존 offers/offer_terms/offer_photos에 원자적으로 반영하고 중복 공개 방지. 기존 상품 숨김/검수 및 매칭 경로 유지. 운영 업무센터에 검수 대기 자동 분류. 신규 로그인·자동 결제·업체 영업/외부 메시지 없음.
+- `db/kokoway_partner_studio.sql`: RLS/게이트/키 소유권 및 기존 관리자 세션, 낙관적 충돌 검증, 외부 고객 개인정보 수집 금지. 원본 신청 삭제 시 신규 제출·사진 제거 및 해당 공개 상품 숨김. 기존 데이터 보존. 배포 순서 DB → API/UI, 앱 롤백 시 신규 테이블 보존.
+- 테스트: validate, partner-studio-api-test, partner-studio-db-test (PGlite actual hardened dispatch with synthetic auth & data), partner-studio-ui-test (Playwright, mock API, no live submissions) 및 route-test, workdesk-test, launch-test. 실제 업체 자격 증빙·약관·수수료 계약·개인정보 정책 검토 및 실제 운영자 로그인/입점은 별도.
