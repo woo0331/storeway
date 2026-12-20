@@ -32,6 +32,7 @@ await ctx.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin!
 const widths=async(p=page)=>{for(const w of [360,390,1440]){await p.setViewportSize({width:w,height:844});assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'overflow '+w+' '+p.url())}};
 async function open(mode){await page.goto(base+'/service-desk?mode='+mode);if(mode==='customer')await page.locator('#sd-key-type').selectOption('vault');await page.locator('#sd-key').fill(key);await page.locator('#sd-open button').click();await page.locator('#sd-root .sd-grid').waitFor()}
 try{
+ await page.goto(base+'/service-desk');assert.equal(await page.locator('#sd-phrase-list p').count(),0);assert.equal(await page.getByRole('button',{name:'문구 복사',exact:true}).count(),5);
  await open('customer');assert(await page.locator('#sd-root').innerText().then(t=>t.includes('QA only')));await widths();
  await page.locator('.sd-slot-request input').check();await page.locator('.sd-slot-request button').click();await page.locator('[data-act=customer-cancel]').waitFor();assert.equal(state,'requested');
  assert.equal(await page.getByRole('button',{name:'복구키 발급'}).count(),0);await widths();
