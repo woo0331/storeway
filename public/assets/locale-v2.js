@@ -34,7 +34,7 @@ ar|العربية|Arabic|الرئيسية|الخدمات|AI|السوق|خططي|
 const ids=['internet','mobile','rental','moving','home','car','jobs','visa','shopping','used','community','benefits'];
 const locales=rows.split('\n').map(row=>{let [code,name,english,home,services,ai,market,my,headline,search,searchButton,...categories]=row.split('|');return {code,name,english,home,services,ai,market,my,headline,search,searchButton,categories:Object.fromEntries(ids.map((id,i)=>[id,categories[i]])),full:['en','ko','vi'].includes(code)}});
 const map=new Map(locales.map(o=>[o.code,o]));const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const current=()=>map.get(get('kokoway.locale.v2',''))||map.get(get('kokoway.lang.v1','en'))||map.get('en');
+const current=()=>map.get(get('kokoway.locale.v2',''))||map.get(get('kokoway.lang.v1',document.body.dataset.page==='request'&&new URLSearchParams(location.search).get('kind')==='partner'?'ko':'en'))||map.get('en');
 window.KokoLocale={locales,current};
 const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
 let dlg,btn,active,scheduled=false;
