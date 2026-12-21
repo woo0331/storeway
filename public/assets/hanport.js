@@ -8,7 +8,7 @@
     art.src=src;
   }
   loadServiceArt('.hp-pop i[data-icon="sim"]','/assets/hanport-sim.svg');
-  loadServiceArt('.hp-pop i:not([data-icon="sim"]), #categories','/assets/kw-3d-icons-v1.webp');
+  loadServiceArt('.hp-pop i:not([data-icon="sim"]), #categories, #life-home, #life-summary, #journeys','/assets/kw-3d-icons-v1.webp');
   const copy={
     intro:['A local guide for international residents','외국인을 위한 한국 생활 가이드','Cẩm nang cho người nước ngoài tại Hàn Quốc'],
     title:['Life in Korea,|made easier.','한국 생활을|더 쉽게.','Sống ở Hàn Quốc|dễ dàng hơn.'],

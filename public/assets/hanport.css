@@ -134,7 +134,7 @@ body.home-page {
   .home-page #journeys{display:grid;grid-template-columns:1fr;gap:10px}
   .home-page #journeys .journey{display:flex;flex-direction:row;align-items:stretch;min-height:98px}
   .home-page #journeys .journey-photo{display:block;flex:0 0 36%;width:36%;height:auto;min-height:98px;object-position:50% center}
-  .home-page #journeys .journey-icon{display:none}
+  .home-page #journeys .journey-information{position:relative}
   .home-page #journeys .journey-information{padding:10px;flex:1;min-width:0;justify-content:center}
   .home-page .journey-copy strong{font-size:15px}
   .home-page .journey-copy small{font-size:13px}
@@ -225,4 +225,28 @@ body.home-page {
 .home-page #categories.has-art .category .tile-icon svg.icon{display:none}
 @media(max-width:750px){
   .home-page #categories.has-art .category .tile-icon{width:54px;height:54px}
+}
+
+/* Settlement shortcuts, plan and recommendations share the service artwork. */
+#life-home .life-document{--art:50% 100%}
+#life-home .life-compass{--art:25% 100%}
+#life-home [href="/daily"] .life-icon{--art:100% 75%}
+#life-home [href="/daily?tab=life"] .life-icon{--art:100% 50%}
+#life-home [href="/compare"] .life-icon{--art:0% 100%}
+#life-home .life-phone{--art:25% 0%}
+#life-home .life-users{--art:0% 50%}
+#life-home .life-home,#journeys [data-journey="settle"]{--art:100% 0%}
+#life-home .life-briefcase,#journeys [data-journey="work"]{--art:25% 25%}
+#life-summary .life-icon{--art:75% 100%}
+#journeys [data-journey="recent"]{--art:25% 100%}
+.home-page :is(#life-home,#life-summary,#journeys).has-art :is(.life-icon,.journey-icon){
+  background:transparent url("/assets/kw-3d-icons-v1.webp") var(--art) / 500% 500% no-repeat;
+  border:0;border-radius:0;
+}
+.home-page :is(#life-home,#life-summary,#journeys).has-art :is(.life-icon,.journey-icon) svg{display:none}
+@media(max-width:830px){
+  .home-page #journeys .journey-information .journey-icon{
+    position:absolute;left:-40px;bottom:7px;width:34px;height:34px;
+    display:grid;background-color:white;border-radius:8px;box-shadow:0 1px 5px #08244826;
+  }
 }
