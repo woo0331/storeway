@@ -179,3 +179,28 @@ body.home-page {
   .home-page #daily-home.daily-art-ready .daily-topic-grid .daily-icon{width:54px;height:54px}
   .home-page #daily-home.daily-art-ready .daily-tool-grid .daily-icon{width:42px;height:42px}
 }
+
+/* Popular services share the 5 × 5 artwork with Everyday essentials. */
+.hp-pop i[data-icon="phone"]{--art:25% 0%}
+.hp-pop i[data-icon="wifi"]{--art:0% 0%}
+.hp-pop i[data-icon="home"]{--art:100% 0%}
+.hp-pop i[data-icon="briefcase"]{--art:25% 25%}
+.hp-pop i[data-icon="truck"]{--art:75% 0%}
+.hp-pop i[data-icon="document"]{--art:50% 25%}
+.hp-pop i[data-icon="users"]{--art:0% 50%}
+.hp-pop nav a i.has-art,.hp-pop nav a:hover i.has-art{
+  background:transparent;border:0;width:68px;height:68px;
+}
+.hp-pop i.has-art svg{display:none}
+.hp-pop i.has-art::before{
+  content:"";width:100%;height:100%;
+  background:url("/assets/kw-3d-icons-v1.webp") var(--art) / 500% 500% no-repeat;
+}
+.hp-pop i.has-art[data-icon="sim"]::before{background:url("/assets/hanport-sim.svg") center / contain no-repeat}
+.hp-pop nav a:hover i.has-art{transform:translateY(-2px)}
+@media(max-width:750px){
+  .hp-pop nav a i.has-art,.hp-pop nav a:hover i.has-art{width:54px;height:54px}
+}
+@media(max-width:350px){
+  .hp-pop nav{font-size:12px;letter-spacing:-.025em;column-gap:2px}
+}

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+ <defs>
+  <linearGradient id="body" x2=".9" y2="1">
+   <stop stop-color="#8198bb"/><stop offset=".28" stop-color="#243e64"/><stop offset=".63" stop-color="#10223e"/><stop offset="1" stop-color="#304974"/>
+  </linearGradient>
+  <linearGradient id="gold" x2=".95" y2=".52">
+   <stop stop-color="#a36522"/><stop offset=".24" stop-color="#f1c56a"/><stop offset=".5" stop-color="#fff1b8"/><stop offset=".8" stop-color="#d29b45"/><stop offset="1" stop-color="#ffe59a"/>
+  </linearGradient>
+  <radialGradient id="shadow"><stop stop-opacity=".34"/><stop offset="1" stop-opacity="0"/></radialGradient>
+ </defs>
+ <ellipse cx="51" cy="93" rx="41" ry="6" fill="url(#shadow)"/>
+ <g transform="rotate(-10 50 50) skewX(-3) translate(3)">
+  <path id="card" d="M24 7H60L80 27V85Q80 91 74 91H24Q18 91 18 85V13Q18 7 24 7Z" fill="#101728" stroke="#080e1b" transform="translate(3 2)"/>
+  <path d="M24 7H60L80 27V85Q80 91 74 91H24Q18 91 18 85V13Q18 7 24 7Z" fill="url(#body)" stroke="#607390" stroke-width="1.4"/>
+  <rect x="26" y="31" width="46" height="49" rx="7" fill="url(#gold)" stroke="#ffdf91"/>
+  <path d="M26 47H40L44 43H54L58 47H72M26 63H40L44 67H54L58 63H72M40 31V47V63V80M58 31V47V63V80" fill="none" stroke="#694619" stroke-width="1.6"/>
+ </g>
+</svg>

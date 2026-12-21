@@ -1,4 +1,14 @@
 (()=>{
+  // Preserve the inline icons if either image cannot load.
+  function loadPopularArt(selector, src){
+    const icons=document.querySelectorAll('.hp-pop i'+selector);
+    if(!icons.length)return;
+    const art=new Image();
+    art.onload=()=>icons.forEach(icon=>icon.classList.add('has-art'));
+    art.src=src;
+  }
+  loadPopularArt('[data-icon="sim"]','/assets/hanport-sim.svg');
+  loadPopularArt(':not([data-icon="sim"])','/assets/kw-3d-icons-v1.webp');
   const copy={
     intro:['A local guide for international residents','외국인을 위한 한국 생활 가이드','Cẩm nang cho người nước ngoài tại Hàn Quốc'],
     title:['Life in Korea,|made easier.','한국 생활을|더 쉽게.','Sống ở Hàn Quốc|dễ dàng hơn.'],
