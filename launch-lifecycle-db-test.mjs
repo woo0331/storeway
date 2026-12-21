@@ -1,0 +1,68 @@
+import fs from 'node:fs/promises';import assert from 'node:assert/strict';import {randomUUID,randomBytes} from 'node:crypto';import {createRequire} from 'node:module';const require=createRequire(import.meta.url);const {summarize,apiSources,localDay}=require('./lib/launch-readiness.cjs');const {PGlite}=await import(process.env.PGLITE_MODULE||'@electric-sql/pglite');const db=new PGlite();
+const q=async(s,a=[]) => (await db.query(s,a)).rows;
+let n=0;const token=()=>randomBytes(32).toString('hex');
+const call=async(rpc,op,data={},gate='test-gate')=>(await q('select public.'+rpc+'($1,$2,$3::jsonb,$4) as v',[gate,op,JSON.stringify(data),(++n).toString(16).padStart(64,'0')]))[0].v;
+const dis=(op,data)=>call('kokoway_dispatch',op,data),auto=(op,data)=>call('kokoway_automation',op,data),grow=(op,data)=>call('kokoway_growth',op,data),studio=(op,data)=>call('kokoway_partner_studio',op,data),plus=(op,data)=>call('kokoway_operations_plus',op,data);
+const admin=async on=>db.exec(on?"set test.uid='00000000-0000-4000-8000-000000000001';set test.session='00000000-0000-4000-8000-000000000002'":"set test.uid='';set test.session=''");
+const apply=async(kind,key,category,lang='vi',region='metro')=>dis('submit',{token:key,kind,category,lang,region,subject:'QA request',detail:'QA synthetic only',company:kind==='partner'?'QA supplier':'',consent:'2026-12-18-v1'});
+try{
+ await db.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key,email_confirmed_at timestamptz);create table auth.sessions(id uuid primary key,user_id uuid);create table public.account(id uuid primary key,role text);create function auth.uid() returns uuid language sql as $$select nullif(current_setting('test.uid',true),'')::uuid$$;create function auth.jwt() returns jsonb language sql as $$select jsonb_build_object('session_id',current_setting('test.session',true))$$;grant usage on schema auth to public;insert into auth.users values('00000000-0000-4000-8000-000000000001',now());insert into public.account values('00000000-0000-4000-8000-000000000001','admin');insert into auth.sessions values('00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000001');`);
+ for(const f of ['launch','launch_hardening','reply_languages','automation','growth','sales','offer_cards','operations_plus','customer_care','finance','customer_threads','partner_studio','partner_team','partner_launch','pilot','sales_desk'])await db.exec(await fs.readFile('db/kokoway_'+f+'.sql','utf8'));
+ await db.exec(await fs.readFile('db/kokoway_growth_repair.sql','utf8'));await db.exec(await fs.readFile('db/kokoway_growth_repair.sql','utf8'));
+ await db.exec("insert into kokoway_private.config(key_hash) values(sha256(convert_to('test-gate','UTF8')))");
+ const partnerKey=token(),cp=token(),second=token(),badRegion=token(),badLang=token(),source=token(),target=token();
+ const p=await apply('partner',partnerKey,'rental','ko');assert.equal((await apply('partner',partnerKey,'rental','ko')).id,p.id);
+ await assert.rejects(studio('partner_studio_dashboard',{token:partnerKey}));await assert.rejects(dis('admin_status',{id:p.id,status:'approved'}));
+ await admin(true);await dis('admin_status',{id:p.id,status:'approved'});await admin(false);
+ const offer={token:partnerKey,id:randomUUID(),title:'QA appliance rental',description:'QA service',conditions:'QA contract period and cancellation',monthly_krw:12000,setup_krw:1000,contract_months:12,languages:['vi','ko'],confirmed:true,revision:0};
+ await studio('partner_studio_submit',offer);await studio('partner_studio_submit',offer);assert.equal((await grow('catalog_compare',{category:'rental'})).length,0);
+ await admin(true);await assert.rejects(studio('admin_studio_review',{id:offer.id,revision:1,action:'publish',verified:false}));
+ const published=await studio('admin_studio_review',{id:offer.id,revision:1,action:'publish',verified:true});assert.equal((await studio('admin_studio_review',{id:offer.id,revision:1,action:'publish',verified:true})).offer_id,published.offer_id);assert.equal((await grow('catalog_compare',{category:'rental'})).length,1);
+ await auto('admin_auto_provider',{id:p.id,verified:true,languages:['vi','ko'],capacity:1,fee_type:'fixed',fee_value:5000});await admin(false);
+ const ready=await auto('partner_auto_ready',{token:partnerKey,consent:'ready-v1'}),pid=ready.provider.id;
+ // Public referral link and actual submitted customer bundle, not inserted by SQL.
+ await auto('vault_create',{vault:source,consent:'vault-v1'});const invite=await grow('invite_create',{vault:source,consent:'invite-v1'});
+ const bundle=await grow('bundle',{vault:target,consent:'bundle-v1',referral:invite.code,referral_consent:true,region:'metro',lang:'vi',stage:'settled',items:[{category:'rental',token:cp}],detail:'QA only'});
+ const caseId=bundle.cases[0].id;assert.equal((await grow('invite_get',{vault:source})).pending,1);
+ await apply('customer',second,'rental');await apply('customer',badRegion,'rental','vi','seoul');await apply('customer',badLang,'rental','en','metro');
+ assert.equal((await auto('match_view',{token:badRegion})).candidates.length,0);assert.equal((await auto('match_view',{token:badLang})).candidates.length,0);
+ const first=await auto('match_view',{token:cp});assert.equal(first.candidates[0].id,pid);
+ await assert.rejects(auto('match_accept',{token:cp,provider_id:pid,consent:'no'}));assert.equal((await auto('match_view',{token:cp})).assignment,null);
+ const assigned=(await auto('match_accept',{token:cp,provider_id:pid,consent:'match-v1'})).assignment;
+ await assert.rejects(auto('match_accept',{token:cp,provider_id:pid,consent:'match-v1'}));assert.equal((await auto('match_view',{token:second})).candidates.length,0);
+ await assert.rejects(auto('partner_auto_action',{token:cp,id:assigned.id,action:'accept'}));await auto('partner_auto_action',{token:partnerKey,id:assigned.id,action:'accept'});
+ await auto('partner_auto_action',{token:partnerKey,id:assigned.id,action:'message',text:'QA consultation'});await auto('match_action',{token:cp,id:assigned.id,action:'message',text:'QA acknowledgement'});
+ // Appointment and compatibility data use the same real assignment.
+ const starts_at=new Date(Math.ceil((Date.now()+4*3600000)/1800000)*1800000).toISOString();
+ const slot=(await plus('plus_partner_slot',{token:partnerKey,action:'add',starts_at})).slots[0];
+ await plus('plus_customer_appointment',{token:cp,action:'request',assignment_id:assigned.id,slot_id:slot.id,consent:'appointment-v1'});
+ const appointment=(await plus('plus_partner_dashboard',{token:partnerKey})).appointments[0];await plus('plus_partner_appointment',{token:partnerKey,id:appointment.id,action:'confirm'});
+ await assert.rejects(auto('partner_auto_action',{token:partnerKey,id:assigned.id,action:'report',amount:12000,confirmed:false}));
+ await auto('partner_auto_action',{token:partnerKey,id:assigned.id,action:'report',amount:12000,confirmed:true});await auto('match_action',{token:cp,id:assigned.id,action:'confirm'});
+ await admin(true);await assert.rejects(auto('admin_auto_settlement',{id:assigned.id,action:'verify',verified:false}));
+ await auto('admin_auto_settlement',{id:assigned.id,action:'verify',verified:true});
+ const month=localDay(new Date()).slice(0,7);
+ let ledger=await plus('admin_plus_dashboard',{month});assert.equal(Number(ledger.pending),5000);assert.equal(Number(ledger.collected_gross),0);
+ const gr=await grow('admin_growth_dashboard',{}),ref=gr.referrals[0];assert.equal(ref.eligible,false);
+ await assert.rejects(grow('admin_growth_referral',{id:ref.id,action:'approve',verified:true}));
+ await assert.rejects(plus('admin_plus_collect',{id:assigned.id,verified:false}));await plus('admin_plus_collect',{id:assigned.id,verified:true});await plus('admin_plus_collect',{id:assigned.id,verified:true});
+ assert.equal((await grow('admin_growth_dashboard',{})).referrals[0].eligible,true);
+ await grow('admin_growth_referral',{id:ref.id,action:'approve',verified:true});await assert.rejects(grow('admin_growth_referral',{id:ref.id,action:'approve',verified:true}));
+ await plus('admin_plus_adjust',{id:assigned.id,amount:1000,kind:'refund',event_id:randomUUID(),verified:true});
+ ledger=await plus('admin_plus_dashboard',{month});assert.equal(Number(ledger.collected_gross),5000);assert.equal(Number(ledger.refunds),1000);assert.equal(Number(ledger.pending),0);
+ await plus('plus_maintenance',{});const map={pilot:'kokoway_pilot',ledger:'kokoway_operations_plus',launch:'kokoway_partner_launch',studio:'kokoway_partner_studio',growth:'kokoway_growth',leads:'kokoway_sales_desk'};
+ const sources={};for(const [k,[op,data]] of Object.entries(apiSources(month)))sources[k]=await call(map[k],op,data);
+ const digest=summarize(sources);assert.equal(digest.finance.net,4000);assert.equal(digest.categoryRows.find(r=>r.category==='rental').reviewed,1);assert.equal(digest.heartbeat.status,'current');assert(!JSON.stringify(digest).includes('QA'));assert.equal(digest.tasks.referral_eligible,0);
+ await admin(false);assert.equal((await grow('invite_get',{vault:source})).points,100);assert.equal((await auto('match_view',{token:cp})).assignment.status,'settled');
+ assert.equal((await auto('match_view',{token:second})).candidates.length,1);const next=(await auto('match_accept',{token:second,provider_id:pid,consent:'match-v1'})).assignment;
+ await q("update kokoway_private.assignments set deadline=now()-interval '1 minute' where id=$1",[next.id]);await plus('plus_maintenance',{});assert.equal((await auto('match_view',{token:second})).assignment.status,'expired');
+ // A second referral with fully refunded commission never qualifies. Synthetic ledger rows are restricted to this isolated database.
+ const target2=token(),cp2=token();
+ const b2=await grow('bundle',{vault:target2,consent:'bundle-v1',referral:invite.code,referral_consent:true,region:'metro',lang:'vi',stage:'settled',items:[{category:'rental',token:cp2}],detail:'QA only'});
+ const x=(await auto('match_accept',{token:cp2,provider_id:pid,consent:'match-v1'})).assignment;
+ await auto('partner_auto_action',{token:partnerKey,id:x.id,action:'accept'});await auto('partner_auto_action',{token:partnerKey,id:x.id,action:'report',amount:12000,confirmed:true});await auto('match_action',{token:cp2,id:x.id,action:'confirm'});
+ await admin(true);await auto('admin_auto_settlement',{id:x.id,action:'verify',verified:true});await plus('admin_plus_collect',{id:x.id,verified:true});const p2=(await grow('admin_growth_dashboard',{})).referrals.find(r=>r.status==='pending');assert.equal(p2.eligible,true);
+ await plus('admin_plus_adjust',{id:x.id,amount:5000,kind:'refund',event_id:randomUUID(),verified:true});assert.equal((await grow('admin_growth_dashboard',{})).referrals.find(r=>r.id===p2.id).eligible,false);await assert.rejects(grow('admin_growth_referral',{id:p2.id,action:'approve',verified:true}));await admin(false);
+ assert.equal((await q('select count(*) n from kokoway_private.settlements'))[0].n,2);assert.equal((await q('select count(*) n from kokoway_private.cases where id=$1',[caseId]))[0].n,1);
+ console.log('PASS integrated lifecycle: actual isolated SQL dispatch, entry/dedupe, approved proposal, published terms, rental matching, consent refusal, language/region/capacity, appointment, messages, report-confirm-verify, collection idempotency, referral review, refund, digest redaction, scheduled expiry; no production calls');
+}finally{await db.close()}

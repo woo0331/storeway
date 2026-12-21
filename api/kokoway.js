@@ -1,5 +1,6 @@
 "use strict";
 const {createHmac}=require("node:crypto");
+const {localDay,apiSources,summarize}=require("../lib/launch-readiness.cjs");
 const ADMIN_COOKIE="__Host-kokoway-admin", allowed=new Set(["submit","track","reply","cancel","erase","catalog","admin_list","admin_detail","admin_reply","admin_status","admin_offer","admin_offer_hide","admin_revenue","admin_me"]);
 const leadOps=new Set(["admin_lead_desk","admin_lead_application_find","admin_lead_save"]);
 const pilotOps=new Set(["admin_pilot_dashboard","admin_pilot_cost_save"]);
@@ -57,6 +58,16 @@ module.exports=async function handler(req,res){
     if(response.ok&&typeof advice==="string"&&advice.trim())return json(res,200,{data:{mode:"ai",advice:advice.slice(0,2400)}});
    }catch{}
    return json(res,200,{data:{mode:"rules",reason:"fallback"}});
+  }
+  if(op==="admin_launch_readiness"){
+   const tok=cookie(req);if(!tok)return json(res,401,{error:"auth_required"});
+   if(Object.keys(data).length)return json(res,400,{error:"invalid_input"});
+   await rpc(cfg,"admin_me",{},ip,tok);
+   const now=new Date(),sources=apiSources(localDay(now).slice(0,7));
+   const results=await Promise.allSettled(Object.entries(sources).map(async([k,[operation,payload]])=>[k,await rpc(cfg,operation,payload,ip,tok)]));
+   // A newly revoked session invalidates the entire snapshot. Partial technical failures remain unknown.
+   const denied=results.find(x=>x.status==="rejected"&&[401,403].includes(x.reason?.status));if(denied)throw denied.reason;
+   return json(res,200,{data:summarize(Object.fromEntries(results.filter(x=>x.status==="fulfilled").map(x=>x.value)),now)});
   }
   if(op==="guide_quota"||(!allowed.has(op)&&!autoOps.has(op)&&!growthOps.has(op)&&!financeOps.has(op)&&!salesOps.has(op)&&!threadOps.has(op)&&!cardOps.has(op)&&!plusOps.has(op)&&!studioOps.has(op)&&!teamOps.has(op)&&!launchOps.has(op)&&!pilotOps.has(op)&&!leadOps.has(op)&&!["admin_cs_queue","admin_cs_update"].includes(op)))return json(res,400,{error:"invalid_input"});
   const token=op.startsWith("admin_")?cookie(req):"";

@@ -54,7 +54,7 @@ update kokoway_private.prospects set category='rental' where id='coway' and cate
 create or replace function kokoway_private.growth(p_key text,p_op text,p_data jsonb,p_ip text) returns jsonb
 language plpgsql security definer set search_path='' as $$
 declare v kokoway_private.vaults%rowtype; r kokoway_private.referral_credits%rowtype; o kokoway_private.offers%rowtype;
- tok text; code text; cat text; kind text; region text; lang text; stage text; item jsonb; saved_case jsonb; receipts jsonb:='[]';
+ tok text; referral_code text; cat text; region text; lang text; stage text; item jsonb; saved_case jsonb; receipts jsonb:='[]';
  cid uuid; source_id uuid; qualified_id uuid; n int; existing_count int; locs text[]; memo text; approved boolean; terms jsonb;
 begin
  if p_key is null or not exists(select 1 from kokoway_private.config where id and key_hash=sha256(convert_to(p_key,'UTF8'))) or p_ip is null or p_ip !~ '^[a-f0-9]{64}$' then raise exception 'unauthorized' using errcode='42501'; end if;
@@ -125,10 +125,10 @@ begin
   end if;
   if v.id is null then raise exception 'not_found' using errcode='P0002'; end if;
   select count(*) into existing_count from kokoway_private.vault_cases where vault_id=v.id;
-  code:=nullif(p_data->>'referral','');
-  if code is not null then
-   if p_data->>'referral_consent' is distinct from 'true' or code !~ '^[a-f0-9]{32}$' then raise exception 'invalid_input' using errcode='22023'; end if;
-   select i.vault_id into source_id from kokoway_private.invite_codes i join kokoway_private.vaults s on s.id=i.vault_id where i.code=code and s.expires_at>now();
+  referral_code:=nullif(p_data->>'referral','');
+  if referral_code is not null then
+   if p_data->>'referral_consent' is distinct from 'true' or referral_code !~ '^[a-f0-9]{32}$' then raise exception 'invalid_input' using errcode='22023'; end if;
+   select i.vault_id into source_id from kokoway_private.invite_codes i join kokoway_private.vaults s on s.id=i.vault_id where i.code=referral_code and s.expires_at>now();
    if source_id is null or source_id=v.id then raise exception 'invalid_input' using errcode='22023'; end if;
    select * into r from kokoway_private.referral_credits where target_vault=v.id;
    if not found then
