@@ -61,7 +61,12 @@ const icon=x=>'<span class="daily-icon daily-icon-'+E(x)+'" aria-hidden="true"><
 const opt=(dict,selected)=>Object.entries(dict).map(([k,v])=>'<option value="'+k+'"'+(k===selected?' selected':'')+'>'+E(L(...v))+(lang==="en"?" · "+E(v[1]):"")+'</option>').join("");
 function topicHref(k){return "/daily?tab=life&topic="+k}
 function drawHome(){if(!home)return;lang=locale();home.innerHTML='<div class="daily-home-heading"><h2>'+T("Everyday essentials","생활 편의 서비스","Tiện ích hằng ngày")+'</h2><a href="/daily?tab=life">'+T("View all","전체 보기","Xem tất cả")+'</a></div><div class="daily-home-grid daily-topic-grid">'+Object.entries(topics).map(([k,v])=>'<a data-topic="'+k+'" href="'+topicHref(k)+'">'+icon(v.icon)+'<span>'+T(...v.name)+'</span></a>').join("")+'</div><div class="daily-home-grid daily-tool-grid">'+Object.entries(tabData).filter(([k])=>k!=="life").map(([k,v])=>'<a href="/daily?tab='+k+'">'+icon(v[0])+'<span>'+T(...v.slice(1))+'</span></a>').join("")+'</div>'}
-if(home){drawHome();document.addEventListener("kw:locale",drawHome);$("#language")?.addEventListener("change",()=>queueMicrotask(drawHome));return}
+if(home){
+  // Keep the inline SVG visible until the entire sprite is available.
+  const art = new Image();
+  art.onload = () => home.classList.add("daily-art-ready");
+  art.src = "/assets/kw-3d-icons-v1.webp";
+  drawHome();document.addEventListener("kw:locale",drawHome);$("#language")?.addEventListener("change",()=>queueMicrotask(drawHome));return}
 if(!root)return;
 const params=new URLSearchParams(location.search),requested=params.get("tab")||"life",tab=Object.hasOwn(tabData,requested)?requested:"life";
 document.documentElement.lang=lang;document.title=L("Daily life tools","한국 생활 도구","Công cụ sinh sống")+" | HANPORT";

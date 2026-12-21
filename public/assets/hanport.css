@@ -157,3 +157,25 @@ body.home-page {
   .home-page #journeys .journey-copy{flex:1}
   .home-page #categories .category strong{word-break:keep-all;overflow-wrap:anywhere}
 }
+
+/* Home essentials use the original 5 × 5 studio icon sheet. */
+#daily-home .daily-topic-grid [data-topic="health"] .daily-icon{--kw-art-x:50%;--kw-art-y:50%}
+#daily-home .daily-topic-grid [data-topic="transit"] .daily-icon{--kw-art-x:75%;--kw-art-y:50%}
+#daily-home .daily-topic-grid [data-topic="education"] .daily-icon{--kw-art-x:100%;--kw-art-y:50%}
+#daily-home .daily-topic-grid [data-topic="banking"] .daily-icon{--kw-art-x:0%;--kw-art-y:75%}
+#daily-home .daily-topic-grid [data-topic="food"] .daily-icon{--kw-art-x:25%;--kw-art-y:75%}
+#daily-home .daily-topic-grid [data-topic="neighborhood"] .daily-icon{--kw-art-x:50%;--kw-art-y:75%}
+#daily-home .daily-tool-grid a[href="/daily?tab=phrases"] .daily-icon{--kw-art-x:75%;--kw-art-y:75%}
+#daily-home .daily-tool-grid a[href="/daily?tab=map"] .daily-icon{--kw-art-x:100%;--kw-art-y:75%}
+#daily-home .daily-tool-grid a[href="/daily?tab=budget"] .daily-icon{--kw-art-x:0%;--kw-art-y:100%}
+
+.home-page #daily-home.daily-art-ready .daily-home-grid .daily-icon{
+  width:64px;height:64px;border:0;border-radius:0;
+  background:transparent url("/assets/kw-3d-icons-v1.webp") var(--kw-art-x) var(--kw-art-y) / 500% 500% no-repeat;
+}
+.home-page #daily-home.daily-art-ready .daily-tool-grid .daily-icon{width:48px;height:48px}
+.home-page #daily-home.daily-art-ready .daily-icon svg{display:none}
+@media(max-width:750px){
+  .home-page #daily-home.daily-art-ready .daily-topic-grid .daily-icon{width:54px;height:54px}
+  .home-page #daily-home.daily-art-ready .daily-tool-grid .daily-icon{width:42px;height:42px}
+}
