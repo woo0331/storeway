@@ -1,5 +1,5 @@
 "use strict";
-/* Original KokoWay guide text; official sources checked 2026-12-19.
+/* Original HANPORT guide text; official sources checked 2026-12-19.
  * These records are editorial suggestions, not booking inventory or endorsements. */
 (()=> {
 const vk=(id)=>"https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId="+id;

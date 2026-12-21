@@ -1,4 +1,4 @@
-/* KokoWay 31-language navigation packs; long-form guides retain their reviewed 3-language versions. */
+/* HANPORT 31-language navigation packs; long-form guides retain their reviewed 3-language versions. */
 (()=>{'use strict';
 const rows=`en|English|English|Home|Services|AI|Market|My plans|Your life in Korea|Find what you need|Search|Internet · TV|Mobile · SIM|Appliance rental|Moving · Cleaning|Housing|Cars · Mobility|Jobs|Visa · Admin|Shopping · Food|Secondhand|Community|Benefits · Events
 ko|한국어|Korean|홈|서비스|AI|중고장터|내 계획|한국 생활의 모든 것|필요한 서비스를 검색하세요|검색|인터넷·TV|휴대폰·유심|가전 렌탈|이사·청소|주거·부동산|자동차·이동|일자리|비자·행정|쇼핑·식품|중고거래|커뮤니티|혜택·이벤트

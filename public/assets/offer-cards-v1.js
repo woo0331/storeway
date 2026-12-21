@@ -19,7 +19,7 @@ function draw(card,data,failed=false){
  else{
   facts.append(el("span","kw-fact-ok",L("Operator reviewed","운영 검수","Đã duyệt")));
   if(!validPhoto(data.jpeg))facts.append(el("span","",L("No reviewed photo","검수 사진 미등록","Chưa có ảnh đã duyệt")));
-  facts.append(el("span",data.partner_ready?"kw-fact-ok":"",data.partner_ready?L("Partner connection enabled · conditions apply","업체 연결 준비 · 조건 확인","Có thể kết nối · cần xác nhận"):L("Ask KokoWay · partner availability unconfirmed","코코웨이 상담 · 업체 가능 여부 확인","Hỏi KokoWay · chưa xác nhận đối tác")));
+  facts.append(el("span",data.partner_ready?"kw-fact-ok":"",data.partner_ready?L("Partner connection enabled · conditions apply","업체 연결 준비 · 조건 확인","Có thể kết nối · cần xác nhận"):L("Ask HANPORT · partner availability unconfirmed","한포트 상담 · 업체 가능 여부 확인","Hỏi HANPORT · chưa xác nhận đối tác")));
   if(Number.isInteger(data.review_count)&&data.review_count>=3&&Number.isFinite(Number(data.review_score))&&Number(data.review_score)>=1&&Number(data.review_score)<=5)facts.append(el("span","",L("Provider rating","업체 거래 후기","Đánh giá nhà cung cấp")+" "+Number(data.review_score).toFixed(1)+"/5 ("+data.review_count+")"));
   else facts.append(el("span","",L("Not enough verified reviews","검증 거래 후기 집계 전","Chưa đủ đánh giá đã xác minh")));
   if(!card.matches(".fit-offer")&&data.terms_verified_at){

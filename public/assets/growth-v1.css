@@ -1,4 +1,4 @@
-/* Shared growth pages — same premium KokoWay palette and raised controls. */
+/* Shared growth pages — same premium HANPORT palette and raised controls. */
 .growth-page{background:linear-gradient(180deg,#edf2fa,#f5f7fc 700px);color:#142744}
 .growth-head{background:#0b2759;color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 3px 10px #071c4620}
 .growth-head .wrap{min-height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px}

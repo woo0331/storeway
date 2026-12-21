@@ -9,7 +9,7 @@ Privacy & service notice|隐私及服务说明|隱私及服務說明|Pemberitahu
 Services|服务|服務|Layanan|บริการ
 My dashboard|我的管理中心|我的管理中心|Dasbor saya|หน้าจัดการของฉัน
 Tell us what you need|告诉我们您的需求|告訴我們您的需求|Ceritakan kebutuhan Anda|บอกเราว่าคุณต้องการอะไร
-Send a real request to the KokoWay operations inbox. No account or payment required.|向 KokoWay 运营团队发送咨询。无需注册或付款。|向 KokoWay 營運團隊發送諮詢。無需註冊或付款。|Kirim permintaan ke tim KokoWay. Tidak perlu akun atau pembayaran.|ส่งคำขอถึงทีม KokoWay โดยไม่ต้องสมัครบัญชีหรือชำระเงิน
+Send a real request to the HANPORT operations inbox. No account or payment required.|向 HANPORT 运营团队发送咨询。无需注册或付款。|向 HANPORT 營運團隊發送諮詢。無需註冊或付款。|Kirim permintaan ke tim HANPORT. Tidak perlu akun atau pembayaran.|ส่งคำขอถึงทีม HANPORT โดยไม่ต้องสมัครบัญชีหรือชำระเงิน
 Category|服务类别|服務類別|Kategori|หมวดหมู่
 Region|地区|地區|Wilayah|พื้นที่
 Subject|主题|主題|Judul|หัวข้อ
@@ -42,7 +42,7 @@ Closed|已结束|已結束|Ditutup|เสร็จสิ้น
 Cancelled|已取消|已取消|Dibatalkan|ยกเลิกแล้ว
 Service|服务|服務|Layanan|บริการ
 Conversation|咨询记录|諮詢紀錄|Percakapan|บทสนทนา
-KokoWay operator|KokoWay 工作人员|KokoWay 工作人員|Petugas KokoWay|เจ้าหน้าที่ KokoWay
+HANPORT operator|HANPORT 工作人员|HANPORT 工作人員|Petugas HANPORT|เจ้าหน้าที่ HANPORT
 You|您|您|Anda|คุณ
 No replies yet. Please check back later.|暂无回复，请稍后查看。|暫無回覆，請稍後查看。|Belum ada balasan. Silakan periksa nanti.|ยังไม่มีคำตอบ โปรดกลับมาตรวจสอบภายหลัง
 Use the private key you received to check your request and reply securely.|用您收到的私人密钥查看咨询并安全回复。|用您收到的私人金鑰查看諮詢並安全回覆。|Gunakan kunci pribadi untuk melihat dan membalas permintaan dengan aman.|ใช้คีย์ส่วนตัวที่ได้รับเพื่อตรวจสอบคำขอและตอบกลับอย่างปลอดภัย

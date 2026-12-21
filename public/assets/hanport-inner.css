@@ -1,0 +1,55 @@
+/* Shared HANPORT shell for customer, partner and operations views. */
+:root {
+  --hp-ink:#082448; --hp-paper:#fffcf8; --hp-line:#e6dfd3;
+  --hp-blue:#1547a1; --hp-gold:#e9c77b;
+  --ink:var(--hp-ink); --dark:var(--hp-ink); --blue:var(--hp-blue);
+  --line:var(--hp-line); --surface:#faf8f3;
+  --kw-bg:var(--hp-paper); --kw-blue:var(--hp-blue); --kw-border:var(--hp-line);
+}
+html body {background:var(--hp-paper); color:var(--hp-ink)}
+body header:not(.sd-detail-header) {
+  background:var(--hp-paper)!important; color:var(--hp-ink);
+  border-bottom:1px solid var(--hp-line)!important; box-shadow:0 2px 12px #08244806!important;
+}
+body header :is(nav,.life-head-links,.kw-hub-right,.desktop-nav,.header-actions),
+body header :is(.daily-ko,.kw-bi-ko,.life-head-links a,.daily-ko,.kw-language-trigger),
+body :is(.daily-header,.growth-head,.kw-hub-header,.life-page-head,.header) nav a {
+  color:var(--hp-ink)!important;
+}
+body header :is(.language,.kw-language-trigger,select,.account:not([aria-pressed=true])) {
+  color:var(--hp-ink)!important; background:#fff!important; border-color:var(--hp-line)!important;
+}
+body a:has(>.hp-mark){
+  display:inline-flex!important; align-items:center; white-space:nowrap; flex-shrink:0;
+  font:700 clamp(23px,2.4vw,34px)/1 Georgia,'Times New Roman',serif!important;
+  letter-spacing:-.025em!important; gap:.32em!important; color:var(--hp-ink)!important;
+  text-shadow:none!important; text-decoration:none;
+}
+body a img.hp-mark {display:block;width:1.42em;height:1.42em;flex:none}
+body a:has(>.hp-mark) small{font:700 10px/1 system-ui; letter-spacing:.09em;color:#715420}
+body :is(.launch-hero,.auto-hero,.daily-hero,.life-page-hero,.growth-hero,.workspace-hero,.sales-hero,.pp-hero,.travel-hero) {
+  background:linear-gradient(100deg,#061e3ff7 5%,#082448eb 40%,#08244858 100%),url(hanport-seoul.webp) center 42%/cover;
+  color:white; border-bottom:3px solid var(--hp-gold);
+}
+body :is(.detail-hero,.community-hero,.kw-hub-hero) {border-bottom:3px solid var(--hp-gold)}
+body :is(.launch-card,.kw-hub-card,.daily-card,.travel-card,.plan-card,.category-option,.sales-card,.sd-card,.wd-card,.pi-card,.pp-card) {
+  border-color:var(--hp-line);border-radius:16px;box-shadow:0 4px 16px #08244809;
+}
+body :is(.primary,.detail-primary,.fit-primary,.travel-primary,.pp-primary,.kw-hub-btn:not(.secondary),.action:not(.secondary,.danger)):not(:disabled) {
+  background:var(--hp-blue); color:white; border-radius:11px;
+}
+body :is(.primary,.pp-primary,.detail-primary,.fit-primary,.travel-primary):hover{background:#082448}
+body .footer{background:#faf8f3;border-top:1px solid var(--hp-line)}
+body :focus-visible{outline:3px solid #5787dc;outline-offset:3px}
+@media(max-width:760px){
+  body a:has(>.hp-mark){font-size:clamp(16px,4.85vw,23px)!important}
+  body a:has(>.hp-mark) small{font-size:8px}
+  body :is(.daily-header,.community-head,.header-inner,.growth-head .wrap,.life-page-head .wrap){gap:8px;flex-wrap:wrap;height:auto}
+  body :is(.launch-hero,.auto-hero,.daily-hero,.life-page-hero,.growth-hero,.workspace-hero,.sales-hero,.pp-hero,.travel-hero){
+    background-image:linear-gradient(105deg,#061e3ff7,#082448b8),url(hanport-seoul.webp); background-position:75% center;
+  }
+}
+body :is(.kw-hub-bottom,.detail-bottom){background:#fffdf9;border-top:1px solid var(--hp-line)}
+body :is(.kw-hub-bottom,.detail-bottom) svg{stroke-width:2}
+body :is(.kw-hub-bottom,.detail-bottom) a:not(.detail-primary){color:var(--hp-ink)}
+body .kw-hub-bottom a[href="/advisor"] svg{background:var(--hp-ink);color:var(--hp-gold);border-radius:50%;padding:6px;width:33px;height:33px;margin-top:-12px}

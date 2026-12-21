@@ -1,4 +1,4 @@
-/* Mobile-first app composition for KokoWay home only. Desktop and service screens remain untouched. */
+/* Mobile-first app composition for HANPORT home only. Desktop and service screens remain untouched. */
 .home-page .mobile-only{display:none}
 @media(max-width:640px){
  .home-page{background:#f4f6fb;min-width:320px}
