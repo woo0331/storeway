@@ -6,7 +6,7 @@ function read(k,def){try{return JSON.parse(localStorage.getItem(k))??def}catch{r
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
 const locale=()=>{const l=read("kokoway.lang.v1","en");return ["en","ko","vi"].includes(l)?l:"en"};
 let lang=locale();
-const L=(en,ko,vi)=>({en,ko,vi}[lang]),T=(en,ko,vi)=>E(L(en,ko,vi))+(lang==="en"&&ko!==en?'<small class="daily-ko">'+E(ko)+'</small>':"");
+const L=(en,ko,vi)=>({en,ko,vi}[lang]),T=(en,ko,vi)=>E(L(en,ko,vi))+(!home&&lang==="en"&&ko!==en?'<small class="daily-ko">'+E(ko)+'</small>':"");
 const tabData={life:["grid","Everyday services","생활 편의","Tiện ích"],phrases:["message","Korean phrases","한국어 도움말","Câu tiếng Hàn"],map:["pin","Local finder","생활지도","Tìm địa điểm"],budget:["chart","Cost planner","생활비 계산","Tính chi phí"]};
 const topics={
  health:{icon:"health",name:["Hospitals & pharmacies","병원·약국","Bệnh viện & nhà thuốc"],desc:["Find nearby medical facilities and prepare questions for your visit.","주변 의료기관을 찾고 방문 전 질문을 준비하세요.","Tìm cơ sở y tế và chuẩn bị câu hỏi trước khi đến."],places:["hospital","pharmacy"],checks:[["Confirm appointment and interpretation availability.","예약 및 통역 지원 여부 확인","Xác nhận lịch hẹn và hỗ trợ phiên dịch."],["Ask the facility what to bring and how costs are explained.","준비물과 비용 안내를 의료기관에 문의","Hỏi cơ sở y tế cần mang gì và cách giải thích chi phí."]],phrase:["외국어 통역이 가능한가요?","Is interpretation available?","Có hỗ trợ phiên dịch không?"],links:[["/community","Local support","지역 지원기관","Hỗ trợ địa phương"]]},

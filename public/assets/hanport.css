@@ -92,3 +92,68 @@ body.home-page{--ink:#082448;--royal:#1547a1;--gold:#e9c77b;background:#fffcf8;c
   border:1px solid #ecd7af;border-radius:50%;
 }
 .home-page #categories .category .tile-icon svg.icon{display:block;opacity:1;visibility:visible;width:62%;height:62%;stroke-width:2}
+
+/* Single-language home. Keep service labels legible at phone sizes. */
+body.home-page {
+  font-family:"Inter Variable","Pretendard Variable","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  font-optical-sizing:auto; line-height:1.5;
+}
+.home-page :is(input,select,button,textarea){font-family:inherit}
+.home-page :is(.daily-home-heading h2,.section-heading h2,.life-summary-head>.life-copy){
+  font-size:clamp(20px,1.8vw,26px);letter-spacing:-.025em;line-height:1.25;color:var(--ink);
+}
+.home-page :is(.daily-home-grid a,.life-shortcut,.life-summary-task,.life-persona,.journey-copy strong,.category strong,.step strong,.growth-home>a,.footer-links a){
+  font-size:15px;line-height:1.4;letter-spacing:-.012em;text-shadow:none;font-weight:650;overflow-wrap:anywhere;
+}
+.home-page :is(.daily-home-heading a,.life-small,.journey-copy small,.step p,.section-heading p,.footer p,.footer-note,.live-shell p){
+  font-size:14px;line-height:1.55;
+}
+.home-page :is(.journey-copy small,.step p,.section-heading p,.footer p,.footer-note,.live-shell p){color:#465973}
+.home-page .life-copy strong{font-weight:650;line-height:1.35}
+.home-page :is(.daily-home-grid a,.life-shortcut,.life-summary-task,.category,.journey){
+  background:white;border-color:#e6dfd3;border-radius:15px;box-shadow:0 2px 7px #08244806;
+}
+.home-page :is(.daily-home-grid a,.life-shortcut,.category,.journey):hover{border-color:#1547a1}
+.home-page :is(.daily-home,#life-summary){background:#faf6ef;border:1px solid #e6dfd3;padding:18px}
+.home-page .daily-home-heading{margin-bottom:16px}
+.home-page .daily-home-grid{gap:12px}
+.home-page .daily-home-grid a{padding:14px 8px;justify-content:center}
+.home-page #life-home .life-start{font-size:19px}
+.home-page :is(#daily-home,#life-home,#life-summary,#journeys,#categories) :is(.daily-icon,.life-icon,.journey-icon,.tile-icon){
+  width:54px;height:54px;flex:none;border-radius:50%;display:grid;place-items:center;
+  background:#fff4df;color:#082448;box-shadow:none;border:1px solid #ecd7af;filter:none;
+}
+.home-page :is(#daily-home,#life-home,#life-summary,#journeys,#categories) :is(.daily-icon,.life-icon,.journey-icon,.tile-icon) svg.icon{
+  width:60%;height:60%;stroke:currentColor;stroke-width:1.9;fill:none;stroke-linejoin:round;stroke-linecap:round;filter:none;
+}
+.home-page :is(.daily-icon,.life-icon,.journey-icon,.tile-icon) svg>:last-child:not(:only-child){stroke:#a96a0e}
+.home-page .daily-icon-health svg path{stroke:#b42d36}
+.home-page .journey-copy small{display:block;margin-top:4px}
+.home-page .journey-photo{aspect-ratio:2/1;object-fit:cover}
+@media(max-width:830px){
+  .home-page #journeys{display:grid;grid-template-columns:1fr;gap:10px}
+  .home-page #journeys .journey{display:flex;flex-direction:row;align-items:stretch;min-height:98px}
+  .home-page #journeys .journey-photo{display:block;flex:0 0 36%;width:36%;height:auto;min-height:98px;object-position:50% center}
+  .home-page #journeys .journey-icon{display:none}
+  .home-page #journeys .journey-information{padding:10px;flex:1;min-width:0;justify-content:center}
+  .home-page .journey-copy strong{font-size:15px}
+  .home-page .journey-copy small{font-size:13px}
+  .home-page :is(.daily-home,#life-summary){padding:12px}
+  .home-page .daily-home-grid{gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .home-page .daily-home-grid a{padding:10px 4px;text-align:center;flex-direction:column}
+  .home-page :is(.daily-home-grid a,.category strong,.life-shortcut,.growth-home>a,.life-small){font-size:13px;line-height:1.35;letter-spacing:-.01em;text-wrap:balance}
+  .home-page :is(.life-summary-task,.life-persona,.step p,.footer-links a){font-size:14px}
+  .home-page :is(#daily-home,#life-home,#life-summary,#categories) :is(.daily-icon,.life-icon,.tile-icon){width:42px;height:42px}
+  .home-page .life-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-page .category-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+  .home-page #categories .category{padding:10px 4px;min-height:102px;justify-content:flex-start}
+  .home-page .life-summary-head>.life-copy{font-size:17px}
+  .home-page .life-summary-head .life-btn{max-width:38%}
+}
+.home-page #live-intake-banner{margin-inline:auto}
+.home-page #journeys .journey-information{align-self:stretch}
+@media(max-width:830px){
+  .home-page #journeys .journey-information{display:flex;flex-direction:row;align-items:center}
+  .home-page #journeys .journey-copy{flex:1}
+  .home-page #categories .category strong{word-break:keep-all;overflow-wrap:anywhere}
+}
