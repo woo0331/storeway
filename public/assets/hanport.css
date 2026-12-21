@@ -75,4 +75,4 @@ body.home-page{--ink:#082448;--royal:#1547a1;--gold:#e9c77b;background:#fffcf8;c
 .home-page .header .language,.home-page .header .kw-language-trigger,#hp-menu #life-region{color:var(--ink)!important;background:transparent!important;width:auto!important;max-width:none!important}
 .home-page .header .kw-language-trigger{font-size:14px!important}
 .home-page .header-inner{padding-inline:0}
-@media(max-width:520px){#home.hp-start{background-size:auto,auto,auto 60%}.hp-pair a{background-size:75% auto}}
+@media(max-width:520px){#home.hp-start{background-size:auto,auto,140% auto}.hp-pair a{background-size:75% auto}}
