@@ -3,58 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="KokoWay — All the essentials for life in Korea, in your language.">
-<meta name="theme-color" content="#102b65">
+<meta name="description" content="HANPORT — All the essentials for life in Korea, in your language.">
+<meta name="theme-color" content="#082448">
 <meta name="robots" content="noindex,nofollow">
-<title>KokoWay | Your life in Korea, made easier</title>
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<title>HANPORT | Your life in Korea, made easier</title>
+<link rel="icon" href="/assets/hanport.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/kokoway-v2.css">
 <script defer src="/assets/customer-lang-v1.js"></script><link rel="stylesheet" href="/assets/travel-v1.css"><script defer src="/assets/kokoway-v2.js"></script>
-<link rel="stylesheet" href="/assets/launch-v1.css"><script defer src="/assets/live-links-v1.js"></script><link rel="stylesheet" href="/assets/bilingual-v1.css"><script defer src="/assets/bilingual-data-v1.js"></script><script defer src="/assets/bilingual-v1.js"></script><link rel="stylesheet" href="/assets/mobile-home-v1.css"><link rel="preload" as="image" href="/assets/seoul-mobile-v1.webp" media="(max-width:640px)"><link rel="stylesheet" href="/assets/growth-v1.css"><link rel="stylesheet" href="/assets/locale-v2.css"><script defer src="/assets/locale-v2.js"></script><link rel="stylesheet" href="/assets/life-v3.css"><script defer src="/assets/life-v3.js"></script><link rel="stylesheet" href="/assets/daily-v1.css"><script defer src="/assets/daily-v1.js"></script><link rel="stylesheet" href="/assets/kw-3d-icons-v1.css"></head>
+<link rel="stylesheet" href="/assets/launch-v1.css"><script defer src="/assets/live-links-v1.js"></script><link rel="stylesheet" href="/assets/bilingual-v1.css"><script defer src="/assets/bilingual-data-v1.js"></script><script defer src="/assets/bilingual-v1.js"></script><link rel="stylesheet" href="/assets/mobile-home-v1.css"><link rel="preload" as="image" href="/assets/hanport-seoul.webp"><link rel="stylesheet" href="/assets/growth-v1.css"><link rel="stylesheet" href="/assets/locale-v2.css"><script defer src="/assets/locale-v2.js"></script><link rel="stylesheet" href="/assets/life-v3.css"><script defer src="/assets/life-v3.js"></script><link rel="stylesheet" href="/assets/daily-v1.css"><script defer src="/assets/daily-v1.js"></script><link rel="stylesheet" href="/assets/kw-3d-icons-v1.css"><link rel="stylesheet" href="/assets/hanport.css"><script defer src="/assets/hanport.js"></script></head>
 <body class="home-page">
 <a class="skip" href="#main">Skip to content</a>
-<header class="header">
+<header class="header" data-no-bilingual>
   <div class="header-inner wrap">
-    <a class="brand" href="#home" aria-label="KokoWay home"><span class="brand-symbol" aria-hidden="true"></span><span class="brand-word">Koko<span class="brand-way">Way</span><span class="brand-dot">.</span></span></a>
-    <nav class="desktop-nav" aria-label="Main navigation">
-      <a href="#services" data-t="navServices">Services</a><a href="/explore" id="nav-travel">Explore Korea</a>
-      <a href="#recommended" data-t="navRecommend">Getting started</a>
-      <button data-action="assistant" data-t="navAssistant">Life assistant</button>
-      <a href="#partners" data-t="navPartners">For businesses</a>
+    <a class="hp-logo" href="#home" aria-label="HANPORT home"><img src="/assets/hanport.svg" alt="">HANPORT</a>
+    <nav class="hp-links">
+      <a href="#services" data-t="navServices">Services</a>
+      <a href="/jobs" data-kw-locale="jobs">Jobs</a>
+      <a href="/community" data-kw-locale="community">Community</a>
+      <a href="/business" data-hp="partner">Partners</a>
     </nav>
     <div class="header-actions">
       <label class="language"><span data-icon="globe"></span><select id="language" aria-label="Language"><option value="en">English</option><option value="ko">한국어</option><option value="vi">Tiếng Việt</option></select></label>
-      <button type="button" id="life-region" data-no-bilingual aria-label="Choose region">⌖ Nationwide ▾</button><a class="mobile-inbox mobile-only" href="/inbox" aria-label="My request inbox"><span data-icon="message"></span></a><button class="account" data-action="saved" aria-label="Saved"><span data-icon="bookmark"></span><span data-t="saved">Saved</span><span class="saved-count" hidden>0</span></button>
+      <a class="hp-user" href="/account" data-hp="user">Account</a>
+      <details id="hp-menu"><summary aria-label="Menu">☰</summary><div>
+        <a id="nav-travel" href="/explore">Explore Korea</a>
+        <a href="#services" data-t="navServices">Services</a>
+        <a href="/market" data-kw-locale="market">Market</a>
+        <a href="/business" data-hp="partner">Partners</a>
+        <a href="/inbox" data-hp="inbox">Inbox</a>
+        <button type="button" id="life-region" data-no-bilingual aria-label="Choose region">⌖ Nationwide ▾</button><button class="account" data-action="saved" aria-label="Saved"><span data-icon="bookmark"></span><span data-t="saved">Saved</span><span class="saved-count" hidden>0</span></button></div></details>
     </div>
   </div>
 </header>
 <main id="main">
-  <section class="wrap top">
-    <div class="hero" id="home">
-      <div class="hero-text">
-        <div class="hero-kicker"><span class="pulse"></span><span data-t="heroKicker">Your everyday companion in Korea</span></div>
-        <h1 data-t="headline">What do you need in Korea?</h1>
-        <p data-t="heroSub">Find the services you need, compare your options and take the next step — all in your language.</p>
-        <form id="search-form" class="search" role="search">
-          <span class="search-icon" data-icon="search"></span>
-          <input id="search" type="search" autocomplete="off" data-placeholder="searchPlaceholder" placeholder="What do you need today?" aria-label="Search services">
-          <button data-t="searchButton">Search</button>
+  <section class="top hp-start" id="home" data-no-bilingual>
+    <div class="wrap">
+      <div class="hp-intro">
+        <span data-hp="intro"></span>
+        <h1 data-t="headline">Life in Korea</h1>
+        <p data-hp="desc"></p>
+        <form id="search-form" role="search">
+          <span data-icon="sparkles"></span>
+          <input id="search" type="search" autocomplete="off" data-placeholder="searchPlaceholder">
+          <button type="submit"><span data-icon="search"></span><span class="hp-sr" data-t="searchButton">Search</span></button>
         </form>
-        <div class="quick" aria-label="Quick searches">
-          <button data-category="mobile" data-t="quickMobile">SIM card</button><button data-category="home" data-t="quickHome">Find a home</button><button data-category="jobs" data-t="quickJobs">Find a job</button>
-        </div>
       </div>
-      <span class="hero-location"><span data-icon="pin"></span> Seoul, Korea</span>
+      <div class="hp-pair">
+        <a href="/explore"><strong data-hp="trip"></strong><span data-hp="short"></span>⟶</a>
+        <a href="/life-plan"><strong data-hp="study"></strong><span data-hp="long"></span>⟶</a>
+      </div>
     </div>
-    <aside class="assistant-card">
-      <div class="assistant-top"><span class="assistant-label"><span data-icon="sparkles"></span> <span data-t="assistantTag">KOKOWAY ASSIST</span></span><span class="preview-dot" data-t="preview">Preview</span></div>
-      <div class="bot-visual" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="bot"><div class="bot-antenna"></div><div class="bot-face"><i></i><i></i><b></b></div><div class="ear left"></div><div class="ear right"></div></div><div class="bot-spark">✦</div><div class="bot-spark small">✧</div></div>
-      <h2 data-t="assistantTitle">Need a little help?</h2>
-      <p data-t="assistantSub">Tell us what you're looking for. We'll guide you to the right service.</p>
-      <button class="assistant-cta" data-action="assistant"><span data-t="assistantButton">Ask KokoWay</span><span data-icon="arrow-right"></span></button>
-      <small data-t="assistantNote">Guided help · AI connection in development</small>
-    </aside>
   </section>
+  <section class="wrap hp-pop" data-no-bilingual>
+    <div><h2 data-hp="popular"></h2><a href="#services"><span data-hp="all"></span> →</a></div>
+    <nav><a href="/services/mobile"><i data-icon="sim"></i><span data-hp="sim"></span></a><a href="/services/mobile"><i data-icon="phone"></i><span data-hp="phone"></span></a><a href="/services/internet"><i data-icon="wifi"></i><span data-hp="wifi"></span></a><a href="/services/home"><i data-icon="home"></i><span data-hp="house"></span></a><a href="/jobs"><i data-icon="briefcase"></i><span data-kw-locale="jobs"></span></a><a href="/services/moving"><i data-icon="truck"></i><span data-hp="move"></span></a><a href="/services/visa"><i data-icon="document"></i><span data-hp="visa"></span></a><a href="/community"><i data-icon="users"></i><span data-kw-locale="community"></span></a></nav>
+  </section>
+  <div class="wrap hp-feed" data-no-bilingual>
+    <section><h2 data-hp="work"></h2><a href="/jobs"><img src="/assets/editorial-jobs.webp" alt=""><strong data-hp="workLink"></strong>›</a></section>
+    <section><h2 data-kw-locale="community">Community</h2><a href="/community"><img src="/assets/hanport-seoul.webp" alt=""><strong data-hp="talk"></strong>›</a></section>
+  </div>
   <section id="life-home" class="wrap" data-no-bilingual></section><section id="life-summary" class="wrap" data-no-bilingual></section>
   <section class="wrap services section" id="services">
     <div class="section-heading">
@@ -79,26 +86,26 @@
 <a href="/welcome"><span data-icon="bag"></span><span data-t="growthWelcome">Welcome Pack</span></a>
 <a href="/compare"><span data-icon="grid"></span><span data-t="growthCompare">Verified comparison</span></a>
 <a href="/invites"><span data-icon="gift"></span><span data-t="growthInvites">Invite friends</span></a>
-<a href="/business"><span data-icon="building"></span><span data-t="growthBusiness">KokoWay Business</span></a>
+<a href="/business"><span data-icon="building"></span><span data-t="growthBusiness">HANPORT Business</span></a>
 </section>
   <section class="wrap section" id="partners">
     <div class="partner-card"><div class="partner-visual" aria-hidden="true"><span data-icon="building"></span><span data-icon="message"></span><span data-icon="chart"></span></div><div class="partner-copy"><div class="eyebrow" data-t="businessTag">FOR BUSINESSES</div><h2 data-t="businessTitle">Connect with new customers in Korea.</h2><p data-t="businessSub">Reach international residents, publish service information and manage multilingual inquiries.</p></div><button class="outline-button" data-action="partner"><span data-t="businessButton">Explore partner program</span><span data-icon="arrow-right"></span></button></div>
   </section>
   <section class="wrap steps section">
-    <div class="section-heading"><div><h2 data-t="howTitle">How KokoWay works</h2></div></div>
+    <div class="section-heading"><div><h2 data-t="howTitle">How HANPORT works</h2></div></div>
     <div id="steps" class="steps-grid"></div>
   </section>
 </main>
-<footer class="footer"><div class="wrap footer-inner"><div><a class="brand footer-brand" href="#home"><span class="brand-symbol" aria-hidden="true"></span><span class="brand-word">Koko<span class="brand-way">Way</span><span class="brand-dot">.</span></span></a><p data-t="footerText">Your everyday companion in Korea.</p></div><div class="footer-links"><a href="/share" data-t="shareSite">Share KokoWay</a><button data-action="about" data-t="about">About KokoWay</button><button data-action="partner" data-t="navPartners">For businesses</button></div><div class="footer-note" data-t="footerNote">Consultation requests are open · Provider contracts, bookings and payments are not processed here.</div></div></footer>
-<nav class="bottom-nav" aria-label="Mobile navigation">
+<footer class="footer"><div class="wrap footer-inner"><div><a class="hp-logo" href="#home"><img src="/assets/hanport.svg" alt="">HANPORT</a><p data-t="footerText">Your everyday companion in Korea.</p></div><div class="footer-links"><a href="/share" data-t="shareSite">Share HANPORT</a><button data-action="about" data-t="about">About HANPORT</button><button data-action="partner" data-t="navPartners">For businesses</button></div><div class="footer-note" data-t="footerNote">Consultation requests are open · Provider contracts, bookings and payments are not processed here.</div></div></footer>
+<nav class="bottom-nav" data-no-bilingual>
   <a href="#home" class="active"><span data-icon="home"></span><span data-t="homeNav">Home</span></a>
-  <a href="#services"><span data-icon="grid"></span><span data-t="navServices">Services</span></a>
-  <button data-action="assistant" class="floating-ai"><span data-icon="sparkles"></span><span data-t="assistantNav">Assist</span></button>
-  <a href="/market"><span data-icon="bag"></span><span data-kw-locale="market">Market</span><small class="kw-nav-ko">중고장터</small></a>
-  <button data-action="saved"><span data-icon="bookmark"></span><span data-t="myPlansNav">My plans</span></button>
+  <a href="/jobs"><span data-icon="briefcase"></span><span data-kw-locale="jobs">Jobs</span></a>
+  <a href="/advisor"><span data-icon="sparkles"></span><span data-hp="ask">Help</span></a>
+  <a href="/community"><span data-icon="users"></span><span data-kw-locale="community">Community</span></a>
+  <a href="/account"><span data-icon="person"></span><span data-hp="user">Account</span></a>
 </nav>
 <dialog id="modal" aria-labelledby="modal-title"><div class="dialog-head"><button class="dialog-back" data-action="close" data-t="back">Back</button><button class="close" data-action="close" aria-label="Close">×</button></div><div id="modal-content"></div></dialog>
 <div id="toast" role="status" hidden></div>
-<noscript><p class="wrap">Please enable JavaScript to explore KokoWay services.</p></noscript>
+<noscript><p class="wrap">Please enable JavaScript to explore HANPORT services.</p></noscript>
 </body>
 </html>
