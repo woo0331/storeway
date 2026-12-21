@@ -181,13 +181,20 @@ body.home-page {
 }
 
 /* Popular services share the 5 × 5 artwork with Everyday essentials. */
-.hp-pop i[data-icon="phone"]{--art:25% 0%}
-.hp-pop i[data-icon="wifi"]{--art:0% 0%}
-.hp-pop i[data-icon="home"]{--art:100% 0%}
-.hp-pop i[data-icon="briefcase"]{--art:25% 25%}
-.hp-pop i[data-icon="truck"]{--art:75% 0%}
-.hp-pop i[data-icon="document"]{--art:50% 25%}
-.hp-pop i[data-icon="users"]{--art:0% 50%}
+.hp-pop i[data-icon="phone"],
+#categories [data-category="mobile"]{--art:25% 0%}
+.hp-pop i[data-icon="wifi"],
+#categories [data-category="internet"]{--art:0% 0%}
+.hp-pop i[data-icon="home"],
+#categories [data-category="home"]{--art:100% 0%}
+.hp-pop i[data-icon="briefcase"],
+#categories [data-category="jobs"]{--art:25% 25%}
+.hp-pop i[data-icon="truck"],
+#categories [data-category="moving"]{--art:75% 0%}
+.hp-pop i[data-icon="document"],
+#categories [data-category="visa"]{--art:50% 25%}
+.hp-pop i[data-icon="users"],
+#categories [data-category="community"]{--art:0% 50%}
 .hp-pop nav a i.has-art,.hp-pop nav a:hover i.has-art{
   background:transparent;border:0;width:68px;height:68px;
 }
@@ -203,4 +210,19 @@ body.home-page {
 }
 @media(max-width:350px){
   .hp-pop nav{font-size:12px;letter-spacing:-.025em;column-gap:2px}
+}
+#categories [data-category="rental"]{--art:50% 0%}
+#categories [data-category="car"]{--art:0% 25%}
+#categories [data-category="shopping"]{--art:75% 25%}
+#categories [data-category="used"]{--art:100% 25%}
+#categories [data-category="benefits"]{--art:25% 50%}
+
+/* The grid is re-rendered on language changes and search. */
+.home-page #categories.has-art .category .tile-icon{
+  width:68px;height:68px;border:0;border-radius:0;
+  background:transparent url("/assets/kw-3d-icons-v1.webp") var(--art) / 500% 500% no-repeat;
+}
+.home-page #categories.has-art .category .tile-icon svg.icon{display:none}
+@media(max-width:750px){
+  .home-page #categories.has-art .category .tile-icon{width:54px;height:54px}
 }
