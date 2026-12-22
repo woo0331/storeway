@@ -68,4 +68,14 @@ window.KWFitData={
  ],["Confirm availability, language, inclusions and cancellation conditions.","이용 가능 일정, 안내 언어, 포함 사항과 취소 조건은 어떻게 되나요?","Hỏi lịch còn chỗ, ngôn ngữ, nội dung bao gồm và điều kiện hủy."])
  }
 };
+
+Object.assign(window.KWFitData.categories,{
+health:c(["Hospitals & pharmacies","병원·약국","Bệnh viện & nhà thuốc"],[f("type",["Facility type","시설 유형","Loại cơ sở"],[["hospital","Hospital","병원","Bệnh viện"],["pharmacy","Pharmacy","약국","Nhà thuốc"]])],["Ask the facility about opening hours and interpretation.","운영시간과 통역 지원 여부를 알려주시겠어요?","Hỏi giờ mở cửa và hỗ trợ phiên dịch."]),
+transit:c(["Transport services","교통·이동 서비스","Dịch vụ giao thông"],[f("type",["Service type","교통 서비스 유형","Loại dịch vụ"],[["transfer","Transfer","픽업·이동","Đưa đón"],["pass","Transport information","교통 이용 안내","Thông tin giao thông"]])],["Ask about the route, fare and operating hours.","이용 경로, 요금, 운영시간을 알려주시겠어요?","Hỏi tuyến đường, giá và giờ hoạt động."]),
+education:c(["Korean & education","한국어·교육","Tiếng Hàn & giáo dục"],[f("type",["Learning type","교육 유형","Loại học"],[["korean","Korean language","한국어","Tiếng Hàn"],["skills","Skills / classes","직업·생활 교육","Kỹ năng / lớp học"]])],["Ask about course schedule, fees and eligibility.","교육 일정, 수강료와 신청 조건을 알려주시겠어요?","Hỏi lịch học, học phí và điều kiện."]),
+banking:c(["Banking & remittance information","은행·송금 안내","Thông tin ngân hàng & chuyển tiền"],[f("type",["Information type","안내 유형","Loại thông tin"],[["bank","Branch information","은행 지점 안내","Thông tin chi nhánh"],["transfer","Remittance information","송금 이용 안내","Thông tin chuyển tiền"]])],["Confirm fees and conditions directly with the institution.","수수료와 이용 조건을 해당 금융기관에서 확인하고 싶어요.","Xác nhận phí và điều kiện trực tiếp với tổ chức."]),
+food:c(["International food","외국 식품·식당","Thực phẩm quốc tế"],[f("type",["Shop type","식품점 유형","Loại cửa hàng"],[["grocery","Groceries","식료품점","Cửa hàng thực phẩm"],["restaurant","Restaurant","식당","Nhà hàng"]])],["Ask about ingredients and opening hours.","재료와 영업시간을 알려주시겠어요?","Hỏi nguyên liệu và giờ mở cửa."]),
+neighborhood:c(["Neighborhood services","지역 생활서비스","Dịch vụ khu phố"],[f("type",["Service type","생활서비스 유형","Loại dịch vụ"],[["home","Household services","생활 편의","Dịch vụ gia đình"],["support","Community support","지역 지원","Hỗ trợ địa phương"]])],["Ask about service coverage and hours.","이용 가능 지역과 운영시간을 알려주시겠어요?","Hỏi khu vực phục vụ và giờ hoạt động."]),
+travel:{...window.KWFitData.categories.benefits,name:["Travel, stays & experiences","여행·숙소·체험","Du lịch, lưu trú & trải nghiệm"]}
+});
 })();

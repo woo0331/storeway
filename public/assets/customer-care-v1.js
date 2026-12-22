@@ -3,7 +3,7 @@
  const $=s=>document.querySelector(s),root=$('#cc-root'),controls=$('#cc-controls'),notice=$('#cc-status'),pages=$('#cc-pages');
  const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const codes=window.KWCustomerLang.codes,names=window.KWCustomerLang.names,langName=l=>{try{return new Intl.DisplayNames(['ko'],{type:'language'}).of(l)||l}catch{return l}};
- const cats={internet:'인터넷·TV',mobile:'휴대폰·유심',rental:'가전 렌탈',moving:'이사·청소',home:'주거·부동산',car:'자동차·이동',jobs:'일자리',visa:'비자·행정',shopping:'쇼핑·식품',used:'중고거래',community:'커뮤니티',benefits:'혜택·이벤트',general:'기타'};
+ const cats={internet:'인터넷·TV',mobile:'휴대폰·유심',rental:'가전 렌탈',moving:'이사·청소',home:'주거·부동산',car:'자동차·이동',jobs:'일자리',visa:'비자·행정',shopping:'쇼핑·식품',used:'중고거래',community:'커뮤니티',benefits:'혜택·이벤트',health:"병원·약국",transit:"교통·이동 서비스",education:"한국어·교육",banking:"은행·송금 안내",food:"외국 식품·식당",neighborhood:"지역 생활서비스",travel:"여행·숙소·체험",general:'기타'};
  const states={received:'접수',reviewing:'검토 중',replied:'답변 도착',closed:'종료',cancelled:'취소',rejected:'반려'};
  let busy=false,dirty=false,dirtyForm=null,offset=0,last=null,timer;
  codes.forEach((c,i)=>{const o=document.createElement('option');o.value=c;o.textContent=names[i]+' · '+langName(c);$('#cc-lang').append(o)});

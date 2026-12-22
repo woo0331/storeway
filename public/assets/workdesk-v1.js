@@ -6,7 +6,7 @@ const number=v=>typeof v==='number'||typeof v==='string'&&v.trim()!==''?Number.i
 const n=v=>number(v)??0, fmt=v=>number(v)===null?'확인 불가':n(v).toLocaleString('ko-KR'), money=v=>number(v)===null?'확인 불가':fmt(v)+'원';
 const dates=()=>Object.fromEntries(new Intl.DateTimeFormat('en',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
 const day=()=>{let d=dates();return d.year+'-'+d.month+'-'+d.day},month=()=>day().slice(0,7);
-const categories={internet:'인터넷·TV',mobile:'휴대폰·유심',rental:'가전 렌탈',moving:'이사·청소',home:'주거·부동산',car:'자동차·이동',jobs:'일자리',visa:'비자·행정',shopping:'쇼핑·식품',used:'중고거래',community:'커뮤니티',benefits:'혜택·이벤트'};
+const categories={internet:'인터넷·TV',mobile:'휴대폰·유심',rental:'가전 렌탈',moving:'이사·청소',home:'주거·부동산',car:'자동차·이동',jobs:'일자리',visa:'비자·행정',shopping:'쇼핑·식품',used:'중고거래',community:'커뮤니티',benefits:'혜택·이벤트',health:"병원·약국",transit:"교통·이동 서비스",education:"한국어·교육",banking:"은행·송금 안내",food:"외국 식품·식당",neighborhood:"지역 생활서비스",travel:"여행·숙소·체험"};
 const automated=new Set(['internet','mobile','rental','moving','home']);
 const categoryOf=v=>v;
 const costs=['payroll','marketing','outsourcing','technology','operations','refunds','other'];
