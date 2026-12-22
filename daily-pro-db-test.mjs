@@ -1,0 +1,81 @@
+import fs from 'node:fs/promises';import assert from 'node:assert/strict';import {randomUUID,randomBytes} from 'node:crypto';import {createRequire} from 'node:module';const require=createRequire(import.meta.url);const {summarize,apiSources,localDay}=require('./lib/launch-readiness.cjs');const {PGlite}=await import(process.env.PGLITE_MODULE||'@electric-sql/pglite');const db=new PGlite();
+const q=async(s,a=[]) => (await db.query(s,a)).rows;
+let n=0;const token=()=>randomBytes(32).toString('hex');
+const call=async(rpc,op,data={},gate='test-gate')=>(await q('select public.'+rpc+'($1,$2,$3::jsonb,$4) as v',[gate,op,JSON.stringify(data),(++n).toString(16).padStart(64,'0')]))[0].v;
+const dis=(op,data)=>call('kokoway_dispatch',op,data),auto=(op,data)=>call('kokoway_automation',op,data),grow=(op,data)=>call('kokoway_growth',op,data),studio=(op,data)=>call('kokoway_partner_studio',op,data),plus=(op,data)=>call('kokoway_operations_plus',op,data);
+const admin=async on=>db.exec(on?"set test.uid='00000000-0000-4000-8000-000000000001';set test.session='00000000-0000-4000-8000-000000000002'":"set test.uid='';set test.session=''");
+const apply=async(kind,key,category,lang='vi',region='metro')=>dis('submit',{token:key,kind,category,lang,region,subject:'QA request',detail:'QA synthetic only',company:kind==='partner'?'QA supplier':'',consent:'2026-12-18-v1'});
+try{
+ await db.exec(`create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key,email_confirmed_at timestamptz);create table auth.sessions(id uuid primary key,user_id uuid);create table public.account(id uuid primary key,role text);create function auth.uid() returns uuid language sql as $$select nullif(current_setting('test.uid',true),'')::uuid$$;create function auth.jwt() returns jsonb language sql as $$select jsonb_build_object('session_id',current_setting('test.session',true))$$;grant usage on schema auth to public;insert into auth.users values('00000000-0000-4000-8000-000000000001',now());insert into public.account values('00000000-0000-4000-8000-000000000001','admin');insert into auth.sessions values('00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000001');`);
+ for(const f of ['launch','launch_hardening','reply_languages','automation','growth','sales','offer_cards','operations_plus','customer_care','finance','customer_threads','partner_studio','partner_team','partner_launch','pilot','sales_desk'])await db.exec(await fs.readFile('db/kokoway_'+f+'.sql','utf8'));
+ await db.exec(await fs.readFile('db/kokoway_growth_repair.sql','utf8'));
+ await db.exec(await fs.readFile('db/kokoway_marketplace_categories.sql','utf8'));await db.exec(await fs.readFile('db/kokoway_marketplace_categories.sql','utf8'));
+ await db.exec(await fs.readFile('db/kokoway_market_specs.sql','utf8'));await db.exec(await fs.readFile('db/kokoway_market_specs.sql','utf8'));
+ const schema=JSON.parse((await fs.readFile('public/assets/market-schema-v1.js','utf8')).replace(/^window.KWMarketSchema=/,'').replace(/;\s*$/,''));
+ await db.exec(await fs.readFile('db/kokoway_market_pro.sql','utf8'));await db.exec(await fs.readFile('db/kokoway_market_pro.sql','utf8'));
+ await db.exec("insert into kokoway_private.config(key_hash) values(sha256(convert_to('test-gate','UTF8')))");
+
+ const hub=(op,data)=>call('kokoway_market_hub',op,data);
+
+ await db.exec(await fs.readFile('db/kokoway_daily_pro.sql','utf8'));await db.exec(await fs.readFile('db/kokoway_daily_pro.sql','utf8'));
+ const daily=(op,data)=>call('kokoway_daily_hub',op,data);
+ assert.deepEqual((await daily('daily_inventory',{region:'all'})).items,[]);
+ assert.deepEqual((await daily('daily_threads',{region:'all',topic:'all'})).posts,[]);
+ await assert.rejects(daily('admin_daily_dashboard',{}));
+ await assert.rejects(daily('daily_translation_source',{source:'ko',target:'en',text:'QA phrase',consent:false}));
+ await assert.rejects(daily('daily_translation_source',{source:'ko',target:'en',text:'QA test@example.com',consent:true}));
+ assert.equal((await daily('daily_translation_source',{source:'ko',target:'en',text:'QA synthetic phrase',consent:true})).text,'QA synthetic phrase');
+ const ck=token(),cus=await apply('customer',ck,'mobile');
+ assert.equal((await daily('daily_receipt',{token:ck})).status,'received');
+ await assert.rejects(daily('daily_receipt',{token:token()}));
+ const k=token(),post={token:k,topic:'question',region:'metro',lang:'vi',title:'QA question',body:'QA synthetic question only',consent:true};
+ await assert.rejects(daily('daily_post',{...post,consent:false}));
+ await assert.rejects(daily('daily_post',{...post,body:'test@example.com'}));
+ await assert.rejects(daily('daily_post',{...post,body:'https://example.com'}));
+ const a=await daily('daily_post',post);assert.equal(a.state,'pending');
+ assert.equal((await daily('daily_post',post)).id,a.id);
+ await assert.rejects(daily('daily_post',{...post,title:'different'}));
+ assert.deepEqual((await daily('daily_threads',{region:'all'})).posts,[]);
+ await assert.rejects(daily('daily_my_post',{token:token()}));
+ assert.equal((await daily('daily_my_post',{token:k})).state,'pending');
+ await admin(true);let d=await daily('admin_daily_dashboard',{});assert.equal(d.metrics.pending,1);
+ assert(!('owner_hash' in d.queue[0]));
+ await assert.rejects(daily('admin_daily_review',{id:a.id,revision:1,action:'approve',verified:false}));
+ await daily('admin_daily_review',{id:a.id,revision:1,action:'approve',verified:true});await admin(false);
+ assert.equal((await daily('daily_threads',{region:'metro'})).posts[0].id,a.id);
+ assert.equal((await daily('daily_threads',{region:'seoul'})).posts.length,0);
+ let reply={...post,token:token(),title:'QA reply',body:'QA synthetic reply only',parent:a.id};
+ const b=await daily('daily_post',reply);
+ assert.equal((await daily('daily_threads',{parent:a.id})).posts.length,0);
+ await admin(true);await daily('admin_daily_review',{id:b.id,revision:1,action:'approve',verified:true});await admin(false);
+ assert.equal((await daily('daily_threads',{parent:a.id})).posts[0].id,b.id);
+ const reporter='b'.repeat(64);
+ for(let j=0;j<3;j++)await q('select public.kokoway_daily_hub($1,$2,$3::jsonb,$4)', ['test-gate','daily_report',JSON.stringify({id:a.id,reason:'spam'}),reporter]);
+ assert.equal((await daily('daily_my_post',{token:k})).state,'approved');
+ await daily('daily_report',{id:a.id,reason:'spam'});await daily('daily_report',{id:a.id,reason:'privacy'});
+ assert.equal((await daily('daily_my_post',{token:k})).state,'held');
+ assert.equal((await daily('daily_threads',{region:'all'})).posts.length,0);
+ await assert.rejects(daily('daily_threads',{parent:a.id}));
+ await admin(true);d=await daily('admin_daily_dashboard',{});assert.equal(d.metrics.held,1);
+ await daily('admin_daily_review',{id:a.id,revision:3,action:'approve',verified:true});await admin(false);
+ assert.equal((await daily('daily_threads',{region:'all'})).posts.length,1);
+ const device=token();await assert.rejects(daily('daily_visit',{token:device,consent:false}));
+ await daily('daily_visit',{token:device,consent:true});await daily('daily_visit',{token:device,consent:true});
+ await admin(true);d=await daily('admin_daily_dashboard',{});assert.equal(d.metrics.devices7,1);assert.equal(d.metrics.repeat7,0);await admin(false);
+ await q("insert into kokoway_private.daily_device_days select device_hash,last_day-1 from kokoway_private.daily_devices");
+ await admin(true);d=await daily('admin_daily_dashboard',{});assert.equal(d.metrics.repeat7,1);await admin(false);
+ await daily('daily_revoke',{token:device});await admin(true);assert.equal((await daily('admin_daily_dashboard',{})).metrics.devices7,0);await admin(false);
+ await daily('daily_remove_post',{token:k});assert.equal((await daily('daily_threads',{region:'all'})).posts.length,0);await assert.rejects(daily('daily_my_post',{token:reply.token}));
+ // Real existing publication RPC for all 19 categories and only reviewed data on the daily inventory.
+ for(const category of Object.keys(schema)){
+  const partnerKey=token(),p=await apply('partner',partnerKey,category,'ko');await admin(true);await dis('admin_status',{id:p.id,status:'approved'});await admin(false);
+  const off={token:partnerKey,id:randomUUID(),title:'QA '+category,description:'QA synthetic listing only',conditions:'QA conditions',monthly_krw:null,setup_krw:null,contract_months:null,languages:['ko','vi'],confirmed:true,revision:0,specs:{}};
+  await studio('partner_studio_submit',off);assert(!(await daily('daily_inventory',{region:'all'})).items.some(x=>x.category===category));
+  await admin(true);const item=await studio('admin_studio_review',{id:off.id,revision:1,action:'publish',verified:true});await admin(false);
+  assert((await daily('daily_inventory',{region:'metro'})).items.some(x=>x.id===item.offer_id));assert(!(await daily('daily_inventory',{region:'seoul'})).items.some(x=>x.id===item.offer_id));
+ }
+ await daily('daily_maintenance',{});await admin(true);d=await daily('admin_daily_dashboard',{});assert(d.maintenance_at);await admin(false);
+ assert.equal((await daily('daily_inventory',{region:'all'})).items.length,19);
+ const expired=await daily('daily_post',{...post,token:token()});await q("update kokoway_private.daily_posts set expires_at=now()-interval '1 day' where id=$1",[expired.id]);await daily('daily_maintenance',{});assert.equal((await q('select count(*) n from kokoway_private.daily_posts'))[0].n,0);
+ console.log('PASS daily pro: 19 verified listing categories, regions, consent, anonymous moderation, dedupe, reports/hold, replies, owner deletion, opt-in daily retention/revocation, maintenance, migration replay.');
+}finally{await db.close()}
