@@ -79,3 +79,4 @@
 }
 /* Prevent Korean service hero headlines from breaking in the middle of words. */
 html[lang=ko] :is(.detail-hero,.kw-hub-hero,.community-hero,.travel-hero) h1{word-break:keep-all;overflow-wrap:break-word}
+.fit-store-link,.fit-full-detail{color:#124c9a;font-weight:700;text-decoration:none;font-size:.86rem;overflow-wrap:anywhere}.fit-store-link{margin-left:8px;white-space:nowrap}.fit-full-detail{display:block;margin:5px 0 10px}.fit-copy-note,.fit-rec-note{font-size:.77rem;color:#53677e}.fit-rec-note{background:#eff5ff;border-left:3px solid #2766c6;padding:9px 12px;border-radius:6px;margin:4px 0 12px}

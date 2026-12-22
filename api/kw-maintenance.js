@@ -11,6 +11,8 @@ module.exports=async(req,res)=>{
  try{
   const r=await fetch(url+"/rest/v1/rpc/kokoway_operations_plus",{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({p_key:gate,p_op:"plus_maintenance",p_data:{},p_ip:createHmac("sha256",gate).update("kokoway-maintenance").digest("hex")}),signal:AbortSignal.timeout(10000)});
   if(!r.ok)return end(503,{error:"unavailable"});
+  const m=await fetch(url+"/rest/v1/rpc/kokoway_market_hub",{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({p_key:gate,p_op:"market_maintenance",p_data:{},p_ip:createHmac("sha256",gate).update("kokoway-maintenance").digest("hex")}),signal:AbortSignal.timeout(10000)});
+  if(!m.ok)return end(503,{error:"unavailable"});
   return end(200,{ok:true});
  }catch{return end(503,{error:"unavailable"})}
 };
