@@ -46,3 +46,36 @@
 .fit-provider-link{border:0;background:transparent;padding:0;text-align:left;color:#214f82;font:inherit;font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}.fit-comparison .fit-price{color:#1556ae;font-weight:700}
 @media(min-width:1050px){.fit-offer-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.fit-offer .kw-offer-trust .kw-offer-photo img{max-height:180px}}
 @media(max-width:760px){.fit-offer .kw-offer-trust .kw-offer-photo img{max-height:155px}.fit-offer .fit-description{-webkit-line-clamp:2}.fit-card-tools .fit-mini{min-height:40px}}
+
+/* Industry-specific catalog: useful fields above the listings; high-contrast prices. */
+.fit-market-filter{margin:10px 0 4px;border:1px solid #e1e7ef;border-radius:12px;background:#f8fafc;padding:10px 12px}
+.fit-market-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fit-market-more{margin-top:9px;border-top:1px solid #e1e7ef;padding-top:8px}
+.fit-market-more summary{cursor:pointer;color:#174b8d;font-weight:700;font-size:.85rem;min-height:32px}
+.fit-market-more summary .fit-bi{display:inline-flex;vertical-align:middle}
+.fit-market-more[open] .fit-market-quick{margin-top:8px}
+.fit-market-price{padding:9px 0 7px;display:grid;gap:2px;border-bottom:1px solid #eaf0f6;margin-bottom:7px}
+.fit-market-price small{color:#5a6b81;font-size:.75rem;font-weight:600}
+.fit-market-price strong{font-size:clamp(1.2rem,2vw,1.55rem);letter-spacing:-.035em;color:#124d9d;line-height:1.25;overflow-wrap:anywhere}
+.fit-market-facts{display:grid;gap:5px;margin:6px 0 7px;padding:8px 9px;border:1px solid #e7ecf3;border-radius:9px;background:#f8fafc}
+.fit-market-facts>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;font-size:.78rem;line-height:1.35}
+.fit-market-facts dt{font-weight:500;color:#60738a;min-width:0;overflow-wrap:anywhere}
+.fit-market-facts dd{margin:0;font-weight:700;color:#173652;min-width:0;text-align:right;overflow-wrap:anywhere}
+.fit-offer-grid{gap:14px}
+.fit-sort{white-space:nowrap;min-width:0}
+.fit-sort select{white-space:normal;max-width:170px}
+.fit-offer .fit-price{font-size:.77rem}
+.fit-offer .fit-description{color:#607189}
+.fit-offer .kw-offer-photo{border-radius:12px;overflow:hidden}
+.fit-offer .kw-offer-facts{gap:4px}
+@media(max-width:760px){
+ .fit-market-filter{padding:10px 8px}
+ .fit-market-quick{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .fit-market-price strong{font-size:1.34rem}
+ .fit-market-facts>div{font-size:.82rem}
+ .fit-offer-grid{gap:12px}
+ .fit-sort{flex:1 1 auto}
+ .fit-sort select{max-width:185px}
+}
+/* Prevent Korean service hero headlines from breaking in the middle of words. */
+html[lang=ko] :is(.detail-hero,.kw-hub-hero,.community-hero,.travel-hero) h1{word-break:keep-all;overflow-wrap:break-word}

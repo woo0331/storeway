@@ -1,0 +1,50 @@
+-- Add optional, operator-reviewed categorical/numeric attributes without touching existing approval/auth.
+begin;
+alter table kokoway_private.partner_proposals add column if not exists specs jsonb not null default '{}'::jsonb check (jsonb_typeof(specs)='object' and length(specs::text)<=2000);
+alter table kokoway_private.offer_terms add column if not exists specs jsonb not null default '{}'::jsonb check (jsonb_typeof(specs)='object' and length(specs::text)<=2000);
+create or replace function kokoway_private.market_specs(cat text, reg text, raw jsonb) returns jsonb language plpgsql immutable security invoker set search_path='' as $$
+declare schema_def jsonb := $schema${"internet":{"carrier":["kt","sk","lg","other"],"speed":["100","500","1000"],"service":["internet","tv"],"cancel_krw":1000000000,"province":["seoul","busan","daegu","incheon","gwangju","daejeon","ulsan","sejong","gyeonggi","gangwon","chungbuk","chungnam","jeonbuk","jeonnam","gyeongbuk","gyeongnam","jeju"]},"mobile":{"sim":["esim","sim","device"],"data_gb":10000,"activation":["prepaid","postpaid"],"price_krw":1000000000,"province":["seoul","busan","daegu","incheon","gwangju","daejeon","ulsan","sejong","gyeonggi","gangwon","chungbuk","chungnam","jeonbuk","jeonnam","gyeongbuk","gyeongnam","jeju"]},"rental":{"appliance":["washer","water","air","other"],"install":["included","extra"],"cancel_krw":1000000000,"province":["seoul","busan","daegu","incheon","gwangju","daejeon","ulsan","sejong","gyeonggi","gangwon","chungbuk","chungnam","jeonbuk","jeonnam","gyeongbuk","gyeongnam","jeju"]},"moving":{"move":["small","full","clean"],"packing":["included","none"],"price_krw":1000000000,"province":["seoul","busan","daegu","incheon","gwangju","daejeon","ulsan","sejong","gyeonggi","gangwon","chungbuk","chungnam","jeonbuk","jeonnam","gyeongbuk","gyeongnam","jeju"]},"home":{"housing":["studio","officetel","apartment","share"],"lease":["monthly","jeonse","short"],"deposit_krw":1000000000,"maintenance_krw":1000000000,"internet":["yes","no"],"province":["seoul","busan","daegu","incheon","gwangju","daejeon","ulsan","sejong","gyeonggi","gangwon","chungbuk","chungnam","jeonbuk","jeonnam","gyeongbuk","gyeongnam","jeju"]},"car":{"vehicle":["compact","sedan","suv","van"],"use":["rental","long","buy"],"price_krw":1000000000,"insurance":["included","extra"],"province":["seoul","busan","daegu","incheon","gwangju","daejeon","ulsan","sejong","gyeonggi","gangwon","chungbuk","chungnam","jeonbuk","jeonnam","gyeongbuk","gyeongnam","jeju"]},"jobs":{"job":["manufacturing","logistics","service","office","other"],"work":["full","part","shift"],"salary_krw":1000000000,"accommodation":["yes","no"],"province":["seoul","busan","daegu","incheon","gwangju","daejeon","ulsan","sejong","gyeonggi","gangwon","chungbuk","chungnam","jeonbuk","jeonnam","gyeongbuk","gyeongnam","jeju"]},"visa":{"task":["registration","extension","translation","other"],"qualification":["qualified","information"],"price_krw":1000000000,"province":["seoul","busan","daegu","incheon","gwangju","daejeon","ulsan","sejong","gyeonggi","gangwon","chungbuk","chungnam","jeonbuk","jeonnam","gyeongbuk","gyeongnam","jeju"]},"shopping":{"product":["food","household","clothes","other"],"delivery":["delivery","pickup"],"price_krw":1000000000,"delivery_krw":1000000000,"province":["seoul","busan","daegu","incheon","gwangju","daejeon","ulsan","sejong","gyeonggi","gangwon","chungbuk","chungnam","jeonbuk","jeonnam","gyeongbuk","gyeongnam","jeju"]},"used":{"item":["furniture","appliance","electronics","other"],"condition":["new","good","used"],"price_krw":1000000000,"handover":["pickup","delivery"],"province":["seoul","busan","daegu","incheon","gwangju","daejeon","ulsan","sejong","gyeonggi","gangwon","chungbuk","chungnam","jeonbuk","jeonnam","gyeongbuk","gyeongnam","jeju"]},"community":{"activity":["language","hobby","support"],"format":["offline","online"],"price_krw":1000000000,"province":["seoul","busan","daegu","incheon","gwangju","daejeon","ulsan","sejong","gyeonggi","gangwon","chungbuk","chungnam","jeonbuk","jeonnam","gyeongbuk","gyeongnam","jeju"]},"benefits":{"benefit":["discount","event","experience"],"price_krw":1000000000,"discount_pct":100,"province":["seoul","busan","daegu","incheon","gwangju","daejeon","ulsan","sejong","gyeonggi","gangwon","chungbuk","chungnam","jeonbuk","jeonnam","gyeongbuk","gyeongnam","jeju"]},"health":{"facility":["hospital","pharmacy"],"interpretation":["yes","no"],"hours":["weekday","weekend"],"province":["seoul","busan","daegu","incheon","gwangju","daejeon","ulsan","sejong","gyeonggi","gangwon","chungbuk","chungnam","jeonbuk","jeonnam","gyeongbuk","gyeongnam","jeju"]},"transit":{"transport":["airport","local","info"],"schedule":["fixed","arranged"],"price_krw":1000000000,"province":["seoul","busan","daegu","incheon","gwangju","daejeon","ulsan","sejong","gyeonggi","gangwon","chungbuk","chungnam","jeonbuk","jeonnam","gyeongbuk","gyeongnam","jeju"]},"education":{"course":["korean","skills","life"],"level":["beginner","intermediate","advanced"],"price_krw":1000000000,"weeks":104,"province":["seoul","busan","daegu","incheon","gwangju","daejeon","ulsan","sejong","gyeonggi","gangwon","chungbuk","chungnam","jeonbuk","jeonnam","gyeongbuk","gyeongnam","jeju"]},"banking":{"institution":["bank","licensed","support"],"information":["account","remittance"],"province":["seoul","busan","daegu","incheon","gwangju","daejeon","ulsan","sejong","gyeonggi","gangwon","chungbuk","chungnam","jeonbuk","jeonnam","gyeongbuk","gyeongnam","jeju"]},"food":{"shop":["grocery","restaurant"],"service":["dinein","delivery","pickup"],"price_krw":1000000000,"province":["seoul","busan","daegu","incheon","gwangju","daejeon","ulsan","sejong","gyeonggi","gangwon","chungbuk","chungnam","jeonbuk","jeonnam","gyeongbuk","gyeongnam","jeju"]},"neighborhood":{"local":["home","support","waste"],"service":["visit","request","info"],"price_krw":1000000000,"province":["seoul","busan","daegu","incheon","gwangju","daejeon","ulsan","sejong","gyeonggi","gangwon","chungbuk","chungnam","jeonbuk","jeonnam","gyeongbuk","gyeongnam","jeju"]},"travel":{"trip":["stay","tour","activity"],"unit":["person","night","group"],"price_krw":1000000000,"cancel":["free","paid","check"],"province":["seoul","busan","daegu","incheon","gwangju","daejeon","ulsan","sejong","gyeonggi","gangwon","chungbuk","chungnam","jeonbuk","jeonnam","gyeongbuk","gyeongnam","jeju"]}}$schema$::jsonb; k text; v jsonb; rule jsonb; province text;
+begin
+ if raw is null then return '{}'::jsonb; end if;
+ if jsonb_typeof(raw) is distinct from 'object' or length(raw::text)>2000 or not (schema_def ? cat) then raise exception 'invalid_input' using errcode='22023'; end if;
+ for k,v in select key,value from jsonb_each(raw) loop
+  rule:=schema_def->cat->k;
+  if rule is null then raise exception 'invalid_input' using errcode='22023'; end if;
+  if jsonb_typeof(rule)='array' then
+   if jsonb_typeof(v)<>'string' or not (rule ? (v#>>'{}')) then raise exception 'invalid_input' using errcode='22023';end if;
+  elsif jsonb_typeof(rule)='number' then
+   if jsonb_typeof(v)<>'number' or (v#>>'{}') !~ '^[0-9]{1,10}$' or (v#>>'{}')::numeric>(rule#>>'{}')::numeric then raise exception 'invalid_input' using errcode='22023';end if;
+  else raise exception 'invalid_input' using errcode='22023'; end if;
+ end loop;
+ province:=raw->>'province';
+ if province is not null and reg<>'unknown' and reg is distinct from (case when province='seoul' then 'seoul' when province in ('gyeonggi','incheon') then 'metro' else 'other' end) then raise exception 'invalid_input' using errcode='22023'; end if;
+ return raw;
+end $$;
+revoke all on function kokoway_private.market_specs(text,text,jsonb) from public,anon,authenticated;
+do $patch$
+declare f text; old text; new text;
+begin
+ f:=pg_get_functiondef('kokoway_private.partner_studio(text,text,jsonb,text)'::regprocedure);
+ if position('spec_value jsonb' in f)=0 then
+  f:=replace(f,'out_id uuid; result jsonb;','out_id uuid; result jsonb; spec_value jsonb;');
+  f:=replace(f,'ttl:=kokoway_private.clean','spec_value:=kokoway_private.market_specs(c.category,c.region,p_data->''specs''); ttl:=kokoway_private.clean');
+  f:=replace(f,'p.jpeg is not distinct from img then','p.jpeg is not distinct from img and p.specs=spec_value then');
+  f:=replace(f,'languages=langs,jpeg=img,state=','languages=langs,jpeg=img,specs=spec_value,state=');
+  f:=replace(f,'contract_months,languages,jpeg) values(rid,c.id,ttl,descr,cond,price,setup,term,langs,img)','contract_months,languages,jpeg,specs) values(rid,c.id,ttl,descr,cond,price,setup,term,langs,img,spec_value)');
+  f:=replace(f,'offer_terms(offer_id,monthly_krw,setup_krw,contract_months,languages,conditions)','offer_terms(offer_id,monthly_krw,setup_krw,contract_months,languages,conditions,specs)');
+  f:=replace(f,'p.contract_months,p.languages,p.conditions);','p.contract_months,p.languages,p.conditions,p.specs);');
+  if position('p.specs=spec_value' in f)=0 or position('img,spec_value)' in f)=0 or position('p.conditions,p.specs)' in f)=0 or position('specs=spec_value,state=' in f)=0 then raise exception 'marketplace_studio_source_changed %, %, %, %',position('p.specs=spec_value' in f),position('img,spec_value)' in f),position('p.conditions,p.specs)' in f),position('specs=spec_value,state=' in f);end if;
+  execute f;
+ end if;
+ f:=pg_get_functiondef('kokoway_private.growth(text,text,jsonb,text)'::regprocedure);
+ if position('t.specs,t.verified_at terms_verified_at' in f)=0 then
+  old:='t.conditions,t.verified_at terms_verified_at';new:='t.conditions,t.specs,t.verified_at terms_verified_at';
+  if position(old in f)=0 then raise exception 'marketplace_growth_source_changed';end if;
+  f:=replace(f,old,new);
+  -- An unrelated legacy terms edit must not refresh stale structured claims.
+  f:=replace(f,'conditions=excluded.conditions,verified_at=now()','conditions=excluded.conditions,specs=''{}''::jsonb,verified_at=now()');
+  execute f;
+ end if;
+end $patch$;
+notify pgrst,'reload schema';
+commit;
