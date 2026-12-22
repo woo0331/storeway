@@ -10,7 +10,7 @@
 <link rel="icon" href="/assets/hanport.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/kokoway-v2.css">
 <script defer src="/assets/customer-lang-v1.js"></script><link rel="stylesheet" href="/assets/travel-v1.css"><script defer src="/assets/kokoway-v2.js"></script>
-<link rel="stylesheet" href="/assets/launch-v1.css"><script defer src="/assets/live-links-v1.js"></script><link rel="stylesheet" href="/assets/mobile-home-v1.css"><link rel="preload" as="image" href="/assets/hanport-seoul.webp"><link rel="stylesheet" href="/assets/growth-v1.css"><link rel="stylesheet" href="/assets/locale-v2.css"><script defer src="/assets/locale-v2.js"></script><link rel="stylesheet" href="/assets/life-v3.css"><script defer src="/assets/life-v3.js"></script><link rel="stylesheet" href="/assets/daily-v1.css"><script defer src="/assets/daily-v1.js"></script><link rel="stylesheet" href="/assets/fonts/home.css"><link rel="stylesheet" href="/assets/hanport.css"><script defer src="/assets/hanport.js"></script><link rel="stylesheet" href="/assets/today-v1.css"><script defer src="/assets/today-home-v1.js"></script><link rel="canonical" href="https://storeway.co.kr/"></head>
+<link rel="stylesheet" href="/assets/launch-v1.css"><script defer src="/assets/live-links-v1.js"></script><link rel="stylesheet" href="/assets/mobile-home-v1.css"><link rel="preload" as="image" href="/assets/hanport-seoul.webp"><link rel="stylesheet" href="/assets/growth-v1.css"><link rel="stylesheet" href="/assets/locale-v2.css"><script defer src="/assets/locale-v2.js"></script><link rel="stylesheet" href="/assets/life-v3.css"><script defer src="/assets/life-v3.js"></script><link rel="stylesheet" href="/assets/daily-v1.css"><script defer src="/assets/daily-v1.js"></script><link rel="stylesheet" href="/assets/fonts/home.css"><link rel="stylesheet" href="/assets/hanport.css"><script defer src="/assets/hanport.js"></script><link rel="stylesheet" href="/assets/today-v1.css"><script defer src="/assets/today-home-v1.js"></script><link rel="canonical" href="https://storeway.co.kr/"><link rel="stylesheet" href="/assets/club-quest-v1.css"><script defer src="/assets/quest-home-v1.js"></script></head>
 <body class="home-page">
 <a class="skip" href="#main">Skip to content</a>
 <header class="header" data-no-bilingual>
@@ -19,14 +19,14 @@
     <nav class="hp-links">
       <a href="#services" data-t="navServices">Services</a>
       <a href="/jobs" data-kw-locale="jobs">Jobs</a>
-      <a href="/community" data-kw-locale="community">Community</a>
+      <a href="/club" id="cq-nav-club">Club · 모임</a><a href="/quest" id="cq-nav-quest">Korean · 한국어</a>
       <a href="/business" data-hp="partner">Partners</a>
     </nav>
     <div class="header-actions">
       <label class="language"><span data-icon="globe"></span><select id="language" aria-label="Language"><option value="en">English</option><option value="ko">한국어</option><option value="vi">Tiếng Việt</option></select></label>
       <a class="hp-user" href="/account" data-hp="user">Account</a>
       <details id="hp-menu"><summary aria-label="Menu">☰</summary><div>
-        <a href="/today">Today · 오늘의 한국 생활</a><a id="nav-travel" href="/explore">Explore Korea</a>
+        <a href="/quest">Korean Quest · 한국어</a><a href="/club">Club · 모임</a><a href="/today">Today · 오늘의 한국 생활</a><a id="nav-travel" href="/explore">Explore Korea</a>
         <a href="#services" data-t="navServices">Services</a>
         <a href="/market" data-kw-locale="market">Market</a>
         <a href="/business" data-hp="partner">Partners</a>
@@ -54,6 +54,7 @@
       </div>
     </div>
   </section>
+  <section class="wrap cq-home" id="cq-home" data-no-bilingual></section>
   <section class="wrap hp-pop" data-no-bilingual>
     <div><h2 data-hp="popular"></h2><a href="#services"><span data-hp="all"></span> →</a></div>
     <nav><a href="/services/mobile"><i data-icon="sim"></i><span data-hp="sim"></span></a><a href="/services/mobile"><i data-icon="phone"></i><span data-hp="phone"></span></a><a href="/services/internet"><i data-icon="wifi"></i><span data-hp="wifi"></span></a><a href="/services/home"><i data-icon="home"></i><span data-hp="house"></span></a><a href="/jobs"><i data-icon="briefcase"></i><span data-kw-locale="jobs"></span></a><a href="/services/moving"><i data-icon="truck"></i><span data-hp="move"></span></a><a href="/services/visa"><i data-icon="document"></i><span data-hp="visa"></span></a><a href="/community"><i data-icon="users"></i><span data-kw-locale="community"></span></a></nav>
@@ -101,8 +102,8 @@
 <nav class="bottom-nav" data-no-bilingual>
   <a href="#home" class="active"><span data-icon="home"></span><span data-t="homeNav">Home</span></a>
   <a href="/jobs"><span data-icon="briefcase"></span><span data-kw-locale="jobs">Jobs</span></a>
-  <a href="/advisor"><span data-icon="sparkles"></span><span data-hp="ask">Help</span></a>
-  <a href="/community"><span data-icon="users"></span><span data-kw-locale="community">Community</span></a>
+  <a href="/quest"><span data-icon="document"></span><span id="cq-bottom-quest">Korean</span></a>
+  <a href="/club"><span data-icon="users"></span><span id="cq-bottom-club">Club</span></a>
   <a href="/account"><span data-icon="person"></span><span data-hp="user">Account</span></a>
 </nav>
 <dialog id="modal" aria-labelledby="modal-title"><div class="dialog-head"><button class="dialog-back" data-action="close" data-t="back">Back</button><button class="close" data-action="close" aria-label="Close">×</button></div><div id="modal-content"></div></dialog>

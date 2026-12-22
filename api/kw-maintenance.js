@@ -15,6 +15,8 @@ module.exports=async(req,res)=>{
   if(!m.ok)return end(503,{error:"unavailable"});
   const d=await fetch(url+"/rest/v1/rpc/kokoway_daily_hub",{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({p_key:gate,p_op:"daily_maintenance",p_data:{},p_ip:createHmac("sha256",gate).update("kokoway-maintenance").digest("hex")}),signal:AbortSignal.timeout(10000)});
   if(!d.ok)return end(503,{error:"unavailable"});
+  const c=await fetch(url+"/rest/v1/rpc/kokoway_club_hub",{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({p_key:gate,p_op:"club_maintenance",p_data:{},p_ip:createHmac("sha256",gate).update("kokoway-maintenance").digest("hex")}),signal:AbortSignal.timeout(10000)});
+  if(!c.ok)return end(503,{error:"unavailable"});
   return end(200,{ok:true});
  }catch{return end(503,{error:"unavailable"})}
 };
