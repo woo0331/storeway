@@ -18,7 +18,7 @@ if(monthlyCats.includes(cat))numericFields.unshift({id:'monthly_krw',kind:'numbe
 if(['internet','mobile','rental'].includes(cat))numericFields.push({id:'contract_months',kind:'number',label:["Contract months","약정 개월","Tháng hợp đồng"],max:120,unit:'',direction:'max',legacy:true});
 const enumFields=schema.filter(f=>f.kind==='enum'&&f.id!=='province'),searchFields=[...enumFields,...numericFields];
 const lang=()=>["en","ko","vi"].includes(document.documentElement.lang)?document.documentElement.lang:"en";
-const T=a=>a[{en:0,ko:1,vi:2}[lang()]];
+const T=a=>{const l=window.KokoLocale?.current()?.code||lang();return ["en","ko","vi"].includes(l)?a[{en:0,ko:1,vi:2}[l]]:window.HPGlobal?.t(a[0],l)||a[0]};
 const L=(en,ko,vi)=>T([en,ko,vi]);
 const uuid=v=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);
 const copy=(o,key)=>o.terms_verified_at&&typeof o.translations?.[lang()]?.[key]==='string'?o.translations[lang()][key]:o[key];

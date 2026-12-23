@@ -8,7 +8,7 @@ const str=(s,n=100)=>typeof s==='string'&&s.length<=n&&!hasPII(s);
 const integer=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
 const dates=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!isNaN(Date.parse(s))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
 const enums=(s,arr)=>arr.includes(s), object=x=>x&&typeof x==='object'&&!Array.isArray(x),only=(x,ks)=>object(x)&&Object.keys(x).every(k=>ks.includes(k));
-const profileLang=['all','en','ko','vi','zh-CN','ja','other'],region=['all','seoul','metro','other'],service=['visa','mobile','internet','home','moving','jobs','health','transit','banking','food','used','connect','benefits','rental','shopping','travel','education','car','deadline','consultation','provider'];
+const profileLang=['all','en','ko','vi','zh-CN','zh-TW','ne','km','uz','fil','lo','id','jv','my','th','mn','si','ja','bn','ru','kk','ur','hi','ky','fr','ms','es','tr','de','zu','pt','ar','other'],region=['all','seoul','metro','other'],service=['visa','mobile','internet','home','moving','jobs','health','transit','banking','food','used','connect','benefits','rental','shopping','travel','education','car','deadline','consultation','provider'];
 const types=['stay','passport','lease','rent','mobile','internet','insurance','rental','interview','fixed','note'];
 function validDoc(kind,p){
  if(!object(p)||JSON.stringify(p).length>28000)return false;

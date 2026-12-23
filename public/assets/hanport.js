@@ -25,9 +25,10 @@
   };
   const menu=document.querySelector('#hp-menu');
   function update(){
-    const i=['en','ko','vi'].indexOf(document.documentElement.lang);
     const pack=window.KokoLocale.current();
-    for(const el of document.querySelectorAll('[data-hp]'))el.textContent=copy[el.dataset.hp][i]||copy[el.dataset.hp][0];
+    const i=Math.max(0,['en','ko','vi'].indexOf(pack.code));
+    const G=window.HPGlobal, categoryKeys={phone:'mobile',wifi:'internet',house:'home',move:'moving',visa:'visa',work:'jobs',workLink:'jobs',short:'travel',talk:'community'},labelKeys={user:'Account',all:'All',ask:'Consultation'};
+    for(const el of document.querySelectorAll('[data-hp]')){const k=el.dataset.hp;el.textContent=!pack.full&&G?(categoryKeys[k]?G.category(categoryKeys[k],pack.code):labelKeys[k]?G.t(labelKeys[k],pack.code):copy[k][0]):copy[k][i]||copy[k][0];}
     if(pack.full){
       const [first,last]=copy.title[i].split('|');
       const accent=document.createElement('span');
