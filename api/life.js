@@ -22,7 +22,8 @@ function validDoc(kind,p){
 const cookies=(req,k)=>(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith(k+'='))?.slice(k.length+1)||'';
 const setCookie=(res,v,age)=>res.setHeader('Set-Cookie',COOKIE+'='+v+'; Path=/; Secure; HttpOnly; SameSite=Strict; Max-Age='+age);
 const json=(res,status,val)=>{res.statusCode=status;res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','no-store');res.setHeader('X-Robots-Tag','noindex,nofollow');res.end(JSON.stringify(val))};
-const ops=new Set(['pass_get','pass_checkin','admin_pass','talk_inbox','talk_read','me','load','save','logout','delete_account','browse','facilities','public_reviews','mine','post_create','post_update','request','decide','cancel_request','confirm_trade','review','report','block','unblock','messages','send_message','notices','notice_action','link_receipt','receipt_links','unlink_receipt','unblock_member','push_subscribe','push_unsubscribe','admin_dashboard','admin_post','admin_report','admin_review','admin_restrict','admin_facility']);
+const cycleOps=['daily_bulletins','daily_cycle_get','daily_cycle_answer','admin_daily_cycle','admin_daily_cycle_save'];
+const ops=new Set([...cycleOps,'pass_get','pass_checkin','admin_pass','talk_inbox','talk_read','me','load','save','logout','delete_account','browse','facilities','public_reviews','mine','post_create','post_update','request','decide','cancel_request','confirm_trade','review','report','block','unblock','messages','send_message','notices','notice_action','link_receipt','receipt_links','unlink_receipt','unblock_member','push_subscribe','push_unsubscribe','admin_dashboard','admin_post','admin_report','admin_review','admin_restrict','admin_facility']);
 module.exports=async(req,res)=>{
  if(req.method!=='POST')return json(res,405,{error:'method_not_allowed'});
  const {KOKOWAY_DB_URL:url,KOKOWAY_DB_PUBLIC_KEY:key,KOKOWAY_DB_GATE:gate}=process.env;if(!url||!key||!gate)return json(res,503,{error:'unavailable'});
@@ -32,7 +33,7 @@ module.exports=async(req,res)=>{
  const op=body.op, data={...(body.data??{})};delete data.session;delete data.new_session;delete data.phone_hash;
  const ip=createHmac('sha256',gate).update(String(req.headers['x-vercel-forwarded-for']||req.headers['x-forwarded-for']||req.socket?.remoteAddress||'unknown').split(',')[0].trim().slice(0,100)).digest('hex'),session=cookies(req,COOKIE);
  const rpc=async(operation,payload={},token='')=>{
-  const endpoint=['pass_get','pass_checkin','admin_pass','talk_inbox','talk_read'].includes(operation)?'hanport_pass':'hanport_life';
+  const endpoint=cycleOps.includes(operation)?'hanport_daily_cycle':['pass_get','pass_checkin','admin_pass','talk_inbox','talk_read'].includes(operation)?'hanport_pass':'hanport_life';
   const r=await fetch(url+'/rest/v1/rpc/'+endpoint,{method:'POST',headers:{apikey:key,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify({p_key:gate,p_op:operation,p_data:payload,p_ip:ip}),signal:AbortSignal.timeout(10000)});
   const v=await r.json().catch(()=>null);if(!r.ok){const m=v?.message;const code=['unauthorized','forbidden','invalid_input','personal_data','not_found','conflict','rate_limited'].includes(m)?m: ['23505','23514','22P02','23502','22007','P0001'].includes(v?.code)?'invalid_input':'unavailable';throw Object.assign(Error(code),{status:({unauthorized:401,forbidden:403,not_found:404,conflict:409,rate_limited:429,invalid_input:400,personal_data:400})[code]||503});}return v;
  };
@@ -64,11 +65,13 @@ module.exports=async(req,res)=>{
   if(!ops.has(op))return json(res,400,{error:'invalid_input'});
   if(op==='save'&&!validDoc(data.kind,data.payload))return json(res,400,{error:'invalid_input'});
   if(op==='save'&&!integer(data.rev,0,2147483646))return json(res,400,{error:'invalid_input'});
+  if(op==='daily_cycle_answer'&&(!dates(data.day)||!integer(data.quiz_id,0,19)||!integer(data.answer,0,2)))return json(res,400,{error:'invalid_input'});
+  if(op==='admin_daily_cycle_save'&&(!uuid(data.id)||!integer(data.revision,0,2147483646)||!dates(data.checked_on)||!dates(data.expires_on)||!['held','approved'].includes(data.state)||!['life','jobs','culture','support'].includes(data.topic)||!region.includes(data.region)||!['title_ko','title_en','title_vi'].every(k=>str(data[k],140)&&data[k].trim().length>=2)||!str(data.source_url,400)))return json(res,400,{error:'invalid_input'});
   if(op==='talk_read'&&(!uuid(data.id)||!uuid(data.participant)||!uuid(data.message_id)))return json(res,400,{error:'invalid_input'});
   if(op==='post_create'&&(!uuid(data.id)||!str(data.title,100)||!str(data.description,800)||!object(data.detail)))return json(res,400,{error:'invalid_input'});
   if(['send_message','review'].includes(op)&&(!str(data.text,500)||!data.text.trim()))return json(res,400,{error:'invalid_input'});
   const auth=op.startsWith('admin_')?cookies(req,ADMIN):'';if(op.startsWith('admin_')&&!auth)return json(res,401,{error:'auth_required'});
-  if(!['browse','facilities','public_reviews'].includes(op)&&!op.startsWith('admin_')&&!validKey(session))return json(res,401,{error:'auth_required'});
+  if(!['browse','facilities','public_reviews','daily_bulletins'].includes(op)&&!op.startsWith('admin_')&&!validKey(session))return json(res,401,{error:'auth_required'});
   const v=await rpc(op,accountPayload(),auth);
   if(['logout','delete_account'].includes(op))setCookie(res,'',0);
   return json(res,200,{data:v});
