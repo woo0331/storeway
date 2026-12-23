@@ -1,0 +1,16 @@
+import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
+const window={};const storage={getItem:()=>null,setItem:()=>{},removeItem:()=>{}};
+const ctx=vm.createContext({window,document:{documentElement:{lang:'ko'},body:{dataset:{service:'home'}},querySelector:()=>null,addEventListener:()=>{}},location:{search:''},sessionStorage:storage,localStorage:storage,URLSearchParams,Intl,Date,MutationObserver:class{},console});
+for(const f of ['market-schema-v1.js','fit-data-v1.js'])vm.runInContext(fs.readFileSync('public/assets/'+f,'utf8'),ctx);
+const script=fs.readFileSync('public/assets/fit-v1.js','utf8').replace(/new MutationObserver\(apply\)\.observe[\s\S]*?\n\}\)\(\);\s*$/, 'window.test={state,matches,homeCash,homeMonthly,homeSpec,verified,conditions,applyProfile};\n})();');
+assert(script.includes('window.test={'));
+vm.runInContext(script,ctx);
+const {state,matches,homeCash,homeMonthly,homeSpec,verified,applyProfile}=window.test;
+const a={id:'a',category:'home',title:'Test property only',provider:'Test provider',terms_verified_at:'2026-12-24',monthly_krw:450000,region:'metro',languages:['vi','ko'],specs:{province:'gyeonggi',lease:'monthly',housing:'studio',deposit_krw:0,maintenance_krw:50000,broker_krw:100000,other_krw:0,furniture:'full',foreign_contract:'yes',min_days:30,max_days:180,bed:'yes',internet:'yes',map_lat_100:3726,map_lng_100:1270+11430}};
+assert(verified(a));assert(!verified({...a,category:'shopping'}));assert(!verified({...a,public_until:'2000-01-01'}));
+assert.equal(homeMonthly(a),500000);assert.equal(homeCash(a),600000);assert.equal(homeCash({...a,specs:{...a.specs,other_krw:undefined}}),null);assert.equal(homeCash({...a,specs:{...a.specs,lease:'weekly'}}),null);assert.equal(homeCash({...a,terms_verified_at:null}),null);
+state.specs={deposit_krw:'0'};assert(matches(a));assert(!matches({...a,specs:{...a.specs,deposit_krw:1}}));assert(!matches({...a,specs:{...a.specs,deposit_krw:undefined}}));
+state.specs={deposit_krw:'1000000',monthly_krw:'450000',bed:'yes',internet:'yes',foreign_contract:'yes'};assert(matches(a));assert(!matches({...a,monthly_krw:450001}));assert(!matches({...a,specs:{...a.specs,bed:'no'}}));assert(!matches({...a,terms_verified_at:null}));
+state.fields.stay_days='180';assert(matches(a));state.fields.stay_days='365';assert(!matches(a));state.fields.stay_days='';state.reply='vi';state.strict=true;assert(matches(a));assert(!matches({...a,languages:['ko']}));state.region='seoul';assert(!matches(a));state.region='gyeonggi';assert(matches(a));
+assert(applyProfile({specs:{deposit_krw:'0',foreign_contract:'yes',map_lat_100:'3726'},region:'gyeonggi',sort:'deposit_low'}));assert.equal(state.specs.deposit_krw,'0');assert.equal(state.specs.map_lat_100,undefined);assert.equal(state.sort,'deposit_low');
+console.log('PASS: verified pricing, missing values, deposit zero, cost subtotal, filters, stay, language, region, expiry, saved preferences and coordinates excluded from filters.');
