@@ -58,6 +58,16 @@ try{
  await box.locator('[data-chip="spec:housing"]').click();assert.equal(await cards.count(),2);
  await page.evaluate(()=>sessionStorage.removeItem('kokoway.fit.v1.home'));await page.reload();await cards.first().waitFor();assert.equal(await cards.count(),1);
  await a('delete-condition').click();assert.equal(await a('load-condition').isDisabled(),true);await a('reset').click();
+ assert.equal(await box.locator('.fit-region-heading').count(),2);
+ assert.ok(await box.locator('.fit-condition-panel').evaluate(n=>n.getBoundingClientRect().bottom<=document.querySelector('.fit-market-section').getBoundingClientRect().top));
+ await box.locator('[data-fit-action=region-jump][data-region=gyeonggi]').click();assert.equal(await cards.count(),2);assert.equal(await box.locator('[data-fit-field=region]').inputValue(),'gyeonggi');
+ assert.equal(await box.locator('.fit-region-heading').first().getAttribute('data-fit-region-group'),'gyeonggi');
+ await box.locator('[data-fit-result-region]').selectOption('seoul');assert.equal(await cards.count(),1);assert.equal(await box.locator('[data-fit-field=region]').inputValue(),'seoul');
+ await box.locator('[data-fit-result-region]').selectOption('all');assert.equal(await cards.count(),3);
+ await box.locator('[data-fit-grouping]').selectOption('overall');assert.equal(await box.locator('.fit-region-heading').count(),0);await box.locator('[data-fit-grouping]').selectOption('region');assert.equal(await box.locator('.fit-region-heading').count(),2);
+ await box.locator('[data-fit-action=sharehouse]').click();assert.equal(await box.locator('[data-market-filter=housing]').inputValue(),'share');assert.equal(await cards.count(),0);
+ assert.match(await box.locator('.fit-share-links a').getAttribute('href'),/interest=sharehouse/);await a('reset').click();
+ 
  await page.goto(base+'/catalog');await page.locator('.catalog-directory nav a').first().waitFor();assert.equal(await page.locator('.catalog-directory nav a').count(),19);
  await page.locator('#catalog-filter select').selectOption('home');assert.match(await page.locator('#catalog-fit-link').getAttribute('href'),/services\/home#kw-fit/);
  await page.locator('#catalog-fit-link').click();await cards.first().waitFor();assert.equal(active,'home');

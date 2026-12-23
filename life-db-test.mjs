@@ -23,6 +23,7 @@ try{
  await db.exec(await fs.readFile('db/kokoway_club_quest.sql','utf8'));await db.exec(await fs.readFile('db/kokoway_club_quest.sql','utf8'));
 
  await db.exec(await fs.readFile('db/kokoway_life_suite.sql','utf8'));await db.exec(await fs.readFile('db/kokoway_life_suite.sql','utf8'));
+ const rmMigration=await fs.readFile('db/hanport_region_roommate.sql','utf8');await db.exec(rmMigration);await db.exec(rmMigration);
 
  const hp=(op,data={})=>call('hanport_life',op,data);
  const create=async()=>{const recovery=token(),session=token(),m=await hp('create_account',{recovery,new_session:session});return {id:m.id,session,recovery}};
@@ -33,7 +34,7 @@ try{
  await assert.rejects(hp('load'));await assert.rejects(hp('admin_dashboard'));
  const profile={lang:'all',region:'metro',purpose:'study',duration:'year',budget:1000000,employment:'seeking',needs:['jobs']};
  assert.equal((await as(a,'save',{kind:'profile',payload:profile,rev:0})).rev,1);assert.deepEqual((await as(b,'load')).docs,{});assert.deepEqual((await hp('load',{session:restore})).docs.profile.payload,profile);await assert.rejects(as(a,'save',{kind:'profile',payload:profile,rev:0}));
- const dt=new Date(Date.now()+86400000*7).toISOString().slice(0,10),prefs={categories:['used','connect','deadline','consultation','provider'],marketing:false,frequency:'daily',quietStart:22,quietEnd:7,maxPrice:0,minSalary:0,maxDeposit:0,maxRent:0,push:false};
+ const dt=new Date(Date.now()+86400000*7+9*3600000).toISOString().slice(0,10),prefs={categories:['used','connect','deadline','consultation','provider'],marketing:false,frequency:'daily',quietStart:22,quietEnd:7,maxPrice:0,minSalary:0,maxDeposit:0,maxRent:0,push:false};
  await as(a,'save',{kind:'preferences',payload:prefs,rev:0});await as(a,'save',{kind:'planner',payload:{items:[{id:randomUUID(),title:'QA lease',date:dt,type:'lease',amount:100,done:false,monthly:false,note:'QA',reminders:[7]}]},rev:0});
  assert.equal((await as(a,'notices')).items.filter(x=>x.kind==='deadline').length,1);assert.equal((await as(a,'notices')).items.filter(x=>x.kind==='deadline').length,1);
  const used=randomUUID(),post={id:used,kind:'used',title:'QA desk',description:'QA private exchange',region:'metro',lang:'en',category:'furniture',detail:{condition:'Good',translated:{vi:'QA ban'}},price:50000,adult:true};
@@ -51,6 +52,24 @@ try{
  await as(a,'request',{id:event,adult:true});await as(c,'request',{id:event,adult:true});await as(d,'request',{id:event,adult:true});
  assert.equal((await as(b,'decide',{id:event,participant:a.id,decision:'approve'})).status,'approved');assert.equal((await as(b,'decide',{id:event,participant:c.id,decision:'approve'})).status,'approved');assert.equal((await as(b,'decide',{id:event,participant:d.id,decision:'approve'})).status,'waitlisted');
  await as(a,'report',{id:event,reason:'spam'});await as(c,'report',{id:event,reason:'spam'});await as(d,'report',{id:event,reason:'spam'});assert.deepEqual((await hp('browse',{kind:'connect'})).items,[]);
+ // New region and roommate pathways. Data remains private until approved.
+ const room=randomUUID(),roomDetail={starts:new Date(Date.now()+4*86400000).toISOString(),capacity:3,age:'18+',venue:'Public library',province:'gyeonggi',budget_krw:450000,move_month:new Date(Date.now()+30*86400000).toISOString().slice(0,7),routine:'quiet'};
+ const roomPost={id:room,kind:'connect',title:'QA roommate introduction',description:'Looking for a compatible adult roommate',region:'metro',lang:'vi',category:'sharehouse',detail:roomDetail,adult:true};
+ await assert.rejects(as(a,'post_create',{...roomPost,id:randomUUID(),detail:{...roomDetail,province:'busan'}}));
+ await assert.rejects(as(a,'post_create',{...roomPost,id:randomUUID(),detail:{...roomDetail,budget_krw:-1}}));
+ await assert.rejects(as(a,'post_create',{...roomPost,id:randomUUID(),description:'deposit first'}));
+ await as(a,'post_create',roomPost);
+ assert.equal((await hp('browse',{kind:'connect',category:'sharehouse',areas:['gyeonggi','seoul']})).items.length,0);
+ await admin(true);await hp('admin_post',{id:room,rev:1,action:'approved',confirmed:true});await admin(false);
+ const matching=(await hp('browse',{kind:'connect',category:'sharehouse',areas:['gyeonggi','seoul']})).items;assert.equal(matching.length,1);assert.equal(matching[0].detail.budget_krw,450000);assert.equal(matching[0].detail.province,'gyeonggi');
+ assert.deepEqual((await hp('browse',{kind:'connect',category:'sharehouse',areas:['busan','incheon']})).items,[]);
+ assert.deepEqual((await hp('browse',{kind:'connect',category:'gatherings',areas:['gyeonggi','seoul']})).items,[]);
+ await assert.rejects(hp('browse',{kind:'connect',areas:['seoul','busan','incheon']}));
+ await assert.rejects(hp('browse',{kind:'connect',areas:['unknown']}));
+ await as(d,'request',{id:room,adult:true});await assert.rejects(as(d,'send_message',{id:room,participant:d.id,message_id:randomUUID(),text:'QA'}));
+ await as(a,'decide',{id:room,participant:d.id,decision:'approve'});await as(d,'send_message',{id:room,participant:d.id,message_id:randomUUID(),text:'Discuss at public library'});assert.equal((await as(a,'messages',{id:room,participant:d.id})).items.length,1);
+ await as(a,'post_update',{id:room,rev:1,action:'close'}).catch(async()=>{const mine=(await as(a,'mine')).posts.find(x=>x.id===room);await as(a,'post_update',{id:room,rev:mine.rev,action:'close'})});
+ assert.equal((await hp('browse',{kind:'connect',category:'sharehouse',areas:['gyeonggi']})).items.length,0);
  await admin(true);await hp('admin_report',{id:event,reporter:a.id});await hp('admin_restrict',{member:b.id,restricted:true});await admin(false);
  await assert.rejects(as(b,'post_create',{...e,id:randomUUID()}));await as(c,'delete_account',{confirmed:true});await assert.rejects(as(c,'me'));
  const f=(await hp('facilities')).items;assert.ok(f.some(x=>x.name.includes('Seoul Global Center')));

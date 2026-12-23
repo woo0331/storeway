@@ -130,3 +130,38 @@ html[lang=ko] :is(.detail-hero,.kw-hub-hero,.community-hero,.travel-hero) h1{wor
  .fit-offer-grid[data-view=list] .fit-offer{padding:12px}.fit-offer-grid[data-view=list] .fit-offer .fit-market-facts{grid-template-columns:minmax(0,1fr)}.fit-offer-grid[data-view=list] .fit-offer .fit-offer-link{align-self:stretch;min-width:0}
  .fit-list-tools .fit-check{flex:1 1 44%}
 }
+
+/* Match settings above a separate regional marketplace. */
+.fit-condition-panel{padding:16px;border:1px solid #dce5ef;border-radius:15px;background:#f8fafc;scroll-margin-top:88px}
+.fit-condition-panel .fit-find-label{margin:0 0 10px}
+.fit-condition-panel .fit-browse-filters,.fit-condition-panel .fit-market-filter{background:white}
+.fit-market-section{margin:22px 0 0}
+.fit-market-section .fit-result-heading{border-top:0;padding-top:0;margin:0 0 12px}
+.fit-region-nav{border:1px solid #dce5ef;border-radius:12px;padding:11px 13px;background:#fff;margin:8px 0}
+.fit-region-nav[hidden]{display:none}
+.fit-area-top{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#173552;font-size:.9rem}
+.fit-region-select{min-width:0;max-width:55%}
+.fit-region-select select{width:100%;max-width:100%;min-width:0;padding:8px 10px;min-height:40px;border:1px solid #d7e2ef;border-radius:9px;color:#24415d;background:#fff;font:inherit;text-overflow:ellipsis}
+.fit-area-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+.fit-area-chips button{border:1px solid #dce5ef;background:#fff;color:#284a6b;font:inherit;font-size:.83rem;min-height:38px;padding:7px 13px;border-radius:8px;cursor:pointer}
+.fit-area-chips button small{font-size:.74rem;color:#6b7e92;margin-left:3px}
+.fit-area-chips button[aria-pressed=true]{border-color:#2c66ac;background:#eaf2ff;color:#164784;font-weight:750}
+.fit-area-chips button[aria-pressed=true] small{color:#164784}
+.fit-area-note{font-size:.72rem;color:#5f7186;margin:8px 0 0;line-height:1.45}
+.fit-sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.fit-region-heading{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:9px;margin:8px 0 0;padding:8px 10px;background:#f0f4f9;border-left:3px solid #3872af;border-radius:7px;color:#18395a;font-size:.92rem;line-height:1.4;overflow-wrap:anywhere}
+.fit-region-heading small{flex:0 0 auto;font-weight:600;color:#627389;font-size:.75rem}
+.fit-group-control{margin-left:0}
+.fit-share-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:0 0 14px}
+.fit-share-link{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;min-height:66px;padding:10px 14px;background:#edf5fb;color:#174571;border:1px solid #d4e3ef;border-radius:11px;text-align:left;text-decoration:none;font:inherit;cursor:pointer}
+.fit-share-link:hover{background:#e4effa}.fit-share-link strong{font-size:.94rem}.fit-share-link small{font-size:.77rem;margin-top:4px;color:#526981}
+.fit-offer-grid[data-view=list]{gap:8px}
+.fit-offer-grid[data-view=list] .fit-offer{padding:12px 15px;box-shadow:none}
+.fit-offer-grid[data-view=list] .fit-description{-webkit-line-clamp:1}
+.fit-offer-grid[data-view=list] .fit-offer .fit-market-facts{margin:3px 0;padding:5px 7px;gap:2px}
+.fit-offer-grid[data-view=list] .fit-offer .fit-market-price{padding:5px 0;margin:3px 0}
+.fit-offer-grid[data-view=list] .fit-card-tools{margin:5px 0}
+.fit-offer-grid[data-view=list] .fit-full-detail{margin:3px 0}
+.fit-offer-grid[data-view=list] .fit-offer-meta{margin:3px 0}
+@media(min-width:900px){.fit-offer-grid[data-view=list] .fit-offer .fit-market-facts{grid-template-columns:repeat(3,minmax(0,1fr))}.fit-offer-grid[data-view=list] .fit-offer:has(.kw-offer-photo){grid-template-columns:minmax(145px,185px) minmax(0,1fr);gap:13px}}
+@media(max-width:760px){.fit-condition-panel{padding:10px}.fit-market-section{margin-top:17px}.fit-region-nav{padding:10px}.fit-area-chips button{min-height:36px;flex:1 1 27%;padding:7px 6px}.fit-area-top{font-size:.85rem}.fit-group-control{margin-left:0}.fit-offer-grid[data-view=list] .fit-offer .fit-market-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.fit-offer-grid[data-view=list] .fit-market-facts>div{grid-template-columns:minmax(0,1fr);gap:2px}.fit-offer-grid[data-view=list] .fit-market-facts dd{text-align:left}.fit-offer-grid[data-view=list] .fit-offer{padding:10px 12px}.fit-share-link{padding:9px}.fit-share-link strong{font-size:.85rem}.fit-share-link small{font-size:.72rem}}

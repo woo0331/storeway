@@ -7,3 +7,16 @@
 @media(max-width:760px){.hp-wrap{width:calc(100% - 22px);margin:12px auto 25px}.hp-hero{padding:18px;grid-template-columns:1fr;gap:12px;border-radius:16px}.hp-hero img{height:105px}.hp-grid{grid-template-columns:1fr;gap:0}.hp-panel{padding:14px;border-radius:13px}.hp-form-grid{gap:8px}.hp-wrap h2{font-size:19px}.hp-map{height:300px}.hp-btn{min-height:44px}.hp-metrics{gap:5px}.hp-metric{padding:9px}.hp-cal div{min-height:36px}}
 @media(max-width:380px){.hp-form-grid{grid-template-columns:1fr}.hp-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.hp-btn{font-size:13px}}
 .hp-home-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.hp-home-card{display:flex;gap:10px;min-width:0;padding:10px;border:1px solid #dce4eb;border-radius:12px;background:#f8fbff;align-items:center;text-decoration:none;color:#092849}.hp-home-card img{width:65px;height:55px;object-fit:cover;border-radius:10px}.hp-home-card div{flex:1;min-width:0}.hp-home-card b{font-size:15px;display:block}.hp-home-card small{display:block;font-size:12px;color:#536e88;overflow-wrap:anywhere}.hp-home-card span{font-size:22px;color:#1a66c5}.hp-home-card:hover{border-color:#8aa9d0}@media(max-width:760px){.hp-home-grid{grid-template-columns:1fr;gap:7px}.hp-home-card img{height:45px;width:56px}.hp-home-card{padding:7px 10px}}
+
+/* Local community / sharehouse matching. */
+.hp-connect-nav{display:flex;flex-wrap:wrap;gap:8px;margin:13px 0 8px}
+.hp-connect-tab{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 13px;color:#244766;background:#f5f8fb;border:1px solid #dce6f0;border-radius:9px;text-decoration:none;font-weight:650;font-size:14px;flex:1 1 150px;text-align:center}
+.hp-connect-tab.selected{background:#e8f1fc;border-color:#98bae3;color:#17477f}
+.hp-area-note{font-size:13px;color:#526b82;line-height:1.55;margin:4px 0 15px}
+.hp-local-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;margin:9px 0 0;background:#eff4f9;border-left:3px solid #3473b6;border-radius:7px;color:#21445f;font-size:14px}
+.hp-local-heading small{color:#607990;font-size:12px}
+.hp-roommate-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:9px 0}
+.hp-roommate-facts span{display:flex;flex-direction:column;gap:4px;padding:8px;background:#f2f6fa;border:1px solid #e0e8f0;border-radius:7px;font-size:12px;overflow-wrap:anywhere;color:#5a718a}
+.hp-roommate-facts b{color:#163b61;font-size:14px}
+.hp-share-fields{border:1px solid #dce6ef;border-radius:10px;padding:9px;background:#f7fafd;margin:10px 0}
+@media(max-width:600px){.hp-connect-nav{gap:5px}.hp-connect-tab{font-size:12px;padding:8px;flex:1 1 28%;min-width:0;overflow-wrap:anywhere}.hp-roommate-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
