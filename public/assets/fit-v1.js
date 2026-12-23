@@ -21,8 +21,9 @@ const lang=()=>["en","ko","vi"].includes(document.documentElement.lang)?document
 const T=a=>{const l=window.KokoLocale?.current()?.code||lang();return ["en","ko","vi"].includes(l)?a[{en:0,ko:1,vi:2}[l]]:window.HPGlobal?.t(a[0],l)||a[0]};
 const L=(en,ko,vi)=>T([en,ko,vi]);
 const uuid=v=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);
-const copy=(o,key)=>o.terms_verified_at&&typeof o.translations?.[lang()]?.[key]==='string'?o.translations[lang()][key]:o[key];
-const originalOnly=o=>o.copy_lang&&o.copy_lang!==lang()&&!o.translations?.[lang()];
+const copyLang=()=>window.KokoLocale?.current()?.code||lang();
+const copy=(o,key)=>o.terms_verified_at&&typeof o.translations?.[copyLang()]?.[key]==='string'?o.translations[copyLang()][key]:o[key];
+const originalOnly=o=>o.copy_lang&&o.copy_lang!==copyLang()&&!o.translations?.[copyLang()];
 const bi=a=>'<span class="fit-bi"><span>'+E(T(a))+'</span>'+(lang()!=="ko"?'<small lang="ko">'+E(a[1])+'</small>':"")+'</span>';
 const regions={all:["All Korea / not sure","전국·미정","Toàn quốc / chưa rõ"],seoul:["Seoul","서울","Seoul"],busan:["Busan","부산","Busan"],daegu:["Daegu","대구","Daegu"],incheon:["Incheon","인천","Incheon"],gwangju:["Gwangju","광주","Gwangju"],daejeon:["Daejeon","대전","Daejeon"],ulsan:["Ulsan","울산","Ulsan"],sejong:["Sejong","세종","Sejong"],gyeonggi:["Gyeonggi","경기","Gyeonggi"],gangwon:["Gangwon","강원","Gangwon"],chungbuk:["Chungbuk","충북","Chungbuk"],chungnam:["Chungnam","충남","Chungnam"],jeonbuk:["Jeonbuk","전북","Jeonbuk"],jeonnam:["Jeonnam","전남","Jeonnam"],gyeongbuk:["Gyeongbuk","경북","Gyeongbuk"],gyeongnam:["Gyeongnam","경남","Gyeongnam"],jeju:["Jeju","제주","Jeju"]};
 const group=r=>r==="all"?"unknown":r==="seoul"?"seoul":["gyeonggi","incheon"].includes(r)?"metro":"other";
@@ -35,7 +36,14 @@ for(const f of data.fields){const v=previous.fields?.[f.id];state.fields[f.id]=O
 state.specs={};state.marketExpanded=previous.marketExpanded===true;
 for(const f of searchFields){const v=previous.specs?.[f.id];if(f.kind==='enum'&&Object.hasOwn(f.options,v))state.specs[f.id]=v;else if(f.kind==='number'&&typeof v==='string'&&/^\d{1,10}$/.test(v)&&Number(v)<=f.max)state.specs[f.id]=v}
 if(["price_low","price_high"].includes(previous.sort))state.sort=previous.sort;
-let offers=[], status="idle", generation=0, shown=6, compared=new Set(),openCards=new Set();
+const compareKey='hanport.compare.session.v2.'+cat;
+const initialCompare=read(compareKey,[]);
+let offers=[], status="idle", generation=0, shown=6, compared=new Set(Array.isArray(initialCompare)?initialCompare.filter(uuid).slice(0,3):[]),openCards=new Set();
+const persistCompare=()=>store(compareKey,[...compared]);
+const recurring=['internet','mobile','rental'].includes(cat);
+const priorMonths=read(compareKey+'.months',12);
+let compareMonths=Number.isInteger(priorMonths)&&priorMonths>=1&&priorMonths<=60?priorMonths:12;
+const cost=(o,m)=>{if(!o.terms_verified_at||!Number.isInteger(o.monthly_krw)||o.monthly_krw<0||!Number.isInteger(o.setup_krw)||o.setup_krw<0)return null;return o.monthly_krw*m+o.setup_krw;};
 const savedKey="hanport.marketplace.saved.v1."+cat;
 let saved=new Set((()=>{const v=read(savedKey,[],true);return Array.isArray(v)?v.filter(x=>typeof x==="string").slice(0,50):[]})());
 const saveLocal=()=>{try{localStorage.setItem(savedKey,JSON.stringify([...saved]));return true}catch{return false}};
@@ -56,7 +64,7 @@ const areaLabel=o=>{const v=provinceField&&specValue(o,provinceField);return v?T
 const mainField=()=>{if(monthlyCats.includes(cat))return numericFields.find(f=>f.id==='monthly_krw');if(cat==='jobs')return numericFields.find(f=>f.id==='salary_krw');return numericFields.find(f=>f.id==='price_krw')};
 const formatValue=(v,f)=>f.kind==='enum'?T(f.options[v]):f.unit==='₩'?money(v):v+(f.unit?' '+(f.unit==='weeks'?L('weeks','주','tuần'):f.unit):'');
 const facts=o=>schema.filter(f=>f.id!=='province'&&f.id!==mainField()?.id).map(f=>{const v=specValue(o,f);return v===null?'':'<div><dt>'+E(T(f.label))+'</dt><dd>'+E(formatValue(v,f))+'</dd></div>'}).filter(Boolean).join('');
-const verified=o=>o&&o.category===cat&&typeof o.id==="string"&&typeof o.title==="string"&&o.title.trim()&&typeof o.provider==="string";
+const verified=o=>o&&o.category===cat&&typeof o.id==="string"&&typeof o.title==="string"&&o.title.trim()&&typeof o.provider==="string"&&(!o.public_until||Date.parse(o.public_until)>Date.now());
 function prefill(o){
  const lines=[data.name[1]+" / "+data.name[0],"지역 / Region: "+regions[state.region][1]+(lang()==="ko"?"":" ("+T(regions[state.region])+")"),"희망 상담 언어 / Language: "+langName(selectedLang())+" ("+selectedLang()+")"];
  for(const f of data.fields){const val=f.values[state.fields[f.id]];if(val)lines.push(f.label[1]+": "+val[1]+(lang()==="ko"?"":" / "+T(val)))}
@@ -72,7 +80,7 @@ function matches(o){
  if(state.region!=="all"){const province=provinceField&&specValue(o,provinceField);if(province?province!==state.region:o.region!==group(state.region))return false}
  for(const f of searchFields){const wanted=state.specs[f.id];if(!wanted)continue;const v=specValue(o,f);if(v===null)return false;if(f.kind==='enum'&&v!==wanted)return false;if(f.kind==='number'&&(f.direction==='min'?v<Number(wanted):v>Number(wanted)))return false;}
  if(state.strict&&(!Array.isArray(o.languages)||!o.languages.includes(selectedLang())||!o.terms_verified_at))return false;
- if(state.q.trim()&&![o.title,o.provider,o.description,o.conditions,copy(o,"title"),copy(o,"description"),copy(o,"conditions")].filter(v=>typeof v==="string").join(" ").toLocaleLowerCase().includes(state.q.trim().toLocaleLowerCase()))return false;
+ const normalize=window.HPGlobal?.normalize||((s)=>String(s||'').toLocaleLowerCase());if(state.q.trim()&&!normalize([o.title,o.provider,o.description,o.terms_verified_at?o.conditions:'',...(o.terms_verified_at?Object.values(o.translations||{}).flatMap(x=>[x?.title,x?.description,x?.conditions]):[])].filter(v=>typeof v==="string").join(" ")).includes(normalize(state.q.trim())))return false;
  return true;
 }
 function offer(o){
@@ -98,7 +106,9 @@ function comparison(box){
  const priceLine=o=>{if(!o.terms_verified_at||!['internet','mobile','rental','home','moving','shopping','used','travel','education','transit','food','car','neighborhood'].includes(cat))return '';const rows=[];if(money(o.monthly_krw)&&!monthlyCats.includes(cat))rows.push(L('Monthly cost','월 이용료','Chi phí tháng')+': '+money(o.monthly_krw));if(money(o.setup_krw))rows.push(L('Initial cost','초기 비용','Chi phí ban đầu')+': '+money(o.setup_krw));if(Number.isInteger(o.contract_months)&&o.contract_months>0)rows.push(L('Contract','약정','Hợp đồng')+': '+o.contract_months+' '+L('months','개월','tháng'));return rows.length?'<p class="fit-price">'+E(rows.join(' · '))+'</p>':''};
  if(included()||status!=="ready"||!rows.length){target.replaceChildren();target.hidden=true;return}
  target.hidden=false;
- target.innerHTML='<div class="fit-comparison-head"><strong>'+E(L("Compare selected listings","선택 상품 비교","So sánh các tin đã chọn"))+' ('+rows.length+'/3)</strong><button class="fit-mini" type="button" data-fit-action="clear-compare">'+E(L("Clear","초기화","Xóa"))+'</button></div><div class="fit-comparison-grid">'+rows.map(o=>'<div><b>'+E(copy(o,'title'))+'</b><p>'+E(o.provider)+'</p>'+priceLine(o)+(mainField()&&specValue(o,mainField())!==null?'<p class="fit-price">'+E(T(mainField().label))+': '+E(formatValue(specValue(o,mainField()),mainField()))+'</p>':'')+(facts(o)?'<dl class="fit-market-facts">'+facts(o)+'</dl>':'')+'<p>'+E(areaLabel(o))+'</p><p>'+E(o.terms_verified_at&&Array.isArray(o.languages)&&o.languages.length?o.languages.map(langName).join(" · "):L("Language unconfirmed","언어 미확인","Chưa xác nhận ngôn ngữ"))+'</p><p>'+E(o.terms_verified_at&&o.conditions?String(copy(o,"conditions")).slice(0,600):L("Terms unconfirmed","상세 조건 미확인","Chưa xác nhận điều kiện"))+'</p><a class="fit-btn fit-secondary" href="/request?category='+cat+'" data-fit-offer="'+E(o.id)+'">'+E(L("Ask","문의","Hỏi"))+'</a></div>').join("")+'</div>';
+ const costControls=recurring?'<div class="fit-cost-tools"><label>'+E(L('Compare known costs over','확인된 비용 합산 기간','Thời gian so sánh chi phí'))+' <select data-fit-months aria-label="'+E(L('Months','개월','Tháng'))+'">'+[...new Set([1,3,6,12,24,36,60,compareMonths])].sort((a,b)=>a-b).map(m=>opt(String(m),m+' '+L('months','개월','tháng'),String(compareMonths))).join('')+'</select></label><p>'+E(L('Monthly fee × months + initial fee only. Extra charges and cancellation fees are excluded; not a final quote.','월 이용료 × 기간 + 초기 비용만 합산합니다. 추가 비용·위약금 제외, 최종 견적이 아닙니다.','Chỉ phí tháng × số tháng + phí ban đầu. Không gồm phụ phí hay phí hủy; không phải báo giá cuối.'))+'</p></div>':'';
+ const costBlock=o=>{if(!recurring)return '';const total=cost(o,compareMonths),short=Number.isInteger(o.contract_months)&&o.contract_months>compareMonths;return '<div class="fit-cost-block"><small>'+E(L('Known cost subtotal','확인된 비용 소계','Tạm tính chi phí'))+'</small><strong>'+E(total===null?L('Need fee confirmation','비용 확인 필요','Cần xác nhận phí'):money(total))+'</strong>'+(short?'<p>'+E(L('Contract exceeds selected period. Confirm early cancellation fees.','약정이 선택 기간보다 깁니다. 중도 해지 비용을 확인하세요.','Hợp đồng dài hơn thời gian chọn. Xác nhận phí hủy sớm.'))+'</p>':!Number.isInteger(o.contract_months)?'<p>'+E(L('Contract period not verified.','약정 기간 미확인','Chưa xác nhận thời hạn'))+'</p>':'')+'</div>'};
+ target.innerHTML='<div class="fit-comparison-head"><strong>'+E(L("Compare selected listings","선택 상품 비교","So sánh các tin đã chọn"))+' ('+rows.length+'/3)</strong><button class="fit-mini" type="button" data-fit-action="clear-compare">'+E(L("Clear","초기화","Xóa"))+'</button></div>'+costControls+'<div class="fit-comparison-grid">'+rows.map(o=>'<div><b>'+E(copy(o,'title'))+'</b><p>'+E(o.provider)+'</p>'+costBlock(o)+priceLine(o)+(mainField()&&specValue(o,mainField())!==null?'<p class="fit-price">'+E(T(mainField().label))+': '+E(formatValue(specValue(o,mainField()),mainField()))+'</p>':'')+(facts(o)?'<dl class="fit-market-facts">'+facts(o)+'</dl>':'')+'<p>'+E(areaLabel(o))+'</p><p>'+E(o.terms_verified_at&&Array.isArray(o.languages)&&o.languages.length?o.languages.map(langName).join(" · "):L("Language unconfirmed","언어 미확인","Chưa xác nhận ngôn ngữ"))+'</p><p>'+E(o.terms_verified_at&&o.conditions?String(copy(o,"conditions")).slice(0,600):L("Terms unconfirmed","상세 조건 미확인","Chưa xác nhận điều kiện"))+'</p><a class="fit-btn fit-secondary" href="/request?category='+cat+'" data-fit-offer="'+E(o.id)+'">'+E(L("Ask","문의","Hỏi"))+'</a></div>').join("")+'</div>';
 }
 function draw(box){
  const list=box.querySelector(".fit-result-content");if(!list)return;comparison(box);
@@ -113,7 +123,7 @@ function draw(box){
  list.innerHTML='<p class="fit-count">'+E(L(found.length+" listings",found.length+"개 입점 정보",found.length+" tin"))+'</p>'+(state.sort==='recommended'?'<p class="fit-rec-note">'+E(L('Sorted by verified language, selected region and known stay/contract fit. Not a guarantee or paid ranking.','검증된 언어·지역·체류 기간과 확인된 약정 조건을 기준으로 정렬합니다. 이용 가능 여부를 보장하지 않으며 광고 순위가 아닙니다.','Sắp theo ngôn ngữ, khu vực và thời hạn đã xác minh. Không đảm bảo dịch vụ; không phải quảng cáo.'))+'</p>':'')+'<div class="fit-offer-grid">'+found.slice(0,shown).map(offer).join("")+'</div>'+(shown<found.length?'<button class="fit-btn fit-secondary fit-more" type="button" data-fit-action="more">'+bi(["Show more","더 보기","Xem thêm"])+'</button>':"");
 }
 async function load(){if(!detail)return;const g=++generation;status="loading";const box=document.querySelector("#kw-fit");if(box)draw(box);
- try{const r=await fetch("/api/kokoway",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({op:"catalog_compare",data:{category:cat}}),cache:"no-store",credentials:"same-origin"});const j=await r.json();if(!r.ok||!Array.isArray(j.data))throw Error();if(g!==generation)return;offers=j.data.filter(verified);status="ready";compared=new Set([...compared].filter(id=>offers.some(o=>o.id===id)))}catch{if(g!==generation)return;offers=[];status="failed"}const current=document.querySelector("#kw-fit");if(current)draw(current)
+ try{const r=await fetch("/api/kokoway",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({op:"catalog_compare",data:{category:cat}}),cache:"no-store",credentials:"same-origin"});const j=await r.json();if(!r.ok||!Array.isArray(j.data))throw Error();if(g!==generation)return;offers=j.data.filter(verified);status="ready";compared=new Set([...compared].filter(id=>offers.some(o=>o.id===id)));persistCompare()}catch{if(g!==generation)return;offers=[];status="failed"}const current=document.querySelector("#kw-fit");if(current)draw(current)
 }
 function render(box){
  box.dataset.lang=lang();box.dataset.locale=localeDefault();
@@ -145,6 +155,7 @@ function apply(){
 }
 document.addEventListener("change",ev=>{
  const a=ev.target,box=a.closest("#kw-fit");if(!box)return;
+ if(a.matches('[data-fit-months]')){const m=Number(a.value);if(Number.isInteger(m)&&m>=1&&m<=60){compareMonths=m;store(compareKey+'.months',m);comparison(box);box.querySelector('[data-fit-months]')?.focus()}return}
  const sf=searchFields.find(f=>f.id===a.dataset.marketFilter);if(sf){const v=a.value;if(!v)delete state.specs[sf.id];else if(sf.kind==='enum'&&Object.hasOwn(sf.options,v)||sf.kind==='number'&&/^\d{1,10}$/.test(v)&&Number(v)<=sf.max)state.specs[sf.id]=v;else {a.value=state.specs[sf.id]||"";return}persist();shown=6;draw(box);return}
  const k=a.dataset.fitField;if(k){if(k==="region"&&Object.hasOwn(regions,a.value))state.region=a.value;else if(k==="reply"&&localeList().some(l=>l.code===a.value))state.reply=a.value;else if(data.fields.some(f=>f.id===k&&(!a.value||Object.hasOwn(f.values,a.value))))state.fields[k]=a.value;persist();shown=6;draw(box)}
  if(a.matches("[data-fit-strict]")){state.strict=a.checked;persist();shown=6;draw(box)}
@@ -159,12 +170,13 @@ document.addEventListener("click",async ev=>{
  if(act==="reset"){state.region="all";state.reply="";state.strict=false;state.savedOnly=false;state.sort="recent";state.q="";state.specs={};state.marketExpanded=false;state.fields=Object.fromEntries(data.fields.map(f=>[f.id,""]));shown=6;persist();render(box);box.querySelector("[data-fit-field=region]").focus()}
  else if(act==="clear-search"){state.region="all";state.strict=false;state.savedOnly=false;state.q="";state.specs={};state.marketExpanded=false;shown=6;persist();render(box);box.querySelector("[data-fit-query]").focus()}
  else if(act==="more"){shown+=6;draw(box)}
- else if(act==="clear-compare"){compared.clear();draw(box)}
+ else if(act==="clear-compare"){compared.clear();persistCompare();draw(box)}
  else if(act==="provider"){const o=offers.find(x=>x.id===a.dataset.id);if(o){state.q=o.provider.slice(0,80);persist();render(box);box.querySelector("[data-fit-query]").focus()}}
  else if(["save","compare","detail"].includes(act)){
   const id=a.dataset.id;if(!offers.some(o=>o.id===id)||included())return;
   if(act==="save"){const had=saved.has(id);if(!had&&saved.size>=50){box.querySelector(".fit-local-status").textContent=L("You can save up to 50 listings per category.","카테고리별 최대 50개까지 저장할 수 있습니다.","Chỉ lưu tối đa 50 tin mỗi danh mục.");return}if(had)saved.delete(id);else saved.add(id);if(!saveLocal()){if(had)saved.add(id);else saved.delete(id);box.querySelector(".fit-local-status").textContent=L("Could not save on this device.","이 기기에 저장하지 못했습니다.","Không thể lưu trên thiết bị.");return}}
   if(act==="compare"){if(compared.has(id))compared.delete(id);else if(compared.size<3)compared.add(id);else{box.querySelector(".fit-local-status").textContent=L("Compare up to 3 listings.","최대 3개까지 비교할 수 있습니다.","So sánh tối đa 3 tin.");return}}
+  if(act==="compare")persistCompare();
   if(act==="detail"){if(openCards.has(id))openCards.delete(id);else openCards.add(id)}
   if(act==="detail"){const row=a.closest(".fit-offer"),open=openCards.has(id);row.querySelector(".fit-card-detail").hidden=!open;a.setAttribute("aria-expanded",String(open));a.textContent=open?L("Hide details","상세 접기","Ẩn chi tiết"):L("View details","상세 보기","Xem chi tiết")}
   else {draw(box);const btn=[...box.querySelectorAll("[data-fit-action="+act+"]")].find(b=>b.dataset.id===id);btn?.focus()}

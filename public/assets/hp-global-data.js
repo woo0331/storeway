@@ -44,5 +44,7 @@ const match=(q,name)=>{const terms=normalize(name).split(/[·・،,\/]+/).map(x=
 const categoryIds=['internet','mobile','rental','moving','home','car','jobs','visa','shopping','used','community','benefits',...Object.keys(categoryKeys)];
 const aliases={home:['house','room','rent','apartment','월세','원룸','phòng trọ','租房','房租','賃貸','квартира','аренда','wohnung','alquiler'],jobs:['job','work','employment','구인','채용','알바','tìm việc','招聘','求职','求人','работа','empleo'],mobile:['phone','sim','esim','roaming','유심','개통','điện thoại','手机','携帯','телефон'],internet:['wifi','wi-fi','broadband','인터넷','와이파이','宽带','ネット','интернет'],health:['hospital','doctor','pharmacy','병원','약국','bệnh viện','医院','薬局','больница','farmacia'],travel:['hotel','hostel','tour','관광','숙소','여행','khách sạn','du lịch','旅游','旅行','отель'],food:['halal','vegetarian','groceries','할랄','채식','đồ ăn','清真','ハラール'],transit:['bus','subway','train','버스','지하철','xe buýt','地铁','地下鉄','метро'],visa:['immigration','visa','alien registration','외국인등록','출입국','签证','在留','виза'],community:['friend','meetup','친구','모임','bạn bè','朋友','友達','друзья']};
 function find(q){if(!String(q).trim())return categoryIds;return categoryIds.filter(id=>ids.some(l=>match(q,category(id,l)))||(aliases[id]||[]).some(x=>match(q,x)));}
-window.HPGlobal={keys,dict,ids,lang,t,category,categoryIds,find,normalize,route:id=>routeMap[id]||'/services/'+id};
+const translationCode=c=>({'zh-CN':'zh','zh-TW':'zh-Hant','fil':'tl'})[c]||c;
+const translationOptions=(s,t)=>({sourceLanguage:translationCode(s),targetLanguage:translationCode(t)});
+window.HPGlobal={keys,dict,ids,lang,t,category,categoryIds,find,normalize,translationOptions,route:id=>routeMap[id]||'/services/'+id};
 })();

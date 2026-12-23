@@ -1,0 +1,32 @@
+/* Optional local translation of already-public text. Never changes verified source fields. */
+(()=>{'use strict';
+const G=window.HPGlobal;if(!G)return;
+const msg={
+ en:['Translate public text','Source language','Translate into','Translate on this device','Original text','Machine translation — not reviewed. Confirm prices and conditions in the original.','This device or language pair cannot translate. The original remains available; ask for language assistance.','Checking support…','Preparing language model…','Translating…','Choose the language of the original.','Original already in selected language.','Translation failed. Retry or ask for help.','Ask for language assistance','Hide translation','No text available'],
+ ko:['공개 상품 설명 번역','원문 언어','번역할 언어','이 기기에서 번역','원문','기계 번역 · 검수 전입니다. 가격과 조건은 반드시 원문에서 확인하세요.','현재 기기 또는 언어 조합은 번역을 지원하지 않습니다. 원문을 확인하거나 언어 지원 상담을 이용하세요.','지원 여부 확인 중…','언어 모델 준비 중…','번역 중…','원문 언어를 선택하세요.','원문과 번역 언어가 같습니다.','번역하지 못했습니다. 다시 시도하거나 상담을 이용하세요.','언어 지원 상담','번역 접기','번역할 내용이 없습니다'],
+ vi:['Dịch nội dung công khai','Ngôn ngữ gốc','Dịch sang','Dịch trên thiết bị','Bản gốc','Bản dịch máy chưa được duyệt. Kiểm tra giá và điều kiện trong bản gốc.','Thiết bị hoặc cặp ngôn ngữ này không hỗ trợ dịch. Xem bản gốc hoặc yêu cầu hỗ trợ.','Đang kiểm tra hỗ trợ…','Đang chuẩn bị mô hình…','Đang dịch…','Chọn ngôn ngữ gốc.','Bản gốc đã ở ngôn ngữ đã chọn.','Dịch thất bại. Thử lại hoặc yêu cầu hỗ trợ.','Yêu cầu hỗ trợ ngôn ngữ','Ẩn bản dịch','Không có nội dung'],
+ 'zh-CN':['翻译公开商品说明','原文语言','目标语言','在此设备上翻译','原文','机器翻译未经审核。请以原文核实价格和条件。','此设备或语言组合不支持翻译。请查看原文或申请语言协助。','正在检查支持…','正在准备语言模型…','正在翻译…','请选择原文语言。','原文与目标语言相同。','翻译失败，请重试或寻求协助。','语言协助','收起译文','没有可翻译内容'],
+ 'zh-TW':['翻譯公開商品說明','原文語言','目標語言','在此裝置上翻譯','原文','機器翻譯未經審核。請以原文核實價格和條件。','此裝置或語言組合不支援翻譯。請查看原文或申請語言協助。','正在檢查支援…','正在準備語言模型…','正在翻譯…','請選擇原文語言。','原文與目標語言相同。','翻譯失敗，請重試或尋求協助。','語言協助','收起譯文','沒有可翻譯內容'],
+ ja:['公開された商品説明を翻訳','原文の言語','翻訳先の言語','この端末で翻訳','原文','未確認の機械翻訳です。料金や条件は原文でご確認ください。','この端末または言語の組み合わせでは翻訳できません。原文または言語サポートをご利用ください。','対応状況を確認中…','言語モデルを準備中…','翻訳中…','原文の言語を選んでください。','原文と翻訳先が同じ言語です。','翻訳できませんでした。再試行するか、ご相談ください。','言語サポートに相談','翻訳を閉じる','翻訳する内容がありません']
+};
+const supported=()=>typeof window.Translator?.create==='function'&&typeof window.Translator?.availability==='function';
+const options=G.translationOptions;
+const bounded=(p,ms,late)=>new Promise((resolve,reject)=>{let expired=false;const timer=setTimeout(()=>{expired=true;reject(Error('timeout'))},ms);Promise.resolve(p).then(v=>{clearTimeout(timer);if(expired){try{late?.(v)}catch{}}else resolve(v)},e=>{clearTimeout(timer);if(!expired)reject(e)})});
+const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n};
+function select(label,lang,empty){const wrap=el('label',null,'hp-it-field');wrap.append(el('span',label));const s=el('select');if(empty){const o=el('option','—');o.value='';s.append(o)}for(const x of window.KokoLocale?.locales||[]){const o=el('option',x.name);o.value=x.code;s.append(o)}s.value=lang||'';wrap.append(s);return {wrap,s}}
+/* Caller passes only public listing text. No persistence of translation or original. */
+function panel({source='',target=G.lang(),parts=[],category}){const l=msg[G.lang()]||msg.en,root=el('section',null,'hp-it');root.dir=['ur','ar'].includes(G.lang())?'rtl':'ltr';root.lang=msg[G.lang()]?G.lang():'en';const safe=parts.filter(p=>typeof p.text==='string'&&p.text.trim()).map(p=>({label:String(p.label),text:p.text}));const heading=el('h3',l[0]);root.append(heading);const help=el('a',l[13],'hp-it-help');help.href='/global?category='+encodeURIComponent(category||'mobile')+'#hg-translate';if(!safe.length){root.append(el('p',l[15]));return root}
+ const fields=el('div',null,'hp-it-fields'),src=select(l[1],source,true),dst=select(l[2],target,false);fields.append(src.wrap,dst.wrap);const b=el('button',l[3],'mp-btn hp-it-run'),hide=el('button',l[14],'mp-btn');b.type=hide.type='button';hide.hidden=true;const status=el('p','','hp-it-status');status.setAttribute('role','status');const result=el('div',null,'hp-it-results');result.hidden=true;const original=el('details',null,'hp-it-original');original.append(el('summary',l[4]));for(const p of safe){original.append(el('strong',p.label),el('p',p.text))}root.append(fields,b,hide,status,result,original,help);let seq=0,active=null;
+ const clear=()=>{seq++;try{active?.destroy?.()}catch{}active=null;result.replaceChildren();result.hidden=hide.hidden=true;b.disabled=!supported();status.textContent=supported()?'':l[6]};
+ src.s.onchange=dst.s.onchange=clear;hide.onclick=()=>{clear();b.focus()};clear();
+ b.onclick=async()=>{if(!src.s.value){status.textContent=l[10];return}if(src.s.value===dst.s.value){status.textContent=l[11];return}if(!supported()){status.textContent=l[6];return}
+  const generation=++seq,opts=options(src.s.value,dst.s.value);result.replaceChildren();result.hidden=hide.hidden=true;b.disabled=true;hide.hidden=false;status.textContent=l[7];let engine;const current=()=>generation===seq&&root.isConnected;
+  try{const a=await bounded(Translator.availability(opts),12000);if(!current())return;if(a==='unavailable'){status.textContent=l[6];return}status.textContent=l[8];engine=await bounded(Translator.create({...opts,monitor(m){m.addEventListener('downloadprogress',e=>{if(current()&&Number.isFinite(e.loaded))status.textContent=l[8]+' '+Math.round(e.loaded*100)+'%'})}}),180000,v=>v?.destroy?.());if(!current())return;active=engine;status.textContent=l[9];const output=[];
+   for(const p of safe){if(!current())return;const chunks=p.text.match(/[\s\S]{1,800}/gu)||[];let translated='';for(const chunk of chunks){if(!current())return;const value=await bounded(engine.translate(chunk),20000);if(typeof value!=='string'||!value.trim())throw Error('empty');translated+=value+' ';}output.push({label:p.label,text:translated.trim()})}
+   if(!current())return;const direction=['ar','ur'].includes(dst.s.value)?'rtl':'auto';result.append(el('p',l[5],'hp-it-warning'));for(const p of output){const v=el('p',p.text);v.dir=direction;v.lang=dst.s.value;result.append(el('strong',p.label),v)}result.hidden=false;hide.hidden=false;status.textContent='';
+  }catch{if(current())status.textContent=l[12]}finally{if(active===engine)active=null;try{engine?.destroy?.()}catch{}if(current()){b.disabled=false;if(result.hidden)hide.hidden=true}}
+ };
+ return root
+}
+window.HPInlineTranslate={panel,options,supported};
+})();

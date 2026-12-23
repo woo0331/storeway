@@ -80,3 +80,12 @@
 /* Prevent Korean service hero headlines from breaking in the middle of words. */
 html[lang=ko] :is(.detail-hero,.kw-hub-hero,.community-hero,.travel-hero) h1{word-break:keep-all;overflow-wrap:break-word}
 .fit-store-link,.fit-full-detail{color:#124c9a;font-weight:700;text-decoration:none;font-size:.86rem;overflow-wrap:anywhere}.fit-store-link{margin-left:8px;white-space:nowrap}.fit-full-detail{display:block;margin:5px 0 10px}.fit-copy-note,.fit-rec-note{font-size:.77rem;color:#53677e}.fit-rec-note{background:#eff5ff;border-left:3px solid #2766c6;padding:9px 12px;border-radius:6px;margin:4px 0 12px}
+
+/* Known-cost comparison; values remain in KRW and missing values are not treated as zero. */
+.fit-cost-tools{padding:12px 14px;background:#f1f6fc;border:1px solid #dce7f2;border-radius:12px;margin:10px 0;min-width:0}
+.fit-cost-tools label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:700;flex-wrap:wrap}
+.fit-cost-tools select{max-width:100%;min-height:40px;border:1px solid #b6c9df;border-radius:8px;padding:6px;color:#123555;background:#fff;font:inherit}
+.fit-cost-tools p,.fit-cost-block p{font-size:12px;line-height:1.5;color:#526477;margin:7px 0 0;overflow-wrap:anywhere}
+.fit-cost-block{display:grid;gap:3px;padding:10px;border-radius:9px;background:#edf4ff;border:1px solid #d9e7fa;min-width:0;margin:8px 0}
+.fit-cost-block small{color:#53647c;font-size:12px}.fit-cost-block strong{color:#1c58a2;font-size:18px;overflow-wrap:anywhere}
+@media(max-width:420px){.fit-cost-tools label{align-items:flex-start;flex-direction:column}.fit-cost-tools select{width:100%}}
