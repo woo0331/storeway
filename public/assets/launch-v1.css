@@ -18,3 +18,10 @@ body[data-page="admin"] .header{position:static}
 .receipt-import{margin-top:18px;border:1px solid var(--kw-border);border-radius:12px;padding:14px}.receipt-import summary{cursor:pointer;font-weight:650;color:var(--kw-navy)}.receipt-import input[type=file]{width:100%;max-width:100%;min-width:0;font-size:12px}.receipt-import #key-import-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.receipt-import #key-import-status{font-size:12px}
 .reply-language-note{font-size:.85rem;color:#56657b;margin:-4px 0 14px;line-height:1.5}
 .quote-prep{border:1px solid #d9e4f3;border-radius:12px;background:#f5f9ff;padding:12px;margin:0 0 14px}.quote-prep summary{font-weight:750;color:#244782;cursor:pointer;min-height:30px;line-height:30px}.quote-prep[open] summary{margin-bottom:8px}.quote-prep p{color:#56657b;font-size:.85rem;margin:8px 0;line-height:1.5}
+
+body[data-page=catalog] .catalog-directory h2{font-size:1.14rem;margin:0 0 13px;color:#173552}
+body[data-page=catalog] .catalog-directory nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px}
+body[data-page=catalog] .catalog-directory nav a{display:flex;justify-content:space-between;align-items:center;min-width:0;gap:5px;background:#f7f9fc;border:1px solid #dfe6ee;border-radius:9px;color:#193f69;text-decoration:none;font-size:.88rem;font-weight:650;padding:11px;min-height:44px;overflow-wrap:anywhere}
+body[data-page=catalog] .catalog-directory nav a:hover{background:#e9f1fb}
+body[data-page=catalog] #catalog-fit-link{margin:12px 0}
+@media(max-width:480px){body[data-page=catalog] .catalog-directory nav{grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -89,3 +89,44 @@ html[lang=ko] :is(.detail-hero,.kw-hub-hero,.community-hero,.travel-hero) h1{wor
 .fit-cost-block{display:grid;gap:3px;padding:10px;border-radius:9px;background:#edf4ff;border:1px solid #d9e7fa;min-width:0;margin:8px 0}
 .fit-cost-block small{color:#53647c;font-size:12px}.fit-cost-block strong{color:#1c58a2;font-size:18px;overflow-wrap:anywhere}
 @media(max-width:420px){.fit-cost-tools label{align-items:flex-start;flex-direction:column}.fit-cost-tools select{width:100%}}
+
+/* HANPORT condition finder: one marketplace, adaptable to each trade. */
+.kw-fit[hidden]{display:none!important}
+.fit-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px}
+.fit-head-text{min-width:0;flex:1}
+.fit-head .fit-find-top{flex:0 0 auto;min-height:44px;max-width:44%}
+.fit-find-label{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0 9px;scroll-margin-top:85px}
+.fit-find-label h3,.fit-result-heading h3{margin:0;font-size:1.06rem;color:#143452;line-height:1.4}
+.fit-find-label small{color:#52667b;font-size:.79rem;margin-left:auto}
+.fit-selection-count:not(:empty){min-width:22px;padding:2px 5px;border-radius:10px;text-align:center;font-size:.72rem;font-weight:750;color:#174b91;background:#e9f1ff}
+.fit-profile-tools{display:flex;align-items:stretch;gap:7px;flex-wrap:wrap;margin-top:10px}
+.fit-profile-tools .fit-primary{flex:1 1 210px;min-height:46px}
+.fit-profile-tools .fit-secondary{flex:0 1 auto;min-height:46px}
+.fit-profile-tools button:disabled{opacity:.45;cursor:not-allowed}
+.fit-saved-status,.fit-consult-note{font-size:.76rem;color:#596a7f;margin:7px 0;line-height:1.5}
+.fit-active{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:12px 0}
+.fit-active[hidden]{display:none}
+.fit-chip,.fit-chip-reset{border:1px solid #c8d9ed;border-radius:20px;background:#edf4ff;color:#174b82;font-size:.78rem;padding:7px 10px;min-height:34px;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
+.fit-chip span{font-weight:bold;margin-left:3px}
+.fit-chip-reset{background:white;color:#52667b;border-color:#dbe2eb}
+.fit-result-heading{display:flex;align-items:center;gap:9px;flex-wrap:wrap;border-top:1px solid #dce4ee;padding-top:15px;margin-top:13px;scroll-margin-top:85px}
+.fit-result-count{color:#52667b;white-space:nowrap;font-size:.8rem;margin:0}
+.fit-view-group{margin-left:auto;display:flex;gap:0;border:1px solid #d3deea;border-radius:8px;overflow:hidden}
+.fit-view-group button{background:#fff;border:0;padding:8px 13px;color:#526780;min-height:36px;font:inherit;font-size:.78rem;cursor:pointer}
+.fit-view-group button[aria-pressed=true]{background:#e9f1fa;color:#123d75;font-weight:750}
+.fit-offer-grid[data-view=list]{grid-template-columns:minmax(0,1fr)}
+.fit-offer-grid[data-view=list] .fit-offer{padding:15px 18px;border-radius:13px}
+.fit-offer-grid[data-view=list] .fit-offer .fit-market-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fit-offer-grid[data-view=list] .fit-offer .fit-market-facts>div{padding:4px 5px}
+.fit-offer-grid[data-view=list] .fit-offer .fit-offer-link{align-self:flex-end;min-width:min(220px,100%);margin-top:8px}
+.fit-primary .fit-bi small{color:#e3ecfa}
+@media(min-width:760px){.fit-offer-grid[data-view=list] .fit-offer:has(.kw-offer-photo){display:grid;grid-template-columns:minmax(160px,220px) minmax(0,1fr);gap:18px;align-items:start}.fit-offer-grid[data-view=list] .fit-offer .kw-offer-trust{min-width:0}}
+@media(max-width:760px){
+ .fit-head{gap:8px}.fit-head .fit-find-top{font-size:.78rem;padding:8px;max-width:42%}
+ .fit-find-label small{margin-left:0;flex-basis:100%}
+ .fit-browse-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.fit-keyword{grid-column:1/-1}
+ .fit-profile-tools{gap:6px}.fit-profile-tools .fit-primary{flex-basis:100%}.fit-profile-tools .fit-secondary{flex:1 1 35%;font-size:.8rem}.fit-profile-tools .fit-delete-condition{flex:0 0 auto;font-size:.7rem}
+ .fit-result-heading{gap:7px}.fit-result-heading h3{font-size:1rem}.fit-view-group button{padding:7px 8px;font-size:.72rem}
+ .fit-offer-grid[data-view=list] .fit-offer{padding:12px}.fit-offer-grid[data-view=list] .fit-offer .fit-market-facts{grid-template-columns:minmax(0,1fr)}.fit-offer-grid[data-view=list] .fit-offer .fit-offer-link{align-self:stretch;min-width:0}
+ .fit-list-tools .fit-check{flex:1 1 44%}
+}
