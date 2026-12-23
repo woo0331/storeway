@@ -25,10 +25,10 @@ window.KWFitData={
  f("date",["Preferred timing","이용 예정 시기","Thời gian dự kiến"],[["week","Within a week","1주일 이내","Trong một tuần"],["month","Within a month","1개월 이내","Trong một tháng"],["later","Later / flexible","이후·조율 가능","Sau đó / linh hoạt"]])
  ],["Check the total quote, including packing, stairs and additional fees.","포장·운반·계단 작업 등 추가 비용까지 포함한 총 견적은 얼마인가요?","Hỏi tổng báo giá gồm đóng gói, vận chuyển, cầu thang và phụ phí."]),
  home:c(["Housing","주거·부동산","Nhà ở"],[
- f("type",["Home type","희망 주거 유형","Loại nhà"],[["studio","Studio / one-room","원룸","Phòng studio"],["share","Share house / dormitory","쉐어하우스·기숙사","Nhà ở chung / ký túc xá"],["apartment","Apartment / officetel","아파트·오피스텔","Căn hộ / officetel"],["short","Short-term stay","단기 임대","Thuê ngắn hạn"]]),
+ f("type",["Home type","희망 주거 유형","Loại nhà"],[["studio","Studio / one-room","원룸","Phòng studio"],["share","Share house / dormitory","쉐어하우스·기숙사","Nhà ở chung / ký túc xá"],["apartment","Apartment / officetel","아파트·오피스텔","Căn hộ / officetel"],["two","Two-room / house","투룸·독립 주택","Hai phòng / nhà riêng"],["short","Short-term stay","단기 임대","Thuê ngắn hạn"]]),
  f("rent",["Rental arrangement","임대 방식","Hình thức thuê"],[["monthly","Monthly rent","월세","Thuê tháng"],["deposit","Jeonse / deposit lease","전세","Jeonse / thuê đặt cọc"],["short","Short-term / furnished","단기·풀옵션","Ngắn hạn / có nội thất"]]),
  f("budget",["Monthly rent budget (KRW)","월세 예산(원)","Ngân sách thuê tháng (KRW)"],[["under500","Up to ₩500,000","50만원 이하","Tối đa ₩500.000"],["under1000","₩500,000–1,000,000","50만~100만원","₩500.000–1.000.000"],["over1000","Over ₩1,000,000","100만원 초과","Trên ₩1.000.000"]]),
- f("stay",["Expected stay","예상 거주 기간","Thời gian ở"],[["short","Under 6 months","6개월 미만","Dưới 6 tháng"],["year","6–12 months","6~12개월","6–12 tháng"],["long","Over 12 months","12개월 초과","Trên 12 tháng"]])
+ f("stay_days",["Expected stay (approx.)","희망 거주 기간(약)","Thời gian ở (ước tính)"],[["7","1 week","1주","1 tuần"],["14","2 weeks","2주","2 tuần"],["30","30 days","30일","30 ngày"],["90","90 days","90일","90 ngày"],["180","180 days","180일","180 ngày"],["365","1 year","1년","1 năm"],["730","2 years","2년","2 năm"]])
  ],["Check total housing costs and whether internet is included.","보증금, 월세, 관리비는 각각 얼마이고 인터넷은 포함돼 있나요?","Hỏi tiền cọc, tiền thuê, phí quản lý và Internet có bao gồm không."]),
  car:c(["Car & mobility","자동차·이동","Xe & di chuyển"],[
  f("purpose",["Mobility option","이용 방식","Hình thức di chuyển"],[["rent","Rent a car","렌터카","Thuê xe"],["buy","Buy used car","중고차 구매","Mua xe cũ"],["long","Long-term rental","장기 렌트","Thuê dài hạn"],["transfer","Transport help","이동 지원","Hỗ trợ di chuyển"]]),
@@ -79,3 +79,4 @@ neighborhood:c(["Neighborhood services","지역 생활서비스","Dịch vụ kh
 travel:{...window.KWFitData.categories.benefits,name:["Travel, stays & experiences","여행·숙소·체험","Du lịch, lưu trú & trải nghiệm"]}
 });
 })();
+
