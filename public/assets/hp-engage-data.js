@@ -1,0 +1,20 @@
+'use strict';
+(()=>{const H=window.HP;if(!H)return;
+const L=(a,b,c)=>H.t(a,b,c), safeId=x=>typeof x==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(x);
+const shift=(day,n)=>{const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)},daysBetween=(day,ref)=>Math.round((Date.parse(day+'T00:00:00Z')-Date.parse(ref+'T00:00:00Z'))/86400000);
+const renewal={stay:'visa',passport:'visa',lease:'home',rent:'home',mobile:'mobile',internet:'internet',rental:'rental',insurance:'banking',interview:'jobs'};
+function schedule(items,today=H.now()){return items.filter(x=>!x.done&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)).map(x=>{let date=x.date;if(x.monthly&&x.date.slice(0,7)<=today.slice(0,7)){const [y,m]=today.slice(0,7).split('-').map(Number),last=new Date(Date.UTC(y,m,0)).getUTCDate();date=today.slice(0,7)+'-'+String(Math.min(Number(x.date.slice(8)),last)).padStart(2,'0');}return {...x,due:date,delta:daysBetween(date,today),service:renewal[x.type]||null}}).filter(x=>Number.isFinite(x.delta)&&x.delta<=90).sort((a,b)=>a.delta-b.delta||a.title.localeCompare(b.title))}
+const price=o=>{if(!o.terms_verified_at)return null;if(Number.isInteger(o.monthly_krw)&&o.monthly_krw>=0)return {v:o.monthly_krw,type:'monthly'};const s=o.specs||{};for(const k of ['price_krw','salary_krw','deposit_krw'])if(Number.isInteger(s[k])&&s[k]>=0)return {v:s[k],type:k};return null};
+const bounded=(n,min,max)=>Number.isInteger(n)&&n>=min&&n<=max;
+const title=o=>o.terms_verified_at&&typeof o.translations?.[H.lang()]?.title==='string'?o.translations[H.lang()].title:o.title;
+function selectOffers(rows,profile,prefs,filters,contractServices=[]){const {region,category,language,strictBudget,query,sort}=filters;const wants=new Set([...(profile.needs||[]),...(prefs.categories||[])]);const term=window.HPGlobal?.normalize(query||'')||String(query||'').toLowerCase();
+ return (Array.isArray(rows)?rows:[]).filter(o=>safeId(o.id)&&typeof o.title==='string'&&typeof o.provider==='string'&&(!o.public_until||Date.parse(o.public_until)>Date.now())&&(region==='all'||region===o.region)&&(category==='all'||category===o.category)&&(language==='all'||(o.terms_verified_at&&Array.isArray(o.languages)&&o.languages.includes(language)))&&(!term||[title(o),o.title,o.provider,window.HPGlobal?.category(o.category),o.category].some(v=>(window.HPGlobal?.normalize(v||'')||String(v||'').toLowerCase()).includes(term)))&&(!strictBudget||matchesBudget(o,prefs))).map(o=>({...o,score:(wants.has(o.category)?4:0)+(contractServices.includes(o.category)?3:0)+(profile.lang!=='all'&&o.terms_verified_at&&o.languages?.includes(profile.lang)?2:0)+(profile.region!=='all'&&o.region===profile.region?1:0)})).sort((a,b)=>sort==='recent'?Date.parse(b.verified_at||0)-Date.parse(a.verified_at||0):b.score-a.score||Date.parse(b.verified_at||0)-Date.parse(a.verified_at||0))}
+function matchesBudget(o,p){const s=o.specs||{};if(o.category==='home'){
+ if(p.maxRent>0&&(!o.terms_verified_at||!bounded(o.monthly_krw,0,p.maxRent)))return false;
+ if(p.maxDeposit>0&&(!o.terms_verified_at||!bounded(s.deposit_krw,0,p.maxDeposit)))return false;
+ }if(o.category==='jobs'&&p.minSalary>0&&(!o.terms_verified_at||!bounded(s.salary_krw,p.minSalary,1000000000)))return false;
+ if(o.category==='used'&&p.maxPrice>0&&(!o.terms_verified_at||!bounded(s.price_krw,0,p.maxPrice)))return false;return true}
+const publicApi=async(op,data)=>{const r=await fetch('/api/kokoway',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,data}),signal:AbortSignal.timeout(12000)});let j=await r.json().catch(()=>({}));if(!r.ok||!j.data)throw Error('unavailable');return j.data};
+function availableActions(mine){return (mine?.actions||[]).filter(a=>safeId(a.post_id)&&safeId(a.member_id)&&['approved','buyer_confirmed','completed'].includes(a.status)&&['approved','completed','closed'].includes(a.state));}
+window.HPEngage={L,safeId,shift,daysBetween,schedule,price,title,selectOffers,matchesBudget,publicApi,availableActions};
+})();
