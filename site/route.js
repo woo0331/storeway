@@ -10,11 +10,14 @@
  try{
   const old=JSON.parse(localStorage.getItem('kokoway.locale.v2'))
   const preferred=old||JSON.parse(localStorage.getItem('kokoway.lang.v1'))||navigator.language.split('-')[0]
-  if(lang==='en'&&['ko','vi'].includes(preferred)&&!new URLSearchParams(location.search).has('lang_hint')){
-   location.replace(local(preferred,path)+location.search+location.hash)
+  const hint=new URLSearchParams(location.search).get('lang_hint')
+  const campaign=path==='/welcome'&&languages.includes(hint)
+  const choice=campaign?hint:preferred
+  if(lang==='en'&&['ko','vi'].includes(choice)){
+   location.replace(local(choice,path)+location.search+location.hash)
    return
   }
-  if(lang!=='en'||languages.includes(preferred)||new URLSearchParams(location.search).has('lang_hint')){
+  if(lang!=='en'||languages.includes(preferred)||campaign){
    localStorage.setItem('kokoway.lang.v1',JSON.stringify(lang))
    localStorage.setItem('kokoway.locale.v2',JSON.stringify(lang))
   }
@@ -22,7 +25,9 @@
  window.hpChangeLanguage=code=>{
   const dest=local(languages.includes(code)?code:'en',path)
   if(dest===location.pathname)return false
-  location.assign(dest+location.search+location.hash)
+  const params=new URLSearchParams(location.search)
+  if(path==='/welcome'&&params.has('lang_hint'))params.set('lang_hint',code)
+  location.assign(dest+(params.size?'?'+params:'')+location.hash)
   return true
  }
  document.addEventListener('click',event=>{
@@ -44,7 +49,7 @@
   document.title=pageTitle
   const q=new URLSearchParams(location.search).get('q')
   if(path==='/'&&q&&document.querySelector('#search')){
-   document.querySelector('#search').value=q.slice(0,150)
+   document.querySelector('#search').value=q.slice(0,80)
    document.querySelector('#search-form').requestSubmit()
   }
  })

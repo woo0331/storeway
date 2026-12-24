@@ -45,7 +45,7 @@ const privacy = [
 ]
 export function policy(page,i,base){
  const link=page==='privacy'?'/request?kind=privacy':'/request'
- return `<main class="hp-policy" data-no-bilingual><a href="${base}/">HANPORT</a>
+ return `<main class="hp-policy" data-no-bilingual><a href="${base ? base : '/'}">HANPORT</a>
  <nav>${['','/ko','/vi'].map((b,n)=>`<a href="${b}/${page}" hreflang="${['en','ko','vi'][n]}">${['English','한국어','Tiếng Việt'][n]}</a>`).join(' ')}</nav>
  <h1>${names[page][i]}</h1>${({terms,privacy})[page].map((t,n)=>n%2?`<p>${t[i]}</p>`:`<h2>${t[i]}</h2>`).join('')}
  <a href="${link}">${['Contact support','문의하기','Liên hệ hỗ trợ'][i]}</a> · <a href="/inbox">${['Inbox','상담함','Hộp thư'][i]}</a></main>`
