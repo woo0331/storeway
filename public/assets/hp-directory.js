@@ -79,7 +79,7 @@ function buildHome(){
  for(const label of document.querySelectorAll("[data-hp-home-category]")){label.lang=lang;label.dir=localeDir();homeText(label,catLabel(label.dataset.hpHomeCategory))}
  homeText(document.querySelector("[data-hp-home-title]"),core()?L("Start here","여기서 시작하세요","Bắt đầu tại đây"):U("title"));
  homeText(document.querySelector("[data-hp-home-all]"),U("all")+" · "+new Intl.NumberFormat(lang).format(Object.keys(D.data).length));
- input.setAttribute("aria-label",G()?.t("Search")||"Search");input.dir="auto";
+ input.setAttribute("aria-label",G()?.t("Search")||"Search");input.placeholder=core()?L("Search services","서비스 검색","Tìm dịch vụ"):(G()?.t("Search")||"Search");input.dir="auto";
  if(!homeBound){
   homeBound=true;
   const browse=document.querySelector("[data-hp-home-browse]");
