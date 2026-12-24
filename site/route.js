@@ -2,6 +2,7 @@
 (()=>{
  const html=document.documentElement, path=html.dataset.hpRoute, lang=html.lang
  const routes=new Set(ROUTES)
+ const pageTitle=document.title
  const languages=['en','ko','vi']
  const prefix=code=>code==='en'?'':'/'+code
  const local=(code,p)=>prefix(code)+(p==='/'?'':p)||'/'
@@ -31,6 +32,7 @@
   if(e.persisted&&document.documentElement.lang!==lang)location.reload()
  })
  document.addEventListener('DOMContentLoaded',()=>{
+  document.title=pageTitle
   const q=new URLSearchParams(location.search).get('q')
   if(path==='/'&&q&&document.querySelector('#search')){
    document.querySelector('#search').value=q.slice(0,150)

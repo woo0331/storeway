@@ -9,3 +9,53 @@
 .hp-logo img{height:auto}
 .hp-notices{max-width:800px;margin:0 auto 2rem;padding:0 5%}
 .hp-notices summary{cursor:pointer;min-height:44px;font-size:18px;font-weight:700}
+
+/* Keep keyboard and reading order aligned with the homepage layout. */
+.home-page #main > *{order:0}
+.home-page #main>.hg-quick{order:0;align-self:center;margin:0 auto}
+.home-page #main>.hp-pair{margin:24px auto 0}
+.home-page #main>#life-home,.home-page #main>#services{margin-top:20px}
+.home-page #main>#recommended{margin-top:24px}
+.home-page .hp-pop>div a,.home-page .hp-links a,.home-page #hp-menu summary,.home-page #hp-menu a,.home-page .footer-links :is(a,button),.home-page .daily-home-heading a,.home-page .hg-quick{display:inline-flex;align-items:center;justify-content:center}
+.home-page #hp-menu summary{min-width:44px}
+.home-page .hp-links{gap:clamp(12px,1.7vw,28px)}
+.home-page #cq-home{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:24px}
+.home-page #cq-home .cq-daily-shortcut{grid-column:1/-1;min-height:48px;padding:10px 16px}
+.home-page #cq-home .cq-home-card{display:flex;min-height:100px;padding:14px;gap:10px;justify-content:space-between}
+.home-page #cq-home .cq-home-card h2{font-size:18px}
+.home-page #cq-home .cq-home-card img{width:76px;height:76px}
+.home-page #cq-home .cq-home-card p{margin:3px 0}
+.home-page #cq-home .cq-home-card small{color:#26476b}
+.home-page .journey-photo{height:auto}
+html body :is(button,a[href],summary,select):not([hidden]):focus-visible,
+html body :is(input,textarea):focus-visible{outline:3px solid #1453b4!important;outline-offset:2px;box-shadow:0 0 0 3px white}
+body :where(a[href],button,select,summary):not([hidden]){min-height:44px;min-width:44px;box-sizing:border-box}
+.home-page :is(.header .kw-language-trigger,.hp-dir-link,.hp-dir-open,#search-form button,#hp-menu button,.life-small,.bottom-nav a,.life-summary-task){min-height:44px}
+.home-page :is(.life-small,.hp-pop>div a,.daily-home-heading a,.journey-copy small,.section-heading p,.step p,.footer p,.footer-note){color:#374f70}
+.home-page #main>.hp-pop>div a{color:#1547a1}
+.home-page .footer-inner{padding-bottom:12px}
+.home-page .hp-dir-mainlinks:focus-visible{outline-offset:-3px}
+@media(max-width:760px){
+ .home-page #main>.hp-pair{margin-top:18px}
+ .home-page #main #home h1{margin-bottom:clamp(50px,15vw,96px)}
+ .home-page #main #home{background-size:auto,auto,cover;background-position:center,center,center 46%}
+ .home-page #main .hp-intro{padding-bottom:4px}
+ .home-page #main #cq-home{gap:8px}
+ .home-page #cq-home .cq-home-card{align-items:flex-start;padding:12px;overflow-wrap:anywhere}
+ .home-page #cq-home .cq-home-card h2{font-size:16px;text-wrap:balance}
+ .home-page #cq-home .cq-home-card :is(img,p){display:none}
+ .home-page #cq-home .cq-home-card small{font-size:11px}
+ .home-page #cq-home .cq-daily-shortcut small{display:none}
+ .home-page #cq-home .cq-home-action{margin-top:8px}
+ .home-page .hp-pop nav{row-gap:10px}
+ .home-page .hp-pop h2{margin:12px 0}
+}
+.home-page #today-home a span small{color:#415670}
+.home-page #hp-menu>div{max-height:calc(100dvh - 94px);overflow-y:auto}
+.home-page #hp-menu :is(a,button){min-height:44px}
+.home-page .hp-pair a{overflow-wrap:anywhere}
+.home-page .hp-pop a:focus-visible{border-radius:8px}
+@media(min-width:1021px) and (max-width:1200px){
+ .home-page .hp-links{gap:10px;font-size:14px}
+ .home-page .hp-logo{font-size:28px}
+}

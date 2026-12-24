@@ -44,6 +44,6 @@
   document.querySelector('#language').addEventListener('change',()=>queueMicrotask(update));
   document.addEventListener('kw:locale',update);
   const banner=document.querySelector('#live-intake-banner');
-  if(banner)document.querySelector('.hp-feed').after(banner);
+  if(banner)document.querySelector('#partners').before(banner);
   update();
 })();

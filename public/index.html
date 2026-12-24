@@ -44,26 +44,30 @@
         <p data-hp="desc"></p>
         <form id="search-form" role="search">
           <span data-icon="sparkles"></span>
-          <input id="search" type="search" autocomplete="off" data-placeholder="searchPlaceholder">
+          <input id="search" aria-label="Search" type="search" autocomplete="off" data-placeholder="searchPlaceholder">
           <button type="submit"><span data-icon="search"></span><span class="hp-sr" data-t="searchButton">Search</span></button>
         </form>
       </div>
-      <div class="hp-pair">
-        <a href="/explore"><strong data-hp="trip"></strong><span data-hp="short"></span>⟶</a>
-        <a href="/life-plan"><strong data-hp="study"></strong><span data-hp="long"></span>⟶</a>
-      </div>
     </div>
   </section>
-  <section class="wrap cq-home" id="cq-home" data-no-bilingual></section>
   <section class="wrap hp-pop" data-no-bilingual>
     <div><h2 data-hp="popular"></h2><a href="#services"><span data-hp="all"></span> →</a></div>
     <nav><a href="/services/mobile"><i data-icon="sim"></i><span data-hp="sim"></span></a><a href="/services/mobile"><i data-icon="phone"></i><span data-hp="phone"></span></a><a href="/services/internet"><i data-icon="wifi"></i><span data-hp="wifi"></span></a><a href="/services/home"><i data-icon="home"></i><span data-hp="house"></span></a><a href="/jobs"><i data-icon="briefcase"></i><span data-kw-locale="jobs"></span></a><a href="/services/moving"><i data-icon="truck"></i><span data-hp="move"></span></a><a href="/services/visa"><i data-icon="document"></i><span data-hp="visa"></span></a><a href="/community"><i data-icon="users"></i><span data-kw-locale="community"></span></a></nav>
   </section>
-  <section id="hp-life-home" class="hp-wrap" data-no-bilingual></section><section id="today-home" class="wrap td-home-block" data-no-bilingual></section>
+      <div class="wrap hp-pair" data-no-bilingual>
+        <a href="/explore"><strong data-hp="trip"></strong><span data-hp="short"></span>⟶</a>
+        <a href="/life-plan"><strong data-hp="study"></strong><span data-hp="long"></span>⟶</a>
+      </div>
+  <section class="wrap section" id="recommended">
+    <div class="section-heading"><div><h2 data-t="recommendTitle">What brings you here?</h2><p data-t="recommendSub">Choose the situation that fits you best.</p></div></div>
+    <div id="journeys" class="journey-grid"></div>
+  </section>
+<section id="today-home" class="wrap td-home-block" data-no-bilingual></section>
   <div class="wrap hp-feed" data-no-bilingual>
     <section><h2 data-hp="work"></h2><a href="/jobs"><img src="/assets/editorial-jobs.webp" alt=""><strong data-hp="workLink"></strong>›</a></section>
     <section><h2 data-kw-locale="community">Community</h2><a href="/community"><img src="/assets/hanport-seoul.webp" alt=""><strong data-hp="talk"></strong>›</a></section>
   </div>
+  <section class="wrap cq-home" id="cq-home" data-no-bilingual></section>
   <section id="life-home" class="wrap" data-no-bilingual></section><section id="life-summary" class="wrap" data-no-bilingual></section>
   <section class="wrap services section" id="services">
     <div class="section-heading">
@@ -80,10 +84,7 @@
     <button data-category="internet"><span class="desktop-banner-action" data-t="bannerButton">Explore internet &amp; TV</span><span class="mobile-only" data-t="mobileBannerAction">Compare options</span><span data-icon="arrow-right"></span></button>
   </section>
   <section id="daily-home" class="wrap daily-home" data-no-bilingual></section>
-  <section class="wrap section" id="recommended">
-    <div class="section-heading"><div><h2 data-t="recommendTitle">What brings you here?</h2><p data-t="recommendSub">Choose the situation that fits you best.</p></div></div>
-    <div id="journeys" class="journey-grid"></div>
-  </section>
+  <section id="hp-life-home" class="hp-wrap" data-no-bilingual></section>
   <section class="wrap growth-home" aria-label="Settlement and business services">
 <a href="/welcome"><span data-icon="bag"></span><span data-t="growthWelcome">Welcome Pack</span></a>
 <a href="/compare"><span data-icon="grid"></span><span data-t="growthCompare">Verified comparison</span></a>
