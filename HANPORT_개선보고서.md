@@ -1,5 +1,40 @@
 # HANPORT 공개 페이지 개선 보고서
 
+## 추가 개선 및 재검수
+
+검수 중 운영 브랜치가 변경된 것을 확인하고 최신 운영 커밋 `166c925`의 첫 화면과 전체 서비스 탐색을 통합했다. 아래 1~4절은 그 이전 작업 기록이다. 운영 도메인은 전환하지 않았다.
+
+[한국어 미리보기](https://storeway-36aaibblm-woo0331s-projects.vercel.app/ko) · [베트남어 견적 계산](https://storeway-36aaibblm-woo0331s-projects.vercel.app/vi/compare#cost-guide) · [모바일 상담](https://storeway-36aaibblm-woo0331s-projects.vercel.app/request?category=mobile)
+
+미리보기는 앱 커밋 `52869a1`에 고정했다. Vercel 팀 인증이 필요할 수 있다.
+
+- 첫 화면의 통신, 주거, 구직, 비자 바로가기를 유지했다. 19개 서비스는 3개 언어로 초기 HTML에 포함했다. 전체 메뉴와 31개 언어의 검색을 확인할 수 있다. 기본 3개 언어 이외의 긴 본문에는 영어가 남는다.
+- 모바일·인터넷에서 견적을 열고 동일 기간의 월 납부액과 일회성 비용을 입력하면 총액과 차액이 나온다. 상담 예시는 빈 항목에만 입력하며 사용자 동의 및 전송은 직접 해야 한다. 구직·체류·지역 정보에는 고용24, 하이코리아, 다누리를 연결했다.
+- 운영 화면에서 인스타그램과 페이스북의 캠페인을 각각 생성한 후 같은 기간의 클릭 수와 광고비를 입력하면 유효 상담 대비 비용을 계산한다. 동의한 상담 건수 기준이라 순방문자 전환율과 다르다. 실제 광고는 집행하지 않았다.
+- 검색 소유권 확인용 환경 변수는 GOOGLE_SITE_VERIFICATION, NAVER_SITE_VERIFICATION이다. 실제 토큰과 운영 배포 후 각 검색 콘솔에서 인증하고 사이트맵을 제출해야 한다.
+
+19개 서비스 이미지는 144px 크기로 최적화하고 390px·1366px에서 영어·한국어·베트남어·아랍어 설정으로 이미지 로딩과 화면 너비를 재검사했다.
+
+### 검수 범위
+
+| 대상 | 결과 |
+|---|---|
+| 빌드 | 공개 URL 81개, HTML 124개 공통 법적 링크, 메타데이터, 사이트맵, 서비스명 589개와 탐색 문구 310개 검사 |
+| 화면 | 공개 경로 27개 × 3개 언어 × JS 켜기·끄기 × 390·1366px. 324가지 조합에서 HTTP 오류, 가로 넘침, 제목 누락 및 JS 예외 검사 |
+| 모바일 | Chromium에서 Pixel 5·iPhone 13 화면과 150ms 지연, 다운로드 1.6Mbps를 모의해 베트남어·한국어 검색과 서비스 진입 확인. 실기기 및 실제 Safari는 미확인 |
+| 다국어·상담 | 31개 언어 전환, 지역 저장, 검색, 즐겨찾기, 상담 예시, 견적 차액과 잘못된 입력 처리 확인 |
+| 서버·데이터 | 격리된 API 12개 및 PostgreSQL 호환 PGlite DB 17개 테스트 파일 통과. 상담·업체 매칭·답변·예약·정산·만료 절차와 중복 방지 포함. 고객 대화, 고객 UX, 상품 카드, 영업 화면 테스트 4개 추가 통과 |
+| 접근성 | 모바일 29개 페이지에서 대비·버튼명·링크명·폼 라벨·제목 순서 검사. 모임 소개 대비를 수정한 후 해당 페이지 포함 9개 재검사에서 위반 없음. 홈 PC·모바일 axe 자동검사도 통과 |
+| 성능 | 최종 홈 로컬 Lighthouse 모바일 1회, 성능 86·접근성 100·SEO 100. LCP 2.94초, TBT 340ms, CLS 0. 통합 직후 1.95MB에서 아이콘 최적화 후 1.31MB로 감소. 성능 90 목표 미달. CDN 및 실사용자의 결과는 다를 수 있다. |
+
+재현하려면 `npm run build` 후 `node site/qa/server.cjs`를 실행하고 별도 터미널에서 `python site/qa/pages.py`, `python site/qa/flows.py`, `python site/qa/customer.py`, `python site/qa/network.py`를 실행한다. Python Playwright와 Chromium이 필요하다.
+
+자동 점검은 실제 고객이나 제휴사에 연락하지 않고 진행했다. 제휴사 실가격, 구인 공고, 고객 후기, 실상담 응답 시간은 확인되지 않았다. 외부 방화벽 설정, 검색 색인, 원어민 감수와 법률 검토도 별도다. 사업자정보와 로그인은 이번 범위에서 제외했다.
+
+---
+
+## 이전 미리보기 기록
+
 2026-12-24 · 브랜치 `hanport/public-preview-20261224` · 운영 기준 `5fff1c1`
 
 **Preview만 배포했다.** [한국어 홈](https://storeway-icwvb68k1-woo0331s-projects.vercel.app/ko) · [이용약관](https://storeway-icwvb68k1-woo0331s-projects.vercel.app/ko/terms) · [개인정보처리방침](https://storeway-icwvb68k1-woo0331s-projects.vercel.app/ko/privacy) · [사이트맵](https://storeway-icwvb68k1-woo0331s-projects.vercel.app/sitemap.xml)
