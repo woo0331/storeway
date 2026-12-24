@@ -19,6 +19,8 @@ module.exports=async(req,res)=>{
   if(!c.ok)return end(503,{error:"unavailable"});
   const h=await fetch(url+"/rest/v1/rpc/hanport_life",{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({p_key:gate,p_op:"maintenance",p_data:{},p_ip:createHmac("sha256",gate).update("hanport-life-maintenance").digest("hex")}),signal:AbortSignal.timeout(10000)});
   if(!h.ok)return end(503,{error:"unavailable"});
+  const engagement=await fetch(url+"/rest/v1/rpc/hanport_engagement",{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({p_key:gate,p_op:"engagement_maintenance",p_data:{},p_ip:createHmac("sha256",gate).update("hanport-engagement-maintenance").digest("hex")}),signal:AbortSignal.timeout(10000)});
+  if(!engagement.ok)return end(503,{error:"unavailable"});
   const push=require("../lib/hp-push.cjs");
   if(push.configured()){
    const call=async(op,data)=>{const x=await fetch(url+"/rest/v1/rpc/hanport_life",{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({p_key:gate,p_op:op,p_data:data,p_ip:createHmac("sha256",gate).update("hanport-life-push").digest("hex")}),signal:AbortSignal.timeout(10000)});if(!x.ok)throw Error("push");return x.json()};

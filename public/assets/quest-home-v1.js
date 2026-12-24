@@ -7,14 +7,14 @@ function render(){
  let mins=0,done=false;
  try{const s=JSON.parse(localStorage.getItem('hanport.quest.v1')||'{}'),day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());mins=Math.max(0,Math.min(30,Math.floor(Number(s.days?.[day]?.sec||0)/60)||0));done=!!s.days?.[day]?.complete}catch{}
  const items=[
-  {id:'today',href:'/today',img:'editorial-travel.webp',title:['Today in Korea','오늘의 한국 생활','Hôm nay ở Hàn Quốc'],desc:['Reviewed news & daily activities','검수 생활 소식·오늘의 활동','Tin đã duyệt · hoạt động hôm nay']},
-  {id:'quest',href:'/quest',img:'editorial-education.webp',title:['30-minute Korean','하루 30분 한국어','Tiếng Hàn 30 phút'],desc:done?['Review today','오늘 학습 복습','Ôn tập hôm nay']:[mins+' / 30 min',mins+' / 30분',mins+' / 30 phút'],progress:true,cat:'education'},
-  {id:'used',href:'/market',img:'editorial-used.webp',title:['Secondhand market','외국인 중고마켓','Chợ đồ cũ'],desc:['Find reviewed local listings','검수 지역 매물 찾기','Tìm tin địa phương đã duyệt'],cat:'used'},
-  {id:'nearby',href:'/daily?tab=map',img:'editorial-neighborhood.webp',title:['Nearby essentials','내 주변 생활 정보','Tiện ích gần bạn'],desc:['Verified facilities & directions','검수 생활시설·길찾기','Cơ sở đã duyệt · chỉ đường'],cat:'neighborhood'},
-  {id:'club',href:'/club',img:'editorial-community.webp',title:['Clubs & activities','모임과 활동','Nhóm & hoạt động'],desc:['Language exchange · sports · travel','언어교환·운동·여행','Trao đổi · thể thao · du lịch'],cat:'community'},
-  {id:'deals',href:'/services/benefits',img:'editorial-benefits.webp',title:['Deals & benefits','할인과 생활 혜택','Ưu đãi & quyền lợi'],desc:['See approved offers','승인된 혜택 확인','Xem ưu đãi đã duyệt'],cat:'benefits'},
-  {id:'compare',href:'/compare',img:'editorial-internet.webp',title:['Compare services','생활 서비스 비교','So sánh dịch vụ'],desc:['Check prices & conditions','가격·약정·조건 확인','Kiểm tra giá và điều kiện']},
-  {id:'advisor',href:'/advisor',img:'editorial-home.webp',title:['Korea life assistant','한국 생활 비서','Trợ lý sống ở Hàn Quốc'],desc:['Ask questions & plan your next step','생활 질문·정착 안내','Hỏi đáp · hướng dẫn định cư']}
+  {id:'today',href:'/today',img:'discovery-travel.webp',title:['Today in Korea','오늘의 한국 생활','Hôm nay ở Hàn Quốc'],desc:['Reviewed news & daily activities','검수 생활 소식·오늘의 활동','Tin đã duyệt · hoạt động hôm nay']},
+  {id:'quest',href:'/quest',img:'discovery-education.webp',title:['30-minute Korean','하루 30분 한국어','Tiếng Hàn 30 phút'],desc:done?['Review today','오늘 학습 복습','Ôn tập hôm nay']:[mins+' / 30 min',mins+' / 30분',mins+' / 30 phút'],progress:true,cat:'education'},
+  {id:'used',href:'/market',img:'discovery-used.webp',title:['Secondhand market','외국인 중고마켓','Chợ đồ cũ'],desc:['Find reviewed local listings','검수 지역 매물 찾기','Tìm tin địa phương đã duyệt'],cat:'used'},
+  {id:'nearby',href:'/daily?tab=map',img:'discovery-neighborhood.webp',title:['Nearby essentials','내 주변 생활 정보','Tiện ích gần bạn'],desc:['Verified facilities & directions','검수 생활시설·길찾기','Cơ sở đã duyệt · chỉ đường'],cat:'neighborhood'},
+  {id:'club',href:'/club',img:'discovery-community.webp',title:['Clubs & activities','모임과 활동','Nhóm & hoạt động'],desc:['Language exchange · sports · travel','언어교환·운동·여행','Trao đổi · thể thao · du lịch'],cat:'community'},
+  {id:'deals',href:'/services/benefits',img:'discovery-benefits.webp',title:['Deals & benefits','할인과 생활 혜택','Ưu đãi & quyền lợi'],desc:['See approved offers','승인된 혜택 확인','Xem ưu đãi đã duyệt'],cat:'benefits'},
+  {id:'compare',href:'/compare',img:'discovery-internet.webp',title:['Compare services','생활 서비스 비교','So sánh dịch vụ'],desc:['Check prices & conditions','가격·약정·조건 확인','Kiểm tra giá và điều kiện']},
+  {id:'advisor',href:'/advisor',img:'discovery-home.webp',title:['Korea life assistant','한국 생활 비서','Trợ lý sống ở Hàn Quốc'],desc:['Ask questions & plan your next step','생활 질문·정착 안내','Hỏi đáp · hướng dẫn định cư']}
  ];
  // Non-core translations remain honest: use reviewed category labels where available, English otherwise.
  const label=x=>i===0&&locale!=='en'&&x.cat&&G?E(G.category(x.cat,locale)):L(x.title);
