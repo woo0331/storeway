@@ -20,16 +20,17 @@ const data={
  used:{title:["Secondhand","중고거래","Đồ cũ"],fields:["item","condition"],icon:"category-used.webp",path:"/market"},
  community:{title:["Community","커뮤니티·모임","Cộng đồng"],fields:["activity","format"],icon:"category-community.webp",extra:[["Local meetups","지역 모임","Nhóm địa phương","/club?interest=gatherings"],["Roommates","룸메이트","Bạn ở ghép","/club?interest=sharehouse"]]},
  benefits:{title:["Benefits & events","혜택·이벤트","Ưu đãi & sự kiện"],fields:["benefit"],icon:"category-benefits.webp"},
- health:{title:["Health & pharmacies","병원·약국","Bệnh viện & nhà thuốc"],fields:["facility","interpretation"],icon:"editorial-health.webp"},
- transit:{title:["Public transport","대중교통","Giao thông"],fields:["transport"],icon:"editorial-transit.webp"},
- education:{title:["Korean & education","한국어·교육","Tiếng Hàn & giáo dục"],fields:["course","level"],icon:"editorial-education.webp",extra:[["Daily Korean Quest","매일 한국어 학습","Học tiếng Hàn mỗi ngày","/quest"]]},
- banking:{title:["Banking & remittance","금융·송금","Ngân hàng & chuyển tiền"],fields:["institution","information"],icon:"editorial-banking.webp"},
- food:{title:["Food & groceries","음식·외국 식품","Ăn uống & thực phẩm"],fields:["shop","service"],icon:"editorial-food.webp"},
- neighborhood:{title:["Neighborhood services","동네 생활","Tiện ích địa phương"],fields:["local","service"],icon:"editorial-neighborhood.webp"},
- travel:{title:["Stays, tours & activities","숙소·관광·체험","Lưu trú, tour & trải nghiệm"],fields:["trip"],icon:"editorial-travel.webp",path:"/explore"}
+ health:{title:["Health & pharmacies","병원·약국","Bệnh viện & nhà thuốc"],fields:["facility","interpretation"],icon:"category-thumb-health.webp"},
+ transit:{title:["Public transport","대중교통","Giao thông"],fields:["transport"],icon:"category-thumb-transit.webp"},
+ education:{title:["Korean & education","한국어·교육","Tiếng Hàn & giáo dục"],fields:["course","level"],icon:"category-thumb-education.webp",extra:[["Daily Korean Quest","매일 한국어 학습","Học tiếng Hàn mỗi ngày","/quest"]]},
+ banking:{title:["Banking & remittance","금융·송금","Ngân hàng & chuyển tiền"],fields:["institution","information"],icon:"category-thumb-banking.webp"},
+ food:{title:["Food & groceries","음식·외국 식품","Ăn uống & thực phẩm"],fields:["shop","service"],icon:"category-thumb-food.webp"},
+ neighborhood:{title:["Neighborhood services","동네 생활","Tiện ích địa phương"],fields:["local","service"],icon:"category-thumb-neighborhood.webp"},
+ travel:{title:["Stays, tours & activities","숙소·관광·체험","Lưu trú, tour & trải nghiệm"],fields:["trip"],icon:"category-thumb-travel.webp",path:"/explore"}
 };
 const daily=new Set(["health","transit","education","banking","food","neighborhood"]);
 const path=id=>data[id].path||(daily.has(id)?"/daily?tab=life&topic="+id:"/services/"+id);
 function href(id,field,value){const u=path(id);return u+(u.includes("?")?"&":"?")+(field?"fit="+encodeURIComponent(field+":"+value):"browse=1")+"#kw-fit"}
 window.HPDirectory={groups,data,path,href};
 })();
+
