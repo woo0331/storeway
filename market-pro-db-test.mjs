@@ -11,6 +11,7 @@ try{
  await db.exec(await fs.readFile('db/kokoway_growth_repair.sql','utf8'));
  await db.exec(await fs.readFile('db/kokoway_marketplace_categories.sql','utf8'));await db.exec(await fs.readFile('db/kokoway_marketplace_categories.sql','utf8'));
  await db.exec(await fs.readFile('db/kokoway_market_specs.sql','utf8'));await db.exec(await fs.readFile('db/kokoway_market_specs.sql','utf8'));
+ for(const migration of ['housing_shopping','housing_plus','directory_carriers'])await db.exec(await fs.readFile('db/hanport_'+migration+'.sql','utf8'));
  const schema=JSON.parse((await fs.readFile('public/assets/market-schema-v1.js','utf8')).replace(/^window.KWMarketSchema=/,'').replace(/;\s*$/,''));
  await db.exec(await fs.readFile('db/kokoway_market_pro.sql','utf8'));await db.exec(await fs.readFile('db/kokoway_market_pro.sql','utf8'));
  await db.exec("insert into kokoway_private.config(key_hash) values(sha256(convert_to('test-gate','UTF8')))");
