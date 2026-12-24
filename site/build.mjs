@@ -34,6 +34,12 @@ for(const src of files.keys()){
  const thumb=await sharp('public'+src).resize({width:name.startsWith('journey-')?520:320,withoutEnlargement:true}).webp({quality:85}).toBuffer()
  thumbs.set(src,emit(name+'-small','webp',thumb))
 }
+const directoryIcons={}
+for(const [,file] of read('public/assets/hp-directory-data.js').matchAll(/icon:"([a-z0-9-]+\.webp)"/g)){
+ const data=await sharp('public/assets/'+file).resize(144,144,{fit:'cover',withoutEnlargement:true}).webp({quality:84}).toBuffer()
+ directoryIcons[file]=emit('dir-'+path.parse(file).name,'webp',data)
+}
+if(Object.keys(directoryIcons).length!==19)throw Error("Incomplete directory art")
 const mobileHero=emit('seoul-mobile','webp',await sharp('public/assets/hanport-seoul.webp').resize(1120).webp({quality:86}).toBuffer())
 const media=s=>s.replace(/\/assets\/[a-zA-Z0-9_./-]+\.(webp|svg|png|jpe?g|woff2)\b/g,m=>files.get(m)||m)
 const routing=read('site/route.js').replace('ROUTES',JSON.stringify(paths.map(p=>route(p,0))))
@@ -77,7 +83,7 @@ ${raw}
     const full=Object.fromEntries([...files].filter(([k])=>k.includes('/journey-')).map(([k,v])=>[k.slice(8),v]))
     parts.unshift('window.hpMedia='+JSON.stringify(small)+';if(!matchMedia("(max-width:830px)").matches)Object.assign(window.hpMedia,'+JSON.stringify(full)+')')
    }
-   if(home&&!css)parts.unshift(routing)
+   if(home&&!css)parts.unshift(routing,'window.hpDirectoryIcons='+JSON.stringify(directoryIcons))
    const raw=parts.join(css?'\n':'\n;\n')
    // Preserve cross-script globals and independent page scripts outside the home entry.
    if(!css&&!home){
@@ -147,6 +153,7 @@ for(const file of fs.readdirSync('public',{recursive:true}).filter(f=>f.endsWith
   }
   images($)
   if(page==='index'){
+   $('#categories img').each((_,img)=>$(img).attr('src',directoryIcons[path.basename(img.attribs.src)]))
    const preload=$('link[rel=preload][as=image]').attr('fetchpriority','high')
    preload.attr('media','(min-width:761px)').after(preload.clone().attr({media:'(max-width:760px)',href:mobileHero}))
    $('.hp-feed img').each((_,img)=>$(img).attr('src',thumbs.get(img.attribs.src)))

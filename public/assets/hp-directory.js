@@ -32,7 +32,7 @@ function content(){
   const sec=make("section","hp-dir-group");sec.append(make("h3","hp-dir-group-title",groupLabel(g)));
   for(const id of ids){
    total++;const d=D.data[id],card=make("div","hp-dir-category"),head=link(D.href(id),"hp-dir-category-head");
-   const img=make("img","hp-dir-icon");img.src="/assets/"+d.icon;img.alt="";img.loading="lazy";
+   const img=make("img","hp-dir-icon");img.src=window.hpDirectoryIcons?.[d.icon]||"/assets/"+d.icon;img.alt="";img.loading="lazy";
    const text=make("span","hp-dir-category-name",catLabel(id));
    head.append(img,text,make("span","hp-dir-arrow","›"));card.append(head);
    const items=make("div","hp-dir-sub-links");
@@ -72,7 +72,7 @@ function buildHome(){
  if(grid.dataset.hpHomeLocale!==lang||grid.querySelectorAll(":scope > a.hp-home-category").length!==Object.keys(D.data).length){
   const nodes=Object.entries(D.data).map(([id,d])=>{
    const a=link(D.path(id),"category hp-home-category");a.lang=lang;a.dir=localeDir();
-   const im=make("img","hp-home-category-image");im.src="/assets/"+d.icon;im.alt="";im.width=48;im.height=48;im.loading="lazy";im.decoding="async";
+   const im=make("img","hp-home-category-image");im.src=window.hpDirectoryIcons?.[d.icon]||"/assets/"+d.icon;im.alt="";im.width=48;im.height=48;im.loading="lazy";im.decoding="async";
    a.append(im,make("strong","",catLabel(id)));return a;
   });grid.dataset.hpHomeLocale=lang;grid.replaceChildren(...nodes);
  }
