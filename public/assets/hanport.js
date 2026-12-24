@@ -7,8 +7,17 @@
     art.onload=()=>icons.forEach(icon=>icon.classList.add('has-art'));
     art.src=src;
   }
-  loadServiceArt('.hp-pop i[data-icon="sim"]','/assets/hanport-sim.svg');
-  loadServiceArt('.hp-pop i:not([data-icon="sim"]), #categories, #life-home, #life-summary, #journeys','/assets/kw-3d-icons-v1.webp');
+  const belowFold=()=>loadServiceArt('#categories, #life-home, #life-summary, #journeys','/assets/kw-3d-icons-v1.webp');
+  if(!document.querySelector('.hp-quick-icon')){
+    loadServiceArt('.hp-pop i[data-icon="sim"]','/assets/hanport-sim.svg');
+    loadServiceArt('.hp-pop i:not([data-icon="sim"])','/assets/kw-3d-icons-v1.webp');
+  }
+  if(window.IntersectionObserver){
+    const observer=new IntersectionObserver(entries=>{
+      if(entries.some(entry=>entry.isIntersecting)){observer.disconnect();belowFold()}
+    },{rootMargin:'420px'});
+    document.querySelectorAll('#life-home,#journeys').forEach(el=>observer.observe(el));
+  }else belowFold();
   const copy={
     intro:['A local guide for international residents','외국인을 위한 한국 생활 가이드','Cẩm nang cho người nước ngoài tại Hàn Quốc'],
     title:['Life in Korea,|made easier.','한국 생활을|더 쉽게.','Sống ở Hàn Quốc|dễ dàng hơn.'],

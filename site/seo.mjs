@@ -77,6 +77,13 @@ export function render($,page,i){
    $('[data-hp-home-all]').text(['All 19 services','전체 서비스 19개','Tất cả 19 dịch vụ'][i])
    $('[data-hp-home-category]').each((_,e)=>$(e).text(directory.data[$(e).attr('data-hp-home-category')].title[i]))
    $('#hp-privacy-link').text(names.privacy[i]).attr('href',route('privacy',i))
+   const bar=$('<nav class="hp-directory-bar" data-no-bilingual><div class="hp-directory-inner"><a href="#services" class="hp-dir-open"><span aria-hidden="true" class="hp-dir-grid-icon">☷</span><span></span><span aria-hidden="true" class="hp-dir-chevron">⌄</span></a><div class="hp-dir-mainlinks"></div></div></nav>')
+   const title=['All services','전체 서비스','Tất cả dịch vụ'][i]
+   bar.attr({'aria-label':title,lang}).find('.hp-dir-open span').eq(1).text(title)
+   for(const id of ['internet','mobile','rental','moving','home','jobs','shopping','community','travel']){
+    bar.find('.hp-dir-mainlinks').append($('<a class="hp-dir-mainlink">').attr('href',directory.path(id)).text(directory.data[id].title[i]))
+   }
+   $('header').first().after(bar)
    const grid=$('#categories').empty().attr('data-hp-home-locale',lang)
    for(const [id,d] of Object.entries(directory.data)){
     const href=directory.path(id)

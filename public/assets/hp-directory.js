@@ -11,12 +11,18 @@ const groupLabel=g=>g.id?U(g.id):G()?.t("All")||T(g.label);
 const localeDir=()=>["ar","ur"].includes(code())?"rtl":"ltr";
 const make=(tag,cl,txt)=>{let e=document.createElement(tag);if(cl)e.className=cl;if(txt!==undefined)e.textContent=txt;return e};
 const link=(url,cl,text)=>{let a=make("a",cl,text);a.href=url;return a};
-const catNow=()=>document.body.dataset.service||document.body.dataset.hub||(location.pathname==="/explore"?"travel":location.pathname==="/daily"?new URLSearchParams(location.search).get("topic"):location.pathname==="/club"?"community":"");
+const catNow=()=>{const path=document.documentElement.dataset.hpRoute||location.pathname;return document.body.dataset.service||document.body.dataset.hub||(path==="/explore"?"travel":path==="/daily"?new URLSearchParams(location.search).get("topic"):path==="/club"?"community":"")};
 const norm=s=>G()?.normalize(s)||String(s||"").toLowerCase();
-let bar,dialog,opener,query,results,filterGroup="",activeCode="",pending=false;
+let bar=document.querySelector("header + .hp-directory-bar"),dialog,opener,query,results,filterGroup="",activeCode="",pending=false;
 const catLabel=id=>["en","ko","vi"].includes(code())?T(D.data[id].title):G()?.category(id)||D.data[id].title[0];
 function buildBar(){
  bar.lang=code();bar.dir=localeDir();bar.setAttribute("aria-label",U("all"));
+ const initial=bar.querySelector('a.hp-dir-open');
+ if(initial&&core()&&document.documentElement.dataset.hpRoute==='/'){
+  initial.setAttribute('aria-haspopup','dialog');
+  initial.onclick=e=>{e.preventDefault();show(initial)};
+  return;
+ }
  const wrap=make("div","hp-directory-inner"),open=make("button","hp-dir-open");
  open.type="button";open.setAttribute("aria-haspopup","dialog");open.setAttribute("aria-expanded",String(!!dialog?.open));open.append(make("span","hp-dir-grid-icon","☷"),make("span","",U("all")),make("span","hp-dir-chevron","⌄"));open.addEventListener("click",()=>show(open));
  const items=make("div","hp-dir-mainlinks");for(const id of ["internet","mobile","rental","moving","home","jobs","shopping","community","travel"]){let a=link(D.path(id),"hp-dir-mainlink",catLabel(id));if(id===catNow())a.setAttribute("aria-current","page");items.append(a)}

@@ -91,7 +91,11 @@ $("#search-form").addEventListener("submit",e=>{e.preventDefault();query=$("#sea
 $("#reset-search").addEventListener("click",()=>{query="";$("#search").value="";renderCategories();});
 $("#search").addEventListener("search",()=>{if(!$("#search").value){query="";renderCategories()}});
 document.addEventListener("submit",e=>{if(e.target.id!=="assistant-form")return;e.preventDefault();const q=$("#assistant-query").value.trim();if(!q)return;const matches=match(q);$("#assistant-results").innerHTML='<div class="result-box">'+esc(t(matches.length?"assistantFound":"assistantFallback"))+choiceList(matches.length?matches.map(c=>c.id):C.map(c=>c.id))+'</div>'});
-document.querySelectorAll("[data-icon]").forEach(e=>e.innerHTML=icon(e.dataset.icon));
+document.querySelectorAll("[data-icon]").forEach(e=>{
+ const img=e.querySelector(".hp-quick-icon");
+ const fallback=()=>{e.innerHTML=icon(e.dataset.icon)};
+ if(!img||img.complete&&!img.naturalWidth)fallback();else img.addEventListener("error",fallback,{once:true});
+});
 document.querySelectorAll(".bottom-nav a").forEach(a=>a.addEventListener("click",()=>{document.querySelectorAll(".bottom-nav a").forEach(x=>x.classList.remove("active"));a.classList.add("active")}));
 if(!storage.get("kokoway.locale.v2","")&&!storage.get("kokoway.lang.v1","")&&navigator.language.split("-")[0]==="vi")storage.set("kokoway.lang.v1","vi");
 lang=storage.get("kokoway.lang.v1","en");if(!keys.includes(lang))lang="en";$("#language").value=lang;renderLanguage(true);
