@@ -9,7 +9,12 @@
  if(!path)return
  try{
   const old=JSON.parse(localStorage.getItem('kokoway.locale.v2'))
-  if(lang!=='en'||!old||languages.includes(old)){
+  const preferred=old||JSON.parse(localStorage.getItem('kokoway.lang.v1'))||navigator.language.split('-')[0]
+  if(lang==='en'&&['ko','vi'].includes(preferred)&&!new URLSearchParams(location.search).has('lang_hint')){
+   location.replace(local(preferred,path)+location.search+location.hash)
+   return
+  }
+  if(lang!=='en'||languages.includes(preferred)||new URLSearchParams(location.search).has('lang_hint')){
    localStorage.setItem('kokoway.lang.v1',JSON.stringify(lang))
    localStorage.setItem('kokoway.locale.v2',JSON.stringify(lang))
   }
@@ -22,6 +27,10 @@
  }
  document.addEventListener('click',event=>{
   const a=event.target.closest('a[href]')
+  if(a?.hreflang&&languages.includes(a.hreflang)&&a.origin===location.origin){
+   try{for(const key of ['kokoway.lang.v1','kokoway.locale.v2'])localStorage.setItem(key,JSON.stringify(a.hreflang))}catch{}
+   return
+  }
   if(!a||a.target||event.defaultPrevented||event.ctrlKey||event.metaKey||event.shiftKey||a.hreflang||lang==='en'||!a.getAttribute('href').startsWith('/'))return
   const u=new URL(a.href)
   if(u.origin!==location.origin||!routes.has(u.pathname))return

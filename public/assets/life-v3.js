@@ -8,7 +8,7 @@ try{const v=JSON.parse(localStorage.getItem(key));if(v&&typeof v==="object"){for
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));return true}catch{return false}};
 const lang=()=>{try{const l=JSON.parse(localStorage.getItem("kokoway.lang.v1"));return ["en","ko","vi"].includes(l)?l:"en"}catch{return "en"}};
 const L=(a,b,c)=>({en:a,ko:b,vi:c}[lang()]);const tr=a=>L(...a);
-const dual=a=>'<span class="life-copy"><strong>'+e(tr(a))+'</strong>'+(!home&&lang()!=="ko"?'<small lang="ko">'+e(a[1])+'</small>':'')+'</span>';
+const dual=a=>'<span class="life-copy"><strong>'+e(tr(a))+'</strong>'+'</span>';
 const opts=(o,k)=>Object.entries(o).map(([v,a])=>'<option value="'+v+'"'+(v===state[k]?' selected':'')+'>'+e(tr(a))+'</option>').join("");
 const field=(id,label,o)=>'<label class="life-field"><span>'+e(tr(label))+'</span><select data-life-field="'+id+'">'+opts(o,id)+'</select></label>';
 const cityField=()=>state.region==="gyeonggi"?'<label class="life-field"><span>'+e(L("City (optional)","시·군 (선택)","Thành phố (tùy chọn)"))+'</span><select data-life-field="city"><option value="">'+e(L("All Gyeonggi / not sure","경기 전체·미정","Toàn Gyeonggi / chưa rõ"))+'</option><option value="suwon"'+(state.city==="suwon"?" selected":"")+'>'+e(L("Suwon","수원","Suwon"))+'</option></select></label>':'';

@@ -10,7 +10,7 @@ const moneyKeys=["stay","food","transit","activities"],validAmount=v=>Number.isI
 for(const k of moneyKeys)if(validAmount(st?.budget?.[k]))state.budget[k]=st.budget[k];
 let lang="en",uiLang="en";
 const baseLang=()=>["en","ko","vi"].includes(read("kokoway.lang.v1","en"))?read("kokoway.lang.v1","en"):"en";
-const L=(en,ko,vi)=>({en,ko,vi}[lang]||en),T=a=>L(...a),bi=a=>E(T(a))+(lang!=="ko"?'<small lang="ko">'+E(a[1])+'</small>':"");
+const L=(en,ko,vi)=>({en,ko,vi}[lang]||en),T=a=>L(...a),bi=a=>E(T(a));
 const tabs={sights:["Places to visit","관광명소","Điểm tham quan"],activities:["Things to do","액티비티","Hoạt động"],stays:["Where to stay","숙소","Nơi lưu trú"],plan:["My trip","나의 여행","Chuyến đi của tôi"]}, icons={sights:"⌖",activities:"✦",stays:"▣",plan:"✓"};
 let tab="sights",region="all",theme="all",q="",must=false,detailId="",dialog=null;
 function params(){const p=new URL(location.href).searchParams;tab=Object.hasOwn(tabs,p.get("tab"))?p.get("tab"):"sights";region=Object.hasOwn(regions,p.get("region"))?p.get("region"):"all";theme=Object.hasOwn(themes,p.get("theme"))?p.get("theme"):"all";q=(p.get("q")||"").slice(0,100);must=p.get("must")==="1"}

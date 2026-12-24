@@ -53,11 +53,11 @@ function rebuildDialog(){
  dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
  if(was)dialog.showModal();
 }
-function show(b){opener=b;if(!dialog)rebuildDialog();query.value="";filterGroup="";for(const x of dialog.querySelectorAll(".hp-dir-group-btn"))x.setAttribute("aria-pressed",String(x.dataset.group===""));content();dialog.showModal();b.setAttribute("aria-expanded","true");query.focus()}
+function show(b){opener=b;const first=!dialog;if(first)rebuildDialog();query.value="";filterGroup="";for(const x of dialog.querySelectorAll(".hp-dir-group-btn"))x.setAttribute("aria-pressed",String(x.dataset.group===""));if(!first)content();dialog.showModal();b.setAttribute("aria-expanded","true");query.focus()}
 function init(){
  const header=document.querySelector("header");if(!header||!document.body)return;const l=code();
- if(!bar?.isConnected||bar.previousElementSibling!==header){bar?.remove();bar=make("nav","hp-directory-bar");bar.dataset.noBilingual="";bar.setAttribute("aria-label",L("Service navigation","전체 서비스 탐색","Điều hướng dịch vụ"));header.insertAdjacentElement("afterend",bar);buildBar()}
- if(activeCode!==l){activeCode=l;buildBar();rebuildDialog()}
+ if(!bar?.isConnected||bar.previousElementSibling!==header){bar?.remove();bar=make("nav","hp-directory-bar");bar.dataset.noBilingual="";bar.setAttribute("aria-label",L("Service navigation","전체 서비스 탐색","Điều hướng dịch vụ"));header.insertAdjacentElement("afterend",bar);activeCode=""}
+ if(activeCode!==l){activeCode=l;buildBar();if(dialog)rebuildDialog()}
 }
 function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;init()})}
 document.addEventListener("kw:locale",schedule);new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});init();

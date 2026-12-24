@@ -24,7 +24,7 @@ const uuid=v=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9
 const copyLang=()=>window.KokoLocale?.current()?.code||lang();
 const copy=(o,key)=>o.terms_verified_at&&typeof o.translations?.[copyLang()]?.[key]==='string'?o.translations[copyLang()][key]:o[key];
 const originalOnly=o=>o.copy_lang&&o.copy_lang!==copyLang()&&!o.translations?.[copyLang()];
-const bi=a=>'<span class="fit-bi"><span>'+E(T(a))+'</span>'+(lang()!=="ko"?'<small lang="ko">'+E(a[1])+'</small>':"")+'</span>';
+const bi=a=>'<span class="fit-bi"><span>'+E(T(a))+'</span>'+'</span>';
 const regions={all:["All Korea / not sure","전국·미정","Toàn quốc / chưa rõ"],seoul:["Seoul","서울","Seoul"],busan:["Busan","부산","Busan"],daegu:["Daegu","대구","Daegu"],incheon:["Incheon","인천","Incheon"],gwangju:["Gwangju","광주","Gwangju"],daejeon:["Daejeon","대전","Daejeon"],ulsan:["Ulsan","울산","Ulsan"],sejong:["Sejong","세종","Sejong"],gyeonggi:["Gyeonggi","경기","Gyeonggi"],gangwon:["Gangwon","강원","Gangwon"],chungbuk:["Chungbuk","충북","Chungbuk"],chungnam:["Chungnam","충남","Chungnam"],jeonbuk:["Jeonbuk","전북","Jeonbuk"],jeonnam:["Jeonnam","전남","Jeonnam"],gyeongbuk:["Gyeongbuk","경북","Gyeongbuk"],gyeongnam:["Gyeongnam","경남","Gyeongnam"],jeju:["Jeju","제주","Jeju"]};
 const group=r=>r==="all"?"unknown":r==="seoul"?"seoul":["gyeonggi","incheon"].includes(r)?"metro":"other";
 const rg={seoul:["Seoul","서울","Seoul"],metro:["Gyeonggi / Incheon","경기·인천","Gyeonggi / Incheon"],other:["Other regions · confirm city","그 외 지역 · 시군 확인","Vùng khác · xác nhận thành phố"],unknown:["Area not verified","지역 미확인","Chưa xác minh khu vực"]};
