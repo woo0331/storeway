@@ -1,0 +1,1 @@
+{"private":true,"scripts":{"build":"node validate.mjs && node site/build.mjs"},"devDependencies":{"cheerio":"1.2.0","esbuild":"0.28.2","image-size":"2.4.0"}}

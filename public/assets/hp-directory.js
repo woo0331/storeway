@@ -27,7 +27,7 @@ function content(){
   const sec=make("section","hp-dir-group");sec.append(make("h3","hp-dir-group-title",T(g.label)));
   for(const id of ids){
    total++;const d=D.data[id],card=make("div","hp-dir-category"),head=link(D.href(id),"hp-dir-category-head");
-   const img=make("img","hp-dir-icon");img.src="/assets/"+d.icon;img.alt="";img.loading="lazy";
+   const img=make("img","hp-dir-icon");img.src="/assets/"+d.icon;img.alt="";img.width=40;img.height=40;img.loading="lazy";
    const text=make("span","hp-dir-category-name",catLabel(id));if(code()!=="ko")text.append(make("small","",d.title[1]));
    head.append(img,text,make("span","hp-dir-arrow","›"));card.append(head);
    const items=make("div","hp-dir-sub-links");
