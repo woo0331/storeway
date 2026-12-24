@@ -5,6 +5,10 @@ const G=()=>window.HPGlobal;
 const code=()=>G()?.lang()||document.documentElement.lang||"en";
 const T=a=>a[code()==="ko"?1:code()==="vi"?2:0]||a[0];
 const L=(a,b,c)=>T([a,b,c]);
+const core=()=>["en","ko","vi"].includes(code());
+const U=k=>G()?.directory(k)||k;
+const groupLabel=g=>g.id?U(g.id):G()?.t("All")||T(g.label);
+const localeDir=()=>["ar","ur"].includes(code())?"rtl":"ltr";
 const make=(tag,cl,txt)=>{let e=document.createElement(tag);if(cl)e.className=cl;if(txt!==undefined)e.textContent=txt;return e};
 const link=(url,cl,text)=>{let a=make("a",cl,text);a.href=url;return a};
 const catNow=()=>document.body.dataset.service||document.body.dataset.hub||(location.pathname==="/explore"?"travel":location.pathname==="/daily"?new URLSearchParams(location.search).get("topic"):location.pathname==="/club"?"community":"");
@@ -12,8 +16,9 @@ const norm=s=>G()?.normalize(s)||String(s||"").toLowerCase();
 let bar,dialog,opener,query,results,filterGroup="",activeCode="",pending=false;
 const catLabel=id=>["en","ko","vi"].includes(code())?T(D.data[id].title):G()?.category(id)||D.data[id].title[0];
 function buildBar(){
+ bar.lang=code();bar.dir=localeDir();bar.setAttribute("aria-label",U("all"));
  const wrap=make("div","hp-directory-inner"),open=make("button","hp-dir-open");
- open.type="button";open.setAttribute("aria-haspopup","dialog");open.setAttribute("aria-expanded",String(!!dialog?.open));open.append(make("span","hp-dir-grid-icon","☷"),make("span","",L("All services","전체 서비스","Tất cả dịch vụ")),make("span","hp-dir-chevron","⌄"));open.addEventListener("click",()=>show(open));
+ open.type="button";open.setAttribute("aria-haspopup","dialog");open.setAttribute("aria-expanded",String(!!dialog?.open));open.append(make("span","hp-dir-grid-icon","☷"),make("span","",U("all")),make("span","hp-dir-chevron","⌄"));open.addEventListener("click",()=>show(open));
  const items=make("div","hp-dir-mainlinks");for(const id of ["internet","mobile","rental","moving","home","jobs","shopping","community","travel"]){let a=link(D.path(id),"hp-dir-mainlink",catLabel(id));if(id===catNow())a.setAttribute("aria-current","page");items.append(a)}
  wrap.append(open,items);bar.replaceChildren(wrap);
 }
@@ -24,30 +29,32 @@ function content(){
  let total=0;
  for(const g of visible){
   const ids=g.cats.filter(id=>matches(id,q));if(!ids.length)continue;
-  const sec=make("section","hp-dir-group");sec.append(make("h3","hp-dir-group-title",T(g.label)));
+  const sec=make("section","hp-dir-group");sec.append(make("h3","hp-dir-group-title",groupLabel(g)));
   for(const id of ids){
    total++;const d=D.data[id],card=make("div","hp-dir-category"),head=link(D.href(id),"hp-dir-category-head");
    const img=make("img","hp-dir-icon");img.src="/assets/"+d.icon;img.alt="";img.loading="lazy";
-   const text=make("span","hp-dir-category-name",catLabel(id));if(code()!=="ko")text.append(make("small","",d.title[1]));
+   const text=make("span","hp-dir-category-name",catLabel(id));if(code()!=="ko"){const sub=make("small","",d.title[1]);sub.lang="ko";sub.dir="ltr";text.append(sub)}
    head.append(img,text,make("span","hp-dir-arrow","›"));card.append(head);
    const items=make("div","hp-dir-sub-links");
    const first=(S[id]||[]).find(f=>f.id===d.fields[0]);
-   if(first)for(const [value,label] of Object.entries(first.options)){items.append(link(D.href(id,first.id,value),"hp-dir-sub",T(label)))}
-   if(d.extra)for(const x of d.extra)items.append(link(x[3],"hp-dir-sub hp-dir-extra",T(x.slice(0,3))));
+   const subLink=(url,cl,label)=>{const a=link(url,cl,T(label));if(!core()){a.lang="en";a.dir="ltr";if(label[1]&&label[1]!==label[0]){const k=make("small","",label[1]);k.lang="ko";a.append(k)}}return a};
+   if(first)for(const [value,label] of Object.entries(first.options)){items.append(subLink(D.href(id,first.id,value),"hp-dir-sub",label))}
+   if(d.extra)for(const x of d.extra)items.append(subLink(x[3],"hp-dir-sub hp-dir-extra",x.slice(0,3)));
    card.append(items);sec.append(card)
   }results.append(sec)
  }
- if(!total){results.append(make("p","hp-dir-empty",L("No services found. Try another word.","검색 결과가 없습니다. 다른 검색어를 입력하세요.","Không tìm thấy dịch vụ. Thử từ khóa khác.")))}
- dialog.querySelector(".hp-dir-result-count").textContent=L(total+" services",total+"개 서비스",total+" dịch vụ");
+ if(!total){results.append(make("p","hp-dir-empty",U("empty")))}
+ const count=dialog.querySelector(".hp-dir-result-count");count.textContent=core()?L(total+" services",total+"개 서비스",total+" dịch vụ"):new Intl.NumberFormat(code()).format(total)+" / "+Object.keys(D.data).length;
+ count.setAttribute("aria-label",U("all")+" "+count.textContent);results.scrollTop=0;
 }
 function rebuildDialog(){
  const was=dialog?.open;if(was)dialog.close();if(dialog)dialog.remove();
- dialog=make("dialog","hp-dir-dialog");dialog.dataset.noBilingual="";dialog.setAttribute("aria-labelledby","hp-dir-title");
- const top=make("div","hp-dir-top"),title=make("div","hp-dir-heading");title.append(make("h2","",L("Explore all services","생활 서비스 전체보기","Khám phá tất cả dịch vụ")));title.firstChild.id="hp-dir-title";title.append(make("p","",L("Find a category, then compare reviewed products and providers.","필요한 서비스를 선택하고 검수된 상품·업체를 비교하세요.","Chọn dịch vụ rồi so sánh sản phẩm và nhà cung cấp đã duyệt.")));
- const close=make("button","hp-dir-close","×");close.type="button";close.setAttribute("aria-label",L("Close menu","전체 메뉴 닫기","Đóng menu"));close.addEventListener("click",()=>dialog.close());top.append(title,close);
- const search=make("div","hp-dir-search-row");query=make("input","hp-dir-search");query.type="search";query.maxLength=80;query.placeholder=L("Search services, e.g. KT, studio, SIM","서비스 검색: KT, 원룸, 유심","Tìm dịch vụ: KT, studio, SIM");query.setAttribute("aria-label",L("Search all services","전체 서비스 검색","Tìm tất cả dịch vụ"));query.addEventListener("input",content);search.append(query,make("span","hp-dir-result-count"));
- const filters=make("nav","hp-dir-groups");filters.setAttribute("aria-label",L("Service groups","서비스 그룹","Nhóm dịch vụ"));filterGroup="";
- for(const g of [{id:"",label:["All","전체","Tất cả"]},...D.groups]){const b=make("button","hp-dir-group-btn",T(g.label));b.type="button";b.dataset.group=g.id;b.setAttribute("aria-pressed",String(g.id===filterGroup));b.addEventListener("click",()=>{filterGroup=g.id;for(const x of filters.children)x.setAttribute("aria-pressed",String(x.dataset.group===filterGroup));content()});filters.append(b)}
+ dialog=make("dialog","hp-dir-dialog");dialog.dataset.noBilingual="";dialog.lang=code();dialog.dir=localeDir();dialog.setAttribute("aria-labelledby","hp-dir-title");
+ const top=make("div","hp-dir-top"),title=make("div","hp-dir-heading");title.append(make("h2","",U("title")));title.firstChild.id="hp-dir-title";const intro=make("p","",core()?L("Find a category, then compare reviewed products and providers.","필요한 서비스를 선택하고 검수된 상품·업체를 비교하세요.","Chọn dịch vụ rồi so sánh sản phẩm và nhà cung cấp đã duyệt."):U("notice"));if(!core()){const help=link("/global","hp-dir-language-help",G()?.t("Language help")||"Language help");intro.append(make("span",""," "),help)}title.append(intro);
+ const close=make("button","hp-dir-close","×");close.type="button";close.setAttribute("aria-label",U("close"));close.addEventListener("click",()=>dialog.close());top.append(title,close);
+ const search=make("div","hp-dir-search-row");query=make("input","hp-dir-search");query.type="search";query.maxLength=80;query.placeholder=core()?L("Search services, e.g. KT, studio, SIM","서비스 검색: KT, 원룸, 유심","Tìm dịch vụ: KT, studio, SIM"):(window.KokoLocale?.current()?.search||G()?.t("Search")||"Search");query.setAttribute("aria-label",G()?.t("Search")||"Search");query.dir="auto";query.addEventListener("input",content);const count=make("span","hp-dir-result-count");count.setAttribute("role","status");search.append(query,count);
+ const filters=make("nav","hp-dir-groups");filters.setAttribute("aria-label",U("title"));filterGroup="";
+ for(const g of [{id:"",label:["All","전체","Tất cả"]},...D.groups]){const b=make("button","hp-dir-group-btn",groupLabel(g));b.type="button";b.dataset.group=g.id;b.setAttribute("aria-pressed",String(g.id===filterGroup));b.addEventListener("click",()=>{filterGroup=g.id;for(const x of filters.children)x.setAttribute("aria-pressed",String(x.dataset.group===filterGroup));content()});filters.append(b)}
  results=make("div","hp-dir-results");dialog.append(top,search,filters,results);document.body.append(dialog);content();
  dialog.addEventListener("close",()=>{bar?.querySelector(".hp-dir-open")?.setAttribute("aria-expanded","false");opener?.focus()});
  dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
