@@ -287,3 +287,15 @@ html[lang=ko] :is(.detail-hero,.kw-hub-hero,.community-hero,.travel-hero) h1{wor
  .hp-choice-options{padding:10px 14px 14px}
  .hp-choice-option{font-size:.96rem}
 }
+
+/* Preserve readable labels even when long partner names or translated text are loaded. */
+@media(max-width:760px){
+ .kw-fit :is(.fit-btn,.fit-mini,.fit-chip,.fit-chip-reset,.fit-store-link,.fit-full-detail,.fit-area-chips button,.fit-view-group button){min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal}
+ .kw-fit .fit-store-link{margin-left:0}
+ .kw-fit .fit-region-heading{flex-wrap:wrap}
+ .kw-fit .fit-region-heading small{flex:0 1 auto;min-width:0;max-width:100%;overflow-wrap:anywhere}
+ .kw-fit .fit-phrase-inner{flex-wrap:wrap}
+ .kw-fit .fit-phrase-inner button{flex:0 1 auto;max-width:100%;white-space:normal}
+ .kw-fit .fit-find-label small{line-height:1.5}
+ .kw-fit .fit-view-group{max-width:100%}
+}

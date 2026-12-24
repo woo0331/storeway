@@ -89,7 +89,7 @@ const simpleConfig={
  moving:{fields:["move","price_krw"],labels:{move:["What help do you need?","어떤 도움이 필요한가요?","Bạn cần hỗ trợ gì?"]}},
  home:{fields:["stay_days","monthly_krw"],quick:"housing",labels:{stay_days:["How long will you stay?","얼마나 머무르나요?","Bạn ở bao lâu?"]}},
  car:{fields:["use","price_krw"],labels:{use:["How do you need a car?","차량을 어떻게 이용하나요?","Bạn cần xe như thế nào?"]}},
- jobs:{fields:["job","work"],labels:{job:["What work do you want?","어떤 일을 찾나요?","Bạn muốn làm công việc gì?"],work:["When can you work?","어떻게 근무하나요?","Bạn muốn làm theo hình thức nào?"]}},
+ jobs:{fields:["job","work"],labels:{job:["What work do you want?","어떤 일을 찾나요?","Bạn muốn làm công việc gì?"],work:["What work schedule do you prefer?","어떤 근무 형태를 원하나요?","Bạn muốn làm theo hình thức nào?"]}},
  visa:{fields:["task","qualification"],labels:{task:["What do you need help with?","무엇을 도와드릴까요?","Bạn cần hỗ trợ gì?"],qualification:["What kind of help?","어떤 안내가 필요한가요?","Bạn cần loại hỗ trợ nào?"]}},
  shopping:{fields:["product","price_krw"],labels:{product:["What are you shopping for?","무엇을 사고 싶나요?","Bạn muốn mua gì?"]}},
  used:{fields:["item","price_krw"],labels:{item:["What are you looking for?","어떤 물건을 찾나요?","Bạn đang tìm đồ gì?"]}},
@@ -169,18 +169,27 @@ function syncChoiceControls(box){
   button.disabled=select.disabled;
  }
 }
+function finishChoice(){
+ const trigger=choiceTrigger,target=choiceReplacement();
+ trigger?.setAttribute("aria-expanded","false");
+ choiceSource=null;choiceTrigger=null;choiceKey=null;
+ if(target)focusFit(target);
+}
+function closeChoice(dialog){
+ if(!dialog.open)return;
+ dialog.close();
+ finishChoice();
+}
 function createChoiceDialog(){
  const dialog=document.createElement("dialog");dialog.className="hp-choice-dialog";dialog.dataset.noBilingual="";
  dialog.setAttribute("aria-labelledby","hp-choice-title");
  dialog.innerHTML='<div class="hp-choice-sheet"><header class="hp-choice-header"><div><h2 id="hp-choice-title"></h2><p class="hp-choice-subtitle"></p></div><button type="button" class="hp-choice-close"></button></header><label class="hp-choice-search" hidden><span></span><input type="search" autocomplete="off" maxlength="80"></label><div class="hp-choice-options" role="group" aria-labelledby="hp-choice-title"></div><p class="hp-choice-no-results" hidden></p></div>';
- dialog.querySelector(".hp-choice-close").addEventListener("click",()=>dialog.close());
- dialog.addEventListener("click",ev=>{if(ev.target===dialog)dialog.close()});
- dialog.addEventListener("close",()=>{
-  choiceTrigger?.setAttribute("aria-expanded","false");
-  const target=choiceReplacement();
-  if(target)focusFit(target);
-  choiceSource=null;choiceTrigger=null;choiceKey=null;
- });
+ dialog.querySelector(".hp-choice-close").addEventListener("click",()=>closeChoice(dialog));
+ dialog.addEventListener("click",ev=>{if(ev.target===dialog)closeChoice(dialog)});
+ dialog.addEventListener("cancel",ev=>{ev.preventDefault();closeChoice(dialog)});
+ // The native close event may be queued until the next frame; never clear a newly
+ // opened choice or leave aria-expanded stale after rapid consecutive selections.
+ dialog.addEventListener("close",()=>{if(!dialog.open&&choiceSource)finishChoice()});
  dialog.querySelector("input").addEventListener("input",ev=>{
   const q=ev.target.value.trim().toLocaleLowerCase(),rows=[...dialog.querySelectorAll(".hp-choice-option")];let found=false;
   for(const row of rows){row.hidden=q&&!row.textContent.toLocaleLowerCase().includes(q);if(!row.hidden)found=true}
@@ -207,15 +216,15 @@ function openChoice(select,trigger){
   button.textContent=opt.textContent.trim();button.disabled=opt.disabled||opt.parentElement?.disabled===true;
   button.setAttribute("aria-pressed",String(opt.selected));button.dataset.value=opt.value;
   button.addEventListener("click",()=>{
-   const source=choiceReplacement();if(!source||!source.isConnected){dialog.close();return}
+   const source=choiceReplacement();if(!source||!source.isConnected){closeChoice(dialog);return}
    const actual=[...source.options].find(o=>o.value===button.dataset.value&&!o.disabled);
-   if(!actual){dialog.close();return}
+   if(!actual){closeChoice(dialog);return}
    if(source.value!==actual.value){source.value=actual.value;source.dispatchEvent(new Event("change",{bubbles:true}));}
-   dialog.close();
+   closeChoice(dialog);
   });
   rows.append(button);
  }
- trigger.setAttribute("aria-expanded","true");dialog.showModal();
+ trigger.focus({preventScroll:true});trigger.setAttribute("aria-expanded","true");dialog.showModal();
  const selected=rows.querySelector('[aria-pressed="true"]:not(:disabled)');
  (selected||close).focus({preventScroll:true});
  selected?.scrollIntoView({block:"nearest"});
@@ -382,8 +391,8 @@ function render(box){
  banking:["Institution information only. Confirm fees and terms directly. No financial advice or transfers.","금융기관 이용 안내입니다. 수수료·이용 조건은 해당 기관에 확인하세요. 금융 자문·송금은 처리하지 않습니다.","Chỉ cung cấp thông tin tổ chức. Xác nhận phí và điều kiện trực tiếp. Không tư vấn tài chính hay chuyển tiền."]
  };const safeInfo=info[cat]?'<p class="fit-category-note">'+E(T(info[cat]))+'</p>':'';
  box.innerHTML='<div class="fit-head"><div class="fit-head-text"><h2 id="kw-fit-title">'+bi(names[cat]||["Approved local services","검수된 입점 상품·서비스","Dịch vụ đã duyệt"])+'</h2><p>'+E(L("Choose your needs. Only approved listings appear below.","원하는 조건을 선택하세요. 승인된 상품만 아래에 표시됩니다.","Chọn nhu cầu của bạn. Chỉ tin đã duyệt xuất hiện bên dưới."))+'</p></div><button type="button" class="fit-btn fit-secondary fit-find-top" data-fit-action="find">'+bi(["Find my match","내 조건 찾기","Tìm theo nhu cầu"])+'</button></div>'+safeInfo+(cat==='home'?'<nav class="fit-share-links" aria-label="'+E(L('Sharehouse services','쉐어하우스 서비스','Dịch vụ nhà ở chung'))+'"><button type="button" class="fit-share-link" data-fit-action="sharehouse"><strong>'+E(L('Find a sharehouse','쉐어하우스 매물','Tìm nhà ở chung'))+'</strong><small>'+E(L('Browse approved rooms','검수된 입점 매물 보기','Xem phòng đã duyệt'))+'</small></button><a class="fit-share-link" href="/club?interest=sharehouse"><strong>'+E(L('Find a roommate','룸메이트 찾기','Tìm bạn ở ghép'))+'</strong><small>'+E(L('Meet other housing seekers','함께 살 사람 찾기','Gặp người cũng tìm nhà'))+'</small></a></nav>':cat==='community'?'<nav class="fit-share-links"><a class="fit-share-link" href="/club?interest=gatherings"><strong>'+E(L('Local gatherings','지역 동아리·모임','Nhóm địa phương'))+'</strong><small>'+E(L('Choose up to two areas','희망 지역 최대 두 곳 설정','Chọn tối đa hai khu vực'))+'</small></a><a class="fit-share-link" href="/club?interest=sharehouse"><strong>'+E(L('Roommate matching','룸메이트 찾기','Tìm bạn ở ghép'))+'</strong><small>'+E(L('Meet other housing seekers','함께 살 사람 찾기','Gặp người cũng tìm nhà'))+'</small></a></nav>':'')+
- '<div class="fit-condition-panel hp-simple-panel"><div class="fit-find-label"><h3>'+E(L("Find what fits you","내게 맞는 상품 찾기","Tìm dịch vụ phù hợp"))+'</h3><span class="fit-selection-count"></span><small>'+E(L("Choose what you know. Skip the rest.","아는 조건만 선택하세요.","Chọn mục bạn biết. Bỏ qua mục còn lại."))+'</small></div>'+
- '<div class="hp-simple-main">'+select("region",["Where?","어느 지역인가요?","Khu vực"],labelOptions(regions,state.region,false))+primary+'<button type="button" class="fit-btn fit-primary hp-simple-search" data-fit-action="apply-conditions">'+E(L("Find listings","상품 찾기","Tìm dịch vụ"))+'</button></div>'+internetCheck+simpleNote+brandDiscovery+
+ '<div class="fit-condition-panel hp-simple-panel"><div class="fit-find-label"><h3>'+E(L("Find what fits you","내게 맞는 상품 찾기","Tìm dịch vụ phù hợp"))+'</h3><span class="fit-selection-count"></span><small>'+E(L("Choose what you know. Leave other conditions open.","아는 조건만 선택하고, 나머지는 선택하지 않아도 됩니다.","Chọn điều kiện bạn biết. Có thể bỏ qua mục còn lại."))+'</small></div>'+
+ '<div class="hp-simple-main">'+select("region",["Where in Korea?","어느 지역인가요?","Khu vực nào ở Hàn Quốc?"],labelOptions(regions,state.region,false))+primary+'<button type="button" class="fit-btn fit-primary hp-simple-search" data-fit-action="apply-conditions">'+E(L("Find matching listings","조건에 맞는 상품 찾기","Tìm dịch vụ phù hợp"))+'</button></div>'+internetCheck+simpleNote+brandDiscovery+
  '<div class="hp-simple-toolbar">'+extraFilters+saveTools+'</div><p class="fit-saved-status" role="status">'+E(savedProfile()?L("Search saved on this device (no keyword)","이 기기에 조건 저장됨 · 검색어 제외","Đã lưu trên thiết bị (không từ khóa)"):"")+'</p><div class="fit-active" hidden></div></div>'+
  '<div class="fit-market-section"><div class="fit-result-heading" tabindex="-1"><h3>'+E(L('Listings & providers','상품·매물·업체 리스트','Tin & nhà cung cấp'))+'</h3><span class="fit-result-count fit-count" aria-live="polite"></span><div class="fit-view-group" aria-label="'+E(L('Listing view','목록 보기 방식','Kiểu hiển thị'))+'"><button type="button" data-fit-action="view-list" aria-pressed="'+(state.view==='list')+'">'+E(L('List','리스트','Danh sách'))+'</button><button type="button" data-fit-action="view-cards" aria-pressed="'+(state.view==='cards')+'">'+E(L('Cards','카드','Thẻ'))+'</button></div></div><div class="fit-region-nav" hidden></div><div class="fit-list-tools"><label class="fit-check"><input type="checkbox" data-fit-strict '+(state.strict?'checked':'')+'>'+bi(["Verified language support only","검증된 언어 지원만","Chỉ ngôn ngữ đã xác minh"])+'</label><label class="fit-check"><input type="checkbox" data-fit-saved '+(state.savedOnly?'checked':'')+'>'+bi(["Saved only","저장한 상품만","Chỉ tin đã lưu"])+'</label><label class="fit-sort">'+E(L("Sort","정렬","Sắp xếp"))+'<select data-fit-sort>'+opt("recommended",L("Best match for me","내 조건 추천","Phù hợp với tôi"),state.sort)+opt("recent",L("Recently reviewed","최근 검수순","Mới duyệt"),state.sort)+opt("name",L("Listing name","상품명순","Tên tin"),state.sort)+opt("provider",L("Company name","업체명순","Tên đơn vị"),state.sort)+priceSort+'</select></label><label class="fit-sort fit-group-control">'+E(L('Group','목록 정리','Nhóm'))+'<select data-fit-grouping>'+opt('region',L('By region','지역별','Theo khu vực'),state.grouping)+opt('overall',L('Overall sort','전체 정렬','Sắp xếp tất cả'),state.grouping)+'</select></label></div>'+
  '<div class="fit-results"><p class="fit-local-status" role="status"></p><div class="fit-comparison" hidden></div><div class="fit-result-content" aria-live="polite"></div></div><p class="fit-form-note">'+E(L("Filters use verified listing data. Listings without a selected detail are excluded. Region-only information may require confirmation. Actual availability must be confirmed.","검색은 검수된 등록 정보 기준입니다. 선택 조건이 없는 상품은 제외됩니다. 광역 지역만 등록된 업체는 상세 지역 확인이 필요합니다. 실제 이용 조건은 별도 확인하세요.","Bộ lọc dùng dữ liệu đã duyệt. Tin thiếu điều kiện bị loại. Cần xác nhận khu vực chi tiết và khả năng cung cấp."))+'</p></div>'+
@@ -456,4 +465,5 @@ document.addEventListener("click",async ev=>{
 new MutationObserver(apply).observe(document.body,{childList:true,subtree:true});
 document.addEventListener("kw:locale",apply);window.addEventListener("popstate",apply);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&status==="ready"&&Date.now()-lastLoaded>30000)load()});apply();if(detail)load();
 })();
+
 
