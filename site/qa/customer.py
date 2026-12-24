@@ -14,7 +14,10 @@ with sync_playwright() as pw:
         p.wait_for_selector('.hp-dir-dialog[open] .hp-dir-result-count')
         p.keyboard.press('Escape')
         p.locator('#daily-home').scroll_into_view_if_needed()
-        p.wait_for_selector('#daily-home a')
+        p.wait_for_selector('#daily-home .daily-home-heading')
+        p.locator('#services').scroll_into_view_if_needed()
+        p.wait_for_selector('#categories button.category')
+        assert p.locator('#categories button.category').count()==12
         p.goto(url+prefix+'/services/mobile')
         p.click('.hp-guide a[href*="compare"]')
         p.wait_for_url(url+prefix+'/compare#cost-guide')

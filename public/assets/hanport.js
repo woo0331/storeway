@@ -28,12 +28,12 @@
     const pack=window.KokoLocale.current();
     const i=Math.max(0,['en','ko','vi'].indexOf(pack.code));
     const G=window.HPGlobal, categoryKeys={phone:'mobile',wifi:'internet',house:'home',move:'moving',visa:'visa',work:'jobs',workLink:'jobs',short:'travel',talk:'community'},labelKeys={user:'Account',all:'All',ask:'Consultation'};
-    for(const el of document.querySelectorAll('[data-hp]')){const k=el.dataset.hp;el.textContent=!pack.full&&G?(categoryKeys[k]?G.category(categoryKeys[k],pack.code):labelKeys[k]?G.t(labelKeys[k],pack.code):copy[k][0]):copy[k][i]||copy[k][0];}
+    for(const el of document.querySelectorAll('[data-hp]')){const k=el.dataset.hp;const label=!pack.full&&G?(categoryKeys[k]?G.category(categoryKeys[k],pack.code):labelKeys[k]?G.t(labelKeys[k],pack.code):copy[k][0]):copy[k][i]||copy[k][0];if(el.textContent!==label)el.textContent=label;}
     if(pack.full){
       const [first,last]=copy.title[i].split('|');
       const accent=document.createElement('span');
       accent.textContent=last;
-      document.querySelector('#home h1').replaceChildren(first,accent);
+      const title=document.querySelector('#home h1');if(title.textContent!==first+last)title.replaceChildren(first,accent);
       document.querySelector('#search').placeholder=copy.search[i];
     }
   }
