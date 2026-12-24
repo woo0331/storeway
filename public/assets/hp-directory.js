@@ -5,59 +5,94 @@ const G=()=>window.HPGlobal;
 const code=()=>G()?.lang()||document.documentElement.lang||"en";
 const T=a=>a[code()==="ko"?1:code()==="vi"?2:0]||a[0];
 const L=(a,b,c)=>T([a,b,c]);
+const core=()=>["en","ko","vi"].includes(code());
+const U=k=>G()?.directory(k)||k;
+const groupLabel=g=>g.id?U(g.id):G()?.t("All")||T(g.label);
+const localeDir=()=>["ar","ur"].includes(code())?"rtl":"ltr";
 const make=(tag,cl,txt)=>{let e=document.createElement(tag);if(cl)e.className=cl;if(txt!==undefined)e.textContent=txt;return e};
 const link=(url,cl,text)=>{let a=make("a",cl,text);a.href=url;return a};
-const catNow=()=>document.body.dataset.service||document.body.dataset.hub||((document.documentElement.dataset.hpRoute||location.pathname)==="/explore"?"travel":(document.documentElement.dataset.hpRoute||location.pathname)==="/daily"?new URLSearchParams(location.search).get("topic"):(document.documentElement.dataset.hpRoute||location.pathname)==="/club"?"community":"");
+const catNow=()=>document.body.dataset.service||document.body.dataset.hub||(location.pathname==="/explore"?"travel":location.pathname==="/daily"?new URLSearchParams(location.search).get("topic"):location.pathname==="/club"?"community":"");
 const norm=s=>G()?.normalize(s)||String(s||"").toLowerCase();
 let bar,dialog,opener,query,results,filterGroup="",activeCode="",pending=false;
 const catLabel=id=>["en","ko","vi"].includes(code())?T(D.data[id].title):G()?.category(id)||D.data[id].title[0];
 function buildBar(){
+ bar.lang=code();bar.dir=localeDir();bar.setAttribute("aria-label",U("all"));
  const wrap=make("div","hp-directory-inner"),open=make("button","hp-dir-open");
- open.type="button";open.setAttribute("aria-haspopup","dialog");open.setAttribute("aria-expanded",String(!!dialog?.open));open.append(make("span","hp-dir-grid-icon","☷"),make("span","",L("All services","전체 서비스","Tất cả dịch vụ")),make("span","hp-dir-chevron","⌄"));open.addEventListener("click",()=>show(open));
+ open.type="button";open.setAttribute("aria-haspopup","dialog");open.setAttribute("aria-expanded",String(!!dialog?.open));open.append(make("span","hp-dir-grid-icon","☷"),make("span","",U("all")),make("span","hp-dir-chevron","⌄"));open.addEventListener("click",()=>show(open));
  const items=make("div","hp-dir-mainlinks");for(const id of ["internet","mobile","rental","moving","home","jobs","shopping","community","travel"]){let a=link(D.path(id),"hp-dir-mainlink",catLabel(id));if(id===catNow())a.setAttribute("aria-current","page");items.append(a)}
  wrap.append(open,items);bar.replaceChildren(wrap);
 }
-function matches(id,q){const d=D.data[id];let text=[...d.title,catLabel(id),...(S[id]||[]).filter(f=>d.fields.includes(f.id)).flatMap(f=>Object.values(f.options||{}).flat())].join(" ");return !q||norm(text).includes(q)||(G()?.find(q)||[]).includes(id)}
+function matches(id,q){const d=D.data[id];let text=[id==="mobile"?"sim esim eSIM":"",...d.title,catLabel(id),...(S[id]||[]).filter(f=>d.fields.includes(f.id)).flatMap(f=>Object.values(f.options||{}).flat())].join(" ");return !q||norm(text).includes(q)||(G()?.find(q)||[]).includes(id)}
 function content(){
  const q=norm(query.value.trim());results.replaceChildren();
  const visible=D.groups.filter(g=>!filterGroup||g.id===filterGroup);
  let total=0;
  for(const g of visible){
   const ids=g.cats.filter(id=>matches(id,q));if(!ids.length)continue;
-  const sec=make("section","hp-dir-group");sec.append(make("h3","hp-dir-group-title",T(g.label)));
+  const sec=make("section","hp-dir-group");sec.append(make("h3","hp-dir-group-title",groupLabel(g)));
   for(const id of ids){
    total++;const d=D.data[id],card=make("div","hp-dir-category"),head=link(D.href(id),"hp-dir-category-head");
-   const img=make("img","hp-dir-icon");img.src="/assets/"+d.icon;img.alt="";img.width=40;img.height=40;img.loading="lazy";
-   const text=make("span","hp-dir-category-name",catLabel(id));if(code()!=="ko")text.append(make("small","",d.title[1]));
+   const img=make("img","hp-dir-icon");img.src="/assets/"+d.icon;img.alt="";img.loading="lazy";
+   const text=make("span","hp-dir-category-name",catLabel(id));
    head.append(img,text,make("span","hp-dir-arrow","›"));card.append(head);
    const items=make("div","hp-dir-sub-links");
    const first=(S[id]||[]).find(f=>f.id===d.fields[0]);
-   if(first)for(const [value,label] of Object.entries(first.options)){items.append(link(D.href(id,first.id,value),"hp-dir-sub",T(label)))}
-   if(d.extra)for(const x of d.extra)items.append(link(x[3],"hp-dir-sub hp-dir-extra",T(x.slice(0,3))));
+   const subLink=(url,cl,label)=>{const a=link(url,cl,T(label));if(!core()){a.lang="en";a.dir="ltr";}return a};
+   if(first)for(const [value,label] of Object.entries(first.options)){items.append(subLink(D.href(id,first.id,value),"hp-dir-sub",label))}
+   if(d.extra)for(const x of d.extra)items.append(subLink(x[3],"hp-dir-sub hp-dir-extra",x.slice(0,3)));
    card.append(items);sec.append(card)
   }results.append(sec)
  }
- if(!total){results.append(make("p","hp-dir-empty",L("No services found. Try another word.","검색 결과가 없습니다. 다른 검색어를 입력하세요.","Không tìm thấy dịch vụ. Thử từ khóa khác.")))}
- dialog.querySelector(".hp-dir-result-count").textContent=L(total+" services",total+"개 서비스",total+" dịch vụ");
+ if(!total){results.append(make("p","hp-dir-empty",U("empty")))}
+ const count=dialog.querySelector(".hp-dir-result-count");count.textContent=core()?L(total+" services",total+"개 서비스",total+" dịch vụ"):new Intl.NumberFormat(code()).format(total)+" / "+Object.keys(D.data).length;
+ count.setAttribute("aria-label",U("all")+" "+count.textContent);results.scrollTop=0;
 }
 function rebuildDialog(){
  const was=dialog?.open;if(was)dialog.close();if(dialog)dialog.remove();
- dialog=make("dialog","hp-dir-dialog");dialog.dataset.noBilingual="";dialog.setAttribute("aria-labelledby","hp-dir-title");
- const top=make("div","hp-dir-top"),title=make("div","hp-dir-heading");title.append(make("h2","",L("Explore all services","생활 서비스 전체보기","Khám phá tất cả dịch vụ")));title.firstChild.id="hp-dir-title";title.append(make("p","",L("Find a category, then compare reviewed products and providers.","필요한 서비스를 선택하고 검수된 상품·업체를 비교하세요.","Chọn dịch vụ rồi so sánh sản phẩm và nhà cung cấp đã duyệt.")));
- const close=make("button","hp-dir-close","×");close.type="button";close.setAttribute("aria-label",L("Close menu","전체 메뉴 닫기","Đóng menu"));close.addEventListener("click",()=>dialog.close());top.append(title,close);
- const search=make("div","hp-dir-search-row");query=make("input","hp-dir-search");query.type="search";query.maxLength=80;query.placeholder=L("Search services, e.g. KT, studio, SIM","서비스 검색: KT, 원룸, 유심","Tìm dịch vụ: KT, studio, SIM");query.setAttribute("aria-label",L("Search all services","전체 서비스 검색","Tìm tất cả dịch vụ"));query.addEventListener("input",content);search.append(query,make("span","hp-dir-result-count"));
- const filters=make("nav","hp-dir-groups");filters.setAttribute("aria-label",L("Service groups","서비스 그룹","Nhóm dịch vụ"));filterGroup="";
- for(const g of [{id:"",label:["All","전체","Tất cả"]},...D.groups]){const b=make("button","hp-dir-group-btn",T(g.label));b.type="button";b.dataset.group=g.id;b.setAttribute("aria-pressed",String(g.id===filterGroup));b.addEventListener("click",()=>{filterGroup=g.id;for(const x of filters.children)x.setAttribute("aria-pressed",String(x.dataset.group===filterGroup));content()});filters.append(b)}
+ dialog=make("dialog","hp-dir-dialog");dialog.dataset.noBilingual="";dialog.lang=code();dialog.dir=localeDir();dialog.setAttribute("aria-labelledby","hp-dir-title");
+ const top=make("div","hp-dir-top"),title=make("div","hp-dir-heading");title.append(make("h2","",U("title")));title.firstChild.id="hp-dir-title";const intro=make("p","",core()?L("Find a category, then compare reviewed products and providers.","필요한 서비스를 선택하고 검수된 상품·업체를 비교하세요.","Chọn dịch vụ rồi so sánh sản phẩm và nhà cung cấp đã duyệt."):U("notice"));if(!core()){const help=link("/global","hp-dir-language-help",G()?.t("Language help")||"Language help");intro.append(make("span",""," "),help)}title.append(intro);
+ const close=make("button","hp-dir-close","×");close.type="button";close.setAttribute("aria-label",U("close"));close.addEventListener("click",()=>dialog.close());top.append(title,close);
+ const search=make("div","hp-dir-search-row");query=make("input","hp-dir-search");query.type="search";query.maxLength=80;query.placeholder=core()?L("Search services, e.g. KT, studio, SIM","서비스 검색: KT, 원룸, 유심","Tìm dịch vụ: KT, studio, SIM"):(window.KokoLocale?.current()?.search||G()?.t("Search")||"Search");query.setAttribute("aria-label",G()?.t("Search")||"Search");query.dir="auto";query.addEventListener("input",content);const count=make("span","hp-dir-result-count");count.setAttribute("role","status");search.append(query,count);
+ const filters=make("nav","hp-dir-groups");filters.setAttribute("aria-label",U("title"));filterGroup="";
+ for(const g of [{id:"",label:["All","전체","Tất cả"]},...D.groups]){const b=make("button","hp-dir-group-btn",groupLabel(g));b.type="button";b.dataset.group=g.id;b.setAttribute("aria-pressed",String(g.id===filterGroup));b.addEventListener("click",()=>{filterGroup=g.id;for(const x of filters.children)x.setAttribute("aria-pressed",String(x.dataset.group===filterGroup));content()});filters.append(b)}
  results=make("div","hp-dir-results");dialog.append(top,search,filters,results);document.body.append(dialog);content();
- dialog.addEventListener("close",()=>{bar?.querySelector(".hp-dir-open")?.setAttribute("aria-expanded","false");opener?.focus()});
+ dialog.addEventListener("close",()=>{bar?.querySelector(".hp-dir-open")?.setAttribute("aria-expanded","false");opener?.setAttribute("aria-expanded","false");opener?.focus()});
  dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
  if(was)dialog.showModal();
 }
-function show(b){opener=b;const first=!dialog;if(first)rebuildDialog();query.value="";filterGroup="";for(const x of dialog.querySelectorAll(".hp-dir-group-btn"))x.setAttribute("aria-pressed",String(x.dataset.group===""));if(!first)content();dialog.showModal();b.setAttribute("aria-expanded","true");query.focus()}
+function show(b,initialQuery=""){opener=b;if(!dialog)rebuildDialog();query.value=String(initialQuery).slice(0,80);filterGroup="";for(const x of dialog.querySelectorAll(".hp-dir-group-btn"))x.setAttribute("aria-pressed",String(x.dataset.group===""));content();if(!dialog.open)dialog.showModal();b.setAttribute("aria-expanded","true");query.focus()}
+
+let homeBound=false;
+function homeText(el,value){if(el&&el.textContent!==value)el.textContent=value}
+function buildHome(){
+ if(!document.body.classList.contains("home-page"))return;
+ const grid=document.querySelector("#categories"),form=document.querySelector("#search-form"),input=document.querySelector("#search");
+ if(!grid||!form||!input)return;
+ const lang=code();
+ if(grid.dataset.hpHomeLocale!==lang||grid.querySelectorAll(":scope > a.hp-home-category").length!==Object.keys(D.data).length){
+  const nodes=Object.entries(D.data).map(([id,d])=>{
+   const a=link(D.path(id),"category hp-home-category");a.lang=lang;a.dir=localeDir();
+   const im=make("img","hp-home-category-image");im.src="/assets/"+d.icon;im.alt="";im.width=48;im.height=48;im.loading="lazy";im.decoding="async";
+   a.append(im,make("strong","",catLabel(id)));return a;
+  });grid.dataset.hpHomeLocale=lang;grid.replaceChildren(...nodes);
+ }
+ for(const label of document.querySelectorAll("[data-hp-home-category]")){label.lang=lang;label.dir=localeDir();homeText(label,catLabel(label.dataset.hpHomeCategory))}
+ homeText(document.querySelector("[data-hp-home-title]"),core()?L("Start here","여기서 시작하세요","Bắt đầu tại đây"):U("title"));
+ homeText(document.querySelector("[data-hp-home-all]"),U("all")+" · "+new Intl.NumberFormat(lang).format(Object.keys(D.data).length));
+ input.setAttribute("aria-label",G()?.t("Search")||"Search");input.placeholder=core()?L("Search services","서비스 검색","Tìm dịch vụ"):(window.KokoLocale?.current()?.search||G()?.t("Search")||"Search");input.dir="auto";
+ if(!homeBound){
+  homeBound=true;
+  const browse=document.querySelector("[data-hp-home-browse]");
+  if(browse){browse.setAttribute("aria-haspopup","dialog");browse.addEventListener("click",e=>{e.preventDefault();show(browse)})}
+  const submit=form.querySelector('button[type="submit"]');
+  if(submit)submit.setAttribute("aria-haspopup","dialog");
+  form.addEventListener("submit",e=>{e.preventDefault();e.stopImmediatePropagation();show(submit||input,input.value.trim())},true);
+ }
+}
 function init(){
  const header=document.querySelector("header");if(!header||!document.body)return;const l=code();
  if(!bar?.isConnected||bar.previousElementSibling!==header){bar?.remove();bar=make("nav","hp-directory-bar");bar.dataset.noBilingual="";bar.setAttribute("aria-label",L("Service navigation","전체 서비스 탐색","Điều hướng dịch vụ"));header.insertAdjacentElement("afterend",bar);activeCode=""}
- if(activeCode!==l){activeCode=l;buildBar();if(dialog)rebuildDialog()}
+ if(activeCode!==l){activeCode=l;buildBar();if(dialog)rebuildDialog()}buildHome()
 }
 function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;init()})}
 document.addEventListener("kw:locale",schedule);new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});init();

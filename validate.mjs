@@ -17,3 +17,22 @@ assert.equal(spawnSync(process.execPath,['--check','api/kokoway.js'],{stdio:'inh
 assert.equal(spawnSync(process.execPath,['--check','api/kw-maintenance.js'],{stdio:'inherit'}).status,0);
 assert.equal(spawnSync(process.execPath,['--check','api/life.js'],{stdio:'inherit'}).status,0);
 console.log('PASS: all scripts, 12 category routes, jobs/market hubs, travel guide and tailored category conditions, 3-language reviewed content schemas, images, and local asset references.')
+
+// Review gate for the 19-service directory and public metadata; private pages remain excluded.
+const localeSource=fs.readFileSync('public/assets/locale-v2.js','utf8');
+const localeRows=localeSource.match(/const rows=`([\s\S]*?)`;/)[1].split('\n');
+const localeCategoryIds=['internet','mobile','rental','moving','home','car','jobs','visa','shopping','used','community','benefits'];
+const localePacks=localeRows.map(row=>{const p=row.split('|');return {code:p[0],categories:Object.fromEntries(localeCategoryIds.map((id,i)=>[id,p[11+i]]))}});
+assert.equal(localePacks.length,31);
+assert.equal(new Set(localePacks.map(l=>l.code)).size,31);
+const dirContext={window:{KokoLocale:{locales:localePacks,current:()=>localePacks[0]}}};vm.createContext(dirContext);
+for(const file of ['hp-global-data.js','hp-directory-data.js','market-schema-v1.js'])vm.runInContext(fs.readFileSync('public/assets/'+file,'utf8'),dirContext);
+const {HPGlobal:G,HPDirectory:D,KWMarketSchema:S}=dirContext.window;
+const directoryIds=Object.keys(D.data);assert.equal(directoryIds.length,19);
+assert.equal(new Set(D.groups.flatMap(g=>g.cats)).size,19);
+for(const id of directoryIds){const page=D.path(id).split('?')[0];assert(fs.existsSync('public'+page+'.html'),page);assert(fs.existsSync('public/assets/'+D.data[id].icon),id);assert(S[id]?.length,id);for(const l of localePacks){const label=G.category(id,l.code);assert(typeof label==='string'&&label.trim()&&label!==id,l.code+' '+id)}}
+for(const l of localePacks)for(const k of ['all','title','connect','settle','daily','shop','enjoy','empty','close','notice'])assert(G.directory(k,l.code)!==k,l.code+' '+k);
+const sitemap=fs.readFileSync('public/sitemap.xml','utf8'),publicUrls=[...sitemap.matchAll(/<loc>(https:\/\/storeway\.co\.kr[^<]*)<\/loc>/g)].map(m=>m[1]);assert.equal(new Set(publicUrls).size,publicUrls.length);
+for(const u of publicUrls){const p=new URL(u).pathname,html=fs.readFileSync('public'+(p==='/'?'/index':p)+'.html','utf8');assert(!/<meta[^>]+name="robots"[^>]+noindex/.test(html),p);for(const token of ['name="description"','rel="canonical"','property="og:title"','property="og:description"','property="og:image"','name="twitter:card"'])assert(html.includes(token),p+' '+token)}
+assert(fs.readFileSync('public/index.html','utf8').includes('href="/privacy" id="hp-privacy-link"'));
+console.log('PASS: 19 directory routes and 31 locale packs (589 category labels and 310 directory strings), public sitemap metadata, and direct privacy link.');

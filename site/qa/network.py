@@ -16,8 +16,8 @@ with sync_playwright() as pw:
         p.keyboard.press('Escape')
         p.fill('#search','eSIM')
         p.press('#search','Enter')
-        p.click('#categories [data-category="mobile"]')
-        p.wait_for_url('**/'+lang+'/services/mobile',timeout=90000)
+        p.locator('.hp-dir-dialog[open] a[href^="/services/mobile"]').first.click()
+        p.wait_for_url('**/'+lang+'/services/mobile?browse=1#kw-fit',timeout=90000)
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
         assert not errors,errors
         print(device,lang,'PASS')

@@ -12,6 +12,7 @@ function literal(file,from,to){
 const T=literal('kokoway-v2','T','// Each list'), categories=literal('kokoway-v2','C','const keys=')
 const hp=literal('hanport','copy','const menu='),internet=literal('internet-v1','L','const iconPaths=')
 const nav=read('locale-v2').split('const rows=`')[1].split('`')[0].split('\n').slice(0,3).map(row=>row.split('|'))
+const directory=vm.runInNewContext(read('hp-directory-data')+';window.HPDirectory',{window:{}},{timeout:1000})
 const pages={
  index:[['Life in Korea, made easier','한국 생활을 더 쉽게','Sống ở Hàn Quốc dễ dàng hơn'],hp.desc],
  jobs:[hp.work,['Find job listings by region and check visa eligibility, pay and hours with the employer.','지역별 채용 정보를 찾고 고용주에게 체류 자격과 급여, 근무 시간을 확인하세요.','Tìm việc theo khu vực và xác nhận visa, lương và giờ làm với nhà tuyển dụng.']],
@@ -44,7 +45,7 @@ export function render($,page,i){
  const lang=languages[i],url=origin+route(page,i),[titles,descs,checks]=pages[page],title=titles[i]+' | HANPORT',desc=descs[i]
  $('html').attr({lang,'data-hp-route':route(page,0)})
  $('title').text(title)
- $('meta[name=description],meta[name=robots],link[rel=canonical],noscript').remove()
+ $('meta[name=description],meta[name=robots],link[rel=canonical],noscript,meta[property^="og:"],meta[name^="twitter:"],script[type="application/ld+json"]').remove()
  const head=$('head')
  for(const [key,content] of Object.entries({description:desc,robots:'index,follow','og:title':title,'og:type':'website','og:site_name':'HANPORT','og:description':desc,'og:url':url,'og:image':origin+'/assets/hanport-share.png','og:image:width':1200,'og:image:height':630,'og:image:alt':'HANPORT','og:locale':locales[i],'twitter:card':'summary_large_image','twitter:title':title,'twitter:description':desc,'twitter:image':origin+'/assets/hanport-share.png'}))head.append($('<meta>').attr({[key.startsWith('og:')?'property':'name']:key,content:String(content)}))
  for(const loc of locales.filter(l=>l!==locales[i]))head.append(`<meta property="og:locale:alternate" content="${loc}">`)
@@ -71,7 +72,18 @@ export function render($,page,i){
     for(const key of keys)$(e).append($('<a>').attr('href',route(key,i)).text(pages[key][0][i]))
    })
   }
-  for(const c of categories)$('#categories').append($('<a class="category">').attr('href',route('services/'+c.id,i)).text(c.n[i]))
+  if(page==='index'){
+   $('[data-hp-home-title]').text(['Start here','여기서 시작하세요','Bắt đầu tại đây'][i])
+   $('[data-hp-home-all]').text(['All 19 services','전체 서비스 19개','Tất cả 19 dịch vụ'][i])
+   $('[data-hp-home-category]').each((_,e)=>$(e).text(directory.data[$(e).attr('data-hp-home-category')].title[i]))
+   $('#hp-privacy-link').text(names.privacy[i]).attr('href',route('privacy',i))
+   const grid=$('#categories').empty().attr('data-hp-home-locale',lang)
+   for(const [id,d] of Object.entries(directory.data)){
+    const href=directory.path(id)
+    grid.append($('<a class="category hp-home-category">').attr('href',href)
+      .append($('<img class="hp-home-category-image" alt="" width="48" height="48" loading="lazy" decoding="async">').attr('src','/assets/'+d.icon),$('<strong>').text(d.title[i])))
+   }
+  }else for(const c of categories)$('#categories').append($('<a class="category">').attr('href',route('services/'+c.id,i)).text(c.n[i]))
  }else if(!names[page]){
   const intro=$('<article class="hp-policy hp-pre">')
   intro.append($('<h1>').text(titles[i]),$('<p>').text(desc))

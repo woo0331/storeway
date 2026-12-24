@@ -32,8 +32,8 @@ for(const page of paths)for(const [i,lang] of languages.entries()){
  if(page==='index'){
   assert.equal($('script[src]').length,1)
   assert.equal($('link[rel=stylesheet]').length,1)
-  assert.equal($('.hp-pop nav a').length,8)
-  assert.equal($('#categories a').length,12)
+  assert.equal($('.hp-pop nav a').length,4)
+  assert.equal($('#categories a').length,19)
  }
 }
 assert.equal(titles.size,urls.length)

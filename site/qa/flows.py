@@ -22,7 +22,7 @@ with sync_playwright() as pw:
  p.click('[data-journey="work"]');p.wait_for_selector('#modal[open]');p.keyboard.press('Escape')
  print('modal')
  p.fill('#search','eSIM');p.press('#search','Enter')
- p.click('#categories [data-category="mobile"]');p.wait_for_url('**/services/mobile')
+ p.locator('.hp-dir-dialog[open] a[href^="/services/mobile"]').first.click();p.wait_for_url('**/services/mobile?browse=1#kw-fit')
  print('search')
  p.click('#save-service');p.reload()
  assert p.locator('#save-service').get_attribute('aria-pressed')=='true'
@@ -32,7 +32,7 @@ with sync_playwright() as pw:
  p.goto(u+'/ko');p.click('.bottom-nav a[href="/jobs"]')
  p.wait_for_url('**/ko/jobs')
  print('navigation')
- p.goto(u+'/?q=eSIM');p.wait_for_selector('#categories [data-category=mobile]');assert p.input_value('#search')=='eSIM'
- p.click('.bottom-nav a[href="/account"]');p.wait_for_url('**/account');p.wait_for_selector('#vault-open');p.wait_for_selector('#vault-new')
+ p.goto(u+'/?q=eSIM');p.wait_for_selector('.hp-dir-dialog[open] a[href^="/services/mobile"]');assert p.input_value('#search')=='eSIM'
+ p.click('.hp-dir-dialog[open] .hp-dir-close');p.click('.bottom-nav a[href="/account"]');p.wait_for_url('**/account');p.wait_for_selector('#vault-open');p.wait_for_selector('#vault-new')
  print('SearchAction + account entry',errors)
  assert not errors, errors
