@@ -97,3 +97,4 @@ html body.growth-page :is(.growth-note,.growth-record,li,a) .kw-bi-ko{opacity:1}
  body.home-page{font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
  .home-page #home h1{letter-spacing:-.035em}
 }
+html[lang="ko"] .home-page :is(h1,h2,.hp-home-category strong,.hp-home-priority span){word-break:keep-all;overflow-wrap:anywhere}
