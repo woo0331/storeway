@@ -59,3 +59,18 @@ body :where(a[href],button,select,summary):not([hidden]){min-height:44px;min-wid
  .home-page .hp-links{gap:10px;font-size:14px}
  .home-page .hp-logo{font-size:28px}
 }
+
+/* Secondary text stays legible on light panels and selected tabs. */
+html body label .kw-hub-bilingual,html body .kw-bi-pair>.kw-bi-ko,
+html body .daily-tabs .daily-ko,html body .hp-auth-note p,html body .hp-note,
+html body .hp-area-note,html body .selected .cq-caption{opacity:1}
+html body .mp-header .kw-language-trigger,html body .mp-footer .mp-wrap a,
+html body .hp-auth-note p,html body .hp-note,html body .hp-area-note,
+html body .selected .cq-caption,html body .daily-tabs .daily-ko,
+html body label .kw-hub-bilingual,html body .detail-main #draft-empty p,
+html body .footer-note,html body .footer-inner p,html body [data-t=emptyDraft]{
+  color:#273f60
+}
+html body .mp-header .kw-language-trigger{color:#082448!important;background:#fff!important}
+html body .mp-footer .mp-wrap a{display:inline-flex;align-items:center;padding-inline:8px;border-radius:8px}
+html body.growth-page :is(.growth-note,.growth-record,li,a) .kw-bi-ko{opacity:1}

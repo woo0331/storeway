@@ -1,3 +1,4 @@
+import sharp from 'sharp'
 import fs from 'node:fs'
 import path from 'node:path'
 import {createHash} from 'node:crypto'
@@ -24,6 +25,15 @@ for(const file of fs.readdirSync('public/assets',{recursive:true})){
  files.set(src,emit(path.parse(file).name,path.extname(file).slice(1),data))
  if(!file.endsWith('woff2'))sizes.set(src,imageSize(data))
 }
+// Smaller derivatives are only used for thumbnails and mobile. Keep full-size editorial art.
+const thumbs=new Map()
+for(const src of files.keys()){
+ if(!/^\/assets\/(editorial-|hanport-seoul|journey-).*\.webp$/.test(src))continue
+ const name=path.parse(src).name
+ const thumb=await sharp('public'+src).resize({width:name.startsWith('journey-')?520:320,withoutEnlargement:true}).webp({quality:85}).toBuffer()
+ thumbs.set(src,emit(name+'-small','webp',thumb))
+}
+const mobileHero=emit('seoul-mobile','webp',await sharp('public/assets/hanport-seoul.webp').resize(1120).webp({quality:86}).toBuffer())
 const media=s=>s.replace(/\/assets\/[a-zA-Z0-9_./-]+\.(webp|svg|png|jpe?g|woff2)\b/g,m=>files.get(m)||m)
 const routing=read('site/route.js').replace('ROUTES',JSON.stringify(paths.map(p=>route(p,0))))
 const routeJS=emit('language','js',routing)
@@ -36,10 +46,22 @@ function bundle($,home){
    let parts=sources.map(src=>{
     let raw=read('public'+src)
     if(css)raw=raw.replace(/url\(['"]?([^'")]+)['"]?\)/g,(match,url)=>url.startsWith('data:')||url.includes(':')?match:'url("'+path.posix.resolve(path.dirname(src),url)+'")')
+    if(home&&css&&src.endsWith('/hanport.css')){
+     const split=raw.indexOf('@media(max-width:760px)')
+     if(split<0)throw Error('Missing mobile hero breakpoint')
+     raw=raw.slice(0,split)+raw.slice(split).replaceAll('/assets/hanport-seoul.webp',mobileHero)
+    }
+    if(home&&!css&&src.endsWith('/quest-home-v1.js')){
+     for(const [original,small] of thumbs)raw=raw.replaceAll(original,small)
+    }
     return raw
    })
    if(css)parts.push(read('site/base.css'))
-   if(home&&!css)parts.unshift('window.hpMedia='+JSON.stringify(Object.fromEntries([...files].filter(([k])=>/^\/assets\/(editorial|journey)-/.test(k)).map(([k,v])=>[k.slice(8),v]))))
+   if(home&&!css){
+    const small=Object.fromEntries([...thumbs].map(([k,v])=>[k.slice(8),v]))
+    const full=Object.fromEntries([...files].filter(([k])=>k.includes('/journey-')).map(([k,v])=>[k.slice(8),v]))
+    parts.unshift('window.hpMedia='+JSON.stringify(small)+';if(!matchMedia("(max-width:830px)").matches)Object.assign(window.hpMedia,'+JSON.stringify(full)+')')
+   }
    if(home&&!css)parts.unshift(routing)
    const raw=parts.join(css?'\n':'\n;\n')
    // Preserve cross-script globals and independent page scripts outside the home entry.
@@ -82,6 +104,11 @@ for(const file of fs.readdirSync('public',{recursive:true}).filter(f=>f.endsWith
   if(paths.includes(page))render($,page,i)
   $('body').append(footer(i,base))
   images($)
+  if(page==='index'){
+   const preload=$('link[rel=preload][as=image]').attr('fetchpriority','high')
+   preload.attr('media','(min-width:761px)').after(preload.clone().attr({media:'(max-width:760px)',href:mobileHero}))
+   $('.hp-feed img').each((_,img)=>$(img).attr('src',thumbs.get(img.attribs.src)))
+  }
   bundle($,page==='index')
   const dest='dist/'+(i?lang+(page==='index'?'.html':'/'+file):file)
   fs.mkdirSync(path.dirname(dest),{recursive:true})

@@ -30,6 +30,7 @@ const pages={
  privacy:[names.privacy,['Read how HANPORT handles consultation data and how to request access or deletion.','상담 자료 처리와 보유 기간, 열람 및 삭제 요청 방법을 안내합니다.','Tìm hiểu việc xử lý dữ liệu tư vấn, thời hạn lưu và cách yêu cầu truy cập hoặc xóa.']]
 }
 for(const c of categories)pages['services/'+c.id]=[c.n,c.d,c.checks]
+pages['services/internet'][0]=['Home internet and TV in Korea','한국 인터넷·TV 설치 안내','Lắp internet và truyền hình tại Hàn Quốc']
 export const paths=Object.keys(pages)
 export const route=(page,i)=> (i?'/'+languages[i]:'')+(page==='index'?'':'/'+page)||'/'
 function alternates(page){
