@@ -170,7 +170,7 @@ for(const file of fs.readdirSync('public',{recursive:true}).filter(f=>f.endsWith
     if(!src)throw Error('Missing shortcut art')
     $(icon).append($('<img class="hp-quick-icon" width="54" height="54" alt="">').attr('src',src))
    })
-   $('head').append('<link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>')
+   $('head').append('<link rel="preload" href="/assets/fonts/inter-latin-wght-normal.woff2" as="font" media="(min-width:761px)" type="font/woff2" crossorigin>')
    const ui=(selector,copy)=>$(selector).text(copy[i])
    ui('.skip',['Skip to content','본문으로 건너뛰기','Chuyển đến nội dung'])
    ui('#cq-bottom-quest',['Korean','한국어','Tiếng Hàn'])

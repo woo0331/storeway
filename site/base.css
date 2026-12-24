@@ -90,4 +90,10 @@ html body.growth-page :is(.growth-note,.growth-record,li,a) .kw-bi-ko{opacity:1}
 .home-page .hp-home-priority nav a i:has(.hp-quick-icon){border:0;background:none}
 .hp-quick-icon{display:block;width:100%;height:100%;object-fit:contain}
 .home-page .hp-dir-open{text-decoration:none}
-.home-page :is(#recommended,.hp-feed,.hp-pair,#life-summary,#life-home,#live-intake-banner,.banner){content-visibility:auto;contain-intrinsic-block-size:auto 180px}
+.home-page :is(.hp-feed,.hp-pair,#life-summary,#life-home,#live-intake-banner,.banner){content-visibility:auto;contain-intrinsic-block-size:auto 180px}
+
+.home-page .header,.home-page .bottom-nav{backdrop-filter:none}
+@media(max-width:760px){
+ body.home-page{font-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+ .home-page #home h1{letter-spacing:-.035em}
+}
