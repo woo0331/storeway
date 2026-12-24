@@ -41,6 +41,12 @@ assert.equal(descriptions.size,urls.length)
 const html=fs.readdirSync('dist',{recursive:true}).filter(k=>k.endsWith('.html'))
 for(const f of html){
  const $=load(read(f))
+ for(const el of $('a[href],script[src],link[rel=stylesheet],img[src],link[rel=preload]').toArray()){
+  const ref=el.attribs.src||el.attribs.href||''
+  if(!ref.startsWith('/')||ref.startsWith('//'))continue
+  const target='dist'+new URL(ref,origin).pathname
+  assert(target==='dist/'||fs.existsSync(target+'.html')||(fs.existsSync(target)&&fs.statSync(target).isFile()),f+' broken internal link '+ref)
+ }
  assert.equal($('.hp-legal a').length,2,f)
  assert.equal($('.hp-legal a strong').length,1,f)
  assert(!/kokoway/i.test($('body').text()),f)

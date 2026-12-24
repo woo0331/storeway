@@ -10,7 +10,7 @@ with sync_playwright() as pw:
         c=p.context.new_cdp_session(p)
         c.send('Network.enable')
         c.send('Network.emulateNetworkConditions',dict(offline=False,latency=150,downloadThroughput=200000,uploadThroughput=90000,connectionType='cellular4g'))
-        p.goto('http://127.0.0.1:8113/'+lang,timeout=90000)
+        p.goto('http://127.0.0.1:8114/'+lang,timeout=90000)
         p.locator('.hp-dir-open').first.click()
         p.wait_for_selector('.hp-dir-dialog[open]')
         p.keyboard.press('Escape')

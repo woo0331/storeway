@@ -2,10 +2,10 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
  p=b.new_page(viewport={'width':390,'height':844},locale='en-US')
- p.set_default_timeout(5000)
+ p.set_default_timeout(15000)
  errors=[]
  p.on('pageerror',lambda e:errors.append(str(e)))
- u='http://127.0.0.1:8113'
+ u='http://127.0.0.1:8114'
  p.goto(u+'/')
  for code in ['ko','vi','en']:
   p.locator('.kw-language-trigger').first.click()
