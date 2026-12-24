@@ -119,6 +119,17 @@ for(const file of fs.readdirSync('public',{recursive:true}).filter(f=>f.endsWith
   if(paths.includes(page))render($,page,i)
   if(paths.includes(page)||['request','inbox','conversation'].includes(page)){
    $('[src$="/bilingual-v1.js"],[src$="/bilingual-data-v1.js"],[href$="/bilingual-v1.css"]').remove()
+   const singles={
+    'Existing guest gatherings · 기존 비회원 모임':['Guest gatherings','비회원 모임','Buổi gặp mặt dành cho khách'],
+    'Reviewed partner listings · 기존 입점업체 검수 상품':['Reviewed partner listings','검수한 제휴 상품','Sản phẩm đối tác đã kiểm duyệt'],
+    'Neighbourhood discussion · 우리 동네 게시판 · Thảo luận khu phố':['Neighborhood discussion','우리 동네 게시판','Thảo luận khu phố'],
+    'MY KOREA LIFE · 개인 생활 관리':['My Korea life','개인 생활 관리','Cuộc sống của tôi tại Hàn Quốc'],
+    'Privacy · 개인정보':['Privacy policy','개인정보처리방침','Chính sách quyền riêng tư']
+   }
+   $('summary,a').each((_,el)=>{
+    const key=$(el).text().trim()
+    if(Object.hasOwn(singles,key))$(el).text(singles[key][i])
+   })
    const labels={club:['Club','모임','Câu lạc bộ'],quest:['Korean Quest','한국어 학습','Học tiếng Hàn'],today:['Today','오늘의 한국 생활','Hôm nay']}
    for(const [slug,copy] of Object.entries(labels)){
     $('a[href="/'+slug+'"]').each((_,a)=>{if(!$(a).children().length&&/[가-힣]/.test($(a).text()))$(a).text(copy[i])})

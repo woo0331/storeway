@@ -86,3 +86,4 @@ html body.growth-page :is(.growth-note,.growth-record,li,a) .kw-bi-ko{opacity:1}
 #hp-cost input,.sales-est input{display:block;box-sizing:border-box;width:100%;padding:10px;font-size:16px;border:1px solid #687e99;border-radius:8px;background:white;color:#102946;margin:6px 0}
 @media(max-width:580px){#hp-cost{grid-template-columns:100%}}
 .home-page :is(#daily-home,#hp-life-home,#partners,.steps.section,.growth-home,#travel-home,#services){content-visibility:auto;contain-intrinsic-block-size:auto 340px}
+#hp-social-root>p{background:#fff;color:#183457;padding:12px 16px;border-radius:12px}
