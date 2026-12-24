@@ -12,9 +12,10 @@ const server=createServer(async(req,res)=>{let f=new URL(req.url,'http://localho
  // Browser language selection must persist and category-specific helpers must be usable on each route.
  const routes=await p.evaluate(()=>HPGlobal.categoryIds.map(id=>[id,HPGlobal.route(id)]));
  for(const [id,url] of routes){await p.goto(base+url);await p.waitForTimeout(90);assert.equal(await p.evaluate(()=>KokoLocale.current().code),'en');assert.ok(await p.locator('.hg-quick').count()||await p.locator('header').count(),'no entry '+id);for(const w of [360,390,1440]){await p.setViewportSize({width:w,height:844});assert.ok(await p.evaluate(w=>document.documentElement.scrollWidth<=w+1,w),'category overflow '+id+' '+w);checks++}}
- await p.goto(base+'/');await p.locator('#search').fill('аренда');await p.locator('#search-form').evaluate(f=>f.requestSubmit());assert.ok(await p.locator('.category[data-category=home]').count(),'Russian housing search');
+ await p.goto(base+'/');await p.locator('#search').fill('аренда');await p.locator('#search-form').evaluate(f=>f.requestSubmit());await p.waitForSelector('.hp-dir-dialog[open]');assert.ok(await p.evaluate(()=>[...document.querySelectorAll('.hp-dir-dialog[open] .hp-dir-category-head')].some(x=>x.getAttribute('href')===HPDirectory.href('home'))),'Russian housing search');await p.locator('.hp-dir-close').click();
  await p.goto(base+'/advisor');assert.equal(await p.evaluate(()=>Object.keys(HP.profileLangs()).length),33);
  // Availability is checked instead of implying unsupported browser translation worked.
  await p.goto(base+'/global');if(await p.evaluate(()=>!window.Translator?.create))assert.equal(await p.locator('#hg-translate button').first().isDisabled(),true);
  assert.deepEqual(errors,[]);console.log('PASS',checks,'responsive checks (31 locales + 19 category routes), language persistence, multilingual search, phrase clipboard, reference/manual conversion, profile language picker, unsupported translation fallback');
  await ctx.close();await browser.close();server.close();})().catch(e=>{console.error(e);server.close();process.exit(1)});
+

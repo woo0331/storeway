@@ -126,8 +126,13 @@ function alternates(route){
 }
 fs.rmSync(out,{recursive:true,force:true});fs.cpSync(src,out,{recursive:true});
 const engagementFiles=new Set([...routes.map(fileFor),'daily.html','today.html','quest.html','market.html','club.html','jobs.html','community.html','compare.html','global.html','life-plan.html','advisor.html','business.html','catalog.html','privacy.html',...['internet','mobile','rental','moving','home','car','jobs','visa','shopping','used','community','benefits','health','transit','education','banking','food','neighborhood','travel'].map(k=>'services/'+k+'.html')]);
+const withUseGuide=(html,lang='en')=>{
+ if(!/<footer\b/i.test(html)||/href="\/terms(?:#|")/.test(html))return html;
+ const label={en:'Service use · terms pending',ko:'이용 안내 · 정식 약관 준비 중',vi:'Hướng dẫn · điều khoản đang chuẩn bị'}[lang]||'Service use · terms pending';
+ return html.replace(/<\/footer>/i,'<div class="hp-use-guide"><a style="color:inherit;text-decoration:underline" href="/terms#'+lang+'">'+escape(label)+'</a></div></footer>').replace('</head>','<style>.hp-use-guide{padding:8px 12px;text-align:center;overflow-wrap:anywhere}@media(max-width:768px){.hp-use-guide{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}}</style></head>');
+};
 const withEngagement=(html,file)=>engagementFiles.has(file)?html.replace('</head>','<link rel="stylesheet" href="/assets/hp-engagement-v1.css"><script defer src="/assets/hp-engagement-v1.js"></script></head>'):html;
-for(const f of engagementFiles)if(fs.existsSync(path.join(src,f))&&!routes.map(fileFor).includes(f))write(f,withEngagement(read(f),f));
+for(const f of engagementFiles)if(fs.existsSync(path.join(src,f))&&!routes.map(fileFor).includes(f))write(f,withUseGuide(withEngagement(read(f),f)));
 let sourceCss=0,releaseCss=0;
 for(const route of routes){
  const file=fileFor(route), original=withEngagement(read(file),file);
@@ -136,7 +141,7 @@ for(const route of routes){
  for(const lang of languages){
    let html=lang==='en'?original:localized(original,route,lang);
    html=html.replace('</head>',alternates(route)+'\n</head>');
-   html=cssBundle(html,route);
+   html=cssBundle(withUseGuide(html,lang),route);
    assert(html.includes('rel="canonical" href="'+url(route,lang)+'"'),'canonical '+route+' '+lang);
    assert.equal((html.match(/hreflang=/g)||[]).length,4);
    assert(/<h1\b[^>]*>[^<\s]/i.test(html),'missing headline '+route+' '+lang);
