@@ -74,3 +74,15 @@ html body .footer-note,html body .footer-inner p,html body [data-t=emptyDraft]{
 html body .mp-header .kw-language-trigger{color:#082448!important;background:#fff!important}
 html body .mp-footer .mp-wrap a{display:inline-flex;align-items:center;padding-inline:8px;border-radius:8px}
 html body.growth-page :is(.growth-note,.growth-record,li,a) .kw-bi-ko{opacity:1}
+
+.hp-guide{max-width:840px;width:92%;margin:32px auto;padding:clamp(16px,3vw,32px);border-radius:20px;border:1px solid #dbe4f1;background:#f6f9ff;color:#092344;line-height:1.6;overflow-wrap:anywhere}
+.hp-guide h2{font-size:1.35rem;margin:0}
+.hp-guide p{margin:12px 0}
+.hp-guide a{display:inline-block;padding:10px 16px;margin:4px 8px 4px 0;background:#113573;color:white;border-radius:12px}
+#hp-cost{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#hp-cost>label,#hp-cost output{grid-column:1/-1;font-weight:700}
+#hp-cost fieldset{min-width:0;margin:0;border:1px solid #b5c8df;border-radius:12px;padding:14px}
+#hp-cost legend{font-size:18px;font-weight:700}
+#hp-cost input,.sales-est input{display:block;box-sizing:border-box;width:100%;padding:10px;font-size:16px;border:1px solid #687e99;border-radius:8px;background:white;color:#102946;margin:6px 0}
+@media(max-width:580px){#hp-cost{grid-template-columns:100%}}
+.home-page :is(#daily-home,#hp-life-home,#partners,.steps.section,.growth-home,#travel-home,#services){content-visibility:auto;contain-intrinsic-block-size:auto 340px}

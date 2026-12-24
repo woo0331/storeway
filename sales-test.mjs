@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 const {chromium}=createRequire(import.meta.url)('playwright');
-const server=createServer(async(req,res)=>{const u=new URL(req.url,'http://localhost');let p=u.pathname==='/'?'index.html':u.pathname.slice(1);if(!path.extname(p))p+='.html';try{const f=await fs.readFile(path.join('public',p));res.setHeader('Content-Type',({'.html':'text/html','.js':'application/javascript','.css':'text/css','.webp':'image/webp','.svg':'image/svg+xml'})[path.extname(p)]||'application/octet-stream');res.end(f)}catch{res.statusCode=404;res.end('Not found')}});
+const server=createServer(async(req,res)=>{const u=new URL(req.url,'http://localhost');let p=u.pathname==='/'?'index.html':u.pathname.slice(1);if(!path.extname(p))p+='.html';try{const f=await fs.readFile(path.join('dist',p));res.setHeader('Content-Type',({'.html':'text/html','.js':'application/javascript','.css':'text/css','.webp':'image/webp','.svg':'image/svg+xml'})[path.extname(p)]||'application/octet-stream');res.end(f)}catch{res.statusCode=404;res.end('Not found')}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{}),headless:true,args:['--no-sandbox']});
 const cid='1a111111-1111-4111-8111-111111111111';
@@ -16,7 +16,7 @@ async function page(width=390){const p=await browser.newPage({viewport:{width,he
  else if(op==='admin_sales_prospect_update'){const p=demo.prospects.find(p=>p.id===data.id);Object.assign(p,{status:data.stage,next_date:data.next_date});out={data:{ok:true}}}
  else if(op==='admin_sales_business_update'){Object.assign(demo.business[0],{stage:data.stage,next_date:data.next_date});out={data:{ok:true}}}
  else if(op==='admin_sales_prospect_add'){demo.prospects.push({id:'test3',name:data.name,category:data.category,url:data.url,status:'research'});out={data:{ok:true}}}
- else if(op==='admin_sales_campaign_create'){demo.campaigns.push({id:cid,...data,active:true,retained_cases:0,paid_cases:0,collected_krw:0});out={data:{ok:true}}}
+ else if(op==='admin_sales_campaign_create'){demo.campaigns.push({id:cid,...data,active:true,retained_cases:2,paid_cases:0,collected_krw:0});out={data:{ok:true}}}
  else if(op==='admin_sales_campaign_toggle'){demo.campaigns[0].active=data.active;out={data:{ok:true}}}
  else if(op==='catalog_compare')out={data:[]};
  else if(['bundle','campaign_bundle'].includes(op)){out={data:{cases:data.items.map(x=>({id:cid,category:x.category})),vault_expires_at:'2027-05-01'}}}
@@ -29,7 +29,12 @@ try{
  const update=p.locator('form[data-op=admin_sales_prospect_update]').first();await update.locator('[name=stage]').selectOption('agreement');const before=calls.length;await update.getByRole('button',{name:'저장'}).click();assert.equal(calls.length,before);await update.locator('[name=verified]').check();await update.getByRole('button',{name:'저장'}).click();await p.getByText('저장했습니다.',{exact:true}).waitFor();assert.equal(demo.prospects[0].status,'agreement');
  const add=p.locator('[data-op=admin_sales_prospect_add]');await add.locator('[name=name]').fill('테스트 신규 후보');await add.locator('[name=url]').fill('https://example.net/');await add.locator('[name=verified]').check();await add.getByRole('button').click();await p.getByRole('heading',{name:'테스트 신규 후보'}).waitFor();
  const bf=p.locator('[data-op=admin_sales_business_update]');await bf.locator('[name=stage]').selectOption('proposal');await bf.locator('[name=next_date]').fill('2026-12-21');await bf.getByRole('button').click();await p.getByText('저장했습니다.',{exact:true}).waitFor();assert.equal(demo.business[0].stage,'proposal');
- const cf=p.locator('[data-op=admin_sales_campaign_create]');await cf.locator('[name=name]').fill('테스트 캠페인');await cf.locator('[name=region]').selectOption('metro');await cf.locator('[name=lang]').selectOption('vi');await cf.getByRole('button').click();await p.locator('.sales-share').waitFor();const share=await p.locator('.sales-share').textContent();assert(share.includes('campaign='+cid)&&share.includes('region=metro')&&share.includes('lang_hint=vi'));await p.locator('[data-toggle]').click();await p.getByText('캠페인 상태를 변경했습니다.',{exact:true}).waitFor();assert.equal(demo.campaigns[0].active,false);
+ const cf=p.locator('[data-op=admin_sales_campaign_create]');await cf.locator('[name=name]').fill('테스트 캠페인');await cf.locator('[name=region]').selectOption('metro');await cf.locator('[name=lang]').selectOption('vi');await cf.getByRole('button').click();await p.locator('.sales-share').waitFor();const share=await p.locator('.sales-share').textContent();assert(share.includes('campaign='+cid)&&share.includes('region=metro')&&share.includes('lang_hint=vi'));assert.equal(new URL(share).pathname,'/vi/welcome');
+ await p.locator('.sales-est summary').click()
+ const inputs=p.locator('.sales-est input')
+ await inputs.first().fill('40');await inputs.last().fill('8000')
+ assert.match(await p.locator('.sales-est output').innerText(),/5.00%.*4,000/)
+ await p.locator('[data-toggle]').click();await p.getByText('캠페인 상태를 변경했습니다.',{exact:true}).waitFor();assert.equal(demo.campaigns[0].active,false);
  for(const w of [360,390,1440]){await p.setViewportSize({width:w,height:844});assert.equal(await p.locator('html').evaluate(e=>e.scrollWidth),w,'sales '+w)}
  await p.screenshot({path:'/tmp/kokoway-sales-test.png'});
  // Scope of consent and actual request route, tested only against synthetic server responses.

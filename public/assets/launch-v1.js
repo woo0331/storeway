@@ -47,6 +47,19 @@ function requestPage(){
  const f=$("#intake-form"),box=document.createElement("details");box.className="quote-prep";box.id="quote-prep";box.setAttribute("data-no-bilingual","");
  box.innerHTML='<summary>'+E(L("Prepare a request","상담 조건 간편 준비","Chuẩn bị yêu cầu"))+'</summary>'+sel(L("Expected stay","예상 거주 기간","Thời gian ở dự kiến"),"quote_duration",{unknown:["Not sure","미정","Chưa rõ"],short:["Under 6 months","6개월 미만","Dưới 6 tháng"],year:["6–12 months","6~12개월","6–12 tháng"],long:["Over 12 months","12개월 초과","Trên 12 tháng"]},"unknown")+'<div id="quote-internet">'+sel(L("Is internet included in rent?","월세에 인터넷이 포함돼 있나요?","Internet có bao gồm trong tiền nhà không?"),"quote_internet",{unknown:["Not sure","미정","Chưa rõ"],included:["Included","포함","Đã bao gồm"],excluded:["Not included","미포함","Chưa bao gồm"]},"unknown")+'<p id="quote-included" hidden>'+E(L("If internet is included, ask your landlord about the existing service first.","인터넷이 포함된 경우 집주인에게 기존 서비스부터 확인하세요.","Nếu đã bao gồm Internet, hãy hỏi chủ nhà về dịch vụ hiện tại trước."))+'</p></div><label class="check"><input name="quote_terms" type="checkbox"><span>'+E(L("Ask about total costs and contract terms","총비용 및 계약 조건 문의","Hỏi tổng chi phí và điều khoản hợp đồng"))+'</span></label><button type="button" class="secondary" id="quote-add">'+E(L("Add details to request","상담 내용에 추가","Thêm chi tiết vào yêu cầu"))+'</button><p class="reply-language-note">'+E(L("Review the details before sending. Nothing is sent automatically.","전송 전에 내용을 확인하세요. 자동 접수되지 않습니다.","Kiểm tra chi tiết trước khi gửi. Không tự động gửi."))+'</p>';
  f.elements.detail.closest("label").before(box);
+ const example=document.createElement("button");
+ example.type="button";example.className="secondary";
+ example.textContent=L("Use a quote template","견적 문의 예시 사용","Dùng mẫu yêu cầu báo giá");
+ box.before(example);
+ const syncExample=()=>{example.hidden=!["mobile","internet"].includes(f.elements.category.value)||!!f.elements.detail.value.trim()};
+ f.addEventListener("input",syncExample);f.addEventListener("change",syncExample);
+ example.onclick=()=>{
+  if(f.elements.detail.value.trim())return;
+  if(!f.elements.subject.value.trim())f.elements.subject.value=loc(cats[f.elements.category.value]);
+  f.elements.detail.value=L("Please compare the monthly price including tax, setup fees, minimum term and early cancellation fees. My expected stay is ","부가세 포함 월 요금, 초기 비용, 최소 약정 기간과 중도 해지 위약금을 비교해 주세요. 예상 체류 기간은 ","Vui lòng so sánh phí hàng tháng gồm thuế, phí ban đầu, thời hạn tối thiểu và phí hủy sớm. Thời gian tôi dự kiến ở Hàn Quốc là ");
+  f.elements.detail.dispatchEvent(new Event("input",{bubbles:true}));f.elements.detail.focus();
+ };
+ syncExample();queueMicrotask(syncExample);
  const durationMap={unknown:"미정",short:"6개월 미만",year:"6~12개월",long:"12개월 초과"},internetMap={unknown:"미정",included:"포함",excluded:"미포함"};
  try{const plan=JSON.parse(localStorage.getItem("kokoway.life.v3")||"null");if(plan&&Object.hasOwn(durationMap,plan.duration))f.elements.quote_duration.value=plan.duration;if(plan&&Object.hasOwn(internetMap,plan.internet))f.elements.quote_internet.value=plan.internet}catch{}
  const sync=()=>{const cat=f.elements.category.value;box.hidden=!["internet","mobile","rental","moving"].includes(cat);$("#quote-internet").hidden=cat!=="internet";$("#quote-included").hidden=f.elements.quote_internet.value!=="included"};

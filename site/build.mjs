@@ -1,3 +1,4 @@
+import {guide} from './guide.mjs'
 import sharp from 'sharp'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -54,6 +55,20 @@ function bundle($,home){
     if(home&&!css&&src.endsWith('/quest-home-v1.js')){
      for(const [original,small] of thumbs)raw=raw.replaceAll(original,small)
     }
+    if(home&&!css&&['daily-v1','hp-life-home','quest-home-v1'].includes(path.parse(src).name)){
+     const target={'daily-v1':'daily-home','hp-life-home':'hp-life-home','quest-home-v1':'cq-home'}[path.parse(src).name]
+     raw=`(()=>{
+      const node=document.getElementById('${target}')
+      const start=()=>{
+${raw}
+}
+      if(!node||!window.IntersectionObserver){start();return}
+      const observer=new IntersectionObserver(entries=>{
+       if(entries.some(e=>e.isIntersecting)){observer.disconnect();start()}
+      },{rootMargin:'480px'})
+      observer.observe(node)
+     })()`
+    }
     return raw
    })
    if(css)parts.push(read('site/base.css'))
@@ -102,7 +117,23 @@ for(const file of fs.readdirSync('public',{recursive:true}).filter(f=>f.endsWith
    $('body').prepend(policy(page,i,base))
   }
   if(paths.includes(page))render($,page,i)
+  if(paths.includes(page)||['request','inbox','conversation'].includes(page)){
+   $('[src$="/bilingual-v1.js"],[src$="/bilingual-data-v1.js"],[href$="/bilingual-v1.css"]').remove()
+   const labels={club:['Club','모임','Câu lạc bộ'],quest:['Korean Quest','한국어 학습','Học tiếng Hàn'],today:['Today','오늘의 한국 생활','Hôm nay']}
+   for(const [slug,copy] of Object.entries(labels)){
+    $('a[href="/'+slug+'"]').each((_,a)=>{if(!$(a).children().length&&/[가-힣]/.test($(a).text()))$(a).text(copy[i])})
+   }
+  }
+  if(page==='index'&&!i){
+   for(const [name,value] of [['google-site-verification',process.env.GOOGLE_SITE_VERIFICATION],['naver-site-verification',process.env.NAVER_SITE_VERIFICATION]]){
+    if(value&&/^[a-zA-Z0-9_-]+$/.test(value))$('<meta>').attr({name,content:value}).appendTo('head')
+   }
+  }
+  guide($,page,i,base)
   $('body').append(footer(i,base))
+  if(['request','inbox','conversation'].includes(page)){
+   $('head').append('<script defer src="/assets/hp-notices.js"></script>')
+  }
   images($)
   if(page==='index'){
    const preload=$('link[rel=preload][as=image]').attr('fetchpriority','high')
