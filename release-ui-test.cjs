@@ -25,6 +25,7 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local
      if(document.documentElement.scrollWidth>w+3)e.push('overflow '+document.documentElement.scrollWidth);
      if(document.querySelectorAll('link[rel=stylesheet]').length!==1)e.push('CSS bundle link count');
      const h=document.querySelector('main h1, #app h1, h1');if(!h||!h.textContent.trim())e.push('missing headline');
+     if(location.pathname.includes('/services/')){const footer=document.querySelector('footer')?.textContent||'';if(/Development preview|실제 접수 미제공|Chưa có ưu đãi thực tế hay gửi/i.test(footer))e.push('stale consultation footer');}
      const links=[...document.querySelectorAll('link[rel=alternate][hreflang]')];if(links.length!==4)e.push('alternate count');
      if(![...document.styleSheets].some(s=>s.href?.includes('/assets/bundles/')))e.push('bundle missing');
      return e;
