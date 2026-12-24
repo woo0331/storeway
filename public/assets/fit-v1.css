@@ -299,3 +299,13 @@ html[lang=ko] :is(.detail-hero,.kw-hub-hero,.community-hero,.travel-hero) h1{wor
  .kw-fit .fit-find-label small{line-height:1.5}
  .kw-fit .fit-view-group{max-width:100%}
 }
+
+/* Mobile task controls remain readable at long translations and at 200% text size. */
+@media(max-width:760px){
+ .kw-fit :is(.fit-btn,.fit-mini,.fit-chip,.fit-chip-reset,.fit-view-group button,.fit-area-chips button,.fit-store-link,.fit-full-detail),.hp-choice-close,.hp-choice-search input{min-height:48px}
+ .kw-fit :is(.fit-btn,.fit-mini,.fit-chip,.fit-chip-reset,.fit-view-group button,.fit-area-chips button,.fit-store-link,.fit-full-detail){line-height:1.4}
+ .kw-fit .hp-choice-trigger,.kw-fit .fit-list-tools .hp-choice-trigger{min-height:48px}
+ .kw-fit .fit-find-label small{font-size:.875rem}
+ .kw-fit .fit-check{min-height:48px;align-items:center}
+}
+@media(prefers-reduced-motion:reduce){.kw-fit *,.hp-choice-dialog *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
