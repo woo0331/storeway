@@ -19,9 +19,11 @@ const fromConst=(file,name)=>{
 const cat=fromConst('category-data-v1.js','CAT'), home=fromConst('kokoway-v2.js','T'), homeCopy=fromConst('hanport.js','copy'), internet=fromConst('internet-v1.js','L');
 const ctx={window:{}};vm.runInNewContext(read('assets/hp-directory-data.js'),ctx);const dir=ctx.window.HPDirectory.data;
 const routes=[...read('sitemap.xml').matchAll(/<loc>https:\/\/storeway\.co\.kr([^<]+)<\/loc>/g)].map(x=>x[1]);
-assert.equal(routes.length,17);
-assert.equal(new Set(routes).size,17);
+assert.equal(routes.length,19);
+assert.equal(new Set(routes).size,19);
 const fallback={
+"/quest":[["매일 30분, 한국어 퀘스트","직장·병원·쇼핑과 한국 생활에 필요한 한국어를 연습하세요. 단어, 듣기, 말하기, 퀴즈를 무료로 연습하고 이 브라우저에 학습 진도와 연습 포인트를 저장할 수 있습니다."],["Tiếng Hàn 30 phút mỗi ngày","Luyện tiếng Hàn thực tế cho công việc, bệnh viện, mua sắm và đời sống. Học từ vựng, nghe, nói và làm câu đố miễn phí; tiến độ và điểm luyện tập lưu trên trình duyệt."]],
+"/today":[["오늘의 한국 생활","검수된 지역 소식과 공식 정보, 한국어 연습 및 매일의 생활 활동을 살펴보세요. 출처·날짜·지역을 확인하고 승인되어 유효한 소식을 찾아보세요."],["Hôm nay ở Hàn Quốc","Xem tin địa phương đã duyệt, nguồn chính thức, luyện tiếng Hàn và hoạt động hằng ngày. Kiểm tra nguồn, ngày và khu vực; chỉ hiển thị tin đã duyệt còn hiệu lực."]],
  '/daily':[
  ['한국 생활 필수 정보','병원·교통·한국어·은행·음식·동네 생활 정보를 살펴보고 유용한 한국어 표현과 생활비 계획을 확인하세요.'],
  ['Tiện ích thiết yếu ở Hàn Quốc','Xem hướng dẫn về y tế, giao thông, tiếng Hàn, ngân hàng, thực phẩm và dịch vụ gần nhà; tra cứu câu tiếng Hàn và lập kế hoạch chi phí.']],
@@ -90,6 +92,10 @@ function localized(html,route,lang){
     else if(route==='/explore')items=['sights','activities','stays'].map((k,j)=>listLink(localePath(route,lang)+'?tab='+k,[dict.places,dict.activities,dict.stays][j]));
     else items=['mobile','home','internet'].map(k=>listLink(localePath('/services/'+k,lang),dir[k].title[i]));
     html=html.replace(/(<main\b[^>]*>)[\s\S]*?<\/main>/,(_,a)=>a+mainBody+'<ul>'+items.join('')+'</ul>'+link('/',dict.home)+'</main>');
+  }else if(route==='/quest'||route==='/today'){
+    const id=route==='/quest'?'cq-root':'hp-daily-cycle';
+    const rx=new RegExp('(<(?:main|section)[^>]*id="'+id+'"[^>]*>)[\\s\\S]*?(</(?:main|section)>)');
+    html=html.replace(rx,(_,a,b)=>a+mainBody+b);
   }else if(route==='/global'){
     html=html.replace(/<noscript>[\s\S]*?<\/noscript>/,()=>'<noscript>'+mainBody+'<p>'+link('/',dict.browse)+'</p></noscript>');
   }
@@ -137,5 +143,5 @@ for(const route of routes){
 }
 const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+routes.flatMap(route=>languages.map(lang=>'  <url><loc>'+url(route,lang)+'</loc>'+[...languages,'x-default'].map(l=>'<xhtml:link rel="alternate" hreflang="'+l+'" href="'+url(route,l==='x-default'?'en':l)+'"/>').join('')+'</url>')).join('\n')+'\n</urlset>\n';
 write('sitemap.xml',sitemap);
-assert.equal((sitemap.match(/<loc>/g)||[]).length,51);
-console.log('Release verified: 17 public pages x 3 languages = 51 canonical pages; CSS links '+sourceCss+' -> '+releaseCss+' across 17 English pages. Private/noindex pages preserved.');
+assert.equal((sitemap.match(/<loc>/g)||[]).length,57);
+console.log('Release verified: 19 public pages x 3 languages = 57 canonical pages; CSS links '+sourceCss+' -> '+releaseCss+' across 19 English pages. Private/noindex pages preserved.');
