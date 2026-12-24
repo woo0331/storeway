@@ -73,3 +73,29 @@
  .hp-brand-discovery .hp-brand-choice{min-height:48px}
 }
 @media(prefers-reduced-motion:reduce){.hp-directory-bar *,.hp-dir-dialog *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Keep the search and close controls visible while browsing the long directory.
+   Use language-aware wrapping; do not change the existing navy/cream design. */
+.hp-dir-dialog[open]{display:grid;grid-template-rows:auto auto auto minmax(0,1fr);overflow:hidden}
+.hp-dir-dialog .hp-dir-results{min-height:0;overflow:auto;overscroll-behavior:contain;align-content:start}
+.hp-dir-heading h2,.hp-dir-heading p,.hp-dir-group-title,.hp-dir-open>span:nth-child(2){overflow-wrap:anywhere;min-width:0}
+.hp-dir-language-help{color:#f6d591!important;text-decoration:underline;text-underline-offset:3px;display:inline-block;min-height:24px}
+.hp-dir-sub[lang="en"]{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;text-align:start}
+.hp-dir-sub small{font-size:11px;line-height:1.45;color:#4b6078;overflow-wrap:anywhere}
+.hp-dir-sub,.hp-dir-category-name,.hp-dir-group-title,.hp-dir-heading h2{max-width:100%}
+.hp-dir-group-btn{min-height:48px}
+.hp-dir-dialog .hp-dir-sub{min-height:48px}
+.hp-dir-dialog[dir="rtl"] .hp-dir-arrow{transform:rotate(180deg)}
+#kw-partial-locale{white-space:normal;overflow-wrap:anywhere;line-height:1.55}
+@media(max-width:480px){
+ .hp-dir-dialog .hp-dir-results{grid-template-columns:minmax(0,1fr);padding:0 12px 12px}
+ .hp-dir-dialog .hp-dir-category{padding:12px}
+ .hp-dir-dialog .hp-dir-category-name{font-size:15px}
+ .hp-dir-dialog .hp-dir-group-title{font-size:14px}
+ .hp-dir-dialog .hp-dir-sub{font-size:13px}
+ .hp-dir-dialog .hp-dir-heading h2{font-size:clamp(18px,5.3vw,24px)}
+ .hp-dir-dialog .hp-dir-search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+ .hp-dir-dialog .hp-dir-result-count{max-width:80px;text-align:center}
+ .hp-dir-dialog .hp-dir-group-btn{font-size:13px}
+}
+@media(max-height:540px){.hp-dir-dialog[open]{display:block;overflow:auto}.hp-dir-dialog .hp-dir-results{overflow:visible}}
