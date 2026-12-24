@@ -6,3 +6,6 @@
 .hp-policy p{margin:0 0 12px}
 .hp-policy a,.hp-legal a{display:inline-flex;align-items:center;min-height:44px;color:#123f89;text-decoration:underline;text-underline-offset:4px;padding:0 6px}
 .hp-legal strong{font-weight:800}
+.hp-logo img{height:auto}
+.hp-notices{max-width:800px;margin:0 auto 2rem;padding:0 5%}
+.hp-notices summary{cursor:pointer;min-height:44px;font-size:18px;font-weight:700}

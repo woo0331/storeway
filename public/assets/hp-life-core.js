@@ -16,7 +16,7 @@ H.field=(label,input)=>'<label class="hp-field"><span>'+E(label)+'</span>'+input
 H.select=(name,opts,val)=>'<select name="'+E(name)+'">'+Object.entries(opts).map(([k,v])=>'<option value="'+E(k)+'" '+(k===val?'selected':'')+'>'+E(v)+'</option>').join('')+'</select>';
 H.check=(name,txt,checked=false)=>'<label class="hp-check"><input type="checkbox" name="'+E(name)+'" '+(checked?'checked':'')+'>'+E(txt)+'</label>';
 H.panel=(title,body,cls='')=>'<section class="hp-panel '+cls+'"><h2>'+E(title)+'</h2>'+body+'</section>';
-H.hero=(eyebrow,title,desc,img)=>'<section class="hp-hero"><div><span class="hp-eyebrow">'+E(eyebrow)+'</span><h1>'+E(title)+'</h1><p>'+E(desc)+'</p></div>'+(img?'<img src="/assets/'+E(img)+'" alt="">':'')+'</section>';
+H.hero=(eyebrow,title,desc,img,level=1)=>'<section class="hp-hero"><div><span class="hp-eyebrow">'+E(eyebrow)+'</span><h'+level+'>'+E(title)+'</h'+level+'><p>'+E(desc)+'</p></div>'+(img?'<img src="/assets/'+E(img)+'" alt="">':'')+'</section>';
 H.regions=()=>({all:t('Nationwide','전국','Toàn quốc'),seoul:t('Seoul','서울','Seoul'),metro:t('Gyeonggi / Incheon','경기·인천','Gyeonggi / Incheon'),other:t('Other regions','그 외 지역','Khu vực khác')});
 H.langs=()=>({all:t('Any language','언어 전체','Mọi ngôn ngữ'),ko:'한국어',en:'English',vi:'Tiếng Việt','zh-CN':'简体中文',ja:'日本語',other:t('Other','기타','Khác')});
 H.profileLangs=()=>({all:t('Any language','언어 전체','Mọi ngôn ngữ'),...Object.fromEntries((window.KokoLocale?.locales||[]).map(x=>[x.code,x.name])),other:t('Other','기타','Khác')});

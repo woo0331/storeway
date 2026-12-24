@@ -7,7 +7,7 @@ const T=a=>a[code()==="ko"?1:code()==="vi"?2:0]||a[0];
 const L=(a,b,c)=>T([a,b,c]);
 const make=(tag,cl,txt)=>{let e=document.createElement(tag);if(cl)e.className=cl;if(txt!==undefined)e.textContent=txt;return e};
 const link=(url,cl,text)=>{let a=make("a",cl,text);a.href=url;return a};
-const catNow=()=>document.body.dataset.service||document.body.dataset.hub||(location.pathname==="/explore"?"travel":location.pathname==="/daily"?new URLSearchParams(location.search).get("topic"):location.pathname==="/club"?"community":"");
+const catNow=()=>document.body.dataset.service||document.body.dataset.hub||((document.documentElement.dataset.hpRoute||location.pathname)==="/explore"?"travel":(document.documentElement.dataset.hpRoute||location.pathname)==="/daily"?new URLSearchParams(location.search).get("topic"):(document.documentElement.dataset.hpRoute||location.pathname)==="/club"?"community":"");
 const norm=s=>G()?.normalize(s)||String(s||"").toLowerCase();
 let bar,dialog,opener,query,results,filterGroup="",activeCode="",pending=false;
 const catLabel=id=>["en","ko","vi"].includes(code())?T(D.data[id].title):G()?.category(id)||D.data[id].title[0];

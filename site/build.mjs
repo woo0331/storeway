@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto'
 import {transformSync} from 'esbuild'
 import {load} from 'cheerio'
 import {imageSize} from 'image-size'
+import {render,paths,route,languages,sitemap} from './seo.mjs'
 import {policy,footer} from './legal.mjs'
 
 const read=f=>fs.readFileSync(f,'utf8')
@@ -24,6 +25,8 @@ for(const file of fs.readdirSync('public/assets',{recursive:true})){
  if(!file.endsWith('woff2'))sizes.set(src,imageSize(data))
 }
 const media=s=>s.replace(/\/assets\/[a-zA-Z0-9_./-]+\.(webp|svg|png|jpe?g|woff2)\b/g,m=>files.get(m)||m)
+const routing=read('site/route.js').replace('ROUTES',JSON.stringify(paths.map(p=>route(p,0))))
+const routeJS=emit('language','js',routing)
 function bundle($,home){
  for(const ext of ['css','js']){
   const css=ext==='css', els=$(css?'link[rel="stylesheet"]':'script[src]')
@@ -37,9 +40,17 @@ function bundle($,home){
    })
    if(css)parts.push(read('site/base.css'))
    if(home&&!css)parts.unshift('window.hpMedia='+JSON.stringify(Object.fromEntries([...files].filter(([k])=>/^\/assets\/(editorial|journey)-/.test(k)).map(([k,v])=>[k.slice(8),v]))))
+   if(home&&!css)parts.unshift(routing)
    const raw=parts.join(css?'\n':'\n;\n')
    // Preserve cross-script globals and independent page scripts outside the home entry.
-   if(!css&&!home)continue
+   if(!css&&!home){
+    els.each((_,el)=>{
+     const src=$(el).attr('src')
+     $(el).attr('src',emit(path.parse(src).name,'js',media(read('public'+src))))
+    })
+    if($('html').attr('data-hp-route'))$('head').prepend('<script defer src="'+routeJS+'"></script>')
+    continue
+   }
    const code=transformSync(media(raw),{loader:ext,minifyWhitespace:true,minifySyntax:css,charset:'utf8',legalComments:'inline'}).code
    outputs.set(key,emit(home?'home':'page',ext,code))
   }
@@ -58,11 +69,23 @@ function images($){
 }
 for(const file of fs.readdirSync('public',{recursive:true}).filter(f=>f.endsWith('.html'))){
  const page=file.replace(/\.html$/,'')
- const $=load(read('public/'+file))
- if(page==='terms')$('body').append(policy(page,0,''))
- if(page==='privacy')$('body').prepend(policy(page,0,''))
- $('body').append(footer(0,''))
- images($)
- bundle($,page==='index')
- fs.writeFileSync('dist/'+file,media($.html()))
+ for(const [i,lang] of (paths.includes(page)?languages:['en']).entries()){
+  const $=load(read('public/'+file))
+  const base=i?'/'+lang:''
+  if(page==='terms'||page==='privacy'){
+   if(page==='privacy'){
+    $('body').wrapInner('<details class="hp-notices"></details>')
+    $('.hp-notices').prepend('<summary>'+['Additional service notices','서비스별 상세 안내','Thông báo bổ sung'][i]+'</summary>')
+   }
+   $('body').prepend(policy(page,i,base))
+  }
+  if(paths.includes(page))render($,page,i)
+  $('body').append(footer(i,base))
+  images($)
+  bundle($,page==='index')
+  const dest='dist/'+(i?lang+(page==='index'?'.html':'/'+file):file)
+  fs.mkdirSync(path.dirname(dest),{recursive:true})
+  fs.writeFileSync(dest,media($.html()))
+ }
 }
+fs.writeFileSync('dist/sitemap.xml',sitemap(new Date().toISOString().slice(0,10)))
