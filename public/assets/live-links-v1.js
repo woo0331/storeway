@@ -1,6 +1,6 @@
 "use strict";
 (()=>{
-const root=location.pathname.replace(/\.html$/,""), category=root.startsWith("/services/")?root.split("/").pop():null;
+const root=(window.HPPagePath||location.pathname).replace(/\.html$/,""), category=root.startsWith("/services/")?root.split("/").pop():null;
 const where=root==="/partners"?"partner":root==="/my-plans"?"plans":category?"category":"home";
 const L=(a,b,c)=>({en:a,ko:b,vi:c}[document.documentElement.lang]||a);
 function apply(){

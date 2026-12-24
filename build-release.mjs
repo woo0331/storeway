@@ -1,0 +1,141 @@
+// Deterministic public release output. Source pages and private routes remain unchanged.
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+const src='public', out='dist', origin='https://storeway.co.kr', languages=['en','ko','vi'];
+const read=p=>fs.readFileSync(path.join(src,p),'utf8');
+const write=(p,body)=>{const f=path.join(out,p);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,body)};
+const escape=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const fileFor=route=>route==='/'?'index.html':route.slice(1)+'.html';
+const localePath=(route,lang)=>lang==='en'?route:'/'+lang+(route==='/'?'':route);
+const url=(route,lang)=>origin+localePath(route,lang);
+const fromConst=(file,name)=>{
+  const text=read('assets/'+file), m=text.match(new RegExp('const '+name+'\\s*=\\s*(\\{[\\s\\S]*?\\n\\s*\\});'));
+  assert(m,'missing translation data: '+file+' '+name);
+  return vm.runInNewContext('('+m[1]+')');
+};
+const cat=fromConst('category-data-v1.js','CAT'), home=fromConst('kokoway-v2.js','T'), homeCopy=fromConst('hanport.js','copy'), internet=fromConst('internet-v1.js','L');
+const ctx={window:{}};vm.runInNewContext(read('assets/hp-directory-data.js'),ctx);const dir=ctx.window.HPDirectory.data;
+const routes=[...read('sitemap.xml').matchAll(/<loc>https:\/\/storeway\.co\.kr([^<]+)<\/loc>/g)].map(x=>x[1]);
+assert.equal(routes.length,17);
+assert.equal(new Set(routes).size,17);
+const fallback={
+ '/daily':[
+ ['한국 생활 필수 정보','병원·교통·한국어·은행·음식·동네 생활 정보를 살펴보고 유용한 한국어 표현과 생활비 계획을 확인하세요.'],
+ ['Tiện ích thiết yếu ở Hàn Quốc','Xem hướng dẫn về y tế, giao thông, tiếng Hàn, ngân hàng, thực phẩm và dịch vụ gần nhà; tra cứu câu tiếng Hàn và lập kế hoạch chi phí.']],
+ '/explore':[
+ ['한국 여행과 체험','한국의 여행지와 체험, 숙소 정보를 살펴보고 나만의 여행 계획을 저장하세요.'],
+ ['Khám phá Hàn Quốc','Tìm điểm tham quan, trải nghiệm và hướng dẫn về chỗ ở. Lưu kế hoạch du lịch của riêng bạn.']],
+ '/life-plan':[
+ ['나의 한국 생활 계획','내 속도에 맞춰 한국 생활을 준비하세요. 선택한 계획은 이 브라우저에 저장됩니다. 휴대폰·인터넷·주거·일자리·생활 서비스를 확인하세요.'],
+ ['Kế hoạch sống tại Hàn Quốc','Chuẩn bị cuộc sống tại Hàn Quốc theo tiến độ của bạn. Lựa chọn được lưu trong trình duyệt này. Tìm hiểu dịch vụ điện thoại, internet, nhà ở, việc làm và sinh hoạt.']],
+ '/global':[
+ ['언어 지원','한포트 서비스 안내와 한국어 표현을 확인하세요. 언어 및 환율 도구에는 자바스크립트가 필요하며 상세 번역 지원 범위는 언어와 기기에 따라 다릅니다.'],
+ ['Hỗ trợ ngôn ngữ','Tìm hướng dẫn dịch vụ HANPORT và các câu tiếng Hàn hữu ích. Công cụ ngôn ngữ và tỷ giá cần JavaScript; mức hỗ trợ bản dịch chi tiết tùy ngôn ngữ và thiết bị.']],
+ '/':[
+ ['한국 생활을 더 쉽게','한국에 거주하거나 입국을 준비하는 외국인을 위한 생활 서비스 안내. 휴대폰부터 주거·일자리까지 내 언어로 필요한 정보를 찾아보세요.'],
+ ['Sống ở Hàn Quốc dễ dàng hơn','Hướng dẫn dịch vụ đời sống cho người nước ngoài đang sống hoặc chuẩn bị đến Hàn Quốc. Tìm thông tin cần thiết về điện thoại, nhà ở và việc làm bằng ngôn ngữ của bạn.']],
+ '/services/internet':[
+ ['인터넷·TV','한국에서 우리 집에 맞는 인터넷을 찾아보세요. 속도 옵션을 비교하고 설치를 준비하세요.'],
+ ['Internet & TV','Tìm gói internet phù hợp với nhà bạn tại Hàn Quốc. So sánh tốc độ và chuẩn bị lắp đặt.']]
+};
+const common=[
+ {home:'한포트 홈',options:'서비스 선택',consult:'상담 신청',help:'언어 지원',browse:'서비스 둘러보기',start:'먼저 살펴보세요',all:'전체 19개 서비스',places:'여행지',activities:'체험·즐길 거리',stays:'숙소 안내',partner:'제휴 안내',market:'중고거래',community:'커뮤니티',jobs:'일자리'},
+ {home:'Trang chủ HANPORT',options:'Lựa chọn dịch vụ',consult:'Yêu cầu tư vấn',help:'Hỗ trợ ngôn ngữ',browse:'Xem dịch vụ',start:'Bắt đầu tại đây',all:'Tất cả 19 dịch vụ',places:'Địa điểm tham quan',activities:'Hoạt động và trải nghiệm',stays:'Hướng dẫn chỗ ở',partner:'Đối tác',market:'Đồ cũ',community:'Cộng đồng',jobs:'Việc làm'}
+];
+const meta=(html,key,value)=>html.replace(new RegExp('(<meta\\s+(?:name|property)="'+key.replace(/[-]/g,'\\-')+'"\\s+content=")[^"]*(")','g'),(_,a,b)=>a+escape(value)+b);
+const textLeaf=(html,attr,lookup)=>{
+  const rx=new RegExp('(<([a-z][a-z0-9]*)\\b[^>]*\\b'+attr+'="([^"]+)"[^>]*>)([^<]*)(<\\/\\2>)','gi');
+  return html.replace(rx,(all,start,tag,key,text,end)=>{const v=lookup(key);return typeof v==='string'&&v.trim()?start+escape(v)+end:all});
+};
+const listLink=(href,label)=>'<li><a href="'+escape(href)+'">'+escape(label)+'</a></li>';
+function localized(html,route,lang){
+  const i=languages.indexOf(lang), dict=common[i-1], id=route.split('/').pop();
+  const [title,desc]=fallback[route]?.[i-1]||[cat[id].name[i],cat[id].intro[i]];
+  html=html.replace(/<html\b[^>]*>/i,'<html lang="'+lang+'" data-hp-locale="'+lang+'" data-hp-route="'+route+'">');
+  html=html.replace(/<title>[^<]*<\/title>/i,'<title>'+escape(title+' | HANPORT')+'</title>');
+  for(const k of ['description','og:description','twitter:description'])html=meta(html,k,desc);
+  for(const k of ['og:title','og:image:alt','twitter:title'])html=meta(html,k,title+' | HANPORT');
+  html=meta(html,'og:locale',lang==='ko'?'ko_KR':'vi_VN');
+  html=html.replace(/(<link rel="canonical" href=")[^"]*(")/,(_,a,b)=>a+url(route,lang)+b);
+  html=meta(html,'og:url',url(route,lang));
+  const link=(r,label)=>'<a href="'+escape(localePath(r,lang))+'">'+escape(label)+'</a>';
+  const mainBody='<h1>'+escape(title)+'</h1><p>'+escape(desc)+'</p>';
+  if(route==='/'){
+    html=textLeaf(html,'data-t',k=>home[lang]?.[k]);html=textLeaf(html,'data-hp',k=>homeCopy[k]?.[i]);
+    html=textLeaf(html,'data-kw-locale',k=>dict[k]||dir[k]?.title[i]);
+    html=textLeaf(html,'data-hp-home-category',k=>dir[k]?.title[i]);
+    html=html.replace(/(<h1[^>]*data-t="headline"[^>]*>)[\s\S]*?<\/h1>/,(_,a)=>{const parts=homeCopy.title[i].split('|');return a+escape(parts[0])+' <span>'+escape(parts[1])+'</span></h1>'});
+    html=html.replace(/(<[^>]*data-hp-home-title[^>]*>)[^<]*(<\/[^>]+>)/,(_,a,b)=>a+escape(dict.start)+b).replace(/(<[^>]*data-hp-home-all[^>]*>)[^<]*(<\/[^>]+>)/,(_,a,b)=>a+escape(dict.all)+b);
+    // Include all 19 categories as accessible static content where dynamic cards need JS.
+    // Daily topics and travel use their real canonical public pages.
+    const nav=Object.entries(dir).map(([k,d])=>{
+      const daily=['health','transit','education','banking','food','neighborhood'].includes(k);
+      const r=daily?localePath('/daily',lang)+'?tab=life&topic='+k:k==='travel'?localePath('/explore',lang):localePath('/services/'+k,lang);
+      return listLink(r,d.title[i]);
+    }).join('');
+    html=html.replace('</main>','<noscript><section class="wrap"><h2>'+escape(dict.browse)+'</h2><ul>'+nav+'</ul></section></noscript></main>');
+  }else if(route==='/services/internet'){
+    html=textLeaf(html,'data-t',k=>internet[k]?.[i]);
+    html=html.replace(/(<h1[^>]*data-t="headline"[^>]*>)[\s\S]*?<\/h1>/,(_,a)=>a+escape(internet.headline[i]).replace(/\n/g,'<br>')+'</h1>');
+  }else if(route.startsWith('/services/')){
+    const opts=cat[id].options.map(opt=>'<li>'+escape(opt[0][i])+'</li>').join('');
+    const body=mainBody+'<h2>'+escape(dict.options)+'</h2><ul>'+opts+'</ul><p><a href="/request?category='+id+'">'+escape(dict.consult)+'</a> · '+link('/global',dict.help)+' · '+link('/',dict.home)+'</p>';
+    html=html.replace(/(<main class="wrap">)[\s\S]*?<\/main>/,(_,a)=>a+body+'</main>');
+  }else if(route==='/daily'||route==='/explore'||route==='/life-plan'){
+    let items;
+    if(route==='/daily')items=['health','transit','education','banking','food','neighborhood'].map(k=>listLink(localePath(route,lang)+'?tab=life&topic='+k,dir[k].title[i]));
+    else if(route==='/explore')items=['sights','activities','stays'].map((k,j)=>listLink(localePath(route,lang)+'?tab='+k,[dict.places,dict.activities,dict.stays][j]));
+    else items=['mobile','home','internet'].map(k=>listLink(localePath('/services/'+k,lang),dir[k].title[i]));
+    html=html.replace(/(<main\b[^>]*>)[\s\S]*?<\/main>/,(_,a)=>a+mainBody+'<ul>'+items.join('')+'</ul>'+link('/',dict.home)+'</main>');
+  }else if(route==='/global'){
+    html=html.replace(/<noscript>[\s\S]*?<\/noscript>/,()=>'<noscript>'+mainBody+'<p>'+link('/',dict.browse)+'</p></noscript>');
+  }
+  // Rewrite only local links to known indexable public pages, never account, application or API paths.
+  html=html.replace(/href="(\/[^"#?]*)([?#][^"]*)?"/g,(all,p,q='')=>routes.includes(p)?'href="'+localePath(p,lang)+q+'"':all);
+  return html;
+}
+function cssBundle(html,route){
+  const regex=/<link\s+rel="stylesheet"\s+href="(\/assets\/[^"]+\.css)"\s*\/?>/g;
+  const links=[...html.matchAll(regex)];if(links.length<2)return html;
+  const between=html.slice(links[0].index,links.at(-1).index);
+  assert(!/<style\b/i.test(between),'interleaved style in '+route);
+  const combined=links.map(l=>{
+    const p=l[1], css=read(p.slice(1));assert(!/@(?:import|charset)\b/i.test(css),'unsafe CSS import '+p);
+    return '/* '+p+' */\n'+css.replace(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/gi,(all,q,raw)=>{
+      const val=raw.trim();if(/^(?:[a-z][a-z\d+.-]*:|\/|#)/i.test(val))return all;
+      const resolved=path.posix.resolve(path.posix.dirname(p),val);
+      return 'url("'+resolved+'")';
+    });
+  }).join('\n');
+  const hash=createHash('sha256').update(combined).digest('hex').slice(0,24), p='assets/bundles/'+hash+'.css';
+  write(p,combined);
+  let first=true;
+  return html.replace(regex,()=>{if(!first)return '';first=false;return '<link rel="stylesheet" href="/'+p+'">'});
+}
+function alternates(route){
+ return [...languages.map(lang=>'<link rel="alternate" hreflang="'+lang+'" href="'+url(route,lang)+'">'),'<link rel="alternate" hreflang="x-default" href="'+url(route,'en')+'">'].join('\n');
+}
+fs.rmSync(out,{recursive:true,force:true});fs.cpSync(src,out,{recursive:true});
+let sourceCss=0,releaseCss=0;
+for(const route of routes){
+ const file=fileFor(route), original=read(file);
+ assert(!/name="robots"[^>]*noindex/i.test(original),'noindex public route '+route);
+ sourceCss+=(original.match(/rel="stylesheet"/g)||[]).length;
+ for(const lang of languages){
+   let html=lang==='en'?original:localized(original,route,lang);
+   html=html.replace('</head>',alternates(route)+'\n</head>');
+   html=cssBundle(html,route);
+   assert(html.includes('rel="canonical" href="'+url(route,lang)+'"'),'canonical '+route+' '+lang);
+   assert.equal((html.match(/hreflang=/g)||[]).length,4);
+   assert(/<h1\b[^>]*>[^<\s]/i.test(html),'missing headline '+route+' '+lang);
+   if(lang==='en')releaseCss+=(html.match(/rel="stylesheet"/g)||[]).length;
+   write(fileFor(localePath(route,lang)),html);
+ }
+}
+const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+routes.flatMap(route=>languages.map(lang=>'  <url><loc>'+url(route,lang)+'</loc>'+[...languages,'x-default'].map(l=>'<xhtml:link rel="alternate" hreflang="'+l+'" href="'+url(route,l==='x-default'?'en':l)+'"/>').join('')+'</url>')).join('\n')+'\n</urlset>\n';
+write('sitemap.xml',sitemap);
+assert.equal((sitemap.match(/<loc>/g)||[]).length,51);
+console.log('Release verified: 17 public pages x 3 languages = 51 canonical pages; CSS links '+sourceCss+' -> '+releaseCss+' across 17 English pages. Private/noindex pages preserved.');

@@ -11,7 +11,7 @@ const groupLabel=g=>g.id?U(g.id):G()?.t("All")||T(g.label);
 const localeDir=()=>["ar","ur"].includes(code())?"rtl":"ltr";
 const make=(tag,cl,txt)=>{let e=document.createElement(tag);if(cl)e.className=cl;if(txt!==undefined)e.textContent=txt;return e};
 const link=(url,cl,text)=>{let a=make("a",cl,text);a.href=url;return a};
-const catNow=()=>document.body.dataset.service||document.body.dataset.hub||(location.pathname==="/explore"?"travel":location.pathname==="/daily"?new URLSearchParams(location.search).get("topic"):location.pathname==="/club"?"community":"");
+const catNow=()=>document.body.dataset.service||document.body.dataset.hub||((window.HPPagePath||location.pathname)==="/explore"?"travel":(window.HPPagePath||location.pathname)==="/daily"?new URLSearchParams(location.search).get("topic"):(window.HPPagePath||location.pathname)==="/club"?"community":"");
 const norm=s=>G()?.normalize(s)||String(s||"").toLowerCase();
 let bar,dialog,opener,query,results,filterGroup="",activeCode="",pending=false;
 const catLabel=id=>["en","ko","vi"].includes(code())?T(D.data[id].title):G()?.category(id)||D.data[id].title[0];

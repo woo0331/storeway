@@ -16,7 +16,7 @@ const post=(op,data={},headers=h)=>invoke(api,'POST',headers,{op,data});
  assert.equal((await post('admin_market_dashboard',{},admin)).status,200);assert.equal(calls.at(-1).headers.Authorization,'Bearer qa');
  assert.equal((await post('market_detail',{}, {...h,origin:'https://other.invalid'})).status,403);
  assert.equal((await invoke(cron,'GET',{authorization:'Bearer wrong'})).status,401);
- assert.equal((await invoke(cron,'GET',{authorization:'Bearer qa-cron'})).status,200);assert.equal(calls.at(-3).body.p_op,'market_maintenance');assert.equal(calls.at(-2).body.p_op,'daily_maintenance');
+ assert.equal((await invoke(cron,'GET',{authorization:'Bearer qa-cron'})).status,200);assert.deepEqual(calls.slice(-5).map(c=>c.body.p_op),['plus_maintenance','market_maintenance','daily_maintenance','club_maintenance','maintenance']);
  failMarket=true;assert.equal((await invoke(cron,'GET',{authorization:'Bearer qa-cron'})).status,503);
- console.log('PASS: marketplace RPC scope, legacy compatibility, consented source routing, disabled translation, cron four-part success/failure, auth and Origin.');
+ console.log('PASS: marketplace RPC scope, legacy compatibility, consented source routing, disabled translation, cron five-part success/failure, auth and Origin.');
 })().catch(e=>{console.error(e);process.exitCode=1})
