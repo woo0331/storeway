@@ -83,7 +83,7 @@ function updatePreference(action){
 
 // One optional region + two plain-language choices, with precise filters preserved below.
 const simpleConfig={
- internet:{fields:["speed","contract_months"],quick:"carrier",labels:{speed:["How will you use internet?","인터넷을 어떻게 쓰나요?","Bạn dùng Internet để làm gì?"],contract_months:["Longest contract you can accept","얼마나 사용할 건가요?","Bạn dùng trong bao lâu?"]}},
+ internet:{fields:["speed","contract_months"],quick:"carrier",labels:{speed:["How will you use internet?","인터넷을 어떻게 쓰나요?","Bạn dùng Internet để làm gì?"],contract_months:["Max. contract length","최대 약정 기간","Thời hạn hợp đồng tối đa"]}},
  mobile:{fields:["sim","monthly_krw"],quick:"carrier",labels:{sim:["What do you need?","무엇이 필요한가요?","Bạn cần gì?"]}},
  rental:{fields:["appliance","monthly_krw"],quick:"brand",labels:{appliance:["What do you need at home?","어떤 가전이 필요한가요?","Bạn cần thiết bị gì?"]}},
  moving:{fields:["move","price_krw"],labels:{move:["What help do you need?","어떤 도움이 필요한가요?","Bạn cần hỗ trợ gì?"]}},
@@ -96,10 +96,10 @@ const simpleConfig={
  community:{fields:["activity","format"],labels:{activity:["What would you like to do?","무엇을 함께 하고 싶나요?","Bạn muốn làm gì?"],format:["How do you want to meet?","어떻게 만나고 싶나요?","Bạn muốn gặp theo cách nào?"]}},
  benefits:{fields:["benefit","price_krw"],labels:{benefit:["What interests you?","어떤 혜택이 필요한가요?","Bạn quan tâm ưu đãi nào?"]}},
  health:{fields:["facility","interpretation"],labels:{facility:["Where do you need to go?","어디를 찾나요?","Bạn cần đến đâu?"],interpretation:["Need interpretation?","통역이 필요한가요?","Bạn cần phiên dịch không?"]}},
- transit:{fields:["transport","price_krw"],labels:{transport:["Where are you going?","어떤 이동이 필요한가요?","Bạn cần di chuyển thế nào?"]}},
+ transit:{fields:["transport","price_krw"],labels:{transport:["What transport do you need?","어떤 이동이 필요한가요?","Bạn cần di chuyển thế nào?"]}},
  education:{fields:["course","level"],labels:{course:["What do you want to learn?","무엇을 배우고 싶나요?","Bạn muốn học gì?"],level:["Your learning level","현재 학습 수준","Trình độ của bạn"]}},
  banking:{fields:["information","institution"],labels:{information:["What do you need to do?","어떤 금융 안내가 필요한가요?","Bạn cần làm gì?"],institution:["Where to get help?","어디에서 안내받을까요?","Bạn muốn được hỗ trợ ở đâu?"]}},
- food:{fields:["shop","service"],labels:{shop:["What food service?","무엇을 찾나요?","Bạn đang tìm gì?"],service:["How do you want to receive it?","어떻게 이용할까요?","Bạn muốn sử dụng thế nào?"]}},
+ food:{fields:["shop","service"],labels:{shop:["What food or shop do you need?","무엇을 찾나요?","Bạn đang tìm gì?"],service:["How do you want to receive it?","어떻게 이용할까요?","Bạn muốn sử dụng thế nào?"]}},
  neighborhood:{fields:["local","service"],labels:{local:["What do you need nearby?","동네에서 무엇이 필요한가요?","Bạn cần gì gần nhà?"],service:["How can we help?","어떤 도움이 필요한가요?","Bạn cần hỗ trợ thế nào?"]}},
  travel:{fields:["trip","unit"],labels:{trip:["What do you want to do?","어떤 여행을 원하나요?","Bạn muốn trải nghiệm gì?"],unit:["How is the price charged?","어떤 가격 기준으로 볼까요?","Bạn muốn xem giá theo đơn vị nào?"]}}
 };
@@ -112,16 +112,115 @@ const simpleOptions={
  job:{manufacturing:["Factory / production","공장·생산","Nhà máy / sản xuất"],logistics:["Warehouse / delivery","물류·창고","Kho vận / giao hàng"],service:["Shop / restaurant / service","매장·음식점·서비스","Cửa hàng / nhà hàng / dịch vụ"],office:["Office / IT","사무·IT","Văn phòng / IT"]},
  work:{full:["Full-time","하루 종일 근무","Toàn thời gian"],part:["Part-time","시간제 근무","Bán thời gian"],shift:["Shift work","교대 근무","Làm theo ca"]},
  use:{rental:["Rent a car","필요한 기간만 빌리기","Thuê xe"],long:["Long-term rental","장기간 빌리기","Thuê dài hạn"],buy:["Buy a car","차량 구매","Mua xe"]},
- interpretation:{yes:["Yes, confirmed support","통역 지원 필요","Có, cần phiên dịch"],no:["No interpretation listed","통역 미지원 시설","Không có phiên dịch"]},
+ interpretation:{yes:["Yes, confirmed support","통역 지원 필요","Có, cần phiên dịch"],no:["No interpretation available","통역 미지원 시설","Không có phiên dịch"]},
  qualification:{qualified:["Qualified professional","자격을 갖춘 전문가","Chuyên gia đủ điều kiện"],information:["Information / guidance","일반 정보·안내","Thông tin / hướng dẫn"]},
  information:{account:["Open or use a bank account","계좌 개설·이용 안내","Mở / dùng tài khoản"],remittance:["Send money abroad","해외로 돈 보내기 안내","Chuyển tiền ra nước ngoài"]}
 };
-const simpleLabel=(f)=>simple?.labels?.[f.id]|| (f.id==="monthly_krw"?cat==="home"?["Monthly rent budget","한 달 월세 예산","Ngân sách thuê tháng"]:["Monthly budget","한 달 예산","Ngân sách mỗi tháng"]:f.id==="price_krw"?["Budget (listed price)","상품 가격 예산","Ngân sách giá niêm yết"]:f.label);
+const simpleLabel=(f)=>simple?.labels?.[f.id]|| (f.id==="monthly_krw"?cat==="home"?["Monthly rent budget","한 달 월세 예산","Ngân sách thuê tháng"]:["Monthly budget","한 달 예산","Ngân sách mỗi tháng"]:f.id==="price_krw"?(cat==="moving"?["Maximum base quote","기본 견적 예산","Báo giá cơ bản tối đa"]:cat==="car"?["Maximum listed price","표시 가격 예산","Giá niêm yết tối đa"]:cat==="transit"?["Maximum fare","이용 요금 예산","Giá cước tối đa"]:["Maximum price","최대 상품 가격","Giá tối đa"]):f.label);
 const presetValues=f=>f.id==="contract_months"?[1,3,6,12,24,36]:f.id==="monthly_krw"?(cat==="home"?[300000,500000,700000,1000000,1500000]:[10000,20000,30000,50000,100000]):[10000,30000,50000,100000,300000,500000,1000000,3000000,10000000];
-const presetText=(f,v)=>f.id==="contract_months"?v+" "+L("months or less","개월 이하","tháng trở xuống"):money(Number(v))+" "+L("or less","이하","trở xuống");
+const presetText=(f,v)=>f.id==="contract_months"?v+" "+L(Number(v)===1?"month or less":"months or less","개월 이하","tháng trở xuống"):money(Number(v))+" "+L("or less","이하","trở xuống");
 function syncSimple(box){
  for(const e of box.querySelectorAll("[data-simple-preset]")){const f=searchFields.find(x=>x.id===e.dataset.simplePreset);if(!f)continue;const v=state.specs[f.id]||"";if(v&&![...e.options].some(x=>x.value===v))e.add(new Option(presetText(f,v),v));e.value=v}
 }
+
+// Fully readable choice controls on small displays. Keep original <select> values and
+// change events so exact filters, saved profiles and consultation continue to work.
+let choiceDialog=null, choiceSource=null, choiceTrigger=null, choiceKey=null;
+const choiceAttrs=["data-fit-field","data-market-filter","data-simple-preset","data-fit-result-region","data-fit-sort","data-fit-grouping","data-fit-months"];
+const choiceIdentity=select=>choiceAttrs.find(k=>select.hasAttribute(k));
+function choiceReplacement(){
+ if(choiceSource?.isConnected)return choiceSource;
+ if(!choiceKey)return null;
+ const box=document.querySelector("#kw-fit");if(!box)return null;
+ return [...box.querySelectorAll("select["+choiceKey.attr+"]")].find(s=>s.getAttribute(choiceKey.attr)===choiceKey.value)||null;
+}
+const choiceButton=select=>select?.closest("label")?.parentElement?.querySelector(":scope > .hp-choice-trigger")||null;
+function focusFit(select){(choiceButton(select)||select)?.focus({preventScroll:true})}
+function choiceQuestion(select){
+ const label=select.closest("label"), bi=label?.querySelector(".fit-bi > span");
+ if(bi)return bi.textContent.trim();
+ const explicit=select.getAttribute("aria-label");if(explicit)return explicit;
+ const copy=label?.cloneNode(true);copy?.querySelectorAll("select").forEach(e=>e.remove());
+ return copy?.textContent.trim()||L("Choose an option","옵션 선택","Chọn một mục");
+}
+function syncChoiceControls(box){
+ if(typeof window.HTMLDialogElement!=="function"||typeof window.HTMLDialogElement.prototype.showModal!=="function")return;
+ for(const select of box.querySelectorAll("select")){
+  let button=choiceButton(select);
+  if(!select.classList.contains("hp-choice-native")){
+   const label=select.closest("label");if(!label||select.parentElement!==label)continue;
+   const wrap=document.createElement("div");wrap.className=(label.className+" hp-choice-field").trim();
+   label.before(wrap);label.className="hp-choice-label";wrap.append(label);
+   button=document.createElement("button");button.type="button";button.className="hp-choice-trigger";
+   button.setAttribute("aria-haspopup","dialog");button.setAttribute("aria-expanded","false");
+   button.dataset.noBilingual="";
+   const value=document.createElement("span");value.className="hp-choice-value";
+   const arrow=document.createElement("span");arrow.className="hp-choice-chevron";arrow.setAttribute("aria-hidden","true");
+   button.append(value,arrow);wrap.append(button);
+   select.classList.add("hp-choice-native");select.hidden=true;
+   button.addEventListener("click",()=>openChoice(select,button));
+   label.addEventListener("click",ev=>{if(ev.target===select)return;ev.preventDefault();button.click()});
+  }
+  if(!button)continue;
+  const selected=select.selectedOptions[0]?.textContent.trim()||unselected();
+  const textNode=button.querySelector(".hp-choice-value");
+  if(textNode.textContent!==selected)textNode.textContent=selected;
+  button.setAttribute("aria-label",choiceQuestion(select)+": "+selected);
+  button.disabled=select.disabled;
+ }
+}
+function createChoiceDialog(){
+ const dialog=document.createElement("dialog");dialog.className="hp-choice-dialog";dialog.dataset.noBilingual="";
+ dialog.setAttribute("aria-labelledby","hp-choice-title");
+ dialog.innerHTML='<div class="hp-choice-sheet"><header class="hp-choice-header"><div><h2 id="hp-choice-title"></h2><p class="hp-choice-subtitle"></p></div><button type="button" class="hp-choice-close"></button></header><label class="hp-choice-search" hidden><span></span><input type="search" autocomplete="off" maxlength="80"></label><div class="hp-choice-options" role="group" aria-labelledby="hp-choice-title"></div><p class="hp-choice-no-results" hidden></p></div>';
+ dialog.querySelector(".hp-choice-close").addEventListener("click",()=>dialog.close());
+ dialog.addEventListener("click",ev=>{if(ev.target===dialog)dialog.close()});
+ dialog.addEventListener("close",()=>{
+  choiceTrigger?.setAttribute("aria-expanded","false");
+  const target=choiceReplacement();
+  if(target)focusFit(target);
+  choiceSource=null;choiceTrigger=null;choiceKey=null;
+ });
+ dialog.querySelector("input").addEventListener("input",ev=>{
+  const q=ev.target.value.trim().toLocaleLowerCase(),rows=[...dialog.querySelectorAll(".hp-choice-option")];let found=false;
+  for(const row of rows){row.hidden=q&&!row.textContent.toLocaleLowerCase().includes(q);if(!row.hidden)found=true}
+  dialog.querySelector(".hp-choice-no-results").hidden=found;
+ });
+ document.body.append(dialog);return dialog;
+}
+function openChoice(select,trigger){
+ if(!select.isConnected||select.disabled)return;
+ const dialog=choiceDialog||(choiceDialog=createChoiceDialog());
+ if(dialog.open)return;
+ choiceSource=select;choiceTrigger=trigger;
+ const attr=choiceIdentity(select);choiceKey=attr?{attr,value:select.getAttribute(attr)}:null;
+ dialog.querySelector("#hp-choice-title").textContent=choiceQuestion(select);
+ dialog.querySelector(".hp-choice-subtitle").textContent=L("Tap one option. You can change it anytime.","옵션 하나를 선택하세요. 언제든 변경할 수 있습니다.","Chọn một mục. Bạn có thể đổi bất cứ lúc nào.");
+ const close=dialog.querySelector(".hp-choice-close");close.textContent=L("Close","닫기","Đóng");
+ const search=dialog.querySelector(".hp-choice-search"),input=search.querySelector("input");
+ search.hidden=select.options.length<12;search.querySelector("span").textContent=L("Search options","옵션 검색","Tìm lựa chọn");
+ input.placeholder=L("Type to search","검색어 입력","Nhập để tìm");input.value="";
+ const noResults=dialog.querySelector(".hp-choice-no-results");noResults.hidden=true;noResults.textContent=L("No matching options. Try another word.","일치하는 옵션이 없습니다. 다른 검색어를 입력하세요.","Không có mục phù hợp. Thử từ khác.");
+ const rows=dialog.querySelector(".hp-choice-options");rows.replaceChildren();
+ for(const opt of select.options){
+  const button=document.createElement("button");button.type="button";button.className="hp-choice-option";
+  button.textContent=opt.textContent.trim();button.disabled=opt.disabled||opt.parentElement?.disabled===true;
+  button.setAttribute("aria-pressed",String(opt.selected));button.dataset.value=opt.value;
+  button.addEventListener("click",()=>{
+   const source=choiceReplacement();if(!source||!source.isConnected){dialog.close();return}
+   const actual=[...source.options].find(o=>o.value===button.dataset.value&&!o.disabled);
+   if(!actual){dialog.close();return}
+   if(source.value!==actual.value){source.value=actual.value;source.dispatchEvent(new Event("change",{bubbles:true}));}
+   dialog.close();
+  });
+  rows.append(button);
+ }
+ trigger.setAttribute("aria-expanded","true");dialog.showModal();
+ const selected=rows.querySelector('[aria-pressed="true"]:not(:disabled)');
+ (selected||close).focus({preventScroll:true});
+ selected?.scrollIntoView({block:"nearest"});
+}
+
 const unselected=()=>L("Any / not sure","상관없음 / 잘 모름","Bất kỳ / chưa rõ");
 const opt=(v,label,current)=>'<option value="'+E(v)+'"'+(v===current?' selected':'')+'>'+E(label)+'</option>';
 const labelOptions=(o,v,empty=true)=>(empty?opt("",unselected(),v):"")+Object.entries(o).map(([k,a])=>opt(k,T(a),v)).join("");
@@ -231,6 +330,7 @@ function groupedListings(found){
 function draw(box){
  const list=box.querySelector(".fit-result-content");if(!list)return;filterChips(box);comparison(box);regionNavigator(box);if(cat==="home"&&status!=="ready")document.dispatchEvent(new CustomEvent("hp:housing-results",{detail:{rows:[],status,loaded:false,conditions:conditions()}}));
  const sort=box.querySelector('[data-fit-sort]');if(sort){for(const opt of sort.options)if(["price_low","price_high"].includes(opt.value))opt.disabled=!priceSortable();if(!priceSortable()&&["price_low","price_high"].includes(state.sort)){state.sort="recommended";persist();sort.value=state.sort}}
+ syncChoiceControls(box);
  const count=box.querySelector('.fit-result-count');const titleCount=n=>{if(count)count.textContent=L(n+" listings",n+"개 상품·매물",n+" tin")};
  if(count)count.textContent=status==="loading"||status==="idle"?L("Loading","조회 중","Đang tải"):status==="failed"?L("Lookup failed","조회 실패","Tải thất bại"):"";
 
@@ -272,7 +372,7 @@ function render(box){
  const extraFilters='<details class="fit-market-more hp-simple-more" '+(state.marketExpanded?'open':'')+'><summary>'+E(L("More filters","상세 조건","Thêm bộ lọc"))+'</summary><div class="fit-market-quick">'+select("reply",["Consultation language","상담 언어","Ngôn ngữ tư vấn"],localeOptions)+'<label class="fit-label fit-keyword">'+bi(["Name or keyword","상품명·업체명","Tên hoặc từ khóa"])+'<input type="search" maxlength="80" data-fit-query value="'+E(state.q)+'" placeholder="'+E(L("Any","상관없음","Bất kỳ"))+'"></label>'+secondary.map(specFilter).join("")+'</div>'+homeQuick+'</details>';
  const saveTools='<div class="hp-simple-save"><button type="button" class="fit-btn fit-secondary" data-fit-action="save-condition">'+E(L("Save search","조건 저장","Lưu tìm kiếm"))+'</button>'+(savedProfile()?'<button type="button" class="fit-mini" data-fit-action="load-condition">'+E(L("Load saved","불러오기","Tải đã lưu"))+'</button><button type="button" class="fit-mini" data-fit-action="delete-condition">'+E(L("Delete saved","저장 삭제","Xóa bản lưu"))+'</button>':'')+'</div>';
  const internetCheck=cat==="internet"?'<div class="hp-simple-included">'+select("included",["Is internet already included at home?","집에 인터넷이 이미 포함되어 있나요?","Nhà đã có Internet bao gồm chưa?"],labelOptions(data.fields.find(f=>f.id==="included").values,state.fields.included))+'</div>':"";
- const simpleNote=cat==="internet"?'<p class="hp-simple-hint">'+E(L("Usage is a speed search hint, not a performance guarantee. The period filters the maximum verified contract length.","사용 목적은 속도 검색 기준이며 성능을 보장하지 않습니다. 선택 기간 이하의 확인된 약정 상품만 찾습니다.","Mục đích là gợi ý tốc độ, không đảm bảo hiệu năng. Thời gian lọc theo thời hạn hợp đồng tối đa đã xác minh."))+'</p>':"";
+ const simpleNote=cat==="car"?'<p class="hp-simple-hint">'+E(L("Check whether the listed price is per day or the full sale price. Compare the same price type.","표시 가격이 일 렌트료인지 판매가인지 확인하세요. 같은 가격 유형끼리 비교하세요.","Kiểm tra giá theo ngày hay giá bán toàn bộ. So sánh cùng loại giá."))+'</p>':cat==="internet"?'<p class="hp-simple-hint">'+E(L("Usage is a speed search hint, not a performance guarantee. The period filters the maximum verified contract length.","사용 목적은 속도 검색 기준이며 성능을 보장하지 않습니다. 선택 기간 이하의 확인된 약정 상품만 찾습니다.","Mục đích là gợi ý tốc độ, không đảm bảo hiệu năng. Thời gian lọc theo thời hạn hợp đồng tối đa đã xác minh."))+'</p>':"";
  const priceSort=(cat==="home"?opt("deposit_low",L("Deposit · low to high","보증금 낮은 순","Tiền cọc tăng dần"),state.sort)+opt("cash_low",L("Initial cash · low to high","초기 자금 낮은 순","Tiền ban đầu tăng dần"),state.sort):"")+(mainField()?opt("price_low",T(mainField().label)+" · "+L("low to high","낮은 순","tăng dần"),state.sort)+opt("price_high",T(mainField().label)+" · "+L("high to low","높은 순","giảm dần"),state.sort):"");
  const info={
  home:["For a selected stay, both verified minimum and maximum days are required. Confirm the actual move-in date and total cost with the provider.","거주 기간 선택 시 검수된 최소·최대 계약 일수가 모두 필요합니다. 실제 입주 가능일과 총 비용은 업체에 확인하세요.","Khi chọn thời gian ở, cần giới hạn tối thiểu và tối đa đã duyệt. Xác nhận ngày vào ở và tổng chi phí với đơn vị."],
@@ -281,8 +381,8 @@ function render(box){
  health:["Facility information only. Confirm availability directly. No medical advice or appointment service.","기관 이용 정보입니다. 운영 여부는 해당 기관에 확인하세요. 의료 자문·예약은 제공하지 않습니다.","Chỉ cung cấp thông tin cơ sở. Xác nhận trực tiếp. Không tư vấn y tế hay đặt lịch."],
  banking:["Institution information only. Confirm fees and terms directly. No financial advice or transfers.","금융기관 이용 안내입니다. 수수료·이용 조건은 해당 기관에 확인하세요. 금융 자문·송금은 처리하지 않습니다.","Chỉ cung cấp thông tin tổ chức. Xác nhận phí và điều kiện trực tiếp. Không tư vấn tài chính hay chuyển tiền."]
  };const safeInfo=info[cat]?'<p class="fit-category-note">'+E(T(info[cat]))+'</p>':'';
- box.innerHTML='<div class="fit-head"><div class="fit-head-text"><h2 id="kw-fit-title">'+bi(names[cat]||["Approved local services","검수된 입점 상품·서비스","Dịch vụ đã duyệt"])+'</h2><p>'+E(L("Browse approved listings and choose the service you want. Only published partner information appears.","공개 승인된 상품과 업체를 보고 원하는 서비스를 선택하세요.","Xem các tin đã duyệt và chọn dịch vụ phù hợp."))+'</p></div><button type="button" class="fit-btn fit-secondary fit-find-top" data-fit-action="find">'+bi(["Find my match","내 조건 찾기","Tìm theo nhu cầu"])+'</button></div>'+safeInfo+(cat==='home'?'<nav class="fit-share-links" aria-label="'+E(L('Sharehouse services','쉐어하우스 서비스','Dịch vụ nhà ở chung'))+'"><button type="button" class="fit-share-link" data-fit-action="sharehouse"><strong>'+E(L('Find a sharehouse','쉐어하우스 매물','Tìm nhà ở chung'))+'</strong><small>'+E(L('Browse approved rooms','검수된 입점 매물 보기','Xem phòng đã duyệt'))+'</small></button><a class="fit-share-link" href="/club?interest=sharehouse"><strong>'+E(L('Find a roommate','룸메이트 찾기','Tìm bạn ở ghép'))+'</strong><small>'+E(L('Meet other housing seekers','함께 살 사람 찾기','Gặp người cũng tìm nhà'))+'</small></a></nav>':cat==='community'?'<nav class="fit-share-links"><a class="fit-share-link" href="/club?interest=gatherings"><strong>'+E(L('Local gatherings','지역 동아리·모임','Nhóm địa phương'))+'</strong><small>'+E(L('Choose up to two areas','희망 지역 최대 두 곳 설정','Chọn tối đa hai khu vực'))+'</small></a><a class="fit-share-link" href="/club?interest=sharehouse"><strong>'+E(L('Roommate matching','룸메이트 찾기','Tìm bạn ở ghép'))+'</strong><small>'+E(L('Meet other housing seekers','함께 살 사람 찾기','Gặp người cũng tìm nhà'))+'</small></a></nav>':'')+
- '<div class="fit-condition-panel hp-simple-panel"><div class="fit-find-label"><h3>'+E(L("Find what fits you","내게 맞는 상품 찾기","Tìm dịch vụ phù hợp"))+'</h3><span class="fit-selection-count"></span><small>'+E(L("All choices are optional","원하는 조건만 선택하세요","Tất cả lựa chọn là tùy chọn"))+'</small></div>'+
+ box.innerHTML='<div class="fit-head"><div class="fit-head-text"><h2 id="kw-fit-title">'+bi(names[cat]||["Approved local services","검수된 입점 상품·서비스","Dịch vụ đã duyệt"])+'</h2><p>'+E(L("Choose your needs. Only approved listings appear below.","원하는 조건을 선택하세요. 승인된 상품만 아래에 표시됩니다.","Chọn nhu cầu của bạn. Chỉ tin đã duyệt xuất hiện bên dưới."))+'</p></div><button type="button" class="fit-btn fit-secondary fit-find-top" data-fit-action="find">'+bi(["Find my match","내 조건 찾기","Tìm theo nhu cầu"])+'</button></div>'+safeInfo+(cat==='home'?'<nav class="fit-share-links" aria-label="'+E(L('Sharehouse services','쉐어하우스 서비스','Dịch vụ nhà ở chung'))+'"><button type="button" class="fit-share-link" data-fit-action="sharehouse"><strong>'+E(L('Find a sharehouse','쉐어하우스 매물','Tìm nhà ở chung'))+'</strong><small>'+E(L('Browse approved rooms','검수된 입점 매물 보기','Xem phòng đã duyệt'))+'</small></button><a class="fit-share-link" href="/club?interest=sharehouse"><strong>'+E(L('Find a roommate','룸메이트 찾기','Tìm bạn ở ghép'))+'</strong><small>'+E(L('Meet other housing seekers','함께 살 사람 찾기','Gặp người cũng tìm nhà'))+'</small></a></nav>':cat==='community'?'<nav class="fit-share-links"><a class="fit-share-link" href="/club?interest=gatherings"><strong>'+E(L('Local gatherings','지역 동아리·모임','Nhóm địa phương'))+'</strong><small>'+E(L('Choose up to two areas','희망 지역 최대 두 곳 설정','Chọn tối đa hai khu vực'))+'</small></a><a class="fit-share-link" href="/club?interest=sharehouse"><strong>'+E(L('Roommate matching','룸메이트 찾기','Tìm bạn ở ghép'))+'</strong><small>'+E(L('Meet other housing seekers','함께 살 사람 찾기','Gặp người cũng tìm nhà'))+'</small></a></nav>':'')+
+ '<div class="fit-condition-panel hp-simple-panel"><div class="fit-find-label"><h3>'+E(L("Find what fits you","내게 맞는 상품 찾기","Tìm dịch vụ phù hợp"))+'</h3><span class="fit-selection-count"></span><small>'+E(L("Choose what you know. Skip the rest.","아는 조건만 선택하세요.","Chọn mục bạn biết. Bỏ qua mục còn lại."))+'</small></div>'+
  '<div class="hp-simple-main">'+select("region",["Where?","어느 지역인가요?","Khu vực"],labelOptions(regions,state.region,false))+primary+'<button type="button" class="fit-btn fit-primary hp-simple-search" data-fit-action="apply-conditions">'+E(L("Find listings","상품 찾기","Tìm dịch vụ"))+'</button></div>'+internetCheck+simpleNote+brandDiscovery+
  '<div class="hp-simple-toolbar">'+extraFilters+saveTools+'</div><p class="fit-saved-status" role="status">'+E(savedProfile()?L("Search saved on this device (no keyword)","이 기기에 조건 저장됨 · 검색어 제외","Đã lưu trên thiết bị (không từ khóa)"):"")+'</p><div class="fit-active" hidden></div></div>'+
  '<div class="fit-market-section"><div class="fit-result-heading" tabindex="-1"><h3>'+E(L('Listings & providers','상품·매물·업체 리스트','Tin & nhà cung cấp'))+'</h3><span class="fit-result-count fit-count" aria-live="polite"></span><div class="fit-view-group" aria-label="'+E(L('Listing view','목록 보기 방식','Kiểu hiển thị'))+'"><button type="button" data-fit-action="view-list" aria-pressed="'+(state.view==='list')+'">'+E(L('List','리스트','Danh sách'))+'</button><button type="button" data-fit-action="view-cards" aria-pressed="'+(state.view==='cards')+'">'+E(L('Cards','카드','Thẻ'))+'</button></div></div><div class="fit-region-nav" hidden></div><div class="fit-list-tools"><label class="fit-check"><input type="checkbox" data-fit-strict '+(state.strict?'checked':'')+'>'+bi(["Verified language support only","검증된 언어 지원만","Chỉ ngôn ngữ đã xác minh"])+'</label><label class="fit-check"><input type="checkbox" data-fit-saved '+(state.savedOnly?'checked':'')+'>'+bi(["Saved only","저장한 상품만","Chỉ tin đã lưu"])+'</label><label class="fit-sort">'+E(L("Sort","정렬","Sắp xếp"))+'<select data-fit-sort>'+opt("recommended",L("Best match for me","내 조건 추천","Phù hợp với tôi"),state.sort)+opt("recent",L("Recently reviewed","최근 검수순","Mới duyệt"),state.sort)+opt("name",L("Listing name","상품명순","Tên tin"),state.sort)+opt("provider",L("Company name","업체명순","Tên đơn vị"),state.sort)+priceSort+'</select></label><label class="fit-sort fit-group-control">'+E(L('Group','목록 정리','Nhóm'))+'<select data-fit-grouping>'+opt('region',L('By region','지역별','Theo khu vực'),state.grouping)+opt('overall',L('Overall sort','전체 정렬','Sắp xếp tất cả'),state.grouping)+'</select></label></div>'+
@@ -297,13 +397,13 @@ function apply(){
  if(tabChanged){const previousTab=travelTab;travelTab=currentTab;if(currentTab==="stays")state.specs.trip="stay";else if(currentTab==="activities")state.specs.trip="activity";else if(previousTab&&currentTab==="sights")delete state.specs.trip;}
  const hero=dailyTopic?document.querySelector("#daily-content .daily-layout"):document.querySelector(".detail-hero,.kw-hub-hero,.community-hero,.travel-hero");if(!hero)return;
  let box=document.querySelector("#kw-fit");if(!box){box=document.createElement("section");box.id="kw-fit";box.className="kw-fit";box.dataset.noBilingual="";box.setAttribute("aria-labelledby","kw-fit-title");hero.insertAdjacentElement(dailyTopic?"beforebegin":"afterend",box)}
- if(location.hash==="#kw-fit"&&!box.dataset.hashHandled){box.dataset.hashHandled="1";requestAnimationFrame(()=>box.scrollIntoView({block:"start"}))}box.hidden=cat==="travel"&&currentTab==="plan";if(box.dataset.lang!==lang()||box.dataset.locale!==localeDefault()||tabChanged)render(box);
+ if(location.hash==="#kw-fit"&&!box.dataset.hashHandled){box.dataset.hashHandled="1";requestAnimationFrame(()=>box.scrollIntoView({block:"start"}))}box.hidden=cat==="travel"&&currentTab==="plan";if(box.dataset.lang!==lang()||box.dataset.locale!==localeDefault()||tabChanged)render(box);else syncChoiceControls(box);
 }
 document.addEventListener("change",ev=>{
  const a=ev.target,box=a.closest("#kw-fit");if(!box)return;
- if(a.matches('[data-fit-result-region]')&&Object.hasOwn(regions,a.value)){state.region=a.value;shown=6;persist();box.querySelector('[data-fit-field=region]').value=state.region;draw(box);box.querySelector('[data-fit-result-region]')?.focus();return}
+ if(a.matches('[data-fit-result-region]')&&Object.hasOwn(regions,a.value)){state.region=a.value;shown=6;persist();box.querySelector('[data-fit-field=region]').value=state.region;draw(box);focusFit(box.querySelector('[data-fit-result-region]'));return}
  if(a.matches('[data-fit-grouping]')&&['region','overall'].includes(a.value)){state.grouping=a.value;shown=6;persist();draw(box);return}
- if(a.matches('[data-fit-months]')){const m=Number(a.value);if(Number.isInteger(m)&&m>=1&&m<=60){compareMonths=m;store(compareKey+'.months',m);comparison(box);box.querySelector('[data-fit-months]')?.focus()}return}
+ if(a.matches('[data-fit-months]')){const m=Number(a.value);if(Number.isInteger(m)&&m>=1&&m<=60){compareMonths=m;store(compareKey+'.months',m);comparison(box);syncChoiceControls(box);focusFit(box.querySelector('[data-fit-months]'))}return}
  const preset=searchFields.find(f=>f.id===a.dataset.simplePreset);
  if(preset&&preset.kind==="number"){const v=a.value;if(!v)delete state.specs[preset.id];else if(/^\d{1,10}$/.test(v)&&Number(v)<=preset.max)state.specs[preset.id]=v;else return;const input=box.querySelector('[data-market-filter="'+preset.id+'"]');if(input)input.value=v;shown=6;persist();draw(box);return}
  const sf=searchFields.find(f=>f.id===a.dataset.marketFilter);if(sf){const v=a.value;if(!v)delete state.specs[sf.id];else if(sf.kind==='enum'&&Object.hasOwn(sf.options,v)||sf.kind==='number'&&/^\d{1,10}$/.test(v)&&Number(v)<=sf.max)state.specs[sf.id]=v;else {a.value=state.specs[sf.id]||"";return}persist();shown=6;draw(box);return}
@@ -318,7 +418,7 @@ document.addEventListener("click",async ev=>{
  const a=ev.target.closest("#kw-fit [data-fit-action],#kw-fit [data-fit-offer]");if(!a)return;const box=a.closest("#kw-fit"),act=a.dataset.fitAction;
  if(act==="home-report"&&cat==="home"){const o=offers.find(x=>x.id===a.dataset.id);if(!o||!store("kokoway.prefill",{category:"home",region:group(state.region),text:"의심 매물 운영 검토 요청 / Listing review request: "+String(o.title).slice(0,100)+" · "+String(o.id).slice(0,40)+"\n자세한 상황을 적어주세요. / Describe the issue. No automatic report sent.",offer_id:null})){ev.preventDefault()}return}
  if(act==="consult"||a.dataset.fitOffer){const o=a.dataset.fitOffer?offers.find(v=>v.id===a.dataset.fitOffer):null;if((a.dataset.fitOffer&&!o)||!prefill(o)){ev.preventDefault();box.querySelector(".fit-local-status").textContent=L("Could not prepare these conditions. Enable session storage and retry.","조건을 준비하지 못했습니다. 브라우저 저장을 허용하고 다시 시도하세요.","Không chuẩn bị được điều kiện. Bật lưu phiên và thử lại.")}return}
- if(act==="reset"){clearConditionState();shown=6;persist();render(box);box.querySelector("[data-fit-field=region]").focus()}
+ if(act==="reset"){clearConditionState();shown=6;persist();render(box);focusFit(box.querySelector("[data-fit-field=region]"))}
  else if(act==="directory-quick"){
  const k=a.dataset.key,v=a.dataset.value,f=searchFields.find(x=>x.id===k&&x.kind==="enum");if(!f)return;
  if(!v)delete state.specs[k];else if(Object.hasOwn(f.options,v))state.specs[k]=v;else return;
@@ -331,7 +431,7 @@ document.addEventListener("click",async ev=>{
  }
  else if(act==="sharehouse"&&cat==="home"){state.specs.housing="share";shown=6;persist();render(box);box.querySelector('[data-fit-action=directory-quick][data-value=share]')?.focus();box.querySelector(".fit-condition-panel").scrollIntoView({block:"start"})}
  else if(act==="region-jump"&&Object.hasOwn(regions,a.dataset.region)){state.region=a.dataset.region;shown=6;persist();box.querySelector('[data-fit-field=region]').value=state.region;draw(box);box.querySelector('[data-fit-action=region-jump][data-region="'+state.region+'"]')?.focus()}
- else if(act==="find"){box.querySelector("[data-fit-field=region]").focus();box.querySelector(".fit-find-label").scrollIntoView({block:"start",behavior:"instant"})}
+ else if(act==="find"){focusFit(box.querySelector("[data-fit-field=region]"));box.querySelector(".fit-find-label").scrollIntoView({block:"start",behavior:"instant"})}
  else if(act==="apply-conditions"){state.sort="recommended";shown=6;persist();render(box);box.querySelector(".fit-result-heading").focus();box.querySelector(".fit-result-heading").scrollIntoView({block:"start",behavior:"instant"})}
  else if(act==="save-condition"||act==="delete-condition"){const ok=updatePreference(act);render(box);box.querySelector(".fit-saved-status").textContent=ok?(act==="save-condition"?L("Conditions saved on this device.","조건을 이 기기에 저장했습니다.","Đã lưu điều kiện trên thiết bị."):L("Saved conditions deleted.","저장한 조건을 삭제했습니다.","Đã xóa điều kiện.")):L("Device storage unavailable.","기기 저장을 사용할 수 없습니다.","Không thể lưu trên thiết bị.");box.querySelector('[data-fit-action="save-condition"]').focus()}
  else if(act==="load-condition"){if(applyProfile(savedProfile()?.conditions)){shown=6;persist();render(box);box.querySelector(".fit-saved-status").textContent=L("Saved conditions applied.","저장한 조건을 적용했습니다.","Đã áp dụng điều kiện đã lưu.");box.querySelector('[data-fit-action="load-condition"]').focus()}}
