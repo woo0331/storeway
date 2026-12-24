@@ -21,7 +21,7 @@ async function pick(f,d,select,value,label){
 async function run(){let count=0;const note=x=>{$("status").textContent=x};try{
  const matrix=[];for(const id of Object.keys(D.data)){matrix.push([id,360,"en"],[id,390,"ko"],[id,390,"vi"],[id,1280,"en"])}
  for(const id of ["internet","home","jobs","travel"]){matrix.push([id,1280,"vi"],[id,1280,"ko"])}
- for(const [id,w,l] of matrix){
+ const start=Math.min(matrix.length,Math.max(0,Number(new URLSearchParams(location.search).get('start'))||0));count=start;for(const [id,w,l] of matrix.slice(start)){
   sessionStorage.removeItem("kokoway.fit.v1."+id);localStorage.removeItem("hanport.conditions.v1."+id);
   const [f,d]=await open(D.href(id),w,l),box=d.querySelector("#kw-fit"),main=box.querySelector(".hp-simple-main"),tag=id+" "+w+" "+l;
   assert(main.querySelectorAll("select").length===3,tag+" primary count");assert(main.querySelectorAll(".hp-choice-trigger").length===3,tag+" picker count");
