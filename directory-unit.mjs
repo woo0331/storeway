@@ -16,5 +16,5 @@ assert.equal(context('rental','?fit=appliance:fridge').test.state.specs.applianc
 assert.equal(context('rental','?fit=brand:coway').test.state.specs.brand,'coway');
 const D=w.HPDirectory,S=w.KWMarketSchema;assert.equal(new Set(D.groups.flatMap(g=>g.cats)).size,19);
 for(const [id,d] of Object.entries(D.data)){assert(fs.existsSync('public/assets/'+d.icon));for(const field of d.fields)assert(S[id].some(f=>f.id===field&&f.kind==='enum'),id+field);const url=new URL(D.href(id),'https://storeway.co.kr');assert(fs.existsSync('public'+url.pathname+'.html'));assert.equal(url.hash,'#kw-fit');}
-const sql=fs.readFileSync('db/hanport_directory_carriers.sql','utf8');const db=JSON.parse(sql.split('$schema$')[1]);for(const [id,fields] of Object.entries(S))for(const f of fields)assert.deepEqual(db[id][f.id],f.kind==='enum'?Object.keys(f.options):f.max);
+const sql=fs.readFileSync('db/hanport_service_readiness_20261226.sql','utf8');const db=JSON.parse(sql.split('$schema$')[1]);for(const [id,fields] of Object.entries(S))for(const f of fields)assert.deepEqual(db[id][f.id],f.kind==='enum'?Object.keys(f.options):f.max);
 console.log('PASS: 19 category routes and images; 3-language option keys; deep-link validation; verified carrier/rental filters; DB and browser schema parity.');

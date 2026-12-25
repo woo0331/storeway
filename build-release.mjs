@@ -155,6 +155,23 @@ for(const route of routes){
    write(fileFor(localePath(route,lang)),html);
  }
 }
+// Language-specific hub URLs: keep authentication and noindex status of original hubs.
+const localizedHubs={
+ '/jobs':['채용 정보','Việc làm'],
+ '/market':['회원 중고마켓','Chợ đồ cũ thành viên'],
+ '/club':['회원 모임','Nhóm thành viên']
+};
+for(const [route,titles] of Object.entries(localizedHubs)){
+ const file=fileFor(route),base=withQuality(withEngagement(read(file),file),file);
+ assert(/name="robots"[^>]*noindex/i.test(base),'hub must remain noindex: '+route);
+ for(const lang of ['ko','vi']){
+   let html=base.replace(/<html\b[^>]*>/i,'<html lang="'+lang+'" data-hp-locale="'+lang+'" data-hp-route="'+route+'">');
+   html=html.replace(/<title>[^<]*<\/title>/i,'<title>'+escape(titles[languages.indexOf(lang)-1]+' | HANPORT')+'</title>');
+   html=withUseGuide(html,lang);
+   assert(/name="robots"[^>]*noindex/i.test(html),'hub must remain noindex');
+   write(fileFor(localePath(route,lang)),html);
+ }
+}
 const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+routes.flatMap(route=>languages.map(lang=>'  <url><loc>'+url(route,lang)+'</loc>'+[...languages,'x-default'].map(l=>'<xhtml:link rel="alternate" hreflang="'+l+'" href="'+url(route,l==='x-default'?'en':l)+'"/>').join('')+'</url>')).join('\n')+'\n</urlset>\n';
 write('sitemap.xml',sitemap);
 assert.equal((sitemap.match(/<loc>/g)||[]).length,57);

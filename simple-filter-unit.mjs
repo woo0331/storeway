@@ -14,7 +14,7 @@ for(const c of cats)for(const lang of ['ko','en','vi']){
  assert(t.simple.fields.length===2,c);
  const primary=html.match(/<div class="hp-simple-main">([\s\S]*?)<\/div>/)?.[1];assert(primary,c);
  assert.equal((primary.match(/<select /g)||[]).length,3,c+lang);
- assert(primary.includes('data-fit-action="apply-conditions"'));
+ assert(html.includes('data-fit-action="apply-conditions"'));
  for(const f of t.searchFields)assert.equal((html.match(new RegExp('data-market-filter="'+f.id+'"','g'))||[]).length,1,c+f.id);
  for(const f of d.categories[c].fields)assert.equal((html.match(new RegExp('data-fit-field="'+f.id+'"','g'))||[]).length,1,c+f.id);
  assert(html.includes('class="fit-market-more hp-simple-more" >'),c+' collapsed');

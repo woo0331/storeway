@@ -309,3 +309,12 @@ html[lang=ko] :is(.detail-hero,.kw-hub-hero,.community-hero,.travel-hero) h1{wor
  .kw-fit .fit-check{min-height:48px;align-items:center}
 }
 @media(prefers-reduced-motion:reduce){.kw-fit *,.hp-choice-dialog *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+/* Distinct destinations without adding a second full filter panel. */
+.hp-category-jump{display:flex;flex-wrap:wrap;gap:8px;max-width:1160px;margin:12px auto;padding:0 12px}
+.hp-category-jump a{display:inline-flex;align-items:center;min-height:44px;border:1px solid #c5d4e1;background:#fff;color:#183653;border-radius:12px;padding:8px 14px;font-weight:700;line-height:1.35;text-decoration:none;overflow-wrap:anywhere;min-width:0;max-width:100%}
+.hp-category-jump a:first-child{background:#102f55;border-color:#102f55;color:white}
+.hp-category-jump a:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.hp-unit-unavailable{opacity:.65}
+.kw-fit [hidden]{display:none!important}
+@media(max-width:480px){.hp-category-jump a{flex:1 1 125px;padding:9px 11px;font-size:14px;justify-content:center;text-align:center}}
