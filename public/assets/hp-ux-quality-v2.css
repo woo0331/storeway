@@ -117,7 +117,7 @@ body[data-hp-quality] .daily-tab{font-size:14px}
 body[data-hp-quality] .daily-tab span,.travel-tabs .travel-tab>span:nth-child(2){white-space:normal;overflow-wrap:anywhere}
 body[data-hp-quality] .travel-hero-actions a{min-height:44px;display:inline-flex;align-items:center;white-space:normal;line-height:1.35}
 body[data-hp-quality] .hp-guide-listings{border:1px solid #b5cee7;border-radius:9px;padding:10px 12px}
-body[data-hp-quality]:has(.travel-tabs .travel-tab[data-tab="plan"].active) .hp-guide-listings{display:none}
+/* The plan keeps the approved-listings shortcut; its target returns to the sights tab. */
 
 /* Main search is a single progressive panel: essential conditions, optional filters, then one action. */
 body[data-hp-quality] .kw-fit{margin-block:14px 22px;padding:18px;border:1px solid #dce4eb;border-radius:17px;background:#fff;box-shadow:0 4px 18px #102b5007;scroll-margin-top:84px}
