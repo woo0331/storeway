@@ -1,0 +1,67 @@
+/* Mobility directory -- deliberately isolated from the other 18 categories. */
+body[data-service="car"] .hp-mobility-hero {
+  position:relative!important;display:flex!important;align-items:center!important;overflow:hidden!important;
+  min-height:310px!important;padding:clamp(22px,4vw,48px)!important;border-radius:20px!important;
+  border:1px solid #d8e4ef!important;background:#ecf5fc!important;isolation:isolate;
+}
+body[data-service="car"] .hp-mobility-hero .detail-hero-photo{
+  position:absolute!important;inset:0 0 0 37%!important;width:auto!important;height:auto!important;min-height:0!important;
+  margin:0!important;border-radius:0!important;background-image:linear-gradient(90deg,#ecf5fc 0%,rgba(236,245,252,.56) 19%,transparent 48%),url('/assets/mobility-hero.webp')!important;
+  background-position:center,right center!important;background-size:cover!important;z-index:-1!important;box-shadow:none!important;
+}
+body[data-service="car"] .hp-mobility-hero .detail-hero-photo::before,body[data-service="car"] .hp-mobility-hero .detail-hero-photo::after{display:none!important}
+body[data-service="car"] .hp-mobility-hero .detail-hero-copy{width:min(52%,580px)!important;max-width:none!important;min-width:0!important;padding:0!important;background:none!important;color:#09284b!important;position:relative!important;}
+body[data-service="car"] .hp-mobility-hero h1{font-size:clamp(30px,3.5vw,46px)!important;line-height:1.16!important;letter-spacing:-.035em!important;color:#082448!important;margin:0 0 12px!important;overflow-wrap:anywhere;}
+body[data-service="car"] .hp-mobility-hero .detail-hero-copy>p{font-size:clamp(14px,1.25vw,17px)!important;line-height:1.55!important;color:#294865!important;margin:0 0 20px!important;}
+body[data-service="car"] .hp-mobility-hero .hero-actions,body[data-service="car"] .hp-mobility-hero .hero-disclaimer,body[data-service="car"] .hp-mobility-hero .detail-hero-copy>.eyebrow{display:none!important}
+body[data-service="car"] .hp-mobility-search{display:flex;align-items:end;gap:9px;max-width:460px;margin-top:18px;min-width:0;}
+body[data-service="car"] .hp-mobility-region-label{display:grid;gap:5px;flex:1;min-width:0;font-size:13px;font-weight:700;color:#31475f}
+body[data-service="car"] .hp-mobility-region{min-height:48px;width:100%;background:#fff;border:1px solid #b7c9da;border-radius:10px;padding:8px 9px;color:#112f50;font:inherit;font-size:14px}
+body[data-service="car"] .hp-mobility-primary,body[data-service="car"] .hp-mobility-outline{display:inline-flex;min-height:44px;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:10px;font:inherit;font-size:14px;font-weight:750;text-align:center;overflow-wrap:anywhere;text-decoration:none;}
+body[data-service="car"] .hp-mobility-primary{min-height:48px;background:#1462c9;color:#fff;border:1px solid #1462c9;cursor:pointer;}
+body[data-service="car"] .hp-mobility-outline{color:#124f99;background:white;border:1px solid #abc6e6;}
+body[data-service="car"] .hp-mobility-directory{max-width:100%;margin:24px 0 26px;min-width:0;color:#102c4c;}
+body[data-service="car"] .hp-mobility-heading{font-size:clamp(19px,2vw,26px);line-height:1.3;letter-spacing:-.02em;margin:0 0 13px;font-weight:800;overflow-wrap:anywhere}
+body[data-service="car"] .hp-mobility-tiles{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;}
+body[data-service="car"] .hp-mobility-tile{border:1px solid #dce5ee;border-radius:13px;padding:0;background:#fff;min-width:0;overflow:hidden;text-align:center;cursor:pointer;display:flex;flex-direction:column;color:#102c4c;box-shadow:0 3px 9px #122c4c09;transition:box-shadow .2s,transform .2s;}
+body[data-service="car"] .hp-mobility-tile img{display:block;width:100%;height:auto;aspect-ratio:1.48;object-fit:cover;background:#edf2f7}
+body[data-service="car"] .hp-mobility-tile-label{display:flex;justify-content:center;align-items:center;flex:1;min-width:0;min-height:56px;width:100%;padding:9px 5px;font-size:13px;line-height:1.35;font-weight:750;overflow-wrap:anywhere;white-space:normal;}
+@media (hover:hover){body[data-service="car"] .hp-mobility-tile:hover{transform:translateY(-3px);box-shadow:0 8px 20px #122c4c18}body[data-service="car"] .hp-mobility-official-link:hover{background:#f2f6fb}}
+body[data-service="car"] .hp-mobility-official{margin:22px 0 14px;padding:20px;border:1px solid #dce6ef;border-radius:15px;background:#fff;scroll-margin-top:95px}
+body[data-service="car"] .hp-mobility-official-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+body[data-service="car"] .hp-mobility-official-link{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:54px;border:1px solid #dce6ef;border-radius:11px;padding:12px;font-weight:800;color:#153a68;text-decoration:none;font-size:clamp(14px,1.5vw,18px);overflow-wrap:anywhere;}
+body[data-service="car"] .hp-mobility-official-link:first-child{background:#fff9d5;color:#342620;border-color:#f0e3a7}
+body[data-service="car"] .hp-mobility-official-link:nth-child(2){background:#f6f6f6;color:#191919}
+body[data-service="car"] .hp-mobility-external{font-size:14px;font-weight:500;flex-shrink:0}
+body[data-service="car"] .hp-mobility-source{font-size:12px;line-height:1.5;color:#60758a;margin:8px 0 0;overflow-wrap:anywhere}
+body[data-service="car"] .hp-mobility-partner-nav{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+body[data-service="car"] .hp-mobility-guide-link{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:14px;color:#134f92;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+body[data-service="car"] .hp-mobility-empty{padding:22px 16px;text-align:center;background:#f5f8fc;border:1px dashed #c8d9e9;border-radius:13px}
+body[data-service="car"] .hp-mobility-empty strong{display:block;font-size:16px;overflow-wrap:anywhere}
+body[data-service="car"] .hp-mobility-empty p{margin:9px 0 14px}
+body[data-service="car"] .hp-mobility-empty-actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+body[data-service="car"] #kw-fit .hp-simple-main{grid-template-columns:repeat(3,minmax(0,1fr))}
+body[data-service="car"] #kw-fit .hp-mobility-keyword{margin-top:10px;max-width:100%}
+body[data-service="car"] .hp-mobility-tile:focus-visible,body[data-service="car"] .hp-mobility-primary:focus-visible,body[data-service="car"] .hp-mobility-official-link:focus-visible{outline:3px solid #2174d1;outline-offset:3px}
+@media(max-width:1050px){body[data-service="car"] .hp-mobility-tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:640px){
+ body[data-service="car"] .hp-mobility-hero{display:block!important;padding:20px 16px 0!important;min-height:unset!important;border-radius:15px!important;}
+ body[data-service="car"] .hp-mobility-hero .detail-hero-copy{width:100%!important}
+ body[data-service="car"] .hp-mobility-hero .detail-hero-photo{position:relative!important;inset:auto!important;display:block!important;width:calc(100% + 32px)!important;height:112px!important;margin:16px -16px 0!important;background-image:url('/assets/mobility-hero.webp')!important;background-position:right center!important;z-index:0!important;}
+ body[data-service="car"] .hp-mobility-hero h1{font-size:30px!important;margin-bottom:9px!important}
+ body[data-service="car"] .hp-mobility-hero .detail-hero-copy>p{margin-bottom:12px!important}
+ body[data-service="car"] .hp-mobility-search{margin-top:12px;gap:7px}
+ body[data-service="car"] .hp-mobility-search .hp-mobility-primary{max-width:55%;padding:8px 10px;white-space:normal;}
+ body[data-service="car"] .hp-mobility-directory{margin:20px 0}
+ body[data-service="car"] .hp-mobility-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ body[data-service="car"] .hp-mobility-tile img{aspect-ratio:1.85}
+ body[data-service="car"] .hp-mobility-tile-label{min-height:45px;padding:8px 6px;font-size:13px}
+ body[data-service="car"] .hp-mobility-official{padding:14px;margin-top:18px}
+ body[data-service="car"] .hp-mobility-official-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ body[data-service="car"] #kw-fit .hp-simple-main{grid-template-columns:1fr}
+ body[data-service="car"] .hp-mobility-empty-actions>*{flex:1 1 130px}
+}
+@media(prefers-reduced-motion:reduce){body[data-service="car"] .hp-mobility-tile{transition:none!important}}
+body[data-service="car"] .hp-mobility-hero .detail-kicker{display:none!important}
+body[data-service="car"] #kw-fit .fit-list-tools [data-fit-strict]{pointer-events:none}
+body[data-service="car"] #kw-fit .fit-list-tools .fit-check:has([data-fit-strict]){display:none!important}

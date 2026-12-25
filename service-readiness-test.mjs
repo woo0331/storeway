@@ -16,6 +16,7 @@ try{
  console.log('baseline validator hash',def.rows[0].hash);
  check(def.rows[0].hash==='404fc69392e77872388df030870f1680','baseline equals production');
  await db.exec(migration);
+ await db.exec(fs.readFileSync("db/hanport_mobility_20261226.sql","utf8"));
  for(const [cat,fields] of Object.entries(schema)){
   const sample=Object.fromEntries(fields.map(f=>[f.id,f.kind==='enum'?Object.keys(f.options)[0]:f.id==='map_lat_100'?3750:f.id==='map_lng_100'?12700:f.id==='min_days'?1:f.max]));
   const result=(await execute(cat,sample)).rows[0].v;assert.deepEqual(result,sample);assertions++;

@@ -18,6 +18,7 @@ const fromConst=(file,name)=>{
 };
 const cat=fromConst('category-data-v1.js','CAT'), home=fromConst('kokoway-v2.js','T'), homeCopy=fromConst('hanport.js','copy'), internet=fromConst('internet-v1.js','L');
 const ctx={window:{}};vm.runInNewContext(read('assets/hp-directory-data.js'),ctx);const dir=ctx.window.HPDirectory.data;
+vm.runInNewContext(read("assets/car-mobility-data-v1.js"),ctx);const mobility=ctx.window.HPMobilityData;
 const routes=[...read('sitemap.xml').matchAll(/<loc>https:\/\/storeway\.co\.kr([^<]+)<\/loc>/g)].map(x=>x[1]);
 assert.equal(routes.length,19);
 assert.equal(new Set(routes).size,19);
@@ -55,7 +56,7 @@ const textLeaf=(html,attr,lookup)=>{
 const listLink=(href,label)=>'<li><a href="'+escape(href)+'">'+escape(label)+'</a></li>';
 function localized(html,route,lang){
   const i=languages.indexOf(lang), dict=common[i-1], id=route.split('/').pop();
-  const [title,desc]=fallback[route]?.[i-1]||[cat[id].name[i],cat[id].intro[i]];
+  const [title,desc]=route==='/services/car'?[mobility.t('title',lang),mobility.t('subtitle',lang)]:fallback[route]?.[i-1]||[cat[id].name[i],cat[id].intro[i]];
   html=html.replace(/<html\b[^>]*>/i,'<html lang="'+lang+'" data-hp-locale="'+lang+'" data-hp-route="'+route+'">');
   html=html.replace(/<title>[^<]*<\/title>/i,'<title>'+escape(title+' | HANPORT')+'</title>');
   for(const k of ['description','og:description','twitter:description'])html=meta(html,k,desc);
@@ -82,6 +83,10 @@ function localized(html,route,lang){
   }else if(route==='/services/internet'){
     html=textLeaf(html,'data-t',k=>internet[k]?.[i]);
     html=html.replace(/(<h1[^>]*data-t="headline"[^>]*>)[\s\S]*?<\/h1>/,(_,a)=>a+escape(internet.headline[i]).replace(/\n/g,'<br>')+'</h1>');
+  }else if(route==='/services/car'){
+    const t=k=>escape(mobility.t(k,lang));
+    const body=mainBody+'<h2>'+t('services')+'</h2><ul>'+mobility.types.map(k=>'<li>'+t(k)+'</li>').join('')+'</ul><h2>'+t('official')+'</h2><p>'+t('external')+'</p><ul>'+mobility.official.map(([n,u])=>listLink(u,n)).join('')+'</ul><p><a href="/request?category=car">'+t('consult')+'</a> · <a href="/request?kind=partner&amp;category=car">'+t('join')+'</a> · '+link('/global',dict.help)+'</p>';
+    html=html.replace(/(<main class="wrap">)[\s\S]*?<\/main>/,(_,a)=>a+body+'</main>');
   }else if(route.startsWith('/services/')){
     const opts=cat[id].options.map(opt=>'<li>'+escape(opt[0][i])+'</li>').join('');
     const body=mainBody+'<h2>'+escape(dict.options)+'</h2><ul>'+opts+'</ul><p><a href="/request?category='+id+'">'+escape(dict.consult)+'</a> · '+link('/global',dict.help)+' · '+link('/',dict.home)+'</p>';

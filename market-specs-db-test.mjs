@@ -13,6 +13,7 @@ try{
  await db.exec(await fs.readFile('db/kokoway_market_specs.sql','utf8'));await db.exec(await fs.readFile('db/kokoway_market_specs.sql','utf8'));
  await db.exec(await fs.readFile('db/hanport_directory_carriers.sql','utf8'));
  await db.exec(await fs.readFile('db/hanport_service_readiness_20261226.sql','utf8'));
+ await db.exec(await fs.readFile('db/hanport_mobility_20261226.sql','utf8'));
  const schema=JSON.parse((await fs.readFile('public/assets/market-schema-v1.js','utf8')).replace(/^window.KWMarketSchema=/,'').replace(/;\s*$/,''));
  await db.exec("insert into kokoway_private.config(key_hash) values(sha256(convert_to('test-gate','UTF8')))");
 
