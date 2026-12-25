@@ -11,7 +11,7 @@ const intro=p=>p.locator('#hanport-intro').count(),errors=[];
 const visit=async(locale,url,viewport={width:1440,height:810},extra={})=>{const c=await browser.newContext({locale,viewport,userAgent:'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/140.0.0.0 Safari/537.36',...extra});await c.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
 const p=await c.newPage();p.on('pageerror',e=>errors.push(locale+url+' '+e.message));p.on('console',m=>{if(/Content Security Policy/.test(m.text()))errors.push(m.text())});p.on('response',r=>{if(r.url().includes('/intro/')&&r.status()!==200)errors.push('missing '+r.url())});await p.goto(base+url,{waitUntil:'load'});return p};
 try{await Promise.all([...[
-['en-US','/','You’ve arrived in Korea.','en','/'],['ko-KR','/','한국에 도착했습니다.','ko','/'],['vi-VN','/','Bạn đã đến Hàn Quốc.','vi','/'],['ja-JP','/','You’ve arrived in Korea.','en','/'],['en-US','/ko','한국에 도착했습니다.','ko','/ko']
+['en-US','/','You’ve arrived in Korea.','en','/'],['ko-KR','/','You’ve arrived in Korea.','ko','/'],['vi-VN','/','You’ve arrived in Korea.','vi','/'],['ja-JP','/','You’ve arrived in Korea.','en','/'],['en-US','/ko','You’ve arrived in Korea.','ko','/ko']
 ].map(async([locale,url,title,lang,after])=>{const p=await visit(locale,url);
  assert.equal(await intro(p),1);assert.equal(await p.locator('#hanport-intro h2').first().textContent(),title);
  assert.equal(await p.evaluate(()=>document.body.inert),true);
@@ -30,5 +30,5 @@ await Promise.all([...[[1440,810],[1280,620],[390,844],[360,640]].map(async([wid
   if(shots)await p.screenshot({path:path.join(shots,`site_${width}_${n}.png`)})}
  assert.equal(await p.locator('#hanport-intro .skip').innerText(),'Enter site');assert.ok(await p.evaluate(()=>[...document.fonts].some(f=>/HP Hahmlet/.test(f.family)&&f.status==='loaded')));
  if(shots){await p.locator('#hanport-intro .skip').click();await p.waitForTimeout(900);await p.screenshot({path:path.join(shots,`site_${width}_home.png`)})}})]);
-assert.deepEqual(errors,[]);console.log('PASS: intro on first visit only, 3 languages, skip, deep links, crawler, 4 screen sizes');
+assert.deepEqual(errors,[]);console.log('PASS: intro on first visit only, English for every locale, skip, deep links, crawler, 4 screen sizes');
 }finally{await browser.close();server.close()}})().catch(e=>{console.error(e);process.exit(1)});

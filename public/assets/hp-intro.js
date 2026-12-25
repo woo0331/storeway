@@ -9,28 +9,14 @@ if(!force){
   // Without storage we could not remember the visit, so do not show it at all.
   try{if(localStorage.getItem(KEY))return;localStorage.setItem(KEY,'1');if(localStorage.getItem(KEY)!=='1')return}catch{return}
 }
-const W={
-ko:{skip:'건너뛰기',go:'시작하기',
-a:['한국에 도착했습니다.','이제 무엇부터 해야 할까요?'],
-b:['한포트는 외국인을 위한 한국 생활 플랫폼입니다.','필요한 정보와 서비스를 한곳에서, 내 언어로 찾으세요.'],
-c:['생활에 필요한 19가지를 한곳에','31개 언어로 찾고, 비교하고, 상담까지 요청하세요.'],
-s:['휴대폰·유심','주거·부동산','일자리','비자·행정','인터넷·TV','가전 렌탈','이사·청소','자동차·이동','쇼핑','중고거래','커뮤니티','혜택·이벤트','병원·약국','대중교통','한국어·교육','금융·송금','외국 식품','동네 생활','숙소·관광'],
-g:'한국에서의 매일을, 한포트와 함께.'},
-en:{skip:'Skip intro',go:'Enter site',
+// English for every visitor; the home page beneath keeps its own language.
+const w={skip:'Skip intro',go:'Enter site',
 a:['You’ve arrived in Korea.','So, what comes first?'],
 b:['HANPORT is a platform for international residents in Korea.','Find the information and services you need, in your own language.'],
 c:['19 everyday needs in one place','Search, compare and ask for help in 31 languages.'],
 s:['Mobile & SIM','Housing','Jobs','Visa & admin','Internet & TV','Appliance rental','Moving & cleaning','Cars & mobility','Shopping','Used goods','Community','Benefits & events','Health','Transport','Korean & education','Banking','Groceries','Local area','Stays & tours'],
-g:'Every day in Korea, with HANPORT.'},
-vi:{skip:'Bỏ qua',go:'Vào trang',
-a:['Bạn đã đến Hàn Quốc.','Giờ nên bắt đầu từ đâu?'],
-b:['HANPORT là nền tảng cuộc sống tại Hàn Quốc dành cho người nước ngoài.','Tìm thông tin và dịch vụ cần thiết bằng ngôn ngữ của bạn.'],
-c:['19 nhu cầu hằng ngày ở một nơi','Tìm, so sánh và yêu cầu tư vấn bằng 31 ngôn ngữ.'],
-s:['Điện thoại, SIM','Nhà ở','Việc làm','Thị thực','Internet, TV','Thuê đồ điện','Chuyển nhà','Ô tô, đi lại','Mua sắm','Đồ cũ','Cộng đồng','Ưu đãi','Y tế','Giao thông','Tiếng Hàn','Ngân hàng','Thực phẩm','Khu phố','Du lịch'],
-g:'Mỗi ngày tại Hàn Quốc, cùng HANPORT.'}};
-const saved=(()=>{try{return JSON.parse(localStorage.getItem('kokoway.locale.v2'))}catch{return null}})();
-const want=String(root.dataset.hpLocale||saved||navigator.language||'en').slice(0,2).toLowerCase();
-const L=Object.hasOwn(W,want)?want:'en',w=W[L],A='/assets/intro/';
+g:'Every day in Korea, with HANPORT.'};
+const A='/assets/intro/';
 const CSS=`:host{color-scheme:dark;--navy:#082448;--sky:#dcebf8;--serif:"HP Hahmlet","Noto Serif KR",Georgia,serif;--g:max(5vw,20px)}
 *{box-sizing:border-box;min-width:0;margin:0}
 .film{position:fixed;inset:0;z-index:2147483000;overflow:hidden;transition:opacity .45s;background:var(--navy);color:#fff;font:clamp(17px,1.45vw,22px)/1.6 "Inter Variable","Pretendard Variable",system-ui,sans-serif;cursor:default;user-select:none;-webkit-user-select:none}
@@ -107,9 +93,9 @@ const film=[
 [4000,'lite',bg('seoul')+`<div class="t">${r(0,w.b[0],'h2')}${r(1,w.b[1])}</div>`],
 [4500,'',`<div class="grid"><div class="h">${r(0,w.c[0],'h2')}${r(1,w.c[1])}</div>${pics.map((p,i)=>`<div class="c r" style="--i:${i}"><img src="${A}s-${p}.webp" alt=""><b>${w.s[i]}</b></div>`).join('')}<div class="end"><img src="/assets/hanport.svg" alt=""></div></div>`],
 [0,'fin',bg('night')+`<div class="t"><img class="r" src="/assets/hanport.svg" alt="">${r(.6,w.g,'h2')}<p class="r u" style="--d:1.6">storeway.co.kr</p></div>`]];
-const host=document.createElement('div');host.id='hanport-intro';host.lang=L;
+const host=document.createElement('div');host.id='hanport-intro';host.lang='en';
 const box=host.attachShadow({mode:'open'});
-box.innerHTML=`<style>${CSS}</style><div class="film" data-n="0" lang="${L}" role="dialog" aria-modal="true" aria-label="HANPORT">
+box.innerHTML=`<style>${CSS}</style><div class="film" data-n="0" lang="en" role="dialog" aria-modal="true" aria-label="HANPORT">
 <header><div class="logo"><img src="/assets/hanport.svg" alt="">HANPORT</div>
 <button type="button" class="skip"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button></header>
 ${film.map(f=>`<section class="s ${f[1]}">${f[2]}</section>`).join('')}
