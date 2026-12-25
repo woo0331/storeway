@@ -196,3 +196,4 @@ for(const file of fs.readdirSync('public',{recursive:true}).filter(f=>f.endsWith
  }
 }
 fs.writeFileSync('dist/sitemap.xml',sitemap(new Date().toISOString().slice(0,10)))
+fs.cpSync('gateway','dist/gateway',{recursive:true})
