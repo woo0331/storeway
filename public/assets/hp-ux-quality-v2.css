@@ -237,41 +237,64 @@ body[data-hp-quality] :is(#hp-housing-assist,#hp-shopping-assist,#travel-content
 body[data-hp-quality] :is(.hp-assist-heading,.hp-assist-content) p{font-size:14px;line-height:1.5}
 body[data-hp-quality] .hp-assist :is(.hp-assist-button,.hp-assist-tab,.hp-house-types button){min-height:44px;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
 
-/* HANPORT home v3: restore the original Seoul photograph and illustrated journey
-   cards without reverting the current 19-service directory or any service detail. */
+/* HANPORT home: premium editorial entry. Keep the restored information architecture,
+   existing destinations, language hooks and 19-service directory. */
 body[data-hp-quality].home-page {background:#fffcf8;min-width:0}
-body[data-hp-quality].home-page #home.hp-start{
- background-image:linear-gradient(to top,#fffcf8 0%,transparent 19%),linear-gradient(90deg,#faf8f3 0%,#faf8f3db 22%,#faf8f36e 42%,transparent 70%),url('/assets/hanport-seoul.webp');
- background-position:center,center,center 39%;background-repeat:no-repeat;background-size:cover;
+body[data-hp-quality].home-page #home.hp-start{background:none;padding:18px 0 0}
+body[data-hp-quality].home-page .hp-intro{
+ width:100%;min-height:296px;padding:34px clamp(23px,3.3vw,52px) 32px;
+ margin:0 0 16px;border:1px solid #dedbd1;border-radius:22px;
+ background-image:linear-gradient(90deg,#fcfaf6 1%,#fcfaf6f7 27%,#fcfaf6cf 41%,#fcfaf640 57%,transparent 73%),url('/assets/hanport-seoul.webp');
+ background-size:cover;background-position:center,center 44%;background-repeat:no-repeat;
+ box-shadow:0 7px 24px #182b3f08;
 }
-body[data-hp-quality].home-page .hp-intro{width:min(55%,690px);padding:33px 0 28px;min-height:256px}
-body[data-hp-quality].home-page #home h1{font-size:clamp(42px,4.7vw,70px);line-height:1.08;margin:12px 0 15px;letter-spacing:-.045em;max-width:100%;text-wrap:balance}
-body[data-hp-quality].home-page #home .hp-intro>span{font-size:14px;font-weight:650;color:#314e6d}
-body[data-hp-quality].home-page .hp-intro p{font-size:15px;max-width:620px}
-#hp-purpose{gap:18px;padding-bottom:5px;align-items:stretch}
-#hp-purpose a{display:flex;flex-direction:column;justify-content:center;min-width:0;min-height:136px;padding:19px 22px;background-size:min(44%,320px) auto;background-position:right 5% center;border-radius:15px;font-size:inherit;box-shadow:0 3px 10px #0824480b}
-#hp-purpose .hp-purpose-copy{max-width:54%;min-width:0;overflow-wrap:anywhere}
-#hp-purpose strong{font-size:clamp(23px,2.35vw,32px);font-weight:800;line-height:1.2;letter-spacing:-.024em;overflow-wrap:anywhere}
-#hp-purpose span{max-width:100%;line-height:1.4;font-size:15px;white-space:normal}
-#hp-purpose a .hp-purpose-arrow{color:#ffdc8d;font-size:27px;line-height:1;margin:5px 0 0}
-#hp-purpose a+a .hp-purpose-arrow{color:#1547a1}
-#hp-purpose[dir=rtl] a{background-position:left 5% center}
-#hp-purpose[dir=rtl] .hp-purpose-arrow{transform:rotate(180deg);transform-origin:center;display:inline-block}
-body[data-hp-quality].home-page #cq-home.hp-discovery{margin:13px auto 20px}
+body[data-hp-quality].home-page #home h1{font-size:clamp(39px,4.1vw,62px);line-height:1.12;margin:10px 0 13px;letter-spacing:-.045em;font-weight:780;max-width:min(58%,680px);text-wrap:balance;color:#102b50}
+body[data-hp-quality].home-page #home h1 span{color:#214e80}
+body[data-hp-quality].home-page #home .hp-intro>span{font-size:13px;font-weight:680;color:#3e536a}
+body[data-hp-quality].home-page #home .hp-intro>span:before{width:26px;margin-inline-end:10px;margin-inline-start:0;border-color:#bc9758}
+body[data-hp-quality].home-page .hp-intro p{font-size:15px;line-height:1.6;max-width:min(55%,610px);color:#28425e;margin-bottom:18px}
+body[data-hp-quality].home-page #home #search-form{max-width:min(58%,610px);border-color:#d4d8db;border-radius:12px;padding:5px 5px 5px 15px;box-shadow:0 5px 22px #102b5012}
+body[data-hp-quality].home-page #home #search-form button{background:#102e50;border-radius:8px;width:54px}
+body[data-hp-quality].home-page #home #search-form:focus-within{border-color:#a2844c;box-shadow:0 0 0 3px #ad8d5422}
+#hp-purpose{gap:16px;padding-bottom:0;align-items:stretch}
+#hp-purpose a{
+ display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:stretch;
+ min-width:0;min-height:166px;padding:0;overflow:hidden;border-radius:17px;
+ background:#102c4d;background-image:none;border:1px solid #183654;color:#fff;
+ box-shadow:0 4px 14px #0b25440b;text-decoration:none;transition:box-shadow .18s,border-color .18s;
+}
+#hp-purpose a+a{background:#f8f4eb;background-image:none;border-color:#ded2bd;color:#102b50}
+#hp-purpose .hp-purpose-copy{max-width:none;min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:20px clamp(16px,2vw,28px);overflow-wrap:anywhere}
+#hp-purpose strong{font-size:clamp(22px,2.15vw,29px);font-weight:740;line-height:1.25;letter-spacing:-.03em;overflow-wrap:anywhere}
+#hp-purpose span{max-width:100%;line-height:1.45;font-size:14px;white-space:normal;margin:6px 0 0;color:#e9edf2}
+#hp-purpose a+a span{color:#4d5c6a}
+#hp-purpose a .hp-purpose-arrow{display:grid;place-items:center;flex:none;margin-top:14px;width:38px;height:38px;border:1px solid #bda27180;border-radius:50%;font-size:21px;line-height:1;color:#f6d594;background:#ffffff0a}
+#hp-purpose a+a .hp-purpose-arrow{color:#143652;border-color:#c7b79b;background:#fff9}
+#hp-purpose .hp-purpose-photo{display:block;width:100%;height:100%;min-height:164px;min-width:0;object-fit:cover;object-position:center}
+#hp-purpose a+a .hp-purpose-photo{object-position:50% 50%}
+#hp-purpose a:hover{border-color:#bc9758;box-shadow:0 6px 22px #102b5024}
+#hp-purpose[dir=rtl] .hp-purpose-arrow{transform:scaleX(-1)}
+#hp-purpose[dir=rtl] strong{letter-spacing:normal}
+body[data-hp-quality].home-page #cq-home.hp-discovery{margin:14px auto 20px}
 #cq-home .hp-discovery-lead{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-body[data-hp-quality].home-page #cq-home .hp-discovery-card{min-height:150px;display:flex;align-items:center;gap:16px;padding:18px 20px;border-radius:14px;overflow:visible}
-#cq-home .hp-discovery-lead [data-discovery=today]{grid-column:1/-1;background:#102d54;border-color:#102d54;color:white}
-body[data-hp-quality].home-page #cq-home [data-discovery=today]{min-height:64px;padding:12px 18px}
+body[data-hp-quality].home-page #cq-home .hp-discovery-card{
+ min-height:148px;display:flex;align-items:center;gap:13px;padding:9px 9px 9px 24px;
+ padding-inline:24px 9px;border-radius:16px;overflow:visible;box-shadow:0 3px 12px #0b254408;
+}
+#cq-home .hp-discovery-lead [data-discovery=today]{grid-column:1/-1;background:linear-gradient(110deg,#102c4d,#203d5c);border-color:#183654;color:white}
+body[data-hp-quality].home-page #cq-home [data-discovery=today]{min-height:64px;padding:13px 21px;border-inline-start:4px solid #c6a46d}
 #cq-home [data-discovery=today] .hp-discovery-copy h3,#cq-home [data-discovery=today] .hp-discovery-arrow{color:#fff}
-body[data-hp-quality].home-page #cq-home [data-discovery=today] .hp-discovery-copy p{color:#e2ebfb}
-#cq-home [data-discovery=quest]{background:#e9f1ff;border-color:#ccdbee}
-#cq-home [data-discovery=club]{background:#fbf6ed;border-color:#ebdcca}
-body[data-hp-quality].home-page #cq-home .hp-discovery-card img{order:1;width:clamp(100px,12vw,168px);height:clamp(90px,10vw,136px);flex:0 0 auto;border-radius:12px}
-body[data-hp-quality].home-page #cq-home .hp-discovery-copy h3{font-size:clamp(20px,2vw,28px);line-height:1.22;color:#102d54}
+body[data-hp-quality].home-page #cq-home [data-discovery=today] .hp-discovery-copy p{color:#e1e8f0}
+#cq-home [data-discovery=quest]{background:#f3f7fc;border-color:#d6e1ed}
+#cq-home [data-discovery=club]{background:#faf5ed;border-color:#e4d8c6}
+body[data-hp-quality].home-page #cq-home .hp-discovery-card img{order:1;width:34%;height:131px;flex:0 0 34%;border-radius:10px;object-fit:cover}
+body[data-hp-quality].home-page #cq-home .hp-discovery-copy h3{font-size:clamp(19px,1.8vw,25px);font-weight:740;line-height:1.3;color:#102d54;letter-spacing:-.025em}
 body[data-hp-quality].home-page #cq-home [data-discovery=today] .hp-discovery-copy h3{font-size:18px;color:white}
 body[data-hp-quality].home-page #cq-home .hp-discovery-copy p{font-size:14px;line-height:1.45}
-#cq-home .hp-discovery-lead .hp-discovery-progress{max-width:340px;margin-top:12px}
-#cq-home .hp-discovery-lead .hp-discovery-arrow{font-size:24px}
+#cq-home .hp-discovery-lead .hp-discovery-progress{max-width:300px;margin-top:12px;background:#d9e2ee}
+#cq-home .hp-discovery-lead .hp-discovery-arrow{display:grid;place-items:center;font-size:23px;width:32px;height:32px;border:1px solid #bdc8d2;border-radius:50%;color:#294864;background:#fff8}
+#cq-home .hp-discovery-lead [data-discovery=today] .hp-discovery-arrow{color:#f3e5cc;border-color:#ffffff38;background:#ffffff09}
+#cq-home[dir=rtl] .hp-discovery-copy h3{letter-spacing:normal}
 body[data-hp-quality].home-page #services{margin-top:0;border-color:#e9e0d3;background:#fffdfa}
 body[data-hp-quality].home-page #categories.category-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px}
 body[data-hp-quality].home-page #categories .hp-home-category{background:#fff;border-color:#e9e0d3;min-height:114px}
@@ -286,32 +309,38 @@ body[data-hp-quality].home-page #hp-discovery-more{margin:24px auto}
  #hp-discovery-more .hp-discovery-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:760px){
- body[data-hp-quality].home-page #home.hp-start{background-image:linear-gradient(to bottom,transparent 44%,#fffcf8 64%),linear-gradient(100deg,#faf8f3f2 0%,#faf8f37a 38%,transparent 70%),url('/assets/hanport-seoul.webp');background-position:center,center,right top;background-size:100% 100%,100% 100%,auto 66%;background-repeat:no-repeat}
- body[data-hp-quality].home-page .hp-intro{width:100%;padding:23px 0 13px;min-height:0}
- body[data-hp-quality].home-page #home h1{font-size:clamp(29px,7.7vw,42px);line-height:1.12;max-width:86%;margin:0 0 clamp(56px,16vw,98px)}
+ body[data-hp-quality].home-page #home.hp-start{padding-top:9px}
+ body[data-hp-quality].home-page .hp-intro{
+  width:100%;padding:19px 15px 14px;min-height:202px;margin-bottom:10px;border-radius:15px;
+  background-image:linear-gradient(to bottom,transparent 43%,#fcfaf6ed 85%),linear-gradient(90deg,#fcfaf6f5 0%,#fcfaf6b8 34%,#fcfaf647 70%,transparent 100%),url('/assets/hanport-seoul.webp');
+  background-position:center,center,62% 30%;background-size:cover;
+ }
+ body[data-hp-quality].home-page #home h1{font-size:clamp(28px,7.35vw,41px);line-height:1.15;max-width:96%;margin:4px 0 35px}
+ body[data-hp-quality].home-page #home #search-form{max-width:100%;padding:3px 4px 3px 10px;border-radius:10px}
+ body[data-hp-quality].home-page #home #search-form button{width:44px;min-width:44px;height:44px}
  #hp-purpose{gap:8px;padding-bottom:0}
- #hp-purpose a{justify-content:flex-start;min-height:146px;padding:11px 12px 59px;background-position:center bottom 8px;background-size:min(80%,220px) auto;border-radius:12px}
- #hp-purpose[dir=rtl] a{background-position:center bottom 8px}
- #hp-purpose .hp-purpose-copy{max-width:100%}
- #hp-purpose strong{font-size:clamp(15px,4.0vw,21px);line-height:1.25}
- #hp-purpose span{font-size:12px;margin:4px 0}
- #hp-purpose a .hp-purpose-arrow{font-size:19px;margin:0}
- body[data-hp-quality].home-page #cq-home.hp-discovery{margin:11px auto 16px}
+ #hp-purpose a{grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;min-height:176px;border-radius:12px;align-content:stretch}
+ #hp-purpose .hp-purpose-copy{padding:11px 10px;justify-content:flex-start;max-width:100%}
+ #hp-purpose strong{font-size:clamp(15px,4vw,20px);line-height:1.25;overflow-wrap:anywhere}
+ #hp-purpose span{font-size:12px;margin:5px 0 0}
+ #hp-purpose a .hp-purpose-arrow{width:27px;height:27px;font-size:17px;margin-top:8px}
+ #hp-purpose .hp-purpose-photo{min-height:0;height:clamp(72px,20vw,112px);width:100%;object-position:center}
+ body[data-hp-quality].home-page #cq-home.hp-discovery{margin:10px auto 16px}
  #cq-home .hp-discovery-lead{grid-template-columns:1fr;gap:8px}
- body[data-hp-quality].home-page #cq-home .hp-discovery-card{min-height:113px;gap:9px;padding:12px;border-radius:12px}
- body[data-hp-quality].home-page #cq-home [data-discovery=today]{min-height:55px;padding:9px 12px}
+ body[data-hp-quality].home-page #cq-home .hp-discovery-card{min-height:106px;gap:8px;padding:8px 8px 8px 13px;padding-inline:13px 8px;border-radius:12px}
+ body[data-hp-quality].home-page #cq-home [data-discovery=today]{min-height:59px;padding:9px 12px}
  body[data-hp-quality].home-page #cq-home [data-discovery=today] .hp-discovery-copy h3{font-size:15px}
  body[data-hp-quality].home-page #cq-home .hp-discovery-copy h3{font-size:18px;line-height:1.25}
  body[data-hp-quality].home-page #cq-home .hp-discovery-copy p{font-size:12px}
- body[data-hp-quality].home-page #cq-home .hp-discovery-card img{width:80px;height:76px;flex-basis:80px;order:1}
- #cq-home .hp-discovery-lead .hp-discovery-arrow{font-size:19px}
+ body[data-hp-quality].home-page #cq-home .hp-discovery-card img{width:30%;height:89px;flex:0 0 30%;order:1;border-radius:8px}
+ #cq-home .hp-discovery-lead .hp-discovery-arrow{font-size:19px;width:26px;height:26px}
  body[data-hp-quality].home-page #categories.category-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
  body[data-hp-quality].home-page #categories .hp-home-category{min-height:104px}
  body[data-hp-quality].home-page #categories .hp-home-category img{width:56px;height:56px}
  #hp-discovery-more .hp-discovery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  #hp-discovery-more .hp-discovery-card img{width:100%;height:90px;flex-basis:100%}
 }
-@media(max-width:350px){#hp-purpose a{padding-inline:9px}body[data-hp-quality].home-page #cq-home .hp-discovery-card img{width:65px;flex-basis:65px;height:65px}}
+@media(max-width:350px){#hp-purpose .hp-purpose-copy{padding-inline:9px}body[data-hp-quality].home-page #cq-home .hp-discovery-card img{width:27%;flex-basis:27%;height:73px}body[data-hp-quality].home-page #cq-home .hp-discovery-copy h3{font-size:16px}}
 @media(prefers-reduced-motion:reduce){#hp-purpose a{transition:none}}
 @media(max-width:760px){
  body[data-hp-quality].home-page #services .section-heading:has(#reset-search[hidden]){position:static;width:auto;height:auto;margin:0 0 8px;padding:0;overflow:visible;clip-path:none;white-space:normal}
