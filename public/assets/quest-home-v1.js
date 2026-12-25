@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-const root=document.querySelector('#cq-home');if(!root)return;
+const root=document.querySelector('#cq-home'),more=document.querySelector('#hp-discovery-more');if(!root)return;
 const E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const extended=Object.fromEntries(`zh-CN|让每天的韩国生活更轻松|找到今天需要的信息。|今日动态|今日韩国生活|已核实的消息与活动|每天30分钟韩语|今日复习|分钟|二手市场|查找已审核的本地商品|附近生活服务|已核实设施与路线|聚会与活动|语言交流、运动、旅行|优惠与福利|查看已审核的优惠|比较生活服务|查看价格与条件|韩国生活助手|生活咨询与下一步指引|每日学习时间|韩语|聚会
 zh-TW|讓每天的韓國生活更輕鬆|找到今天需要的資訊。|今日動態|今日韓國生活|已查核的消息與活動|每天30分鐘韓語|複習今天的內容|分鐘|二手市集|尋找已審核的在地商品|附近生活服務|已查核設施與路線|聚會與活動|語言交換、運動、旅行|優惠與福利|查看已審核的優惠|比較生活服務|查看價格與條件|韓國生活助手|生活諮詢與下一步指引|每日學習時間|韓語|聚會
@@ -46,8 +46,22 @@ function render(){
  ];
  // Discovery navigation supports every selectable locale; detailed destination pages retain their existing language coverage notice.
  const at=(n,fallback)=>D?E(D[n]):L(fallback); const titleIndex={today:3,quest:5,used:8,nearby:10,club:12,deals:14,compare:16,advisor:18}; const label=x=>at(titleIndex[x.id],x.title); const detail=x=>x.id==='quest'&&D?(done?E(D[6]):E(mins+' / 30 '+D[7])):at(titleIndex[x.id]+1,x.desc);
- root.classList.add('hp-discovery');root.lang=locale;root.setAttribute('dir',locale==='ar'||locale==='ur'?'rtl':'ltr');root.setAttribute('data-no-bilingual','');
- root.innerHTML='<div class="hp-discovery-head"><div><h2>'+at(0,['Make life in Korea easier, every day','매일 편리해지는 한국 생활','Sống ở Hàn Quốc dễ dàng hơn mỗi ngày'])+'</h2><p>'+at(1,['Discover what you need today.','오늘 필요한 정보를 먼저 발견하세요.','Khám phá điều bạn cần hôm nay.'])+'</p></div><a href="/today">'+at(2,['Today’s feed','오늘의 피드','Bảng tin hôm nay'])+' <span aria-hidden="true">›</span></a></div><div class="hp-discovery-grid">'+items.map(x=>'<a class="hp-discovery-card'+(x.id==='quest'?' hp-discovery-quest':'')+'" data-discovery="'+x.id+'" href="'+E(x.href)+'"><img src="/assets/'+E(x.img)+'" width="72" height="72" loading="lazy" decoding="async" alt=""><div class="hp-discovery-copy"><h3>'+label(x)+'</h3><p>'+detail(x)+'</p>'+(x.progress?'<div class="hp-discovery-progress" role="progressbar" aria-label="'+at(20,['Daily study minutes','오늘 학습 시간','Thời gian học hôm nay'])+'" aria-valuemin="0" aria-valuemax="30" aria-valuenow="'+mins+'"><i style="width:'+mins/30*100+'%"></i></div>':'')+'</div><span class="hp-discovery-arrow" aria-hidden="true">›</span></a>').join('')+'</div>';
+ const setup=el=>{el.classList.add('hp-discovery');el.lang=locale;el.dir=locale==='ar'||locale==='ur'?'rtl':'ltr';el.setAttribute('data-no-bilingual','')};
+ setup(root);if(more)setup(more);
+ const card=x=>'<a class="hp-discovery-card'+(x.id==='quest'?' hp-discovery-quest':'')+'" data-discovery="'+x.id+'" href="'+E(x.href)+'">'+
+   (x.id==='today'?'':'<img src="/assets/'+E(x.id==='quest'?'editorial-education.webp':x.id==='club'?'editorial-community.webp':x.img)+'" width="128" height="128" loading="lazy" decoding="async" alt="">')+
+   '<div class="hp-discovery-copy"><h3>'+label(x)+'</h3><p>'+detail(x)+'</p>'+(x.progress?'<div class="hp-discovery-progress" role="progressbar" aria-label="'+at(20,['Daily study minutes','오늘 학습 시간','Thời gian học hôm nay'])+'" aria-valuemin="0" aria-valuemax="30" aria-valuenow="'+mins+'"><i style="width:'+mins/30*100+'%"></i></div>':'')+'</div><span class="hp-discovery-arrow" aria-hidden="true">›</span></a>';
+ const head='<div class="hp-discovery-head"><div><h2>'+at(0,['Make life in Korea easier, every day','매일 편리해지는 한국 생활','Sống ở Hàn Quốc dễ dàng hơn mỗi ngày'])+'</h2><p>'+at(1,['Discover what you need today.','오늘 필요한 정보를 먼저 발견하세요.','Khám phá điều bạn cần hôm nay.'])+'</p></div></div>';
+ const lead=['today','quest','club'];
+ if(more){root.innerHTML='<div class="hp-discovery-grid hp-discovery-lead">'+lead.map(id=>card(items.find(x=>x.id===id))).join('')+'</div>';more.innerHTML=head+'<div class="hp-discovery-grid">'+items.filter(x=>!lead.includes(x.id)).map(card).join('')+'</div>'}
+ else{root.innerHTML=head+'<div class="hp-discovery-grid">'+items.map(card).join('')+'</div>'}
+ // Reuse the existing translated daily headline for non-core hero locales.
+ const intro=document.querySelector('.hp-intro>span'),desc=document.querySelector('.hp-intro p');
+ if(intro)intro.hidden=!!D;
+ if(D&&document.querySelector('#home h1')){
+   document.querySelector('#home h1').textContent=D[0];
+   if(desc)desc.textContent=D[1];
+ }
  for(const [id,t] of [['cq-bottom-quest',['Korean','한국어','Tiếng Hàn']],['cq-bottom-club',['Club','모임','Nhóm']],['cq-nav-quest',['Korean','한국어','Tiếng Hàn']],['cq-nav-club',['Club','모임','Nhóm']]]){const n=document.getElementById(id);if(n){n.textContent=D?D[id.includes('quest')?21:22]:t[i];n.lang=locale;n.dir='auto'}}
 }
 render();document.addEventListener('kw:locale',render);window.addEventListener('pageshow',render);
