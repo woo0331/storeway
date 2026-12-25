@@ -49,10 +49,10 @@ function render(){
  const setup=el=>{el.classList.add('hp-discovery');el.lang=locale;el.dir=locale==='ar'||locale==='ur'?'rtl':'ltr';el.setAttribute('data-no-bilingual','')};
  setup(root);if(more)setup(more);
  const card=x=>'<a class="hp-discovery-card'+(x.id==='quest'?' hp-discovery-quest':'')+'" data-discovery="'+x.id+'" href="'+E(x.href)+'">'+
-   (x.id==='today'?'':'<img src="/assets/'+E(x.id==='quest'?'editorial-education.webp':x.id==='club'?'editorial-community.webp':x.img)+'" width="128" height="128" loading="lazy" decoding="async" alt="">')+
+   ('<img src="/assets/'+E(x.id==='quest'?'editorial-education.webp':x.id==='club'?'editorial-community.webp':x.img)+'" width="128" height="128" loading="lazy" decoding="async" alt="">')+
    '<div class="hp-discovery-copy"><h3>'+label(x)+'</h3><p>'+detail(x)+'</p>'+(x.progress?'<div class="hp-discovery-progress" role="progressbar" aria-label="'+at(20,['Daily study minutes','오늘 학습 시간','Thời gian học hôm nay'])+'" aria-valuemin="0" aria-valuemax="30" aria-valuenow="'+mins+'"><i style="width:'+mins/30*100+'%"></i></div>':'')+'</div><span class="hp-discovery-arrow" aria-hidden="true">›</span></a>';
  const head='<div class="hp-discovery-head"><div><h2>'+at(0,['Make life in Korea easier, every day','매일 편리해지는 한국 생활','Sống ở Hàn Quốc dễ dàng hơn mỗi ngày'])+'</h2><p>'+at(1,['Discover what you need today.','오늘 필요한 정보를 먼저 발견하세요.','Khám phá điều bạn cần hôm nay.'])+'</p></div></div>';
- const lead=['today','quest','club'];
+ const lead=['today','quest','used','club'];
  if(more){root.innerHTML='<div class="hp-discovery-grid hp-discovery-lead">'+lead.map(id=>card(items.find(x=>x.id===id))).join('')+'</div>';more.innerHTML=head+'<div class="hp-discovery-grid">'+items.filter(x=>!lead.includes(x.id)).map(card).join('')+'</div>'}
  else{root.innerHTML=head+'<div class="hp-discovery-grid">'+items.map(card).join('')+'</div>'}
  // Reuse the existing translated daily headline for non-core hero locales.

@@ -2,9 +2,9 @@
 (()=>{
 const groups=[
  {id:"connect",label:["Connect & equip","통신·가전","Kết nối & thiết bị"],cats:["internet","mobile","rental"]},
- {id:"settle",label:["Find a home & work","주거·일자리","Nhà ở & việc làm"],cats:["home","moving","jobs","visa","car"]},
- {id:"daily",label:["Everyday living","생활 편의","Tiện ích hằng ngày"],cats:["health","transit","education","banking","food","neighborhood"]},
- {id:"shop",label:["Shop & save","쇼핑·혜택","Mua sắm & ưu đãi"],cats:["shopping","used","benefits"]},
+ {id:"settle",label:["Find a home & work","주거·일자리","Nhà ở & việc làm"],cats:["home","moving","jobs","visa"]},
+ {id:"daily",label:["Everyday living","생활 편의","Tiện ích hằng ngày"],cats:["car","transit","health","education","banking","neighborhood"]},
+ {id:"shop",label:["Shop & save","쇼핑·혜택","Mua sắm & ưu đãi"],cats:["shopping","food","used","benefits"]},
  {id:"enjoy",label:["Meet & explore","모임·여행","Gặp gỡ & khám phá"],cats:["community","travel"]}
 ];
 const data={

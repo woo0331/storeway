@@ -17,7 +17,7 @@ const fromConst=(file,name)=>{
   return vm.runInNewContext('('+m[1]+')');
 };
 const cat=fromConst('category-data-v1.js','CAT'), home=fromConst('kokoway-v2.js','T'), homeCopy=fromConst('hanport.js','copy'), internet=fromConst('internet-v1.js','L');
-const ctx={window:{}};vm.runInNewContext(read('assets/hp-directory-data.js'),ctx);const dir=ctx.window.HPDirectory.data;
+const ctx={window:{}};vm.runInNewContext(read('assets/hp-directory-data.js'),ctx);const dir=ctx.window.HPDirectory.data, dirGroups=ctx.window.HPDirectory.groups;
 vm.runInNewContext(read("assets/car-mobility-data-v1.js"),ctx);const mobility=ctx.window.HPMobilityData;
 const routes=[...read('sitemap.xml').matchAll(/<loc>https:\/\/storeway\.co\.kr([^<]+)<\/loc>/g)].map(x=>x[1]);
 assert.equal(routes.length,19);
@@ -69,7 +69,7 @@ function localized(html,route,lang){
   if(route==='/'){
     html=textLeaf(html,'data-t',k=>home[lang]?.[k]);html=textLeaf(html,'data-hp',k=>homeCopy[k]?.[i]);
     html=textLeaf(html,'data-kw-locale',k=>dict[k]||dir[k]?.title[i]);
-    html=textLeaf(html,'data-hp-home-category',k=>dir[k]?.title[i]);
+    html=textLeaf(html,'data-hp-home-category',k=>dir[k]?.title[i]);html=textLeaf(html,'data-hp-home-group-label',k=>dirGroups.find(g=>g.id===k)?.label[i]);
     html=html.replace(/(<h1[^>]*data-t="headline"[^>]*>)[\s\S]*?<\/h1>/,(_,a)=>{const parts=homeCopy.title[i].split('|');return a+escape(parts[0])+' <span>'+escape(parts[1])+'</span></h1>'});
     html=html.replace(/(<[^>]*data-hp-home-title[^>]*>)[^<]*(<\/[^>]+>)/,(_,a,b)=>a+escape(dict.start)+b).replace(/(<[^>]*data-hp-home-all[^>]*>)[^<]*(<\/[^>]+>)/,(_,a,b)=>a+escape(dict.all)+b);
     // Include all 19 categories as accessible static content where dynamic cards need JS.
@@ -140,7 +140,7 @@ const qualityFiles=new Set([...engagementFiles,'request.html','my-plans.html','w
 const withQuality=(html,file)=>{
  if(!qualityFiles.has(file))return html;
  const fonts=/href="\/assets\/fonts\/home\.css"/.test(html)?'':'<link rel="stylesheet" href="/assets/fonts/home.css">';
- return html.replace('</head>',fonts+'<link rel="stylesheet" href="/assets/hp-ux-quality-v2.css"></head>').replace(/<body(?=[\s>])/,'<body data-hp-quality="v2"');
+ return html.replace('</head>',fonts+'<link rel="stylesheet" href="/assets/hp-ux-quality-v2.css">'+(file==='index.html'?'<link rel="stylesheet" href="/assets/hp-signature-home-v1.css">':'')+'</head>').replace(/<body(?=[\s>])/,'<body data-hp-quality="v2"');
 };
 const withEngagement=(html,file)=>engagementFiles.has(file)?html.replace('</head>','<link rel="stylesheet" href="/assets/hp-engagement-v1.css"><script defer src="/assets/hp-engagement-v1.js"></script></head>'):html;
 for(const f of qualityFiles)if(fs.existsSync(path.join(src,f))&&!routes.map(fileFor).includes(f))write(f,withUseGuide(withQuality(withEngagement(read(f),f),f)));

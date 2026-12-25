@@ -60,23 +60,30 @@ function rebuildDialog(){
  dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
  if(was)dialog.showModal();
 }
-function show(b,initialQuery=""){opener=b;if(!dialog)rebuildDialog();query.value=String(initialQuery).slice(0,80);filterGroup="";for(const x of dialog.querySelectorAll(".hp-dir-group-btn"))x.setAttribute("aria-pressed",String(x.dataset.group===""));content();if(!dialog.open)dialog.showModal();b.setAttribute("aria-expanded","true");query.focus()}
+function show(b,initialQuery="",initialGroup=""){opener=b;if(!dialog)rebuildDialog();query.value=String(initialQuery).slice(0,80);filterGroup=D.groups.some(g=>g.id===initialGroup)?initialGroup:"";for(const x of dialog.querySelectorAll(".hp-dir-group-btn"))x.setAttribute("aria-pressed",String(x.dataset.group===filterGroup));content();if(!dialog.open)dialog.showModal();b.setAttribute("aria-expanded","true");query.focus()}
 
 let homeBound=false, homeGroup="";
-const homeOrder=["mobile","home","jobs","visa","internet","rental","moving","car","shopping","used","community","benefits","health","transit","education","banking","food","neighborhood","travel"];
-function applyHomeGroup(grid,bar){const g=D.groups.find(x=>x.id===homeGroup);let n=0;for(const a of grid.querySelectorAll("a.hp-home-category")){const show=!g||g.cats.includes(a.dataset.hpHomeId);if(a.hidden===show)a.hidden=!show;if(show)n++}for(const b of bar.querySelectorAll("button[data-hp-home-group]")){const on=b.dataset.hpHomeGroup===homeGroup;if(b.getAttribute("aria-pressed")!==String(on))b.setAttribute("aria-pressed",String(on))}const count=bar.querySelector(".hp-home-count");if(count)homeText(count,new Intl.NumberFormat(code()).format(n)+" / "+Object.keys(D.data).length)}
+function applyHomeGroup(grid,bar){const g=D.groups.find(x=>x.id===homeGroup);let n=0;for(const group of grid.querySelectorAll(".hp-catalog-group")){const hidden=!!g&&group.dataset.group!==g.id;if(group.hidden!==hidden)group.hidden=hidden}for(const a of grid.querySelectorAll("a.hp-home-category")){const show=!g||g.cats.includes(a.dataset.hpHomeId);if(a.hidden===show)a.hidden=!show;if(show)n++}for(const b of bar.querySelectorAll("button[data-hp-home-group]")){const on=b.dataset.hpHomeGroup===homeGroup;if(b.getAttribute("aria-pressed")!==String(on))b.setAttribute("aria-pressed",String(on))}grid.dataset.visibleCount=String(n);grid.classList.toggle("hp-single-group",!!g);const count=bar.querySelector(".hp-home-count");if(count)homeText(count,new Intl.NumberFormat(code()).format(n)+" / "+Object.keys(D.data).length)}
 function homeText(el,value){if(el&&el.textContent!==value)el.textContent=value}
 function buildHome(){
  if(!document.body.classList.contains("home-page"))return;
  const grid=document.querySelector("#categories"),form=document.querySelector("#search-form"),input=document.querySelector("#search");
  if(!grid||!form||!input)return;
  const lang=code();
- if(grid.dataset.hpHomeLocale!==lang||grid.querySelectorAll(":scope > a.hp-home-category").length!==Object.keys(D.data).length){
-  const nodes=homeOrder.map(id=>{const d=D.data[id];
-   const a=link(D.path(id),"category hp-home-category");a.lang=lang;a.dir=localeDir();a.dataset.hpHomeId=id;
-   const im=make("img","hp-home-category-image");im.src="/assets/"+d.icon;im.alt="";im.width=56;im.height=56;im.loading="lazy";im.decoding="async";
-   a.append(im,make("strong","",catLabel(id)));return a;
-  });grid.dataset.hpHomeLocale=lang;grid.replaceChildren(...nodes);
+ if(grid.dataset.hpHomeLocale!==lang||grid.querySelectorAll("a.hp-home-category").length!==Object.keys(D.data).length){
+  const nodes=D.groups.map(g=>{
+   const group=make("section","hp-catalog-group");group.dataset.group=g.id;group.dataset.count=g.cats.length;group.lang=lang;group.dir=localeDir();
+   const heading=make("h3","hp-catalog-title"),photo=make("img");photo.src="/assets/"+D.data[g.cats[0]].icon;photo.alt="";photo.width=48;photo.height=48;photo.loading="lazy";heading.append(photo,make("span","",groupLabel(g)));
+   const items=make("div","hp-catalog-items");
+   for(const id of g.cats){const d=D.data[id],a=link(D.path(id),"category hp-home-category");a.lang=lang;a.dir=localeDir();a.dataset.hpHomeId=id;
+    const im=make("img","hp-home-category-image");im.src="/assets/"+d.icon;im.alt="";im.width=56;im.height=56;im.loading="lazy";im.decoding="async";
+    a.append(im,make("strong","",catLabel(id)));items.append(a)}
+   group.append(heading,items);return group;
+  });grid.dataset.hpHomeLocale=lang;grid.dir=localeDir();grid.replaceChildren(...nodes);
+ }
+ const select=document.querySelector("#hp-search-category");
+ if(select&&select.dataset.locale!==lang){const prior=select.value;select.dataset.locale=lang;select.lang=lang;select.dir=localeDir();select.setAttribute("aria-label",U("all"));
+   select.replaceChildren(...[{id:"",label:["All","전체","Tất cả"]},...D.groups].map(g=>{const o=make("option","",g.id?groupLabel(g):U("all"));o.value=g.id;return o}));select.value=prior;
  }
  const groupBar=document.querySelector("#hp-home-groups");
  if(groupBar){
@@ -90,6 +97,7 @@ function buildHome(){
  for(const label of document.querySelectorAll("[data-hp-home-category]")){label.lang=lang;label.dir=localeDir();homeText(label,catLabel(label.dataset.hpHomeCategory))}
  homeText(document.querySelector("[data-hp-home-title]"),core()?L("Start here","여기서 시작하세요","Bắt đầu tại đây"):U("title"));
  homeText(document.querySelector("[data-hp-home-all]"),U("all")+" · "+new Intl.NumberFormat(lang).format(Object.keys(D.data).length));
+ homeText(document.querySelector(".hp-primary-browse"),U("all"));homeText(document.querySelector(".hp-search-submit [data-t=searchButton]"),G()?.t("Search")||"Search");
  input.setAttribute("aria-label",G()?.t("Search")||"Search");input.placeholder=core()?L("Search services","서비스 검색","Tìm dịch vụ"):(G()?.t("Search")||"Search");input.dir="auto";
  if(!homeBound){
   homeBound=true;
@@ -97,7 +105,7 @@ function buildHome(){
   if(browse){browse.setAttribute("aria-haspopup","dialog");browse.addEventListener("click",e=>{e.preventDefault();show(browse)})}
   const submit=form.querySelector('button[type="submit"]');
   if(submit)submit.setAttribute("aria-haspopup","dialog");
-  form.addEventListener("submit",e=>{e.preventDefault();e.stopImmediatePropagation();show(submit||input,input.value.trim())},true);
+  form.addEventListener("submit",e=>{e.preventDefault();e.stopImmediatePropagation();show(submit||input,input.value.trim(),select?.value||"")},true);
  }
 }
 function init(){
