@@ -130,3 +130,11 @@ body[data-hp-quality].home-page #cq-home .hp-discovery-copy{flex:0 0 auto;margin
 @media(max-width:350px){
  body[data-hp-quality].home-page #categories[data-visible-count="3"] .hp-catalog-group:not([hidden]) .hp-home-category:last-child strong{flex:1 1 auto;text-align:start;min-width:0}
 }
+
+/* All primary directory headings follow the chosen language; long native-script words wrap. */
+body[data-hp-quality].home-page #services .section-heading p[hidden]{display:none}
+@media(max-width:1080px){
+ body[data-hp-quality].home-page #categories .hp-home-category strong{width:100%}
+ body[data-hp-quality].home-page #categories[data-visible-count="19"] .hp-catalog-group:last-child .hp-home-category:last-child strong{width:auto}
+}
+@media(max-width:350px){body[data-hp-quality].home-page #categories[data-visible-count="3"] .hp-catalog-group:not([hidden]) .hp-home-category:last-child strong{width:auto}}

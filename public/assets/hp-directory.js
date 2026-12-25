@@ -98,7 +98,7 @@ function buildHome(){
  for(const label of document.querySelectorAll("[data-hp-home-category]")){label.lang=lang;label.dir=localeDir();homeText(label,catLabel(label.dataset.hpHomeCategory))}
  homeText(document.querySelector("[data-hp-home-title]"),core()?L("Start here","여기서 시작하세요","Bắt đầu tại đây"):U("title"));
  homeText(document.querySelector("[data-hp-home-all]"),U("all")+" · "+new Intl.NumberFormat(lang).format(Object.keys(D.data).length));
- homeText(document.querySelector(".hp-primary-browse"),U("all"));homeText(document.querySelector(".hp-search-submit [data-t=searchButton]"),G()?.t("Search")||"Search");
+ homeText(document.querySelector("#services .section-heading h2"),U("all"));const sub=document.querySelector("#services .section-heading p");if(sub&&sub.hidden===core())sub.hidden=!core();homeText(document.querySelector(".hp-primary-browse"),U("all"));homeText(document.querySelector(".hp-search-submit [data-t=searchButton]"),G()?.t("Search")||"Search");
  input.setAttribute("aria-label",G()?.t("Search")||"Search");input.placeholder=core()?L("Search services","서비스 검색","Tìm dịch vụ"):(G()?.t("Search")||"Search");input.dir="auto";
  if(!homeBound){
   homeBound=true;

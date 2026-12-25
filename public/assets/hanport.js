@@ -57,7 +57,7 @@ ar|رحلة قصيرة|الدراسة والعمل والإقامة`.split('\n')
     const pack=window.KokoLocale.current();
     const i=Math.max(0,['en','ko','vi'].indexOf(pack.code));
     const G=window.HPGlobal, categoryKeys={phone:'mobile',wifi:'internet',house:'home',move:'moving',visa:'visa',work:'jobs',workLink:'jobs',short:'travel',talk:'community'},labelKeys={user:'Account',all:'All',ask:'Consultation'};
-    for(const el of document.querySelectorAll('[data-hp]')){const k=el.dataset.hp;el.textContent=!pack.full&&G?(categoryKeys[k]?G.category(categoryKeys[k],pack.code):labelKeys[k]?G.t(labelKeys[k],pack.code):copy[k][0]):copy[k][i]||copy[k][0];}
+    for(const el of document.querySelectorAll('[data-hp]')){const k=el.dataset.hp;if(!pack.full&&k==="desc"&&el.closest("#home"))continue;el.textContent=!pack.full&&G?(categoryKeys[k]?G.category(categoryKeys[k],pack.code):labelKeys[k]?G.t(labelKeys[k],pack.code):copy[k][0]):copy[k][i]||copy[k][0];}
     const purpose=document.querySelector('#hp-purpose'),labels=purposes[pack.code];
     if(purpose){purpose.lang=pack.code;purpose.dir=['ar','ur'].includes(pack.code)?'rtl':'ltr';
       if(labels&&G){for(const [key,value] of Object.entries({trip:labels[0],study:labels[1],short:[G.category('travel'),G.category('transit')].join(' · '),long:[G.category('mobile'),G.category('home')].join(' · ')})){const el=purpose.querySelector('[data-hp="'+key+'"]');if(el)el.textContent=value}}
