@@ -1,6 +1,7 @@
 /* HANPORT consumer quality layer. Existing design tokens, native account and seller controls remain untouched.
    One font stack, one main service directory, progressive category filters and responsive photo framing. */
 body[data-hp-quality] {
+  min-width:0;
   --hp-ui-font:"Inter Variable","Pretendard Variable","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,"Segoe UI",sans-serif;
   --hp-ui-line:#dbe3eb;--hp-ui-muted:#4b6179;--hp-ui-ink:#102b50;--hp-ui-focus:#235eaf;
   font-family:var(--hp-ui-font)!important;font-size:15px;line-height:1.5;
