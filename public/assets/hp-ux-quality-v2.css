@@ -239,7 +239,7 @@ body[data-hp-quality] .hp-assist :is(.hp-assist-button,.hp-assist-tab,.hp-house-
 
 /* HANPORT home v3: restore the original Seoul photograph and illustrated journey
    cards without reverting the current 19-service directory or any service detail. */
-body[data-hp-quality].home-page {background:#fffcf8}
+body[data-hp-quality].home-page {background:#fffcf8;min-width:0}
 body[data-hp-quality].home-page #home.hp-start{
  background-image:linear-gradient(to top,#fffcf8 0%,transparent 19%),linear-gradient(90deg,#faf8f3 0%,#faf8f3db 22%,#faf8f36e 42%,transparent 70%),url('/assets/hanport-seoul.webp');
  background-position:center,center,center 39%;background-repeat:no-repeat;background-size:cover;
