@@ -43,7 +43,5 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.open){menu.open=false;menu.firstElementChild.focus()}});
   document.querySelector('#language').addEventListener('change',()=>queueMicrotask(update));
   document.addEventListener('kw:locale',update);
-  const banner=document.querySelector('#live-intake-banner');
-  if(banner)document.querySelector('.hp-feed').after(banner);
   update();
 })();

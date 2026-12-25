@@ -62,7 +62,9 @@ function rebuildDialog(){
 }
 function show(b,initialQuery=""){opener=b;if(!dialog)rebuildDialog();query.value=String(initialQuery).slice(0,80);filterGroup="";for(const x of dialog.querySelectorAll(".hp-dir-group-btn"))x.setAttribute("aria-pressed",String(x.dataset.group===""));content();if(!dialog.open)dialog.showModal();b.setAttribute("aria-expanded","true");query.focus()}
 
-let homeBound=false;
+let homeBound=false, homeGroup="";
+const homeOrder=["mobile","home","jobs","visa","internet","rental","moving","car","shopping","used","community","benefits","health","transit","education","banking","food","neighborhood","travel"];
+function applyHomeGroup(grid,bar){const g=D.groups.find(x=>x.id===homeGroup);let n=0;for(const a of grid.querySelectorAll("a.hp-home-category")){const show=!g||g.cats.includes(a.dataset.hpHomeId);if(a.hidden===show)a.hidden=!show;if(show)n++}for(const b of bar.querySelectorAll("button[data-hp-home-group]")){const on=b.dataset.hpHomeGroup===homeGroup;if(b.getAttribute("aria-pressed")!==String(on))b.setAttribute("aria-pressed",String(on))}const count=bar.querySelector(".hp-home-count");if(count)homeText(count,new Intl.NumberFormat(code()).format(n)+" / "+Object.keys(D.data).length)}
 function homeText(el,value){if(el&&el.textContent!==value)el.textContent=value}
 function buildHome(){
  if(!document.body.classList.contains("home-page"))return;
@@ -70,11 +72,20 @@ function buildHome(){
  if(!grid||!form||!input)return;
  const lang=code();
  if(grid.dataset.hpHomeLocale!==lang||grid.querySelectorAll(":scope > a.hp-home-category").length!==Object.keys(D.data).length){
-  const nodes=Object.entries(D.data).map(([id,d])=>{
-   const a=link(D.path(id),"category hp-home-category");a.lang=lang;a.dir=localeDir();
-   const im=make("img","hp-home-category-image");im.src="/assets/"+d.icon;im.alt="";im.width=48;im.height=48;im.loading="lazy";im.decoding="async";
+  const nodes=homeOrder.map(id=>{const d=D.data[id];
+   const a=link(D.path(id),"category hp-home-category");a.lang=lang;a.dir=localeDir();a.dataset.hpHomeId=id;
+   const im=make("img","hp-home-category-image");im.src="/assets/"+d.icon;im.alt="";im.width=56;im.height=56;im.loading="lazy";im.decoding="async";
    a.append(im,make("strong","",catLabel(id)));return a;
   });grid.dataset.hpHomeLocale=lang;grid.replaceChildren(...nodes);
+ }
+ const groupBar=document.querySelector("#hp-home-groups");
+ if(groupBar){
+   if(groupBar.dataset.locale!==lang||!groupBar.querySelector("button")){
+     groupBar.dataset.locale=lang;groupBar.lang=lang;groupBar.dir=localeDir();
+     const controls=make("div","hp-home-group-controls");controls.setAttribute("role","group");controls.setAttribute("aria-label",U("all"));
+     for(const g of [{id:"",label:["All","전체","Tất cả"]},...D.groups]){const b=make("button","hp-home-group",groupLabel(g));b.type="button";b.dataset.hpHomeGroup=g.id;b.setAttribute("aria-pressed",String(g.id===homeGroup));b.addEventListener("click",()=>{homeGroup=g.id;applyHomeGroup(grid,groupBar)});controls.append(b)}
+     const count=make("span","hp-home-count");count.setAttribute("role","status");groupBar.replaceChildren(controls,count);
+   }applyHomeGroup(grid,groupBar)
  }
  for(const label of document.querySelectorAll("[data-hp-home-category]")){label.lang=lang;label.dir=localeDir();homeText(label,catLabel(label.dataset.hpHomeCategory))}
  homeText(document.querySelector("[data-hp-home-title]"),core()?L("Start here","여기서 시작하세요","Bắt đầu tại đây"):U("title"));

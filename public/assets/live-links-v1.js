@@ -6,7 +6,7 @@ const L=(a,b,c)=>({en:a,ko:b,vi:c}[document.documentElement.lang]||a);
 function apply(){
  const main=document.querySelector("main");if(!main)return;
  let box=document.querySelector("#live-intake-banner");const lang=document.documentElement.lang||"en";
- if(!box){box=document.createElement("section");box.id="live-intake-banner";box.className="live-shell "+(where==="home"?"wrap":"");const target=where==="home"?document.querySelector(".top"):where==="category"?document.querySelector(".detail-hero"):main.firstElementChild;if(target&&target.parentElement)target.insertAdjacentElement("afterend",box);else main.prepend(box)}
+ if(!box){box=document.createElement("section");box.id="live-intake-banner";box.className="live-shell "+(where==="home"?"wrap":"");const target=where==="home"?document.querySelector("#daily-home")||document.querySelector("#services")||main.lastElementChild:where==="category"?main.querySelector("#kw-fit")||main.lastElementChild:main.firstElementChild;if(target&&target.parentElement)target.insertAdjacentElement("afterend",box);else main.prepend(box)}
  if(box.dataset.lang!==lang){
   box.dataset.lang=lang;
   const title=where==="partner"?L("Ready to apply as a partner?","실제 제휴 신청하기","Sẵn sàng đăng ký đối tác?"):where==="plans"?L("Check your submitted requests","실제 상담 진행 현황을 확인하세요","Kiểm tra yêu cầu đã gửi"):L("Need help with this service?","무료 상담 접수","Cần hỗ trợ dịch vụ này?");

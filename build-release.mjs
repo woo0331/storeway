@@ -131,11 +131,17 @@ const withUseGuide=(html,lang='en')=>{
  const label={en:'Service use · terms pending',ko:'이용 안내 · 정식 약관 준비 중',vi:'Hướng dẫn · điều khoản đang chuẩn bị'}[lang]||'Service use · terms pending';
  return html.replace(/<\/footer>/i,'<div class="hp-use-guide"><a style="color:inherit;text-decoration:underline" href="/terms#'+lang+'">'+escape(label)+'</a></div></footer>').replace('</head>','<style>.hp-use-guide{padding:8px 12px;text-align:center;overflow-wrap:anywhere}@media(max-width:768px){.hp-use-guide{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}}</style></head>');
 };
+const qualityFiles=new Set([...engagementFiles,'request.html','my-plans.html','welcome.html']);
+const withQuality=(html,file)=>{
+ if(!qualityFiles.has(file))return html;
+ const fonts=/href="\/assets\/fonts\/home\.css"/.test(html)?'':'<link rel="stylesheet" href="/assets/fonts/home.css">';
+ return html.replace('</head>',fonts+'<link rel="stylesheet" href="/assets/hp-ux-quality-v2.css"></head>').replace(/<body(?=[\s>])/,'<body data-hp-quality="v2"');
+};
 const withEngagement=(html,file)=>engagementFiles.has(file)?html.replace('</head>','<link rel="stylesheet" href="/assets/hp-engagement-v1.css"><script defer src="/assets/hp-engagement-v1.js"></script></head>'):html;
-for(const f of engagementFiles)if(fs.existsSync(path.join(src,f))&&!routes.map(fileFor).includes(f))write(f,withUseGuide(withEngagement(read(f),f)));
+for(const f of qualityFiles)if(fs.existsSync(path.join(src,f))&&!routes.map(fileFor).includes(f))write(f,withUseGuide(withQuality(withEngagement(read(f),f),f)));
 let sourceCss=0,releaseCss=0;
 for(const route of routes){
- const file=fileFor(route), original=withEngagement(read(file),file);
+ const file=fileFor(route), original=withQuality(withEngagement(read(file),file),file);
  assert(!/name="robots"[^>]*noindex/i.test(original),'noindex public route '+route);
  sourceCss+=(original.match(/rel="stylesheet"/g)||[]).length;
  for(const lang of languages){

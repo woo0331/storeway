@@ -1,0 +1,64 @@
+'use strict';
+// Uses isolated fixtures only. Never submits a live inquiry or modifies production data.
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),http=require('node:http');
+const {chromium,webkit,devices}=require('playwright');
+const root=path.resolve('dist'),mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'application/javascript','.webp':'image/webp','.svg':'image/svg+xml','.json':'application/json','.woff2':'font/woff2','.jpg':'image/jpeg','.png':'image/png','.xml':'application/xml','.txt':'text/plain'};
+const headers=JSON.parse(fs.readFileSync('vercel.json')).headers[0].headers;
+const sandbox={window:{}};vm.runInNewContext(fs.readFileSync('public/assets/hp-directory-data.js','utf8'),sandbox);const D=sandbox.window.HPDirectory;
+const ids=Object.keys(D.data);assert.equal(ids.length,19);
+const languages=['en','ko','vi','zh-CN','zh-TW','ne','km','uz','fil','lo','id','jv','my','th','mn','si','ja','bn','ru','kk','ur','hi','ky','fr','ms','es','tr','de','zu','pt','ar'];
+const core=new Set(['en','ko','vi']), widths=[320,360,390,430,768,1365];
+const fixtureDate=new Date().toISOString(), validDate=new Date(Date.now()+86400000).toISOString();
+const fixture=cat=>['seoul','busan'].map((province,i)=>({id:'quality-fixture-'+cat+'-'+i,category:cat,title:'QA test listing '+i,description:'ISOLATED QA — not a real listing',provider:'QA test provider',region:province==='seoul'?'seoul':'other',copy_lang:'en',terms_verified_at:fixtureDate,verified_at:fixtureDate,public_until:validDate,languages:['en','ko','vi'],monthly_krw:30000+i*10000,setup_krw:i?null:10000,contract_months:12,specs:{province}}));
+let apiReads=0,apiWrites=0;
+const publicApi=(req,res,body)=>{let op=body?.op;if(op==='catalog_compare'){apiReads++;return finish(res,200,{data:fixture(body.data.category)})}
+ if(['submit','engagement_record','post_create','reply_create'].includes(op))apiWrites++;
+ if(op==='me')return finish(res,401,{error:'auth_required'});if(op==='browse'||op==='daily_bulletins')return finish(res,200,{data:{items:[]}});return finish(res,200,{data:[]})};
+function finish(res,status,data){res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data))}
+const server=http.createServer(async(req,res)=>{const u=new URL(req.url,'http://localhost');if(u.pathname.startsWith('/api/')){let s='';for await(const b of req)s+=b;let body={};try{body=JSON.parse(s)}catch{}return publicApi(req,res,body)}
+ let f=path.resolve(root,u.pathname==='/'?'index.html':decodeURIComponent(u.pathname).slice(1));if(!path.extname(f))f+='.html';if(!f.startsWith(root+path.sep)){res.writeHead(403);return res.end()}try{const b=fs.readFileSync(f);for(const h of headers)res.setHeader(h.key,h.value);res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'});res.end(b)}catch{res.writeHead(404);res.end('Not Found')}});
+const visTest=()=>{const visible=e=>!!(e.getClientRects().length&&e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0&&getComputedStyle(e).visibility!=='hidden');const selector='main h1,#kw-fit h2,#kw-fit .fit-find-label h3,#kw-fit .hp-choice-value,#kw-fit .hp-choice-trigger,#kw-fit .hp-simple-search,#kw-fit .hp-simple-chips button,#kw-fit .fit-result-heading h3,#categories .hp-home-category strong,#cq-home .hp-discovery-copy h3,#cq-home .hp-discovery-copy p';let clips=[...document.querySelectorAll(selector)].filter(e=>visible(e)&&e.clientWidth>2&&e.clientHeight>2&&(e.scrollWidth>e.clientWidth+4||e.scrollHeight>e.clientHeight+4)).map(e=>[e.className,e.textContent.trim().slice(0,80),e.scrollWidth,e.clientWidth,e.scrollHeight,e.clientHeight]);return{horizontal:document.documentElement.scrollWidth>innerWidth+2,clips,quality:document.body.dataset.hpQuality,font:getComputedStyle(document.body).fontFamily}};
+let counts={category:0,home:0,selection:0,extra:0}, failures=[];
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));let base='http://127.0.0.1:'+server.address().port;
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+async function context(b,l,opts={}){let ctx=await b.newContext({viewport:{width:390,height:844},locale:l==='vi'?'vi-VN':l==='ko'?'ko-KR':'en-US',...opts});
+ await ctx.addInitScript(l=>{if(!localStorage.getItem('kokoway.locale.v2')){localStorage.setItem('kokoway.locale.v2',JSON.stringify(l));localStorage.setItem('kokoway.lang.v1',JSON.stringify(['ko','vi','en'].includes(l)?l:'en'))}},l);
+ await ctx.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());return ctx}
+function reportError(where,e){failures.push(where+': '+e.message);console.error('FAIL',where,e.message)}
+async function check(p,w,where){await p.setViewportSize({width:w,height:w<600?844:900});await p.waitForTimeout(35);let x=await p.evaluate(visTest);assert.equal(x.horizontal,false,where+' horizontal '+w);assert.deepEqual(x.clips,[],where+' clipped '+w);assert.equal(x.quality,'v2',where+' quality layer');assert.match(x.font,/Inter Variable|Pretendard Variable/,where+' font')}
+async function page(ctx){const p=await ctx.newPage();const errors=[],bad=[];p.on('pageerror',e=>errors.push(p.url()+' '+e.stack));p.on('response',r=>{if(r.url().startsWith(base)&&r.status()>=400&&!r.url().includes('/api/'))bad.push(r.status()+' '+new URL(r.url()).pathname)});return {p,errors,bad}}
+async function goto(p,url){let res=await p.goto(base+url,{waitUntil:'domcontentloaded',timeout:20000});assert.equal(res.status(),200,url);await p.waitForSelector('header');await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(40)}
+async function category(l,id,p){let url=D.path(id);await goto(p,url);let fit=p.locator('#kw-fit');await fit.waitFor({state:'visible'});await p.waitForFunction(()=>document.querySelector('.fit-result-count')&&/\d/.test(document.querySelector('.fit-result-count').textContent));assert.equal(await p.evaluate(()=>KokoLocale.current().code),l);assert.equal(await fit.locator('[data-fit-action=apply-conditions]').count(),1);assert.equal(await fit.locator('.fit-find-top').count(),0);assert.equal(await fit.locator('.hp-filter-submit .hp-simple-search').count(),1);for(const w of core.has(l)?widths:[390]){await check(p,w,l+' '+id);counts.category++}
+ if(l==='ko'){
+  await p.setViewportSize({width:390,height:844});const selector=fit.locator('.hp-choice-field:has([data-fit-field=region]) .hp-choice-trigger').first();await selector.click();let dialog=p.locator('.hp-choice-dialog[open]');await dialog.waitFor();await dialog.locator('[data-value=seoul]').click();assert.equal(await fit.locator('[data-fit-field=region]').inputValue(),'seoul');await fit.locator('.hp-filter-submit .hp-simple-search').click();assert.equal(await fit.locator('.fit-offer').count(),1,id+' filtered');assert.match(await fit.locator('.fit-offer').innerText(),/QA test listing 0/);await fit.locator('[data-fit-action=clear-chips]').click();assert.equal(await fit.locator('[data-fit-field=region]').inputValue(),'all');assert.equal(await fit.locator('.fit-offer').count(),2,id+' reset');await fit.locator('[data-fit-action=compare]').first().click();assert.equal(await fit.locator('.fit-comparison').isVisible(),true);await fit.locator('[data-fit-action=clear-compare]').click();assert.equal(await fit.locator('.fit-comparison').isVisible(),false);counts.selection++;
+ }
+}
+async function homepage(l,p){await goto(p,'/');await p.waitForSelector('#hp-home-groups [data-hp-home-group]');await p.waitForSelector('#categories a.hp-home-category');await p.waitForFunction(()=>document.querySelectorAll('#categories a.hp-home-category').length===19);
+ assert.equal(await p.evaluate(()=>KokoLocale.current().code),l);assert.equal(await p.locator('#cq-home .hp-discovery-card').count(),8);assert.equal(await p.locator('#categories a.hp-home-category:visible').count(),19);assert.equal(await p.evaluate(()=>new Set([...document.querySelectorAll('#categories a.hp-home-category')].map(x=>x.href)).size),19);
+ const order=await p.evaluate(()=>{let a=document.querySelector('#services'),b=document.querySelector('#cq-home');return {dom:!!(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING),visual:a.getBoundingClientRect().top<b.getBoundingClientRect().top}});assert.deepEqual(order,{dom:true,visual:true});assert.equal(await p.locator('.hp-home-priority,.hp-feed,.hp-secondary-paths,#today-home,#travel-home').count(),0);
+ for(const w of core.has(l)?widths:[390]){await check(p,w,l+' home');counts.home++}
+ assert.ok(await p.evaluate(()=>{const e=document.querySelector('#services'),b=document.querySelector('#live-intake-banner');return !b||e.getBoundingClientRect().top<b.getBoundingClientRect().top}),'directory before consultation banner');
+ if(core.has(l)){
+  await p.setViewportSize({width:390,height:844});for(const g of D.groups){await p.locator('button[data-hp-home-group='+g.id+']').click();assert.equal(await p.locator('#categories a.hp-home-category:visible').count(),g.cats.length,l+' '+g.id);assert.deepEqual((await p.locator('#categories a.hp-home-category:visible').evaluateAll(es=>es.map(e=>e.dataset.hpHomeId))).sort(),[...g.cats].sort());assert.equal(await p.locator('button[data-hp-home-group='+g.id+']').getAttribute('aria-pressed'),'true')}
+  await p.locator('button[data-hp-home-group=""]').click();assert.equal(await p.locator('#categories a.hp-home-category:visible').count(),19);
+  await p.locator('#search').fill(l==='ko'?'유심':l==='vi'?'SIM':'SIM');await p.locator('#search-form').evaluate(f=>f.requestSubmit());await p.waitForSelector('.hp-dir-dialog[open]');assert.ok(await p.locator('.hp-dir-category-head[href*="/services/mobile"]').count());await p.locator('.hp-dir-close').click();counts.extra+=6;
+ }
+}
+try{
+ let queue=process.env.QA_QUICK?['ko','vi','ar']:languages.slice();
+ await Promise.all(Array.from({length:4},async()=>{while(queue.length){let l=queue.shift(),ctx=await context(browser,l),{p,errors,bad}=await page(ctx);
+ try{await homepage(l,p)}catch(e){reportError(l+' home',e)}
+ for(const id of ids){try{await category(l,id,p)}catch(e){reportError(l+' '+id,e)}}
+ if(errors.length||bad.length)reportError(l,new Error(JSON.stringify({errors,bad}).slice(0,2500)));await ctx.close();console.log('LANG',l,JSON.stringify(counts),'failures',failures.length)}}));
+ // Special tools and navigation: exact anchors, independent actual content, both mobile browser engines.
+ for(const [engine,profile] of [[chromium,devices['Pixel 7']],[webkit,devices['iPhone 13']]]){const b=await engine.launch({headless:true});const ctx=await context(b,'ko',profile),{p,errors,bad}=await page(ctx);try{
+  await goto(p,'/');await p.locator('#hp-home-groups button').first().waitFor();await p.locator('#categories a.hp-home-category[data-hp-home-id=mobile]').click();await p.waitForSelector('#kw-fit');assert.match(p.url(),/services\/mobile/);await p.locator('.hp-choice-field:has([data-fit-field=region]) .hp-choice-trigger').first().click();await p.locator('.hp-choice-dialog[open] [data-value=seoul]').click();assert.equal(await p.locator('[data-fit-field=region]').inputValue(),'seoul');counts.extra++;
+  for(const [url,sel] of [['/services/home','#hp-housing-assist'],['/services/shopping','#hp-shopping-assist']]){await goto(p,url);await p.waitForSelector(sel);await p.locator('a.detail-secondary[href="'+sel+'"]').first().click();assert.equal(new URL(p.url()).hash,sel);assert.ok(await p.evaluate(s=>document.querySelector('#kw-fit').getBoundingClientRect().top<document.querySelector(s).getBoundingClientRect().top,sel));counts.extra++}
+  await goto(p,'/daily?tab=life&topic=health');await p.waitForSelector('#kw-fit');assert.ok(await p.evaluate(()=>document.querySelector('.daily-layout').getBoundingClientRect().top<document.querySelector('#kw-fit').getBoundingClientRect().top));await p.locator('a.hp-topic-listings').click();assert.equal(new URL(p.url()).hash,'#kw-fit');counts.extra++;
+  await goto(p,'/explore');await p.waitForSelector('#kw-fit');assert.ok(await p.evaluate(()=>document.querySelector('#travel-content').getBoundingClientRect().top<document.querySelector('#kw-fit').getBoundingClientRect().top));await p.locator('.hp-guide-listings').click();assert.equal(new URL(p.url()).hash,'#kw-fit');await p.locator('.travel-tab[data-tab=plan]').click();await p.waitForFunction(()=>document.querySelector('#kw-fit').hidden);assert.equal(await p.locator('.hp-guide-listings').isVisible(),false);counts.extra+=2;
+  assert.deepEqual(errors,[]);assert.deepEqual(bad,[])
+ }catch(e){reportError(engine.name()+' mobile',e)}finally{await ctx.close();await b.close()}}
+ assert.equal(apiWrites,0,'no writes allowed');console.log('RESULT',JSON.stringify({counts,apiReads,apiWrites,failures}));
+ if(failures.length)process.exitCode=1;
+}finally{await browser.close();server.close()}
+})().catch(e=>{console.error(e);server.close();process.exitCode=1})
