@@ -103,3 +103,17 @@ body[data-hp-quality].home-page #hp-discovery-more .hp-discovery-grid{grid-templ
 body[data-hp-quality].home-page #home #search-form #life-region{max-width:none;white-space:normal;overflow:visible;text-overflow:clip}
 body[data-hp-quality].home-page #home #search-form #life-region:hover{background:#eef2f7}
 body.home-page .hp-signature-hero[dir=rtl] h1,body.home-page [lang=ar] h1,body.home-page [lang=ur] h1{letter-spacing:normal}
+/* Visual review refinements: center row chevrons, occupy short columns with richer imagery. */
+body[data-hp-quality].home-page #cq-home .hp-discovery-copy{flex:0 0 auto;margin-top:auto}
+@media(min-width:1081px){
+ body[data-hp-quality].home-page #categories .hp-home-category{padding-inline:5px 16px;gap:9px}
+ body[data-hp-quality].home-page #categories .hp-home-category::after{top:50%;right:auto;inset-inline-end:7px;transform:translateY(-50%) rotate(45deg)}
+ body[data-hp-quality].home-page #categories[dir=rtl] .hp-home-category::after{transform:translateY(-50%) rotate(225deg)}
+ body[data-hp-quality].home-page #categories .hp-home-category strong{font-size:14px}
+ body[data-hp-quality].home-page #categories .hp-catalog-group[data-count="2"] .hp-home-category{flex-direction:column;justify-content:center;align-items:stretch;gap:7px;padding:9px 5px}
+ body[data-hp-quality].home-page #categories .hp-catalog-group[data-count="2"] .hp-home-category img{width:100%!important;height:clamp(70px,7.3vw,102px)!important;max-height:none;object-fit:cover}
+ body[data-hp-quality].home-page #categories .hp-catalog-group[data-count="2"] .hp-home-category strong{flex:none}
+ body[data-hp-quality].home-page #categories .hp-catalog-group[data-count="2"] .hp-home-category::after{top:auto;bottom:15px}
+ body[data-hp-quality].home-page #categories .hp-catalog-group[data-count="3"] .hp-home-category img{width:62px!important;height:62px!important}
+ body[data-hp-quality].home-page #categories.hp-single-group .hp-catalog-group[data-count="2"] .hp-home-category img{height:84px!important;max-width:140px}
+}
