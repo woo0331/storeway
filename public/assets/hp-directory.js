@@ -85,6 +85,7 @@ function buildHome(){
  if(select&&select.dataset.locale!==lang){const prior=select.value;select.dataset.locale=lang;select.lang=lang;select.dir=localeDir();select.setAttribute("aria-label",U("all"));
    select.replaceChildren(...[{id:"",label:["All","전체","Tất cả"]},...D.groups].map(g=>{const o=make("option","",g.id?groupLabel(g):U("all"));o.value=g.id;return o}));select.value=prior;
  }
+ const display=document.querySelector(".hp-search-category-value");if(select&&display){const sync=()=>homeText(display,select.selectedOptions[0]?.textContent||U("all"));sync();if(!select.dataset.hpBound){select.dataset.hpBound="1";select.addEventListener("change",sync)}}
  const groupBar=document.querySelector("#hp-home-groups");
  if(groupBar){
    if(groupBar.dataset.locale!==lang||!groupBar.querySelector("button")){
