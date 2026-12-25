@@ -78,3 +78,10 @@ nav{display:grid;grid-template-columns:1fr 1fr;row-gap:1px;margin-top:20px}nav a
 }
 @media(max-width:365px){.card{--pad:15px}.go{width:34px}.copy strong{font-size:18px}.copy>span{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*::after,*::before,dialog::backdrop{animation:none!important;transition:none!important}}
+footer{display:flex;justify-content:center;gap:22px;margin-top:14px;color:#5d6873;font-size:12px}
+footer a{padding:6px 0}footer strong{font-weight:550}footer a:hover{text-decoration:underline}
+@media(min-width:941px) and (max-height:820px){
+ header{height:68px}.intro{padding:12px 0 20px}h1{font-size:56px;margin:2px 0 8px}.route{height:24px}
+ nav{margin-top:16px}footer{margin-top:6px}main{max-width:min(1190px,150vh);padding-bottom:12px}.card{max-height:54vh}
+}
+@media(max-width:700px){footer{margin-top:6px}main{padding-bottom:10px}}

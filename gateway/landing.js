@@ -16,6 +16,12 @@ function update(){
  $('#city').textContent=L('Seoul','서울','Seoul')
  $('#close').ariaLabel=L('Close','닫기','Đóng')
  lang.ariaLabel=L('Language','언어','Ngôn ngữ')
+ const terms=$('footer a'), privacy=$('footer a:last-child')
+ const prefix=location.protocol==='file:'?'https://storeway.co.kr':base()
+ terms.href=prefix+'/terms'
+ privacy.href=prefix+'/privacy'
+ terms.textContent=L('Terms of use','이용약관','Điều khoản sử dụng')
+ privacy.querySelector('strong').textContent=L('Privacy policy','개인정보처리방침','Chính sách riêng tư')
  const all=[
   [L('I’m coming to Korea','한국에 갈 예정이에요','Tôi sắp đến Hàn Quốc'),L('Visa   ·   Travel   ·   Arrival checklist','비자   ·   여행   ·   입국 준비','Thị thực   ·   Du lịch   ·   Chuẩn bị nhập cảnh')],
   [L('I live in Korea','한국에 살고 있어요','Tôi đang sống ở Hàn Quốc'),L('Housing   ·   Jobs   ·   Daily life','주거   ·   일자리   ·   생활 편의','Nhà ở   ·   Việc làm   ·   Đời sống')]]
