@@ -29,8 +29,8 @@ const route=id=>win.HPDirectory.path(id);
  async function worker(){while(cursor<jobs.length){
   const {l,categories}=jobs[cursor++], device=devices[engine==='webkit'?'iPhone 14':'Pixel 7'];const c=await browser.newContext({...device,defaultBrowserType:undefined,deviceScaleFactor:1,locale:l==='fil'?'fil-PH':l,serviceWorkers:'block'});
   await c.addInitScript(l=>{localStorage.setItem('kokoway.locale.v2',JSON.stringify(l));localStorage.setItem('kokoway.lang.v1',JSON.stringify(['ko','vi'].includes(l)?l:'en'));sessionStorage.setItem('hp-intro-seen','1')},l);
-  let mode='empty',active='',pageErrors=[];
-  await c.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin!==base)return r.abort();if(u.pathname!=='/api/kokoway')return r.continue();let q;try{q=r.request().postDataJSON()}catch{return r.continue()}if(q?.op==='catalog_compare'){active=q.data.category;if(mode==='error')return r.fulfill({status:503,contentType:'application/json',body:'{"error":"unavailable"}'});const data=mode==='valid'?[fixture(active)]:mode==='expired'?[{...fixture(active),public_until:'2020-01-01T00:00:00Z'}]:[];return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({data})})}return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({data:[]})})});
+  let mode='empty',active='',pageErrors=[],photoCache={};
+  await c.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin!==base)return r.abort();if(u.pathname!=='/api/kokoway')return r.continue();let q;try{q=r.request().postDataJSON()}catch{return r.continue()}if(q?.op==='offer_cards'&&mode==='valid'&&photoCache[active]){return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({data:[{id:fixture(active).id,jpeg:photoCache[active],photo_checked_at:ts,partner_ready:true,review_count:0}]})})}if(q?.op==='catalog_compare'){active=q.data.category;if(mode==='error')return r.fulfill({status:503,contentType:'application/json',body:'{"error":"unavailable"}'});const data=mode==='valid'?[fixture(active)]:mode==='expired'?[{...fixture(active),public_until:'2020-01-01T00:00:00Z'}]:[];return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({data})})}return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({data:[]})})});
   const p=await c.newPage();p.on('pageerror',e=>pageErrors.push(e.message));
   for(const cat of categories){
    try{pageErrors=[];mode='empty';await p.goto(base+(['ko','vi'].includes(l)?'/'+l:'')+route(cat),{waitUntil:'load',timeout:30000});
@@ -56,7 +56,7 @@ const route=id=>win.HPDirectory.path(id);
    }catch(e){errors.push({l,cat,error:String(e.message).slice(0,400)});console.log('FAIL',l,cat,String(e.message).slice(0,170));}
   }
   if(l==='ko')try{
-   const photoCache={};
+
    for(const cat of cats){
     mode='empty';const dest=base+'/ko'+route(cat);await p.goto(dest);await p.locator('[data-hp-partner-empty="'+cat+'"]').waitFor();
     if(process.env.HP_SCREENSHOTS==='1'&&engine==='chromium'){
@@ -67,7 +67,7 @@ const route=id=>win.HPDirectory.path(id);
     assert.equal(await p.locator('[data-hp-partner-empty]').count(),0);assert.equal(await p.locator('[data-hp-partner-tools]').count(),1);
     assert.equal(new URL(await p.locator('.fit-partner-register').getAttribute('href'),base).searchParams.get('category'),cat);
     assert.equal(await card.locator('.fit-provider-link').textContent(),'QA ONLY');
-    assert.equal(await card.locator('.hp-v3-offer-copy').count(),1);assert.equal(await card.locator('.hp-v3-offer-actions .fit-offer-link').count(),1);
+    assert.equal(await card.locator('.hp-v3-offer-copy').count(),1);assert.equal(await card.locator('.hp-v3-offer-actions .fit-offer-link').count(),1);assert(await card.locator('.fit-market-facts:not(.hp-v3-full-facts)>div').count()<=(cat==='home'?6:4));await card.locator('[data-fit-action=detail]').click();assert(await card.locator('.fit-card-detail').isVisible());assert(await card.locator('.hp-v3-full-facts').count());await card.locator('[data-fit-action=detail]').click();
     const grid=p.locator('.fit-offer-grid').first();
     const gallery=['home','shopping','food','used','benefits','community','travel','education'].includes(cat);
     assert.equal(await grid.getAttribute('data-view'),gallery?'cards':'list');
@@ -80,9 +80,11 @@ const route=id=>win.HPDirectory.path(id);
     if(process.env.HP_SCREENSHOTS==='1'&&engine==='chromium'){
       fs.mkdirSync('qa-placement',{recursive:true});
       // Label all mock screenshots so they cannot be confused with live providers.
-      await p.evaluate(({cat,jpeg})=>{const h=document.createElement('div');h.textContent='HANPORT 배치 시안 · 가상 업체 및 상품 (실제 입점 아님)';Object.assign(h.style,{background:'#102c47',color:'#fff',textAlign:'center',padding:'12px',fontSize:'14px',fontWeight:'700'});document.body.prepend(h);const result=document.querySelector('#kw-fit .fit-market-section');Object.assign(result.style,{outline:'3px solid #b79b58',outlineOffset:'5px',borderRadius:'10px'});const card=result.querySelector('.fit-offer');const fig=document.createElement('img');fig.src='data:image/jpeg;base64,'+jpeg;fig.alt='서비스 이미지 예시';Object.assign(fig.style,{width:'100%',maxWidth:'228px',aspectRatio:'7 / 4',objectFit:'cover',borderRadius:'10px',display:'block',marginBottom:'8px'});card.prepend(fig);card.querySelector('h3').textContent='[예시] 등록 상품명';card.querySelector('.fit-provider-link').textContent='[예시] 입점 업체명';card.querySelector('.fit-description').textContent='실제 승인된 업체 상품이 이 위치에 표시됩니다.';},{cat,jpeg:photoCache[cat]});
-      await p.setViewportSize({width:1440,height:980});await p.locator('#kw-fit .fit-market-section').scrollIntoViewIfNeeded();await p.screenshot({path:'qa-placement/'+cat+'-PC.png',fullPage:true,animations:'disabled'});
-      await p.setViewportSize({width:390,height:844});await p.locator('#kw-fit .fit-market-section').scrollIntoViewIfNeeded();await p.screenshot({path:'qa-placement/'+cat+'-MOBILE.png',fullPage:true,animations:'disabled'});
+      await p.locator('#kw-fit .fit-market-section').scrollIntoViewIfNeeded();
+      await p.locator('#kw-fit .kw-offer-photo img').waitFor({timeout:10000});
+      await p.evaluate(()=>{const h=document.createElement('div');h.textContent='HANPORT 검수 · 가상 업체 및 상품 (실제 입점 아님)';Object.assign(h.style,{background:'#102c47',color:'#fff',textAlign:'center',padding:'12px',fontSize:'14px',fontWeight:'700'});document.body.prepend(h);const card=document.querySelector('#kw-fit .fit-offer');card.querySelector('h3').textContent='[예시] 등록 상품명';card.querySelector('.fit-provider-link').textContent='[예시] 입점 업체명';card.querySelector('.fit-description').textContent='실제 승인된 업체 상품이 이 위치에 표시됩니다.';});
+      await p.setViewportSize({width:1440,height:980});await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(120);await p.screenshot({path:'qa-placement/'+cat+'-PC.png',fullPage:true,animations:'disabled'});
+      await p.setViewportSize({width:390,height:844});await p.evaluate(()=>window.scrollTo(0,0));await p.waitForTimeout(120);await p.screenshot({path:'qa-placement/'+cat+'-MOBILE.png',fullPage:true,animations:'disabled'});
     }
    }
    const target=base+route('moving');

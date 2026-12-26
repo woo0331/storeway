@@ -105,3 +105,36 @@ body[data-hp-category-v3] :is(button,a,summary,input,select):focus-visible{outli
  body[data-hp-category-v3] .hp-v3-fold>summary{padding:13px 15px}
  body[data-hp-category-v3] .hp-v3-fold>.detail-section{margin:12px 10px}
 }
+/* Review fixes from the complete browser-rendered screenshots, not just the mockups. */
+body[data-hp-category-v3] .hp-v3-fold>:is(.hp-assist,.live-shell,.live-shell-links){margin:14px 16px;max-width:calc(100% - 32px);box-shadow:none}
+body[data-hp-category-v3] .hp-v3-fold>.daily-panel{margin:0;border:0;box-shadow:none}
+body[data-hp-category-v3] .daily-layout{grid-template-columns:minmax(0,1fr);gap:12px}
+body[data-hp-category-v3] .daily-layout>aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+body[data-hp-category-v3] .daily-layout>aside .daily-panel{margin:0}
+body[data-hp-category-v3] .kw-fit .fit-offer .hp-v3-full-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+body[data-hp-category-v3] .kw-fit .fit-offer .fit-market-facts:not(.hp-v3-full-facts){grid-template-columns:repeat(2,minmax(0,1fr))}
+body[data-hp-category-v3] .kw-fit .fit-offer .fit-market-facts:not(.hp-v3-full-facts)>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px;font-size:13px}
+body[data-hp-category-v3] .kw-fit .fit-offer-grid[data-view="cards"] .fit-offer .fit-market-facts:not(.hp-v3-full-facts){grid-template-columns:minmax(0,1fr)}
+body[data-hp-category-v3] .kw-fit .fit-offer-grid[data-view="cards"] .fit-offer:only-child{max-width:100%}
+body[data-hp-category-v3] .kw-fit .fit-offer-grid[data-view="cards"]:has(>.fit-offer:only-child){grid-template-columns:minmax(0,1fr)}
+body[data-hp-category-v3="car"][data-service="car"] .hp-mobility-hero{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,.56fr)!important;gap:18px!important;padding:12px 12px 12px 26px!important;min-height:0!important;background:#102a48!important;border-color:#102a48!important;border-radius:16px!important}
+body[data-hp-category-v3="car"][data-service="car"] .hp-mobility-hero .detail-hero-copy{width:100%!important;color:white!important}
+body[data-hp-category-v3="car"][data-service="car"] .hp-mobility-hero h1{font-size:clamp(28px,3vw,38px)!important;color:white!important}
+body[data-hp-category-v3="car"][data-service="car"] .hp-mobility-hero .detail-hero-copy>p{color:#e2ebf5!important;font-size:15px!important}
+body[data-hp-category-v3="car"][data-service="car"] .hp-mobility-hero .detail-hero-photo{position:relative!important;inset:auto!important;display:block!important;width:100%!important;height:auto!important;aspect-ratio:2.2/1!important;min-height:0!important;margin:0!important;border-radius:12px!important;z-index:auto!important;background-image:url('/assets/mobility-hero.webp')!important;background-position:center 36%!important}
+body[data-hp-category-v3="car"][data-service="car"] .hp-mobility-region-label{color:#e2ebf5}
+@media(min-width:900px){
+ body[data-hp-category-v3] .kw-fit .hp-filter-submit>.hp-simple-search{width:270px!important;max-width:100%!important;flex:0 1 270px!important}
+ body[data-hp-category-v3] .kw-fit .fit-offer-grid[data-view="cards"]>.fit-offer:only-child .fit-offer-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,215px)}
+ body[data-hp-category-v3] .kw-fit .fit-offer-grid[data-view="cards"]>.fit-offer:only-child:has(.kw-offer-photo){display:grid;grid-template-columns:185px minmax(0,1fr);gap:16px}
+ body[data-hp-category-v3] .kw-fit .fit-offer-grid[data-view="cards"]>.fit-offer:only-child .fit-market-facts:not(.hp-v3-full-facts){grid-template-columns:repeat(2,minmax(0,1fr))}
+ body[data-hp-category-v3] .kw-fit .fit-offer-grid[data-view="cards"]>.fit-offer:only-child .hp-v3-offer-actions{border-inline-start:1px solid var(--hp-v3-border);padding-inline-start:16px;margin-top:0}
+}
+@media(max-width:640px){
+ body[data-hp-category-v3] .daily-layout>aside{grid-template-columns:minmax(0,1fr)}
+ body[data-hp-category-v3] .kw-fit .fit-offer .hp-v3-full-facts,body[data-hp-category-v3] .kw-fit .fit-offer .fit-market-facts:not(.hp-v3-full-facts){grid-template-columns:minmax(0,1fr)}
+ body[data-hp-category-v3="car"][data-service="car"] .hp-mobility-hero{grid-template-columns:minmax(0,1fr)!important;padding:10px!important;gap:12px!important}
+ body[data-hp-category-v3="car"][data-service="car"] .hp-mobility-hero .detail-hero-photo{grid-row:1;aspect-ratio:2.4/1!important;max-height:164px!important}
+ body[data-hp-category-v3="car"][data-service="car"] .hp-mobility-hero .detail-hero-copy{grid-row:2}
+ body[data-hp-category-v3] .hp-v3-fold>:is(.hp-assist,.live-shell,.live-shell-links){margin:10px;max-width:calc(100% - 20px)}
+}

@@ -43,8 +43,9 @@ function apply(){
   if(bottom){if(bottom.getAttribute("href")!=="#hp-v3-consult")bottom.setAttribute("href","#hp-v3-consult");const label=local("Get personalized help");if(bottom.textContent!==label)bottom.textContent=label;}
  }
  if(body.classList.contains("detail-page")){
-  fold(main,"types",["plans","calculator","prepare","checklist"],"Explore your options");
+  fold(main,"types",["plans","calculator","prepare","checklist","hplus-tools","hp-housing-assist","hp-shopping-assist"],"Explore your options");
   fold(main,"faq",["faq"],"FAQ");
+  if(box)fold(main,"additional",["live-intake-banner","growth-detail-links"],"Available options");
  }
  if(dailyIds.has(cat)&&route()==="/daily"){
   const hero=main.querySelector(".daily-hero");
@@ -62,6 +63,9 @@ function apply(){
    const captionText=window.HPDetailText?.from(["AI illustration","AI 참고 이미지","Ảnh minh họa AI"],({ko:"AI 참고 이미지",vi:"Ảnh minh họa AI"})[language]||"AI illustration")||"AI illustration";
    if(caption&&caption.textContent!==captionText)caption.textContent=captionText;
   }
+  const layout=main.querySelector("#daily-content .daily-layout"),left=layout?.firstElementChild,panel=left?.querySelector(":scope > .daily-panel");
+  if(panel&&!panel.id)panel.id="hp-v3-daily-guide";
+  if(left)fold(left,"daily",["hp-v3-daily-guide"],"Before you go");
  }
  if(firstMain!==main){firstMain=main;followHash()}
 }
