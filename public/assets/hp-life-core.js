@@ -2,7 +2,7 @@
 (()=>{
 const H=window.HP={};
 H.lang=()=>window.KokoLocale?.current()?.code||'en';
-H.t=(en,ko,vi,zh,ja)=>({en,ko,vi,'zh-CN':zh,ja})[H.lang()]||window.HPGlobal?.t(en,H.lang())||en;
+H.t=(en,ko,vi,zh,ja)=>({en,ko,vi,'zh-CN':zh,ja})[H.lang()]||window.HPDetailText?.get(en,H.lang())||window.HPGlobal?.t(en,H.lang())||en;
 H.E=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const {E,t}=H;H.$=(s,r=document)=>r.querySelector(s);
 H.now=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());

@@ -2,7 +2,7 @@
 (()=>{
 if(document.body.dataset.service!=="shopping")return;
 const L=(en,ko,vi)=>[en,ko,vi], locale=()=>document.documentElement.lang==="ko"?1:document.documentElement.lang==="vi"?2:0;
-const T=a=>a[locale()]||a[0], E=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])), tx=a=>E(T(a));
+const T=a=>window.HPDetailText?.from(a,a[locale()]||a[0])??(a[locale()]||a[0]), E=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])), tx=a=>E(T(a));
 const items=[
  ["rice",L("Rice & staple food","쌀·주식","Gạo & thực phẩm chính")],["fresh",L("Fresh groceries","신선식품","Thực phẩm tươi")],["homefood",L("International groceries","외국 식재료","Thực phẩm quốc tế")],["water",L("Drinking water","생수","Nước uống")],["bath",L("Toiletries","욕실·위생용품","Đồ vệ sinh cá nhân")],["laundry",L("Laundry & cleaning","세탁·청소용품","Giặt giũ & dọn dẹp")],["bedding",L("Bedding & towels","침구·수건","Chăn ga & khăn")],["kitchen",L("Kitchen essentials","주방용품","Đồ bếp")],["clothes",L("Clothing","의류","Quần áo")],["other",L("Other essentials","기타 생활용품","Đồ thiết yếu khác")]
 ];

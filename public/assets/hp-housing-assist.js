@@ -1,7 +1,7 @@
 "use strict";
 (()=>{
 if(document.body.dataset.service!=='home')return;
-const loc=()=>document.documentElement.lang==='ko'?1:document.documentElement.lang==='vi'?2:0,T=(a)=>a[loc()],L=(en,ko,vi)=>[en,ko,vi],E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),tx=a=>E(T(a));
+const loc=()=>document.documentElement.lang==='ko'?1:document.documentElement.lang==='vi'?2:0,T=(a)=>window.HPDetailText?.from(a,a[loc()])??a[loc()],L=(en,ko,vi)=>[en,ko,vi],E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),tx=a=>E(T(a));
 const key='hanport.housing.budget.v1',fields={
  amount:L('Rent per billing period (KRW)','기간별 임대료(원)','Tiền thuê mỗi kỳ (KRW)'),
  count:L('Number of billing periods','계약 기간 수','Số kỳ thuê'),

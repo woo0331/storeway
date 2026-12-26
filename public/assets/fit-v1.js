@@ -21,7 +21,7 @@ const enumFields=schema.filter(f=>f.kind==='enum'&&f.id!=='province'),searchFiel
 const lang=()=>["en","ko","vi"].includes(document.documentElement.lang)?document.documentElement.lang:"en";
 const mobility=cat==="car"?window.HPMobilityData:null;
 const M=k=>mobility?.t(k)||"";
-const T=a=>{const l=window.KokoLocale?.current()?.code||lang();if(mobility){const k=mobility.keys.find(x=>mobility.packs.en[x]===a[0]);if(k)return mobility.t(k,l)}return ["en","ko","vi"].includes(l)?a[{en:0,ko:1,vi:2}[l]]:window.HPGlobal?.t(a[0],l)||a[0]};
+const T=a=>{const l=window.KokoLocale?.current()?.code||lang();if(mobility){const k=mobility.keys.find(x=>mobility.packs.en[x]===a[0]);if(k)return mobility.t(k,l)}if(window.HPDetailText?.active())return window.HPDetailText.get(a[0],l);return ["en","ko","vi"].includes(l)?a[{en:0,ko:1,vi:2}[l]]:window.HPGlobal?.t(a[0],l)||a[0]};
 const L=(en,ko,vi)=>T([en,ko,vi]);
 const uuid=v=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);
 const copyLang=()=>window.KokoLocale?.current()?.code||lang();

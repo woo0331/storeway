@@ -1,7 +1,7 @@
 (()=>{'use strict';
 const mode=document.body.dataset.hub, jobs=mode==='jobs', cat=jobs?'jobs':'used', root=document.querySelector('#kw-hub-content');if(!root)return;
 const get=(key,def)=>{try{return JSON.parse(localStorage.getItem(key))??def}catch{return def}},set=(key,val)=>{try{localStorage.setItem(key,JSON.stringify(val));return true}catch{return false}};
-const l=()=>window.KokoLocale.current(),base=()=>l().full?l().code:'en',L=(en,ko,vi)=>base()==='ko'?ko:base()==='vi'?vi:en;
+const l=()=>window.KokoLocale.current(),base=()=>l().full?l().code:'en',L=(en,ko,vi)=>window.HPDetailText?.from([en,ko,vi],base()==='ko'?ko:base()==='vi'?vi:en)??(base()==='ko'?ko:base()==='vi'?vi:en);
 const el=(tag,cls,txt)=>{let e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e},append=(p,...c)=>{p.append(...c);return p};
 const icon=(name)=>{const paths={home:'M3 10 12 3l9 7v10H3zM9 20v-7h6v7',grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',ai:'M12 2l2 7 7 3-7 2-2 8-2-8-7-2 7-3z',market:'M4 7h16v14H4zM8 7V5a4 4 0 0 1 8 0v2',user:'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21v-2a8 8 0 0 1 16 0v2'};let s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');let p=document.createElementNS(s.namespaceURI,'path');p.setAttribute('d',paths[name]);s.append(p);return s};
 const dual=(primary,korean,cls='')=>{const s=el('span',cls);s.append(el('span','',primary));if(base()!=='ko'&&korean&&primary!==korean)s.append(el('small','kw-hub-bilingual',korean));return s};

@@ -2,6 +2,7 @@
 (()=>{
 const D=window.HPDirectory,S=window.KWMarketSchema;if(!D||!S)return;
 const G=()=>window.HPGlobal;
+const restaurantLabel=()=>window.HPRestaurants?.t("title",code())||"Restaurants to visit";
 const code=()=>G()?.lang()||document.documentElement.lang||"en";
 const T=a=>a[code()==="ko"?1:code()==="vi"?2:0]||a[0];
 const L=(a,b,c)=>T([a,b,c]);
@@ -22,7 +23,7 @@ function buildBar(){
  const items=make("div","hp-dir-mainlinks");for(const id of ["internet","mobile","rental","moving","home","jobs","shopping","community","travel"]){let a=link(D.path(id),"hp-dir-mainlink",catLabel(id));if(id===catNow())a.setAttribute("aria-current","page");items.append(a)}
  wrap.append(open,items);bar.replaceChildren(wrap);
 }
-function matches(id,q){const d=D.data[id];let text=[...d.title,catLabel(id),...(S[id]||[]).filter(f=>d.fields.includes(f.id)).flatMap(f=>Object.values(f.options||{}).flat())].join(" ");return !q||norm(text).includes(q)||(G()?.find(q)||[]).includes(id)}
+function matches(id,q){const d=D.data[id];let text=[...d.title,catLabel(id),...(id==="travel"?[restaurantLabel(),"restaurant","restaurants","식당","맛집"]:[]),...(S[id]||[]).filter(f=>d.fields.includes(f.id)).flatMap(f=>Object.values(f.options||{}).flat())].join(" ");return !q||norm(text).includes(q)||(G()?.find(q)||[]).includes(id)}
 function content(){
  const q=norm(query.value.trim());results.replaceChildren();
  const visible=D.groups.filter(g=>!filterGroup||g.id===filterGroup);
@@ -37,9 +38,10 @@ function content(){
    head.append(img,text,make("span","hp-dir-arrow","›"));card.append(head);
    const items=make("div","hp-dir-sub-links");
    const first=(S[id]||[]).find(f=>f.id===d.fields[0]);
-   const subLink=(url,cl,label)=>{const a=link(url,cl,T(label));if(!core()){a.lang="en";a.dir="ltr";if(label[1]&&label[1]!==label[0]){const k=make("small","",label[1]);k.lang="ko";a.append(k)}}return a};
+   const subLink=(url,cl,label)=>{const txt=window.HPDetailText?.from(label,T(label))??T(label),a=link(url,cl,txt);if(!core()){a.lang=txt!==label[0]?code():"en";a.dir=txt!==label[0]?localeDir():"ltr";if(label[1]&&label[1]!==label[0]){const k=make("small","",label[1]);k.lang="ko";a.append(k)}}return a};
    if(first)for(const [value,label] of Object.entries(first.options)){items.append(subLink(D.href(id,first.id,value),"hp-dir-sub",label))}
    if(d.extra)for(const x of d.extra)items.append(subLink(x[3],"hp-dir-sub hp-dir-extra",x.slice(0,3)));
+   if(id==="travel"){const r=link("/restaurants","hp-dir-sub hp-dir-extra",restaurantLabel());r.lang=code();r.dir=localeDir();items.append(r)}
    card.append(items);sec.append(card)
   }results.append(sec)
  }
@@ -63,7 +65,7 @@ function rebuildDialog(){
 function show(b,initialQuery="",initialGroup=""){opener=b;if(!dialog)rebuildDialog();query.value=String(initialQuery).slice(0,80);filterGroup=D.groups.some(g=>g.id===initialGroup)?initialGroup:"";for(const x of dialog.querySelectorAll(".hp-dir-group-btn"))x.setAttribute("aria-pressed",String(x.dataset.group===filterGroup));content();if(!dialog.open)dialog.showModal();b.setAttribute("aria-expanded","true");query.focus()}
 
 let homeBound=false, homeGroup="";
-function applyHomeGroup(grid,bar){const g=D.groups.find(x=>x.id===homeGroup);let n=0;for(const group of grid.querySelectorAll(".hp-catalog-group")){const hidden=!!g&&group.dataset.group!==g.id;if(group.hidden!==hidden)group.hidden=hidden}for(const a of grid.querySelectorAll("a.hp-home-category")){const show=!g||g.cats.includes(a.dataset.hpHomeId);if(a.hidden===show)a.hidden=!show;if(show)n++}for(const b of bar.querySelectorAll("button[data-hp-home-group]")){const on=b.dataset.hpHomeGroup===homeGroup;if(b.getAttribute("aria-pressed")!==String(on))b.setAttribute("aria-pressed",String(on))}grid.dataset.visibleCount=String(n);grid.classList.toggle("hp-single-group",!!g);const count=bar.querySelector(".hp-home-count");if(count)homeText(count,new Intl.NumberFormat(code()).format(n)+" / "+Object.keys(D.data).length)}
+function applyHomeGroup(grid,bar){const g=D.groups.find(x=>x.id===homeGroup);let n=0;for(const group of grid.querySelectorAll(".hp-catalog-group")){const hidden=!!g&&group.dataset.group!==g.id;if(group.hidden!==hidden)group.hidden=hidden}for(const a of grid.querySelectorAll("a.hp-home-category")){const show=!g||g.cats.includes(a.dataset.hpHomeId);if(a.hidden===show)a.hidden=!show;if(show)n++}for(const b of bar.querySelectorAll("button[data-hp-home-group]")){const on=b.dataset.hpHomeGroup===homeGroup;if(b.getAttribute("aria-pressed")!==String(on))b.setAttribute("aria-pressed",String(on))}grid.dataset.visibleCount=String(n);grid.dataset.restaurantVisible=String(!g||g.id==="enjoy");grid.classList.toggle("hp-single-group",!!g);const count=bar.querySelector(".hp-home-count");if(count)homeText(count,new Intl.NumberFormat(code()).format(n)+" / "+Object.keys(D.data).length)}
 function homeText(el,value){if(el&&el.textContent!==value)el.textContent=value}
 function buildHome(){
  if(!document.body.classList.contains("home-page"))return;
@@ -72,12 +74,13 @@ function buildHome(){
  const lang=code();
  if(grid.dataset.hpHomeLocale!==lang||grid.querySelectorAll("a.hp-home-category").length!==Object.keys(D.data).length){
   const nodes=D.groups.map(g=>{
-   const group=make("section","hp-catalog-group");group.dataset.group=g.id;group.dataset.count=g.cats.length;group.lang=lang;group.dir=localeDir();
+   const group=make("section","hp-catalog-group");group.dataset.group=g.id;group.dataset.count=g.cats.length+(g.id==="enjoy"?1:0);group.lang=lang;group.dir=localeDir();
    const heading=make("h3","hp-catalog-title"),photo=make("img");photo.src="/assets/"+D.data[g.cats[0]].icon;photo.alt="";photo.width=48;photo.height=48;photo.loading="lazy";heading.append(photo,make("span","",groupLabel(g)));
    const items=make("div","hp-catalog-items");
    for(const id of g.cats){const d=D.data[id],a=link(D.path(id),"category hp-home-category");a.lang=lang;a.dir=localeDir();a.dataset.hpHomeId=id;
     const im=make("img","hp-home-category-image");im.src="/assets/"+d.icon;im.alt="";im.width=56;im.height=56;im.loading="lazy";im.decoding="async";
     a.append(im,make("strong","",catLabel(id)));items.append(a)}
+   if(g.id==="enjoy"){const a=link("/restaurants","category hp-restaurant-home");a.lang=lang;a.dir=localeDir();const im=make("img","hp-home-category-image");im.src="/assets/editorial-food.webp";im.alt="";im.width=56;im.height=56;im.loading="lazy";im.decoding="async";a.append(im,make("strong","",restaurantLabel()));items.append(a)}
    group.append(heading,items);return group;
   });grid.dataset.hpHomeLocale=lang;grid.dir=localeDir();grid.replaceChildren(...nodes);
  }

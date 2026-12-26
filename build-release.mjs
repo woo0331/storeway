@@ -142,7 +142,8 @@ const withQuality=(html,file)=>{
  const fonts=/href="\/assets\/fonts\/home\.css"/.test(html)?'':'<link rel="stylesheet" href="/assets/fonts/home.css">';
  return html.replace('</head>',fonts+'<link rel="stylesheet" href="/assets/hp-ux-quality-v2.css">'+(file==='index.html'?'<link rel="stylesheet" href="/assets/hp-signature-home-v1.css">':'')+'</head>').replace(/<body(?=[\s>])/,'<body data-hp-quality="v2"');
 };
-const withEngagement=(html,file)=>engagementFiles.has(file)?html.replace('</head>','<link rel="stylesheet" href="/assets/hp-engagement-v1.css"><script defer src="/assets/hp-engagement-v1.js"></script></head>'):html;
+const withRestaurantData=html=>html.includes('/assets/hp-directory.js')||html.includes('/assets/travel-v1.js')?html.replace('<head>','<head>'+(!html.includes('/assets/car-mobility-data-v1.js')?'<script defer src="/assets/car-mobility-data-v1.js"></script>':'')+'<script defer src="/assets/hp-restaurants-data.js"></script><script defer src="/assets/hp-detail-options.js"></script><script defer src="/assets/hp-detail-terms.js"></script><script defer src="/assets/hp-detail-guides.js"></script>').replace('</head>','<link rel="stylesheet" href="/assets/hp-detail-guide.css"><script defer src="/assets/hp-detail-guide-ui.js"></script></head>'):html;
+const withEngagement=(html,file)=>engagementFiles.has(file)?withRestaurantData(html).replace('</head>','<link rel="stylesheet" href="/assets/hp-engagement-v1.css"><script defer src="/assets/hp-engagement-v1.js"></script></head>'):html;
 for(const f of qualityFiles)if(fs.existsSync(path.join(src,f))&&!routes.map(fileFor).includes(f))write(f,withUseGuide(withQuality(withEngagement(read(f),f),f)));
 let sourceCss=0,releaseCss=0;
 for(const route of routes){

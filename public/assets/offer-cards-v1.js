@@ -1,6 +1,6 @@
 "use strict";
 (()=>{
-const lang=()=>document.documentElement.lang, L=(en,ko,vi)=>lang()==="ko"?ko:lang()==="vi"?vi:en;
+const lang=()=>document.documentElement.lang, L=(en,ko,vi)=>window.HPDetailText?.from([en,ko,vi],lang()==="ko"?ko:lang()==="vi"?vi:en)??(lang()==="ko"?ko:lang()==="vi"?vi:en);
 const el=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;return x};
 const uuid=x=>typeof x==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
 const validPhoto=x=>typeof x==="string"&&x.length>=100&&x.length<=80000&&/^\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(x);

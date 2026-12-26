@@ -1,6 +1,6 @@
 "use strict";
 (()=>{
-const L=a=>a[{en:0,ko:1,vi:2}[document.documentElement.lang]??0],text=["AI illustration","AI 참고 이미지","Ảnh minh họa AI"];
+const L=a=>window.HPDetailText?.from(a,a[{en:0,ko:1,vi:2}[document.documentElement.lang]??0])??a[{en:0,ko:1,vi:2}[document.documentElement.lang]??0],text=["AI illustration","AI 참고 이미지","Ảnh minh họa AI"];
 const E=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function caption(node){let cap=node.querySelector(".kw-editorial-caption");if(!cap){cap=document.createElement("span");cap.className="kw-editorial-caption";cap.dataset.noBilingual="";node.append(cap)}const str=L(text);if(cap.textContent!==str)cap.textContent=str}
 const guideMap={home:["studio","apartment","shortstay"],moving:["smallmove","fullmove","cleaning"]};

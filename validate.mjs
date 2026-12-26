@@ -36,3 +36,5 @@ const sitemap=fs.readFileSync('public/sitemap.xml','utf8'),publicUrls=[...sitema
 for(const u of publicUrls){const p=new URL(u).pathname,html=fs.readFileSync('public'+(p==='/'?'/index':p)+'.html','utf8');assert(!/<meta[^>]+name="robots"[^>]+noindex/.test(html),p);for(const token of ['name="description"','rel="canonical"','property="og:title"','property="og:description"','property="og:image"','name="twitter:card"'])assert(html.includes(token),p+' '+token)}
 assert(fs.readFileSync('public/index.html','utf8').includes('href="/privacy" id="hp-privacy-link"'));
 console.log('PASS: 19 directory routes and 31 locale packs (589 category labels and 310 directory strings), public sitemap metadata, and direct privacy link.');
+
+assert.equal(spawnSync(process.execPath,['detail-locale-unit.mjs'],{stdio:'inherit'}).status,0,'localization and restaurant QA');

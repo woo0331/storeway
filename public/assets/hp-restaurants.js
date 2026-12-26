@@ -1,0 +1,16 @@
+(()=>{'use strict';
+const D=window.HPRestaurants,G=window.HPGlobal;if(!D||!G)return;
+const $=id=>document.getElementById(id),make=(tag,cl,text)=>{const x=document.createElement(tag);if(cl)x.className=cl;if(text!==undefined)x.textContent=text;return x};
+const cities=['Seoul','Busan','Jeonju','Jeju'],kr={Seoul:'서울',Busan:'부산',Jeonju:'전주',Jeju:'제주'};
+const cityNames={'zh-CN':['首尔','釜山','全州','济州'],'zh-TW':['首爾','釜山','全州','濟州'],ja:['ソウル','釜山','全州','済州'],ko:['서울','부산','전주','제주'],ru:['Сеул','Пусан','Чонджу','Чеджу'],ar:['سيول','بوسان','جيونجو','جيجو'],ur:['سیول','بوسان','جیونجو','جیجو'],hi:['सियोल','बुसान','जियोनजू','जेजू'],th:['โซล','ปูซาน','จอนจู','เชจู']};
+let lang='en';const t=k=>D.t(k,lang),city=c=>cityNames[lang]?.[cities.indexOf(c)]||c;
+const normalized=s=>String(s||'').normalize('NFKC').toLocaleLowerCase(lang).trim();
+function render(){const region=$('hp-rest-region').value,q=normalized($('hp-rest-search').value),list=D.places.filter(p=>(region===''||p.city===region)&&(!q||normalized([p.name,p.ko,p.city,city(p.city),p.district,t(p.dish),D.t(p.dish,'en'),D.t(p.dish,'ko')].join(' ')).includes(q)));
+ const grid=$('hp-rest-grid');grid.replaceChildren();$('hp-rest-summary').textContent=list.length?new Intl.NumberFormat(lang).format(list.length)+' / '+D.places.length:t('empty');
+ for(const p of list){const article=make('article','hp-rest-card'),where=make('p','hp-rest-city',city(p.city)),title=make('h2','',lang==='ko'?p.ko:p.name),local=make('p','hp-rest-korean',lang==='ko'?p.name:p.ko),dish=make('p','hp-rest-dish',t(p.dish)),district=make('p','hp-rest-district',p.district),source=make('p','hp-rest-source',p.source+' · '+t('checked')+' '+D.checked),button=make('a','hp-rest-link',t('guide'));
+ local.lang=lang==='ko'?'en':'ko';local.dir='ltr';district.lang='ko';district.dir='ltr';title.dir='auto';where.dir='auto';button.href=p.url;button.target='_blank';button.rel='noopener noreferrer';article.dataset.restaurant=p.id;article.append(where,title,local,dish,district,source,button);grid.append(article);}
+}
+function apply(){lang=G.lang();const pack=window.KokoLocale?.current();document.documentElement.lang=lang;document.documentElement.dir=['ar','ur'].includes(lang)?'rtl':'ltr';document.title=t('title')+' | HANPORT';document.querySelector('.hp-rest-footer a[href="/privacy"]').textContent=window.HPDetailText?.get('Privacy',lang)||'Privacy';$('hp-rest-home').textContent=pack?.home||'Home';$('hp-rest-home').href=['ko','vi'].includes(lang)?'/'+lang:'/';$('hp-rest-travel').textContent=G.t('Travel',lang);$('hp-rest-travel').href=['ko','vi'].includes(lang)?'/'+lang+'/explore':'/explore';for(const [id,key] of Object.entries({'hp-rest-title':'title','hp-rest-intro':'intro','hp-rest-warning':'warning','hp-rest-search-label':'search'}))$(id).textContent=t(key);
+ $('hp-rest-search').placeholder=t('search');$('hp-rest-region-label').textContent=G.t('Region',lang);document.querySelector('.hp-rest-filters').setAttribute('aria-label',G.t('Search',lang));const region=$('hp-rest-region'),value=region.value;region.replaceChildren(new Option(t('regions'),''),...cities.map(c=>new Option(city(c)+(lang==='ko'?'':' · '+kr[c]),c)));region.value=value;render();}
+$('hp-rest-search').addEventListener('input',render);$('hp-rest-region').addEventListener('change',render);document.addEventListener('kw:locale',apply);apply();
+})();

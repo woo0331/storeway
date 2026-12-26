@@ -1,7 +1,7 @@
 "use strict";
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const id=document.body.dataset.service, cat=CAT[id], common=C.find(c=>c.id===id);
-const languages=["en","ko","vi"], getLocal=(arr)=>arr?.[languages.indexOf(lang)]??arr?.[0]??"";
+const languages=["en","ko","vi"], getLocal=(arr)=>window.HPDetailText?.from(arr,arr?.[languages.indexOf(lang)]??arr?.[0]??"")??(arr?.[languages.indexOf(lang)]??arr?.[0]??"");
 const storage={get(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}},remove(k){try{localStorage.removeItem(k);return true}catch{return false}}};
 let lang=storage.get("kokoway.lang.v1","en");if(!languages.includes(lang))lang="en";
 const copy={

@@ -16,7 +16,7 @@ const iconPaths={globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 
 function icon(k){return '<svg class="icon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(iconPaths[k]||'')+'</svg>'}
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 let lang=store.get("kokoway.lang.v1","en");if(!LANG.includes(lang))lang="en";
-const t=k=>L[k]?.[LANG.indexOf(lang)]??k;
+const t=k=>window.HPDetailText?.from(L[k],L[k]?.[LANG.indexOf(lang)]??k)??(L[k]?.[LANG.indexOf(lang)]??k);
 const planes=["100","500","1000"], uses=["basic","stream","heavy"], speedFor={basic:"100",stream:"500",heavy:"1000"};
 const enumFields={connection:["internetOnly","internetTV"],region:["unsure","metro","gyeonggi","otherRegion"],residence:["unsure","apartment","studio","house"],period:["unsure","short","year","three"],speed:["auto",...planes],usage:uses};
 const defaults={connection:"internetOnly",region:"unsure",residence:"unsure",period:"unsure",speed:"auto",usage:"stream"};

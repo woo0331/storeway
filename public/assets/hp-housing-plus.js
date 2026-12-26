@@ -1,7 +1,7 @@
 "use strict";
 (()=>{
 if(document.body.dataset.service!=="home")return;
-const T=(en,ko,vi)=>document.documentElement.lang==="ko"?ko:document.documentElement.lang==="vi"?vi:en,E=s=>String(s??"").replace(/[&<>"']/g,v=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[v]));
+const T=(en,ko,vi)=>window.HPDetailText?.from([en,ko,vi],document.documentElement.lang==="ko"?ko:document.documentElement.lang==="vi"?vi:en)??(document.documentElement.lang==="ko"?ko:document.documentElement.lang==="vi"?vi:en),E=s=>String(s??"").replace(/[&<>"']/g,v=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[v]));
 const money=n=>Number.isInteger(n)?new Intl.NumberFormat(document.documentElement.lang==="vi"?"vi-VN":"ko-KR",{style:"currency",currency:"KRW",maximumFractionDigits:0}).format(n):T("Unconfirmed","미확인","Chưa xác nhận");
 const key="hanport.housing.watch.v2", reminderKey="hanport.housing.reminder.v1";
 let snapshot=null, watch=null, selected=null, tab="map", target="", tiles=false, zoom=7, notes=[], lastLocale="", reminder="";
