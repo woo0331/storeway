@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
-const H=window.HP,{t,E,hero,panel,field,select,button,link,notice,empty}=H,root=document.querySelector('#hp-map-root');if(!root)return;
+const root=document.querySelector('#hp-map-root'),H=window.HP;if(!root||!H)return;const {t,E,hero,panel,field,select,button,link,notice,empty}=H;
 let items=[],loaded=false,pos=null,center={lat:37.5665,lng:126.978},zoom=12,selected=null,category='all',region='all',language='all',sort='distance',search='',openOnly=false,tiles=false,locationNote='';
 const cats=()=>({all:t('All facilities','전체 시설','Tất cả'),hospital:t('Hospitals','병원','Bệnh viện'),pharmacy:t('Pharmacies','약국','Nhà thuốc'),support:t('Foreigner support','외국인 지원센터','Hỗ trợ người nước ngoài'),immigration:t('Immigration','출입국 기관','Xuất nhập cảnh'),housing:t('Real estate','부동산','Bất động sản'),mobile:t('Phone & internet','휴대폰·인터넷','Điện thoại & Internet'),food:t('Restaurants & food','음식점·외국 식품','Nhà hàng & thực phẩm'),bank:t('Banks','은행','Ngân hàng'),license:t('Driver licensing','운전면허 기관','Giấy phép lái xe'),convenience:t('Convenience','생활 편의시설','Tiện ích')});
 const sources={hospital:['E-GEN','https://www.e-gen.or.kr/egen/holiday_medical.do'],pharmacy:['E-GEN','https://www.e-gen.or.kr/egen/search_pharmacy.do'],support:['My Seoul Plus','https://global.seoul.go.kr/'],immigration:['Korea Immigration Service','https://www.immigration.go.kr/immigration_eng/index.do'],license:['Safe Driving','https://www.safedriving.or.kr/'],convenience:['Government24','https://www.gov.kr/']};

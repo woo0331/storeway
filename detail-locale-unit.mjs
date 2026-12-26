@@ -3,10 +3,10 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const raw=fs.readFileSync('public/assets/locale-v2.js','utf8').match(/const rows=`([\s\S]*?)`;/)[1].split('\n').map(r=>r.split('|')[0]);
 const ctx={window:{},localStorage:{getItem:()=>null}};vm.createContext(ctx);
-const files=['hp-global-data.js','hp-directory-data.js','market-schema-v1.js','car-mobility-data-v1.js','hp-detail-options.js','hp-detail-terms.js','hp-detail-guides.js','hp-restaurants-data.js'];
+const files=['hp-global-data.js','hp-directory-data.js','market-schema-v1.js','car-mobility-data-v1.js','hp-detail-category-names.js','hp-detail-options.js','hp-detail-terms.js','hp-detail-guides.js','hp-restaurants-data.js'];
 for(const f of files)vm.runInContext(fs.readFileSync('public/assets/'+f,'utf8'),ctx);
 const {HPDetailOptions:O,HPDetailText:T,HPDetailGuides:G,HPRestaurants:R,HPDirectory:D,KWMarketSchema:S}=ctx.window;
-assert.equal(raw.length,31);assert.equal(Object.keys(D.data).length,19);
+assert.equal(raw.length,31);assert.equal(Object.keys(D.data).length,19);for(const l of raw)for(const id of Object.keys(D.data))assert(ctx.window.HPDetailCategoryNames.names[l]?.[id]?.trim(),l+' '+id);
 for(const l of raw){for(const id of G.ids)assert(G.packs[l]?.[id]?.length>10,l+' '+id);for(const k of T.keys)assert(T.packs[l]?.[k]?.trim(),l+' '+k);for(const k of R.keys)assert(R.labels[l]?.[k]?.trim(),l+' '+k);if(!['en','ko','vi'].includes(l))for(const k of O.keys)assert(O.packs[l]?.[k]?.trim(),l+' '+k)}
 assert.equal(R.places.length,8);assert.equal(new Set(R.places.map(x=>x.id)).size,8);for(const p of R.places){assert(/^https:\/\/(english\.visitkorea\.or\.kr|www\.visitbusan\.net)\//.test(p.url));assert(R.keys.includes(p.dish));assert(p.ko&&p.city)}
 const all=new Set();for(const [id,d] of Object.entries(D.data)){const f=S[id].find(x=>x.id===d.fields[0]);assert(f);all.add(f.label[0]);for(const a of Object.values(f.options||{}))all.add(a[0])}

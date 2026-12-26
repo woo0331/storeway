@@ -142,7 +142,12 @@ const withQuality=(html,file)=>{
  const fonts=/href="\/assets\/fonts\/home\.css"/.test(html)?'':'<link rel="stylesheet" href="/assets/fonts/home.css">';
  return html.replace('</head>',fonts+'<link rel="stylesheet" href="/assets/hp-ux-quality-v2.css">'+(file==='index.html'?'<link rel="stylesheet" href="/assets/hp-signature-home-v1.css">':'')+'</head>').replace(/<body(?=[\s>])/,'<body data-hp-quality="v2"');
 };
-const withRestaurantData=html=>html.includes('/assets/hp-directory.js')||html.includes('/assets/travel-v1.js')?html.replace('<head>','<head>'+(!html.includes('/assets/car-mobility-data-v1.js')?'<script defer src="/assets/car-mobility-data-v1.js"></script>':'')+'<script defer src="/assets/hp-restaurants-data.js"></script><script defer src="/assets/hp-detail-options.js"></script><script defer src="/assets/hp-detail-terms.js"></script><script defer src="/assets/hp-detail-guides.js"></script>').replace('</head>','<link rel="stylesheet" href="/assets/hp-detail-guide.css"><script defer src="/assets/hp-detail-guide-ui.js"></script></head>'):html;
+// One cached static locale bundle reduces added requests and guarantees dictionary order.
+const detailPackFiles=['car-mobility-data-v1.js','hp-restaurants-data.js','hp-detail-category-names.js','hp-detail-options.js','hp-detail-terms.js','hp-detail-guides.js'];
+const detailPackBody=detailPackFiles.map(f=>read('assets/'+f)).join('\n;\n');
+const detailPackPath='assets/bundles/detail-locale-'+createHash('sha256').update(detailPackBody).digest('hex').slice(0,24)+'.js';
+write(detailPackPath,detailPackBody);
+const withRestaurantData=html=>html.includes('/assets/hp-directory.js')||html.includes('/assets/travel-v1.js')?html.replace(/<script defer src="\/assets\/car-mobility-data-v1\.js"><\/script>/g,'').replace(/(<meta charset="utf-8">)/,'$1<script defer src="/'+detailPackPath+'"></script>').replace('</head>','<link rel="stylesheet" href="/assets/hp-detail-guide.css"><script defer src="/assets/hp-detail-guide-ui.js"></script></head>'):html;
 const withEngagement=(html,file)=>engagementFiles.has(file)?withRestaurantData(html).replace('</head>','<link rel="stylesheet" href="/assets/hp-engagement-v1.css"><script defer src="/assets/hp-engagement-v1.js"></script></head>'):html;
 for(const f of qualityFiles)if(fs.existsSync(path.join(src,f))&&!routes.map(fileFor).includes(f))write(f,withUseGuide(withQuality(withEngagement(read(f),f),f)));
 let sourceCss=0,releaseCss=0;

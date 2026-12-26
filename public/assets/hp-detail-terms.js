@@ -38,8 +38,8 @@ const current=()=>{const code=window.KokoLocale?.current()?.code; if(code&&packs
 const normalize=s=>String(s??'').replace(/\s+/g,' ').trim();
 function get(s,l=current()){
  if(typeof s!=='string'||!s.trim()||l==='en')return s;
- const k=normalize(s),G=window.HPGlobal,M=window.HPMobilityData,customer=window.KWCustomerLang;
- if(packs[l]?.[k])return packs[l][k];const opt=window.HPDetailOptions?.packs?.[l]?.[k];if(opt)return opt;if(aliases[k]&&packs[l]?.[aliases[k]])return packs[l][aliases[k]];
+ const k=normalize(s),G=window.HPGlobal,M=window.HPMobilityData,customer=window.KWCustomerLang,C=window.HPDetailCategoryNames;
+ if(packs[l]?.[k])return packs[l][k];const cid=C?.aliases?.[k];if(cid&&C.names[l]?.[cid])return C.names[l][cid];const opt=window.HPDetailOptions?.packs?.[l]?.[k];if(opt)return opt;if(aliases[k]&&packs[l]?.[aliases[k]])return packs[l][aliases[k]];
  // Registered source vocabulary only; identity, free text and provider data are not rewritten.
  const d=G?.dict?.[l]?.[k];if(d&&d!==k)return d;
  const base=window.HPDirectory?.data;
