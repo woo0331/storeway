@@ -1,0 +1,27 @@
+name: HANPORT final WebKit shard 0 retry
+on:
+  push:
+    branches: [codex/hanport-partner-webkit-retry-20261226]
+permissions:
+  contents: read
+jobs:
+  webkit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      HP_QA_ENGINE: webkit
+      HP_SHARD: "0"
+      HP_SHARDS: "4"
+      HP_FULL: "1"
+      HP_SCREENSHOTS: "0"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node validate.mjs && node build-release.mjs
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/hanport-qa" --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/hanport-qa/node_modules/.bin/playwright" install --with-deps webkit
+      - run: |
+          export NODE_PATH="$RUNNER_TEMP/hanport-qa/node_modules"
+          node partner-slots-browser-test.cjs
