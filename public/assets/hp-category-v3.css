@@ -1,0 +1,107 @@
+/* HANPORT category V3 / approved review: responsive, compact, authentic listings.
+   All rules are scoped to category routes. Main page, accounts, operations untouched. */
+body[data-hp-category-v3]{--hp-v3-navy:#102a48;--hp-v3-blue:#1d4f92;--hp-v3-ink:#112c48;--hp-v3-border:#dce4eb;--hp-v3-paper:#fff;--hp-v3-soft:#f4f6f8;--hp-v3-muted:#587084;background:var(--hp-v3-soft)}
+body[data-hp-category-v3] :is(main,.detail-main,.daily-main,.travel-main){min-width:0}
+body[data-hp-category-v3] :is(.detail-main,.daily-main,.travel-main,.kw-hub-main,.community-main){width:min(100% - 32px,1228px);max-width:1228px;margin-inline:auto}
+body[data-hp-category-v3] :is(.detail-hero,.kw-hub-hero,.community-hero,.travel-hero,.daily-hero){background:#102a48;border:1px solid #102a48;border-radius:16px;box-shadow:none;min-height:0}
+body[data-hp-category-v3] :is(.detail-hero,.kw-hub-hero,.community-hero,.travel-hero) h1,body[data-hp-category-v3] .daily-hero h1{color:#fff;font-size:clamp(28px,3vw,38px);line-height:1.18;letter-spacing:-.025em;overflow-wrap:anywhere}
+body[data-hp-category-v3] :is(.detail-hero,.kw-hub-hero,.community-hero,.travel-hero,.daily-hero) p{font-size:15px;line-height:1.55;color:#e2ebf5;overflow-wrap:anywhere}
+body[data-hp-category-v3] :is(.detail-hero,.kw-hub-hero,.community-hero,.travel-hero) :is(.detail-hero-copy,.kw-editorial-copy){min-width:0}
+body[data-hp-category-v3] .daily-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.58fr);grid-template-rows:auto auto;align-content:center;column-gap:22px;padding:22px;margin:0 0 18px;position:relative;color:#fff}
+body[data-hp-category-v3] .daily-hero h1{align-self:end;margin:0 0 10px}
+body[data-hp-category-v3] .daily-hero p{align-self:start;margin:0}
+body[data-hp-category-v3] .hp-v3-daily-photo{grid-column:2;grid-row:1 / 3;position:relative;min-width:0;margin:0;overflow:hidden;border-radius:12px;aspect-ratio:2.2/1}
+body[data-hp-category-v3] .hp-v3-daily-photo img{width:100%;height:100%;object-fit:cover;object-position:center 35%;display:block}
+body[data-hp-category-v3] .hp-v3-daily-photo figcaption{position:absolute;inset:auto 8px 8px auto;background:#102a48e8;color:white;font-size:11px;padding:4px 8px;max-width:90%;border-radius:6px;overflow-wrap:anywhere}
+body[data-hp-category-v3] .daily-layout{margin-top:18px}
+body[data-hp-category-v3] .benefit-strip{display:none}
+body[data-hp-category-v3] .hp-v3-fold{border:1px solid var(--hp-v3-border);background:white;border-radius:12px;margin:14px 0;min-width:0;overflow:clip}
+body[data-hp-category-v3] .hp-v3-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 20px;min-height:54px;color:var(--hp-v3-ink);font-size:16px;font-weight:750;cursor:pointer;list-style:none;overflow-wrap:anywhere;border-radius:12px}
+body[data-hp-category-v3] .hp-v3-fold>summary::-webkit-details-marker{display:none}
+body[data-hp-category-v3] .hp-v3-fold>summary::after{content:"+";font-size:22px;color:var(--hp-v3-blue);font-weight:600;flex:none}
+body[data-hp-category-v3] .hp-v3-fold[open]>summary::after{content:"−"}
+body[data-hp-category-v3] .hp-v3-fold[open]>summary{border-bottom:1px solid var(--hp-v3-border)}
+body[data-hp-category-v3] .hp-v3-fold>.detail-section{margin:16px 18px;scroll-margin-top:100px}
+body[data-hp-category-v3] .kw-fit{background:transparent;border:0;padding:0;box-shadow:none;margin:18px 0 28px;min-width:0;color:var(--hp-v3-ink)}
+body[data-hp-category-v3] .kw-fit .fit-head{margin:10px 0 14px}
+body[data-hp-category-v3] .kw-fit .fit-head h2{font-size:clamp(22px,2vw,25px);line-height:1.3;margin:0 0 5px;color:var(--hp-v3-ink);overflow-wrap:anywhere}
+body[data-hp-category-v3] .kw-fit .fit-head p{font-size:14px;line-height:1.5;margin:0;overflow-wrap:anywhere}
+body[data-hp-category-v3] .hp-v3-category-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;min-width:0}
+body[data-hp-category-v3] .hp-v3-category-tabs button{padding:8px 15px;border:1px solid var(--hp-v3-border);border-radius:999px;font:inherit;font-size:14px;font-weight:650;line-height:1.35;min-height:44px;background:#fff;color:var(--hp-v3-ink);cursor:pointer;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+body[data-hp-category-v3] .hp-v3-category-tabs button[aria-pressed="true"]{background:var(--hp-v3-blue);border-color:var(--hp-v3-blue);color:#fff}
+body[data-hp-category-v3] .kw-fit .fit-condition-panel{background:#fff;border:1px solid var(--hp-v3-border);border-radius:14px;padding:18px 20px}
+body[data-hp-category-v3] .kw-fit .fit-find-label h3{font-size:19px;line-height:1.25}
+body[data-hp-category-v3] .kw-fit .hp-simple-main{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+body[data-hp-category-v3="car"] .kw-fit .hp-simple-main{grid-template-columns:repeat(3,minmax(0,1fr))}
+body[data-hp-category-v3] .kw-fit .hp-simple-main .fit-label{font-size:14px}
+body[data-hp-category-v3] .kw-fit :is(.hp-choice-trigger,.fit-label input,.fit-label select,.fit-btn,.fit-mini){min-height:44px;border-radius:9px;max-width:100%;overflow-wrap:anywhere;white-space:normal}
+body[data-hp-category-v3] .kw-fit :is(.fit-primary,.fit-offer-link){color:white;background:var(--hp-v3-blue);border-color:var(--hp-v3-blue)}
+body[data-hp-category-v3] .kw-fit .hp-filter-submit{display:flex;justify-content:flex-end}
+body[data-hp-category-v3] .kw-fit .hp-simple-search{width:min(100%,270px);font-size:15px}
+body[data-hp-category-v3] .kw-fit .fit-market-section{margin-top:24px}
+body[data-hp-category-v3] .kw-fit .fit-result-heading{margin-bottom:14px;gap:9px}
+body[data-hp-category-v3] .kw-fit .fit-result-heading h3{font-size:clamp(21px,2vw,25px);line-height:1.25;overflow-wrap:anywhere}
+body[data-hp-category-v3] .kw-fit .fit-view-group button{min-height:44px}
+body[data-hp-category-v3] .kw-fit .fit-offer-grid{gap:13px}
+body[data-hp-category-v3] .kw-fit .fit-offer{border:1px solid var(--hp-v3-border);border-radius:14px;background:white;box-shadow:none;min-width:0;padding:14px;overflow:hidden}
+body[data-hp-category-v3] .kw-fit .fit-offer-body{display:flex;flex-direction:column;min-width:0;gap:10px;height:100%}
+body[data-hp-category-v3] .kw-fit .hp-v3-offer-copy,body[data-hp-category-v3] .kw-fit .hp-v3-offer-actions{min-width:0;overflow-wrap:anywhere}
+body[data-hp-category-v3] .kw-fit .hp-v3-offer-copy h3{font-size:20px;line-height:1.35;color:var(--hp-v3-ink);margin:7px 0}
+body[data-hp-category-v3] .kw-fit .fit-provider{font-size:14px;line-height:1.45}
+body[data-hp-category-v3] .kw-fit .fit-description{font-size:14px;line-height:1.55}
+body[data-hp-category-v3] .kw-fit .hp-v3-offer-actions{display:flex;flex-direction:column;gap:9px;margin-top:auto}
+body[data-hp-category-v3] .kw-fit .hp-v3-offer-actions .fit-market-price{border:0;padding:0;margin:0 0 4px}
+body[data-hp-category-v3] .kw-fit .hp-v3-offer-actions .fit-market-price strong{font-size:21px;line-height:1.35;overflow-wrap:anywhere;color:var(--hp-v3-blue)}
+body[data-hp-category-v3] .kw-fit .hp-v3-offer-actions .fit-offer-link{width:100%;min-width:0;margin-top:auto;align-self:stretch}
+body[data-hp-category-v3] .kw-fit .kw-offer-photo{width:100%;max-width:none;margin:0 0 9px;border-radius:11px;overflow:hidden}
+body[data-hp-category-v3] .kw-fit .kw-offer-photo img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;image-rendering:auto}
+body[data-hp-category-v3] .kw-fit .kw-offer-facts{font-size:12px;line-height:1.4}
+body[data-hp-category-v3] .kw-fit .fit-partner-footer{padding-top:12px}
+body[data-hp-category-v3] .kw-fit .fit-partner-empty{background:white;border:1px solid var(--hp-v3-border);border-radius:14px;padding:18px}
+body[data-hp-category-v3] .kw-fit .fit-consult{background:var(--hp-v3-navy);color:white;border:1px solid var(--hp-v3-navy);border-radius:14px;padding:20px;margin-top:20px;scroll-margin-top:100px}
+body[data-hp-category-v3] .kw-fit .fit-consult h3{color:white;font-size:20px;line-height:1.35}
+body[data-hp-category-v3] .kw-fit .fit-consult h3 .fit-bi small{color:#e2ebf5}
+body[data-hp-category-v3] .kw-fit .fit-consult>p{color:#d9e5f0;line-height:1.5}
+body[data-hp-category-v3] .kw-fit .fit-consult .fit-primary{background:white;color:var(--hp-v3-blue);border-color:white}
+body[data-hp-category-v3] .kw-fit .fit-consult .hp-simple-consult-details{background:white;color:var(--hp-v3-ink);border-radius:9px;padding:10px 14px}
+body[data-hp-category-v3] .kw-fit .fit-consult .fit-btn .fit-bi small{color:inherit}
+body[data-hp-category-v3] .kw-fit .fit-phrase{border-radius:12px}
+body[data-hp-category-v3] :is(button,a,summary,input,select):focus-visible{outline:3px solid #457ac2;outline-offset:3px}
+@media(min-width:900px){
+ body[data-hp-category-v3][data-hp-quality].detail-page .detail-hero{grid-template-columns:minmax(0,1fr) minmax(0,.56fr);gap:20px;padding:10px 12px 10px 28px}
+ body[data-hp-category-v3][data-hp-quality].detail-page .detail-hero-photo{aspect-ratio:2.2/1;max-height:224px;min-height:0;background-position:center 38%}
+ body[data-hp-category-v3] :is(.kw-hub-hero,.community-hero,.travel-hero)>.kw-editorial-image{min-height:0;aspect-ratio:2.2/1;max-height:230px}
+ body[data-hp-category-v3] .kw-fit .fit-offer-grid[data-view="cards"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body[data-hp-category-v3] .kw-fit .fit-offer-grid[data-view="list"] .fit-offer-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,215px);gap:16px}
+ body[data-hp-category-v3] .kw-fit .fit-offer-grid[data-view="list"] .hp-v3-offer-actions{border-inline-start:1px solid var(--hp-v3-border);padding-inline-start:16px;margin-top:0}
+ body[data-hp-category-v3] .kw-fit .fit-offer-grid[data-view="list"] .fit-offer:has(.kw-offer-photo){grid-template-columns:minmax(156px,185px) minmax(0,1fr);gap:16px}
+}
+@media(max-width:899px){
+ body[data-hp-category-v3] .kw-fit .hp-simple-main{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body[data-hp-category-v3] .kw-fit .fit-offer-grid[data-view="cards"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+ body[data-hp-category-v3] :is(.detail-main,.daily-main,.travel-main,.kw-hub-main,.community-main){width:min(100% - 32px,1228px);max-width:100%;padding-inline:0}
+ body[data-hp-category-v3][data-hp-quality].detail-page .detail-hero{grid-template-columns:minmax(0,1fr);padding:10px;gap:12px;border-radius:15px}
+ body[data-hp-category-v3][data-hp-quality].detail-page .detail-hero-photo{aspect-ratio:2.4/1;max-height:164px;background-position:center 30%}
+ body[data-hp-category-v3] :is(.kw-hub-hero,.community-hero,.travel-hero)>.kw-editorial-image{aspect-ratio:2.4/1;max-height:164px;background-position:center 30%}
+ body[data-hp-category-v3] .daily-hero{display:flex;flex-direction:column;padding:10px 10px 16px;gap:8px;border-radius:15px}
+ body[data-hp-category-v3] .hp-v3-daily-photo{order:-1;aspect-ratio:2.4/1;width:100%}
+ body[data-hp-category-v3] .daily-hero h1{font-size:28px;align-self:auto;margin:5px 3px}
+ body[data-hp-category-v3] .daily-hero p{margin:0 3px}
+ body[data-hp-category-v3] .hp-v3-category-tabs{gap:6px}
+ body[data-hp-category-v3] .hp-v3-category-tabs button{font-size:13px;min-height:44px;padding:8px 11px}
+ body[data-hp-category-v3] .kw-fit .fit-head h2{font-size:22px}
+ body[data-hp-category-v3] .kw-fit .fit-condition-panel{padding:14px 15px}
+ body[data-hp-category-v3] .kw-fit .hp-simple-main,body[data-hp-category-v3="car"] .kw-fit .hp-simple-main{grid-template-columns:minmax(0,1fr);gap:12px}
+ body[data-hp-category-v3] .kw-fit .hp-simple-main .fit-label{font-size:14px}
+ body[data-hp-category-v3] .kw-fit .hp-simple-search{width:100%;min-height:48px}
+ body[data-hp-category-v3] .kw-fit .fit-offer-grid[data-view="cards"],body[data-hp-category-v3] .kw-fit .fit-offer-grid[data-view="list"]{grid-template-columns:minmax(0,1fr)}
+ body[data-hp-category-v3] .kw-fit .fit-offer{padding:13px;border-radius:14px}
+ body[data-hp-category-v3] .kw-fit .hp-v3-offer-copy h3{font-size:18px}
+ body[data-hp-category-v3] .kw-fit .fit-provider-link{min-height:44px}
+ body[data-hp-category-v3] .kw-fit .hp-v3-offer-actions .fit-offer-link{min-height:48px}
+ body[data-hp-category-v3] .kw-fit .fit-consult{padding:17px}
+ body[data-hp-category-v3] .hp-v3-fold>summary{padding:13px 15px}
+ body[data-hp-category-v3] .hp-v3-fold>.detail-section{margin:12px 10px}
+}

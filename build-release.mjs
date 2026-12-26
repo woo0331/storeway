@@ -159,7 +159,8 @@ function jsBundles(html,file){
 const withQuality=(html,file)=>{
  if(!qualityFiles.has(file))return html;
  const fonts=/href="\/assets\/fonts\/home\.css"/.test(html)?'':'<link rel="stylesheet" href="/assets/fonts/home.css">';
- return jsBundles(html.replace('</head>',fonts+'<link rel="stylesheet" href="/assets/hp-ux-quality-v2.css">'+(file==='index.html'?'<link rel="stylesheet" href="/assets/hp-signature-home-v1.css">':'')+'</head>').replace(/<body(?=[\s>])/,'<body data-hp-quality="v2"'),file);
+ const categoryV3=file.startsWith('services/')||['daily.html','explore.html','jobs.html','market.html','community.html'].includes(file)?'<link rel="stylesheet" href="/assets/hp-category-v3.css"><script defer src="/assets/hp-category-v3.js"></script>':'';
+ return jsBundles(html.replace('</head>',fonts+'<link rel="stylesheet" href="/assets/hp-ux-quality-v2.css">'+(file==='index.html'?'<link rel="stylesheet" href="/assets/hp-signature-home-v1.css">':'')+categoryV3+'</head>').replace(/<body(?=[\s>])/,'<body data-hp-quality="v2"'),file);
 };
 // One cached static locale bundle reduces added requests and guarantees dictionary order.
 const detailPackFiles=['car-mobility-data-v1.js','hp-restaurants-data.js','hp-detail-category-names.js','hp-detail-options.js','hp-detail-actions.js','hp-detail-headlines.js','hp-detail-terms.js','hp-detail-guides.js','hp-detail-guide-ui.js'];
