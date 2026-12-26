@@ -21,7 +21,7 @@ const enumFields=schema.filter(f=>f.kind==='enum'&&f.id!=='province'),searchFiel
 const lang=()=>["en","ko","vi"].includes(document.documentElement.lang)?document.documentElement.lang:"en";
 const mobility=cat==="car"?window.HPMobilityData:null;
 const M=k=>mobility?.t(k)||"";
-const T=a=>{const l=window.KokoLocale?.current()?.code||lang();if(mobility){const k=mobility.keys.find(x=>mobility.packs.en[x]===a[0]);if(k)return mobility.t(k,l)}if(window.HPDetailText?.active())return window.HPDetailText.get(a[0],l);return ["en","ko","vi"].includes(l)?a[{en:0,ko:1,vi:2}[l]]:window.HPGlobal?.t(a[0],l)||a[0]};
+const T=a=>{const l=window.KokoLocale?.current()?.code||lang();if(mobility){const k=mobility.keys.find(x=>mobility.packs.en[x]===a[0]);if(k)return mobility.t(k,l)}if(cat==="moving"){const translated=window.HPMovingLocales?.get(a[0],l);if(translated)return translated}if(window.HPDetailText?.active())return window.HPDetailText.get(a[0],l);return ["en","ko","vi"].includes(l)?a[{en:0,ko:1,vi:2}[l]]:window.HPGlobal?.t(a[0],l)||a[0]};
 const L=(en,ko,vi)=>T([en,ko,vi]);
 const uuid=v=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(v);
 const copyLang=()=>window.KokoLocale?.current()?.code||lang();
@@ -129,7 +129,7 @@ function syncSimple(box){
 // Fully readable choice controls on small displays. Keep original <select> values and
 // change events so exact filters, saved profiles and consultation continue to work.
 let choiceDialog=null, choiceSource=null, choiceTrigger=null, choiceKey=null;
-const choiceAttrs=["data-fit-field","data-market-filter","data-simple-preset","data-fit-result-region","data-fit-sort","data-fit-grouping","data-fit-months"];
+const choiceAttrs=["data-hp-moving","data-fit-field","data-market-filter","data-simple-preset","data-fit-result-region","data-fit-sort","data-fit-grouping","data-fit-months"];
 const choiceIdentity=select=>choiceAttrs.find(k=>select.hasAttribute(k));
 function choiceReplacement(){
  if(choiceSource?.isConnected)return choiceSource;
@@ -154,6 +154,7 @@ function syncChoiceControls(box){
    const label=select.closest("label");if(!label||select.parentElement!==label)continue;
    const wrap=document.createElement("div");wrap.className=(label.className+" hp-choice-field").trim();
    label.before(wrap);label.className="hp-choice-label";wrap.append(label);
+   if(select.hasAttribute("data-hp-moving")&&label.hidden){wrap.hidden=true;label.hidden=false}
    button=document.createElement("button");button.type="button";button.className="hp-choice-trigger";
    button.setAttribute("aria-haspopup","dialog");button.setAttribute("aria-expanded","false");
    button.dataset.noBilingual="";
@@ -440,6 +441,7 @@ function apply(){
 }
 document.addEventListener("change",ev=>{
  const a=ev.target,box=a.closest("#kw-fit");if(!box)return;
+ if(cat==="moving"&&a.hasAttribute("data-hp-moving")){window.HPMovingFlow?.capture(box,false);syncChoiceControls(box);return}
  if(a.matches('[data-fit-result-region]')&&Object.hasOwn(regions,a.value)){state.region=a.value;shown=6;persist();box.querySelector('[data-fit-field=region]').value=state.region;draw(box);focusFit(box.querySelector('[data-fit-result-region]'));return}
  if(a.matches('[data-fit-grouping]')&&['region','overall'].includes(a.value)){state.grouping=a.value;shown=6;persist();draw(box);return}
  if(a.matches('[data-fit-months]')){const m=Number(a.value);if(Number.isInteger(m)&&m>=1&&m<=60){compareMonths=m;store(compareKey+'.months',m);comparison(box);syncChoiceControls(box);focusFit(box.querySelector('[data-fit-months]'))}return}

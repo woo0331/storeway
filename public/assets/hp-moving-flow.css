@@ -13,3 +13,6 @@
 @media(max-width:600px){.hp-mr-grid,.hp-mr-data{grid-template-columns:minmax(0,1fr)}.hp-mr .sd-actions{display:grid;grid-template-columns:minmax(0,1fr)}}
 
 .hp-moving-field[hidden]{display:none!important}
+
+.hp-moving-flow .hp-choice-field[hidden],.hp-moving-flow .hp-moving-field[hidden]{display:none!important}
+.hp-moving-flow .hp-choice-trigger{min-height:46px;white-space:normal;overflow-wrap:anywhere}

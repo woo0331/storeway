@@ -6,9 +6,9 @@ for(const name of ["hp-moving-locales.js","hp-moving-flow.js"])vm.runInContext(f
 const flow=window.HPMovingFlow,regions={all:["All","전체","Tất cả"],seoul:["Seoul","서울","Seoul"],gyeonggi:["Gyeonggi","경기","Gyeonggi"]};
 const T=a=>a[doc.documentElement.lang==="ko"?1:doc.documentElement.lang==="vi"?2:0];
 assert.equal(Object.keys(window.HPMovingLocales.packs).length,28);
-assert.equal(window.HPMovingLocales.keys.length,13);
+assert.equal(window.HPMovingLocales.keys.length,24);
 for(const code of ["ko","en","vi",...Object.keys(window.HPMovingLocales.packs)]){
- doc.documentElement.lang=code;let markup=flow.render({T,regions});assert(markup.includes('type="date"')&&markup.includes('data-hp-moving="destination"')&&markup.includes('data-hp-moving="time"'));if(window.HPMovingLocales.packs[code])assert(markup.includes(window.HPMovingLocales.packs[code]["Preferred moving / cleaning date"]));
+ doc.documentElement.lang=code;let markup=flow.render({T,regions});assert(markup.includes('type="date"')&&markup.includes('data-hp-moving="destination"')&&markup.includes('data-hp-moving="time"'));if(window.HPMovingLocales.packs[code]){assert(markup.includes(window.HPMovingLocales.packs[code]["Preferred moving / cleaning date"]));assert(markup.includes(window.HPMovingLocales.packs[code]["Furniture lift needed"]));assert(markup.includes(window.HPMovingLocales.packs[code]["Studio / one room"]));}
 }
 doc.documentElement.lang="ko";flow.render({T,regions});
 const tomorrow=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date(Date.now()+86400000));

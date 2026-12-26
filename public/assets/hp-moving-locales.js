@@ -31,5 +31,35 @@ zu|Usuku olufunwayo lokuthutha noma ukuhlanza|Isikhathi esifunwayo (isikhathi sa
 pt|Data desejada de mudança / limpeza|Horário desejado (horário da Coreia)|Região de destino|Indefinido / flexível|Moradia e acesso (opcional)|Tamanho da moradia|Acesso no local de origem|Acesso no destino|Manhã|Tarde|Noite|Escolha a data ou deixe em branco. Disponibilidade e orçamento final são confirmados pelo HANPORT.|Consulta HANPORT → prestador verifica horário e orçamento → cliente concorda → HANPORT confirma
 ar|تاريخ الانتقال أو التنظيف المفضل|الوقت المفضل (بتوقيت كوريا)|منطقة الوجهة|غير محدد / مرن|تفاصيل المنزل والوصول (اختياري)|حجم المنزل|الوصول إلى مكان الانطلاق|الوصول إلى الوجهة|صباحًا|بعد الظهر|مساءً|اختر تاريخًا أو اتركه فارغًا. يتم تأكيد الوقت المتاح والسعر النهائي عبر HANPORT.|استشارة HANPORT → يتحقق المزود من الموعد والسعر → يوافق العميل → يؤكد HANPORT`;
 const packs=Object.fromEntries(rows.split("\n").map(row=>{const [lang,...v]=row.split("|");if(v.length!==keys.length)throw Error("Moving locale "+lang);return [lang,Object.fromEntries(keys.map((k,i)=>[k,v[i]]))]}));
-window.HPMovingLocales={keys,packs,get:(k,l)=>packs[l]?.[k]};
+const extraKeys=["Pickup / cleaning region","Studio / one room","Two rooms","Three or more rooms","A few boxes / items","Office / shop","Elevator","Stairs","Furniture lift needed","Full-service move","Home cleaning"];
+const extraRows=`zh-CN|出发地／清洁地区|单间／一居室|两间房|三间房或以上|少量箱子／物品|办公室／商铺|有电梯|楼梯搬运|需要家具升降车|全包搬家|住宅清洁
+zh-TW|出發地／清潔地區|套房／一居室|兩間房|三間房或以上|少量箱子／物品|辦公室／店面|有電梯|樓梯搬運|需要家具升降車|全包搬家|住宅清潔
+ne|सुरु / सफाइको क्षेत्र|स्टुडियो / एक कोठा|दुई कोठा|तीन वा बढी कोठा|थोरै बाकस वा सामान|कार्यालय / पसल|लिफ्ट|भर्‍याङ|सामान उठाउने लिफ्ट चाहिन्छ|पूर्ण सेवा सहित सार्ने|घर सफाइ
+km|តំបន់ចេញដំណើរ / សម្អាត|បន្ទប់ស្ទូឌីយោ / មួយបន្ទប់|ពីរបន្ទប់|បីបន្ទប់ ឬច្រើនជាងនេះ|ប្រអប់ ឬរបស់តិចតួច|ការិយាល័យ / ហាង|ជណ្តើរយន្ត|ជណ្តើរ|ត្រូវការរថយន្តលើកគ្រឿងសង្ហារិម|សេវារើផ្ទះពេញលេញ|សម្អាតផ្ទះ
+uz|Jo‘nash / tozalash hududi|Studiya / bir xona|Ikki xona|Uch yoki undan ortiq xona|Bir necha quti / buyum|Ofis / do‘kon|Lift|Zinapoya|Mebel ko‘tarish moslamasi kerak|To‘liq ko‘chirish xizmati|Uyni tozalash
+fil|Rehiyon ng pinanggagalingan / paglilinis|Studio / isang kuwarto|Dalawang kuwarto|Tatlo o higit pang kuwarto|Ilang kahon / gamit|Opisina / tindahan|Elevator|Hagdan|Kailangan ng furniture lift|Kumpletong serbisyo sa paglipat|Paglilinis ng bahay
+lo|ເຂດຕົ້ນທາງ / ເຂດທຳຄວາມສະອາດ|ຫ້ອງສະຕູດິໂອ / ຫ້ອງດຽວ|ສອງຫ້ອງ|ສາມຫ້ອງຂຶ້ນໄປ|ກ່ອງ / ສິ່ງຂອງຈຳນວນນ້ອຍ|ຫ້ອງການ / ຮ້ານ|ລິຟ|ຂັ້ນໄດ|ຕ້ອງການລິຟຍົກເຟີນີເຈີ|ບໍລິການຂົນຍ້າຍຄົບຊຸດ|ທຳຄວາມສະອາດເຮືອນ
+id|Wilayah asal / pembersihan|Studio / satu kamar|Dua kamar|Tiga kamar atau lebih|Beberapa kotak / barang|Kantor / toko|Lift|Tangga|Perlu lift furnitur|Pindahan layanan lengkap|Pembersihan rumah
+jv|Wilayah asal / reresik|Studio / sak kamar|Rong kamar|Telung kamar utawa luwih|Sawetara kardus / barang|Kantor / toko|Lift|Undhak-undhakan|Butuh lift mebel|Layanan pindahan lengkap|Reresik omah
+my|ထွက်ခွာရာ / သန့်ရှင်းရေးဒေသ|စတူဒီယို / တစ်ခန်း|နှစ်ခန်း|သုံးခန်းနှင့်အထက်|ပစ္စည်း / သေတ္တာ အနည်းငယ်|ရုံး / ဆိုင်|ဓာတ်လှေကား|လှေကား|ပရိဘောဂတင်စက်လိုအပ်|အိမ်ပြောင်း ဝန်ဆောင်မှုအပြည့်အစုံ|အိမ်သန့်ရှင်းရေး
+th|พื้นที่ต้นทาง / ทำความสะอาด|สตูดิโอ / หนึ่งห้อง|สองห้อง|สามห้องขึ้นไป|กล่องหรือสิ่งของไม่กี่ชิ้น|สำนักงาน / ร้านค้า|ลิฟต์|บันได|ต้องใช้รถยกเฟอร์นิเจอร์|บริการย้ายบ้านครบวงจร|ทำความสะอาดบ้าน
+mn|Гарах / цэвэрлэгээ хийх бүс|Студи / нэг өрөө|Хоёр өрөө|Гурав ба түүнээс олон өрөө|Цөөн хайрцаг / эд зүйл|Оффис / дэлгүүр|Цахилгаан шат|Шат|Тавилга өргөгч шаардлагатай|Нүүлгэлтийн бүрэн үйлчилгээ|Гэр цэвэрлэгээ
+si|පිටත්වන / පිරිසිදු කරන ප්‍රදේශය|ස්ටුඩියෝ / එක් කාමරයක්|කාමර දෙකක්|කාමර තුනක් හෝ වැඩි|පෙට්ටි / භාණ්ඩ කිහිපයක්|කාර්යාලය / සාප්පුව|විදුලි සෝපානය|පඩිපෙළ|ගෘහභාණ්ඩ ඔසවන උපකරණ අවශ්‍යයි|සම්පූර්ණ නිවාස මාරු සේවාව|නිවාස පිරිසිදු කිරීම
+ja|搬出元／清掃地域|ワンルーム・1部屋|2部屋|3部屋以上|少量の段ボール・荷物|オフィス・店舗|エレベーター|階段|家具用リフトが必要|おまかせ引っ越し|住宅清掃
+bn|শুরুর / পরিষ্কারের এলাকা|স্টুডিও / এক কক্ষ|দুই কক্ষ|তিন বা তার বেশি কক্ষ|কয়েকটি বাক্স / জিনিস|অফিস / দোকান|লিফট|সিঁড়ি|আসবাবপত্র তোলার লিফট দরকার|পূর্ণাঙ্গ বাসা বদল সেবা|বাসা পরিষ্কার
+ru|Район отправления / уборки|Студия / одна комната|Две комнаты|Три комнаты и более|Несколько коробок / вещей|Офис / магазин|Лифт|Лестница|Нужен мебельный подъёмник|Переезд с полным обслуживанием|Уборка жилья
+kk|Шығу / тазалау аймағы|Студия / бір бөлме|Екі бөлме|Үш немесе одан көп бөлме|Бірнеше қорап / зат|Кеңсе / дүкен|Лифт|Баспалдақ|Жиһаз көтергіш қажет|Толық көшу қызметі|Үй тазалау
+ur|روانگی / صفائی کا علاقہ|اسٹوڈیو / ایک کمرہ|دو کمرے|تین یا زیادہ کمرے|چند ڈبے / سامان|دفتر / دکان|لفٹ|سیڑھیاں|فرنیچر اٹھانے والی لفٹ درکار|منتقلی کی مکمل خدمت|گھر کی صفائی
+hi|प्रस्थान / सफ़ाई का क्षेत्र|स्टूडियो / एक कमरा|दो कमरे|तीन या अधिक कमरे|कुछ डिब्बे / सामान|कार्यालय / दुकान|लिफ्ट|सीढ़ियाँ|फ़र्नीचर उठाने वाली लिफ्ट चाहिए|पूर्ण शिफ्टिंग सेवा|घर की सफ़ाई
+ky|Чыгуу / тазалоо аймагы|Студия / бир бөлмө|Эки бөлмө|Үч же андан көп бөлмө|Бир нече куту / буюм|Кеңсе / дүкөн|Лифт|Тепкич|Эмерек көтөргүч керек|Толук көчүрүү кызматы|Үй тазалоо
+fr|Zone de départ / de ménage|Studio / une pièce|Deux pièces|Trois pièces ou plus|Quelques cartons / objets|Bureau / commerce|Ascenseur|Escaliers|Monte-meubles nécessaire|Déménagement tout compris|Ménage du logement
+ms|Wilayah asal / pembersihan|Studio / satu bilik|Dua bilik|Tiga bilik atau lebih|Beberapa kotak / barang|Pejabat / kedai|Lif|Tangga|Lif perabot diperlukan|Perkhidmatan pindah lengkap|Pembersihan rumah
+es|Zona de origen / limpieza|Estudio / una habitación|Dos habitaciones|Tres habitaciones o más|Unas cajas / artículos|Oficina / tienda|Ascensor|Escaleras|Se necesita elevador de muebles|Mudanza con servicio completo|Limpieza del hogar
+tr|Çıkış / temizlik bölgesi|Stüdyo / tek oda|İki oda|Üç veya daha fazla oda|Birkaç kutu / eşya|Ofis / dükkân|Asansör|Merdiven|Mobilya asansörü gerekli|Tam kapsamlı taşınma|Ev temizliği
+de|Abhol- / Reinigungsgebiet|Studio / ein Zimmer|Zwei Zimmer|Drei oder mehr Zimmer|Einige Kartons / Gegenstände|Büro / Geschäft|Aufzug|Treppe|Möbelaufzug erforderlich|Komplettumzug|Wohnungsreinigung
+zu|Indawo yokuqala / yokuhlanza|Istudiyo / igumbi elilodwa|Amagumbi amabili|Amagumbi amathathu noma ngaphezulu|Amabhokisi / izinto ezimbalwa|Ihhovisi / isitolo|Ikheshi|Izitebhisi|Kudingeka umshini ophakamisa ifenisha|Insizakalo ephelele yokuthutha|Ukuhlanza indlu
+pt|Região de origem / limpeza|Estúdio / um cômodo|Dois cômodos|Três cômodos ou mais|Algumas caixas / objetos|Escritório / loja|Elevador|Escadas|Elevador de móveis necessário|Mudança com serviço completo|Limpeza residencial
+ar|منطقة الانطلاق / التنظيف|استوديو / غرفة واحدة|غرفتان|ثلاث غرف أو أكثر|بضع صناديق / أغراض|مكتب / متجر|مصعد|درج|يلزم رافع أثاث|خدمة نقل متكاملة|تنظيف المنزل`;
+for(const row of extraRows.split("\n")){const [lang,...v]=row.split("|");if(!packs[lang]||v.length!==extraKeys.length)throw Error("Moving option locale "+lang);Object.assign(packs[lang],Object.fromEntries(extraKeys.map((k,i)=>[k,v[i]])))}
+window.HPMovingLocales={keys:[...keys,...extraKeys],packs,get:(k,l)=>packs[l]?.[k]};
 })();
