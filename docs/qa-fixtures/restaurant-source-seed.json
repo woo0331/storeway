@@ -1,0 +1,98 @@
+[
+  {
+    "id": "myeongdong",
+    "name": "Myeongdong Kyoja",
+    "ko": "명동교자",
+    "city": "Seoul",
+    "district": "서울 중구 명동",
+    "dish": "noodles",
+    "dish_en": "",
+    "dish_ko": "",
+    "source_url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=99925",
+    "checked_on": "2026-12-26"
+  },
+  {
+    "id": "woorae",
+    "name": "Woo Lae Oak",
+    "ko": "우래옥",
+    "city": "Seoul",
+    "district": "서울 중구",
+    "dish": "cold",
+    "dish_en": "",
+    "dish_ko": "",
+    "source_url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=99856",
+    "checked_on": "2026-12-26"
+  },
+  {
+    "id": "tosokchon",
+    "name": "Tosokchon Samgyetang",
+    "ko": "토속촌삼계탕",
+    "city": "Seoul",
+    "district": "서울 종로구",
+    "dish": "chicken",
+    "dish_en": "",
+    "dish_ko": "",
+    "source_url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=97919",
+    "checked_on": "2026-12-26"
+  },
+  {
+    "id": "balwoo",
+    "name": "Balwoo Gongyang",
+    "ko": "발우공양",
+    "city": "Seoul",
+    "district": "서울 종로구",
+    "dish": "temple",
+    "dish_en": "",
+    "dish_ko": "",
+    "source_url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=185372",
+    "checked_on": "2026-12-26"
+  },
+  {
+    "id": "gajok",
+    "name": "Gajok Hoegwan",
+    "ko": "가족회관",
+    "city": "Jeonju",
+    "district": "전북 전주시",
+    "dish": "bibimbap",
+    "dish_en": "",
+    "dish_ko": "",
+    "source_url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=192083",
+    "checked_on": "2026-12-26"
+  },
+  {
+    "id": "ssangdungi",
+    "name": "Ssangdungi Dwaeji Gukbap",
+    "ko": "쌍둥이돼지국밥",
+    "city": "Busan",
+    "district": "부산 남구",
+    "dish": "pork",
+    "dish_en": "",
+    "dish_ko": "",
+    "source_url": "https://www.visitbusan.net/index.do?lang_cd=en&menuCd=DOM_000000301002001000&uc_seq=1542",
+    "checked_on": "2026-12-26"
+  },
+  {
+    "id": "geumsubokguk",
+    "name": "Geumsubokguk Haeundae",
+    "ko": "금수복국 해운대본점",
+    "city": "Busan",
+    "district": "부산 해운대구",
+    "dish": "fish",
+    "dish_en": "",
+    "dish_ko": "",
+    "source_url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=217018",
+    "checked_on": "2026-12-26"
+  },
+  {
+    "id": "myeongjin",
+    "name": "Myeongjin Jeonbok",
+    "ko": "명진전복",
+    "city": "Jeju",
+    "district": "제주 제주시 구좌읍",
+    "dish": "abalone",
+    "dish_en": "",
+    "dish_ko": "",
+    "source_url": "https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId=53388",
+    "checked_on": "2026-12-26"
+  }
+]

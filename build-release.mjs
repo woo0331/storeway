@@ -162,7 +162,7 @@ const withQuality=(html,file)=>{
  return jsBundles(html.replace('</head>',fonts+'<link rel="stylesheet" href="/assets/hp-ux-quality-v2.css">'+(file==='index.html'?'<link rel="stylesheet" href="/assets/hp-signature-home-v1.css">':'')+'</head>').replace(/<body(?=[\s>])/,'<body data-hp-quality="v2"'),file);
 };
 // One cached static locale bundle reduces added requests and guarantees dictionary order.
-const detailPackFiles=['car-mobility-data-v1.js','hp-restaurants-data.js','hp-detail-category-names.js','hp-detail-options.js','hp-detail-terms.js','hp-detail-guides.js','hp-detail-guide-ui.js'];
+const detailPackFiles=['car-mobility-data-v1.js','hp-restaurants-data.js','hp-detail-category-names.js','hp-detail-options.js','hp-detail-actions.js','hp-detail-headlines.js','hp-detail-terms.js','hp-detail-guides.js','hp-detail-guide-ui.js'];
 const detailPackBody=detailPackFiles.map(f=>read('assets/'+f)).join('\n;\n');
 const detailPackPath='assets/bundles/detail-locale-'+createHash('sha256').update(detailPackBody).digest('hex').slice(0,24)+'.js';
 write(detailPackPath,detailPackBody);

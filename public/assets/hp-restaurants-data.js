@@ -33,16 +33,39 @@ pt|Restaurantes para visitar|Descubra a culinária coreana em locais apresentado
 ar|مطاعم تستحق الزيارة|اكتشف المطبخ الكوري في الأماكن التي تقدمها أدلة السياحة الرسمية.|جميع المناطق|الدليل الرسمي والموقع|تحقق من ساعات العمل والأسعار والمكونات والاحتياجات الغذائية مع المطعم قبل الزيارة. لا يعني ذلك شراكة أو خصماً.|لا توجد مطاعم مطابقة.|تم التحقق من المصدر|ابحث عن مطعم أو طبق|معكرونة مقطعة بالسكين|معكرونة الحنطة السوداء الباردة وبولغوغي|حساء الدجاج بالجنسنغ|مأكولات المعابد|بيبيمباب جيونجو|حساء الأرز ولحم الخنزير|حساء سمك البالون|أرز أذن البحر في وعاء حجري`;
 const keys=['title','intro','regions','guide','warning','empty','checked','search','noodles','cold','chicken','temple','bibimbap','pork','fish','abalone'];
 const labels=Object.fromEntries(rows.split('\n').map(row=>{const [code,...v]=row.split('|');return [code,Object.fromEntries(keys.map((k,i)=>[k,v[i]]))]}));
-const kto=id=>'https://english.visitkorea.or.kr/svc/whereToGo/locIntrdn/rgnContentsView.do?vcontsId='+id;
-const places=[
-{id:'myeongdong',name:'Myeongdong Kyoja',ko:'명동교자',city:'Seoul',district:'서울 중구 명동',dish:'noodles',source:'Visit Korea',url:kto(99925)},
-{id:'woorae',name:'Woo Lae Oak',ko:'우래옥',city:'Seoul',district:'서울 중구',dish:'cold',source:'Visit Korea',url:kto(99856)},
-{id:'tosokchon',name:'Tosokchon Samgyetang',ko:'토속촌삼계탕',city:'Seoul',district:'서울 종로구',dish:'chicken',source:'Visit Korea',url:kto(97919)},
-{id:'balwoo',name:'Balwoo Gongyang',ko:'발우공양',city:'Seoul',district:'서울 종로구',dish:'temple',source:'Visit Korea',url:'https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=185372'},
-{id:'gajok',name:'Gajok Hoegwan',ko:'가족회관',city:'Jeonju',district:'전북 전주시',dish:'bibimbap',source:'Visit Korea',url:kto(192083)},
-{id:'ssangdungi',name:'Ssangdungi Dwaeji Gukbap',ko:'쌍둥이돼지국밥',city:'Busan',district:'부산 남구',dish:'pork',source:'Visit Busan',url:'https://www.visitbusan.net/index.do?lang_cd=en&menuCd=DOM_000000301002001000&uc_seq=1542'},
-{id:'geumsubokguk',name:'Geumsubokguk Haeundae',ko:'금수복국 해운대본점',city:'Busan',district:'부산 해운대구',dish:'fish',source:'Visit Korea',url:kto(217018)},
-{id:'myeongjin',name:'Myeongjin Jeonbok',ko:'명진전복',city:'Jeju',district:'제주 제주시 구좌읍',dish:'abalone',source:'Visit Korea',url:kto(53388)}
-];
-window.HPRestaurants={labels,keys,places,checked:'2026-12-26',t:(key,lang)=>labels[lang]?.[key]||labels.en[key]||key};
+const statusKeys=['loading','unavailable','retry'];
+const statusRows=`en|Loading restaurant guide…|The restaurant guide is temporarily unavailable.|Try again
+ko|식당 가이드 불러오는 중…|식당 가이드를 잠시 이용할 수 없습니다.|다시 시도
+vi|Đang tải hướng dẫn nhà hàng…|Hướng dẫn nhà hàng tạm thời không khả dụng.|Thử lại
+zh-CN|正在加载餐厅指南…|餐厅指南暂时无法使用。|重试
+zh-TW|正在載入餐廳指南…|餐廳指南暫時無法使用。|重試
+ne|रेस्टुरेन्ट गाइड लोड हुँदैछ…|रेस्टुरेन्ट गाइड हाल उपलब्ध छैन।|फेरि प्रयास गर्नुहोस्
+km|កំពុងផ្ទុកមគ្គុទ្ទេសក៍ភោជនីយដ្ឋាន…|មគ្គុទ្ទេសក៍ភោជនីយដ្ឋានមិនអាចប្រើបានបណ្តោះអាសន្ន។|ព្យាយាមម្តងទៀត
+uz|Restoran qo‘llanmasi yuklanmoqda…|Restoran qo‘llanmasi vaqtincha ishlamayapti.|Qayta urinib ko‘ring
+fil|Nilo-load ang gabay sa restawran…|Pansamantalang hindi available ang gabay sa restawran.|Subukan muli
+lo|ກຳລັງໂຫຼດຄູ່ມືຮ້ານອາຫານ…|ຄູ່ມືຮ້ານອາຫານບໍ່ພ້ອມໃຊ້ຊົ່ວຄາວ.|ລອງອີກຄັ້ງ
+id|Memuat panduan restoran…|Panduan restoran sementara tidak tersedia.|Coba lagi
+jv|Ngemot pandhuan restoran…|Pandhuan restoran sauntara ora kasedhiya.|Coba maneh
+my|စားသောက်ဆိုင်လမ်းညွှန် ဖွင့်နေသည်…|စားသောက်ဆိုင်လမ်းညွှန်ကို ယာယီသုံး၍မရပါ။|ထပ်ကြိုးစားပါ
+th|กำลังโหลดคู่มือร้านอาหาร…|คู่มือร้านอาหารไม่พร้อมใช้งานชั่วคราว|ลองอีกครั้ง
+mn|Рестораны гарын авлагыг ачаалж байна…|Рестораны гарын авлага түр боломжгүй байна.|Дахин оролдох
+si|අවන්හල් මාර්ගෝපදේශය පූරණය වේ…|අවන්හල් මාර්ගෝපදේශය තාවකාලිකව ලබාගත නොහැක.|නැවත උත්සාහ කරන්න
+ja|レストランガイドを読み込み中…|レストランガイドは一時的に利用できません。|再試行
+bn|রেস্তোরাঁ গাইড লোড হচ্ছে…|রেস্তোরাঁ গাইড সাময়িকভাবে অনুপলব্ধ।|আবার চেষ্টা করুন
+ru|Загрузка гида по ресторанам…|Гид по ресторанам временно недоступен.|Повторить попытку
+kk|Мейрамхана нұсқаулығы жүктелуде…|Мейрамхана нұсқаулығы уақытша қолжетімсіз.|Қайта көріңіз
+ur|ریستوران کی رہنمائی لوڈ ہو رہی ہے…|ریستوران کی رہنمائی عارضی طور پر دستیاب نہیں۔|دوبارہ کوشش کریں
+hi|रेस्तराँ गाइड लोड हो रहा है…|रेस्तराँ गाइड फिलहाल उपलब्ध नहीं है।|फिर कोशिश करें
+ky|Ресторандар жол көрсөткүчү жүктөлүүдө…|Ресторандар жол көрсөткүчү убактылуу жеткиликсиз.|Кайра аракет кылыңыз
+fr|Chargement du guide des restaurants…|Le guide des restaurants est temporairement indisponible.|Réessayer
+ms|Memuatkan panduan restoran…|Panduan restoran tidak tersedia buat sementara waktu.|Cuba lagi
+es|Cargando la guía de restaurantes…|La guía de restaurantes no está disponible temporalmente.|Intentar de nuevo
+tr|Restoran rehberi yükleniyor…|Restoran rehberi geçici olarak kullanılamıyor.|Tekrar dene
+de|Restaurantführer wird geladen…|Der Restaurantführer ist vorübergehend nicht verfügbar.|Erneut versuchen
+zu|Kulayishwa umhlahlandlela wezindawo zokudlela…|Umhlahlandlela wezindawo zokudlela awutholakali okwamanje.|Zama futhi
+pt|Carregando o guia de restaurantes…|O guia de restaurantes está temporariamente indisponível.|Tentar novamente
+ar|جارٍ تحميل دليل المطاعم…|دليل المطاعم غير متاح مؤقتًا.|حاول مجددًا`;
+const status=Object.fromEntries(statusRows.split('\n').map(row=>{const [l,...v]=row.split('|');if(v.length!==3)throw Error('Restaurant status pack: '+l);return [l,Object.fromEntries(statusKeys.map((k,i)=>[k,v[i]]))]}));
+const regions={Seoul:'서울',Busan:'부산',Jeonju:'전주',Jeju:'제주',Incheon:'인천',Gyeonggi:'경기',Daejeon:'대전',Daegu:'대구',Gwangju:'광주',Ulsan:'울산',Gangwon:'강원',Chungbuk:'충북',Chungnam:'충남',Jeonbuk:'전북',Jeonnam:'전남',Gyeongbuk:'경북',Gyeongnam:'경남',Sejong:'세종'};
+window.HPRestaurants={labels,keys,regions,status,statusKeys,t:(key,lang)=>labels[lang]?.[key]||status[lang]?.[key]||labels.en[key]||status.en[key]||key};
 })();
