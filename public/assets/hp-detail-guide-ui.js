@@ -21,7 +21,7 @@ function update(){
  const main=document.querySelector('main');if(!main)return;
  if(existing?.isConnected&&existing.dataset.category===id&&existing.lang===l)return;
  existing?.remove();const section=make('section','hp-local-guide');section.id='hp-local-guide';section.dataset.category=id;section.dataset.noBilingual='';section.lang=l;section.dir=['ar','ur'].includes(l)?'rtl':'ltr';
- const heading=make('h2','',G()?.category(id,l)||id),description=make('p','',D.t(id,l));
+ const heading=make('h2','',window.HPDetailCategoryNames?.names?.[l]?.[id]||G()?.category(id,l)||id),description=make('p','',D.t(id,l));
  const original=make('details',''),summary=make('summary','',T().get('Show original',l)),p=make('p','',D.t(id,'en'));p.lang='en';p.dir='ltr';original.append(summary,p);section.append(heading,description,original);
  const hero=main.querySelector('.detail-hero,.travel-hero,.daily-hero,.kw-hub-hero');
  if(hero&&hero.parentElement===main)hero.insertAdjacentElement('afterend',section);else main.prepend(section);last=section;

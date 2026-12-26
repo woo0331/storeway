@@ -141,7 +141,7 @@ const qualityFiles=new Set([...engagementFiles,'request.html','my-plans.html','w
 // Bundle only the existing public catalog scripts, preserving order and separating optional analytics/intro.
 // Each source is already separately syntax-checked; the generated groups are validated too.
 const checkedBundles=new Set();
-const bundleTargets=new Set(['index.html','daily.html','explore.html','jobs.html','market.html','community.html','club.html',...Object.keys(dir).map(id=>'services/'+id+'.html')]);
+const bundleTargets=new Set(['restaurants.html','index.html','daily.html','explore.html','jobs.html','market.html','community.html','club.html',...Object.keys(dir).map(id=>'services/'+id+'.html')]);
 function jsBundles(html,file){
  if(!bundleTargets.has(file))return html;
  const re=/<script defer src="(\/assets\/[^"]+\.js)"><\/script>/g, matches=[...html.matchAll(re)];
@@ -162,11 +162,13 @@ const withQuality=(html,file)=>{
  return jsBundles(html.replace('</head>',fonts+'<link rel="stylesheet" href="/assets/hp-ux-quality-v2.css">'+(file==='index.html'?'<link rel="stylesheet" href="/assets/hp-signature-home-v1.css">':'')+'</head>').replace(/<body(?=[\s>])/,'<body data-hp-quality="v2"'),file);
 };
 // One cached static locale bundle reduces added requests and guarantees dictionary order.
-const detailPackFiles=['car-mobility-data-v1.js','hp-restaurants-data.js','hp-detail-category-names.js','hp-detail-options.js','hp-detail-terms.js','hp-detail-guides.js'];
+const detailPackFiles=['car-mobility-data-v1.js','hp-restaurants-data.js','hp-detail-category-names.js','hp-detail-options.js','hp-detail-terms.js','hp-detail-guides.js','hp-detail-guide-ui.js'];
 const detailPackBody=detailPackFiles.map(f=>read('assets/'+f)).join('\n;\n');
 const detailPackPath='assets/bundles/detail-locale-'+createHash('sha256').update(detailPackBody).digest('hex').slice(0,24)+'.js';
 write(detailPackPath,detailPackBody);
-const withRestaurantData=html=>html.includes('/assets/hp-directory.js')||html.includes('/assets/travel-v1.js')?html.replace(/<script defer src="\/assets\/car-mobility-data-v1\.js"><\/script>/g,'').replace(/(<meta charset="utf-8">)/,'$1<script defer src="/'+detailPackPath+'"></script>').replace('</head>','<link rel="stylesheet" href="/assets/hp-detail-guide.css"><script defer src="/assets/hp-detail-guide-ui.js"></script></head>'):html;
+const withRestaurantData=html=>html.includes('/assets/hp-directory.js')||html.includes('/assets/travel-v1.js')?html.replace(/<script defer src="\/assets\/car-mobility-data-v1\.js"><\/script>/g,'').replace(/(<meta charset="utf-8">)/,'$1<script defer src="/'+detailPackPath+'"></script>').replace('</head>','<link rel="stylesheet" href="/assets/hp-detail-guide.css"></head>'):html;
+// The new dining guide is public content and remains noindex until final content QA. Bundle its static scripts and fonts/style assets as well.
+write('restaurants.html',cssBundle(jsBundles(read('restaurants.html'),'restaurants.html'),'/restaurants'));
 const withEngagement=(html,file)=>engagementFiles.has(file)?withRestaurantData(html).replace('</head>','<link rel="stylesheet" href="/assets/hp-engagement-v1.css"><script defer src="/assets/hp-engagement-v1.js"></script></head>'):html;
 for(const f of qualityFiles)if(fs.existsSync(path.join(src,f))&&!routes.map(fileFor).includes(f))write(f,withUseGuide(withQuality(withEngagement(read(f),f),f)));
 let sourceCss=0,releaseCss=0;
