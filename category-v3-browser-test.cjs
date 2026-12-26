@@ -44,7 +44,7 @@ const route=id=>win.HPDirectory.path(id);
     assert.equal(await selected.count(),1);
     assert(await selected.evaluate(n=>n.getBoundingClientRect().height>=43));
     if(['health','transit','education','banking','food','neighborhood'].includes(cat)){assert(await p.locator('#kw-fit').evaluate(n=>n.compareDocumentPosition(document.querySelector('#daily-content .daily-layout'))&Node.DOCUMENT_POSITION_FOLLOWING));assert.equal(await p.locator('.daily-hero .hp-v3-daily-photo img').count(),1)}
-    if(p.url().includes('/services/')){const folds=p.locator('.hp-v3-fold');if(await folds.count()){assert.equal(await folds.first().getAttribute('open'),null);await folds.first().locator('summary').click();assert.equal(await folds.first().getAttribute('open'),'');await folds.first().locator('summary').click()}}
+    if(p.url().includes('/services/')){const folds=p.locator('.hp-v3-fold');if(await folds.count()){assert.equal(await folds.first().getAttribute('open'),null);await folds.first().locator(':scope > summary').click();assert.equal(await folds.first().getAttribute('open'),'');await folds.first().locator(':scope > summary').click()}}
     assert.equal(active,cat);assert.equal(await box.locator('li').count(),3);assert.equal(await p.locator('.fit-offer').count(),0);
     assert.equal(await box.locator('.fit-partner-empty-copy p').textContent(),packs[l]['Provider details will appear here after HANPORT approval.']);
     if(cat!=='car')assert.equal(await box.locator('strong').textContent(),packs[l]['No approved listings yet']);

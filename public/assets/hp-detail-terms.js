@@ -36,10 +36,43 @@ const packs=Object.fromEntries(rows.split('\n').map(row=>{const [l,...v]=row.spl
 const aliases={'Select a service':'Choose a service','Choose service':'Choose a service','Select an option':'Choose an option','Browse approved listings':'Approved listings','Approved local services':'Approved listings','Monthly cost':'Monthly fee','Monthly payment':'Monthly fee','Installation cost':'Installation fee','Extra costs':'Additional costs','Clear search filters':'Clear filters','Available types':'Available options','Search result':'Search results','Privacy policy':'Privacy'};
 const current=()=>{const code=window.KokoLocale?.current()?.code; if(code&&packs[code])return code;try{const l=JSON.parse(localStorage.getItem('kokoway.locale.v2'));if(packs[l])return l}catch{}return window.HPGlobal?.lang()||'en'};
 const normalize=s=>String(s??'').replace(/\s+/g,' ').trim();
+const auxiliaryKeys=["Commute check", "Contract / safety checklist", "Calculate my housing budget", "Questions for landlord · Korean", "Useful Korean phrases · copy"];
+const auxiliaryRows=`en|Commute check|Contract / safety checklist|Calculate my housing budget|Questions for landlord · Korean|Useful Korean phrases · copy
+ko|통근 시간 확인|계약·안전 체크리스트|내 주거 비용 계산|집주인에게 물어볼 한국어|한국어 문의 문장 복사
+vi|Kiểm tra đường đi làm|Danh sách kiểm tra hợp đồng và an toàn|Tính ngân sách nhà ở|Câu hỏi tiếng Hàn cho chủ nhà|Sao chép câu tiếng Hàn hữu ích
+zh-CN|查看通勤情况|合同与安全检查清单|计算住房预算|用韩语向房东提问|复制实用韩语短句
+zh-TW|查看通勤情況|合約與安全檢查清單|計算住房預算|用韓語向房東提問|複製實用韓語短句
+ne|काममा जाने बाटो जाँच्नुहोस्|सम्झौता र सुरक्षा जाँचसूची|आवास खर्च गणना गर्नुहोस्|घरधनीका लागि कोरियाली प्रश्नहरू|उपयोगी कोरियाली वाक्यहरू प्रतिलिपि गर्नुहोस्
+km|ពិនិត្យការធ្វើដំណើរទៅធ្វើការ|បញ្ជីត្រួតពិនិត្យកិច្ចសន្យា និងសុវត្ថិភាព|គណនាថវិកាលំនៅឋាន|សំណួរភាសាកូរ៉េសម្រាប់ម្ចាស់ផ្ទះ|ចម្លងឃ្លាភាសាកូរ៉េមានប្រយោជន៍
+uz|Ishga qatnovni tekshirish|Shartnoma va xavfsizlik roʻyxati|Uy-joy byudjetini hisoblash|Uy egasiga koreyscha savollar|Foydali koreyscha iboralarni nusxalash
+fil|Suriin ang biyahe papuntang trabaho|Checklist ng kontrata at kaligtasan|Kalkulahin ang badyet sa tirahan|Mga tanong sa may-ari sa Korean|Kopyahin ang mga kapaki-pakinabang na parirala sa Korean
+lo|ກວດສອບການເດີນທາງໄປເຮັດວຽກ|ລາຍການກວດສອບສັນຍາ ແລະ ຄວາມປອດໄພ|ຄິດໄລ່ງົບທີ່ພັກ|ຄຳຖາມພາສາເກົາຫຼີສຳລັບເຈົ້າຂອງເຮືອນ|ສຳເນົາປະໂຫຍກພາສາເກົາຫຼີທີ່ມີປະໂຫຍດ
+id|Periksa perjalanan ke tempat kerja|Daftar periksa kontrak dan keamanan|Hitung anggaran tempat tinggal|Pertanyaan bahasa Korea untuk pemilik rumah|Salin frasa bahasa Korea yang berguna
+jv|Priksa lelampahan menyang panggonan kerja|Dhaptar priksa kontrak lan keamanan|Etung anggaran panggonan|Pitakon basa Korea kanggo sing duwe omah|Salin ukara basa Korea sing migunani
+my|အလုပ်သွားလာရေး စစ်ဆေးရန်|စာချုပ်နှင့် ဘေးကင်းရေး စစ်ဆေးရန်စာရင်း|အိမ်ရာစရိတ် တွက်ချက်ရန်|အိမ်ရှင်ကို ကိုရီးယားဘာသာဖြင့် မေးရန်|အသုံးဝင်သော ကိုရီးယားစကားစုများ ကူးယူရန်
+th|ตรวจสอบการเดินทางไปทำงาน|รายการตรวจสอบสัญญาและความปลอดภัย|คำนวณงบที่พัก|คำถามภาษาเกาหลีสำหรับเจ้าของบ้าน|คัดลอกประโยคภาษาเกาหลีที่มีประโยชน์
+mn|Ажилдаа явах замыг шалгах|Гэрээ ба аюулгүй байдлын жагсаалт|Орон сууцны төсөв тооцох|Байрны эзэнд солонгос хэлээр асуух асуулт|Хэрэгтэй солонгос хэллэгийг хуулах
+si|රැකියාවට යන ගමන පරීක්ෂා කරන්න|ගිවිසුම් හා ආරක්ෂක පිරික්සුම් ලැයිස්තුව|නිවාස වියදම් ගණනය කරන්න|නිවසේ හිමිකරුට කොරියානු භාෂාවෙන් ප්‍රශ්න|ප්‍රයෝජනවත් කොරියානු වාක්‍ය පිටපත් කරන්න
+ja|通勤経路を確認|契約・安全チェックリスト|住居費を計算|大家さんへの韓国語の質問|便利な韓国語フレーズをコピー
+bn|কর্মস্থলে যাতায়াত যাচাই|চুক্তি ও নিরাপত্তার তালিকা|বাসস্থানের বাজেট হিসাব করুন|বাড়িওয়ালাকে কোরিয়ান ভাষায় প্রশ্ন|প্রয়োজনীয় কোরিয়ান বাক্য কপি করুন
+ru|Проверить маршрут до работы|Чек-лист договора и безопасности|Рассчитать бюджет на жильё|Вопросы арендодателю на корейском|Копировать полезные корейские фразы
+kk|Жұмысқа қатынау жолын тексеру|Келісімшарт пен қауіпсіздік тізімі|Тұрғын үй бюджетін есептеу|Үй иесіне корей тіліндегі сұрақтар|Пайдалы корейше тіркестерді көшіру
+ur|کام پر آنے جانے کا راستہ چیک کریں|معاہدے اور حفاظت کی فہرست|رہائش کا بجٹ معلوم کریں|مالک مکان کے لیے کورین زبان میں سوالات|مفید کورین جملے کاپی کریں
+hi|काम पर आने-जाने का रास्ता जाँचें|अनुबंध और सुरक्षा की जाँच सूची|आवास का बजट निकालें|मकान मालिक के लिए कोरियाई में सवाल|काम के कोरियाई वाक्य कॉपी करें
+ky|Жумушка баруу жолун текшерүү|Келишим жана коопсуздук тизмеси|Турак жай бюджетин эсептөө|Үй ээсине корейче суроолор|Пайдалуу корейче сөз айкаштарын көчүрүү
+fr|Vérifier le trajet domicile-travail|Liste de contrôle du contrat et de la sécurité|Calculer mon budget logement|Questions en coréen pour le propriétaire|Copier des phrases utiles en coréen
+ms|Semak perjalanan ke tempat kerja|Senarai semak kontrak dan keselamatan|Kira bajet tempat tinggal|Soalan bahasa Korea untuk tuan rumah|Salin frasa bahasa Korea yang berguna
+es|Comprobar el trayecto al trabajo|Lista de verificación del contrato y la seguridad|Calcular mi presupuesto de vivienda|Preguntas en coreano para el propietario|Copiar frases útiles en coreano
+tr|İşe gidiş güzergâhını kontrol et|Sözleşme ve güvenlik kontrol listesi|Konut bütçemi hesapla|Ev sahibine Korece sorular|Yararlı Korece ifadeleri kopyala
+de|Arbeitsweg prüfen|Checkliste für Vertrag und Sicherheit|Wohnbudget berechnen|Fragen an den Vermieter auf Koreanisch|Nützliche koreanische Ausdrücke kopieren
+zu|Hlola uhambo lokuya emsebenzini|Uhlu lokuhlola inkontileka nokuphepha|Bala isabelomali sezindlu|Imibuzo yesiKorea yomnikazi wendlu|Kopisha imishwana yesiKorea ewusizo
+pt|Verificar o trajeto para o trabalho|Lista de verificação do contrato e da segurança|Calcular meu orçamento de moradia|Perguntas em coreano para o proprietário|Copiar frases úteis em coreano
+ar|تحقق من طريق الذهاب إلى العمل|قائمة التحقق من العقد والسلامة|احسب ميزانية السكن|أسئلة بالكورية لمالك المنزل|انسخ عبارات كورية مفيدة`;
+const auxiliary=Object.fromEntries(auxiliaryRows.split("\n").map(row=>{const [l,...v]=row.split("|");if(v.length!==auxiliaryKeys.length)throw Error("Invalid auxiliary row "+l);return [l,Object.fromEntries(auxiliaryKeys.map((k,i)=>[k,v[i]]))]}));
 function get(s,l=current()){
  if(typeof s!=='string'||!s.trim()||l==='en')return s;
  const k=normalize(s),G=window.HPGlobal,M=window.HPMobilityData,customer=window.KWCustomerLang,C=window.HPDetailCategoryNames;
- const moving=window.HPMovingLocales?.get(k,l);if(moving)return moving;if(packs[l]?.[k])return packs[l][k];const action=window.HPDetailActions?.packs?.[l]?.[k];if(action)return action;const title=window.HPDetailHeadlines?.packs?.[l]?.[k];if(title)return title;const cid=C?.aliases?.[k];if(cid&&C.names[l]?.[cid])return C.names[l][cid];const opt=window.HPDetailOptions?.packs?.[l]?.[k];if(opt)return opt;if(aliases[k]&&packs[l]?.[aliases[k]])return packs[l][aliases[k]];
+ const moving=window.HPMovingLocales?.get(k,l);if(moving)return moving;if(packs[l]?.[k])return packs[l][k];if(auxiliary[l]?.[k])return auxiliary[l][k];const action=window.HPDetailActions?.packs?.[l]?.[k];if(action)return action;const title=window.HPDetailHeadlines?.packs?.[l]?.[k];if(title)return title;const cid=C?.aliases?.[k];if(cid&&C.names[l]?.[cid])return C.names[l][cid];const opt=window.HPDetailOptions?.packs?.[l]?.[k];if(opt)return opt;if(aliases[k]&&packs[l]?.[aliases[k]])return packs[l][aliases[k]];
  // Registered source vocabulary only; identity, free text and provider data are not rewritten.
  const d=G?.dict?.[l]?.[k];if(d&&d!==k)return d;
  const base=window.HPDirectory?.data;
@@ -51,5 +84,5 @@ function get(s,l=current()){
 }
 const active=()=>!['en','ko','vi'].includes(current());
 const from=(a,fallback)=>active()&&Array.isArray(a)?get(a[0]):fallback;
-window.HPDetailText={keys,packs,current,active,get,from,normalize};
+window.HPDetailText={keys,packs,auxiliaryKeys,auxiliary,current,active,get,from,normalize};
 })();
