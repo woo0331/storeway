@@ -5,7 +5,7 @@ const css=fs.readFileSync('public/assets/fit-v1.css','utf8');
 const win={};const ctx=vm.createContext({window:win});
 for(const file of ['hp-directory-data.js','hp-detail-terms.js','car-mobility-data-v1.js'])vm.runInContext(fs.readFileSync('public/assets/'+file,'utf8'),ctx);
 const cats=Object.keys(win.HPDirectory.data), packs=win.HPDetailText.packs,langs=Object.keys(packs);assert.equal(cats.length,19);assert.equal(langs.length,31);
-const renderer=js.slice(js.indexOf('function draw(box){'),js.indexOf('async function load(){'));
+const renderer=js.slice(js.indexOf('function partnerEntry(){'),js.indexOf('async function load(){'));
 assert(renderer.includes('data-hp-partner-empty'));
 const escape=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let checks=0;
@@ -17,7 +17,7 @@ for(const cat of cats)for(const lang of langs){
  assert(data.innerHTML.includes('data-hp-partner-empty="'+cat+'"'));
  assert(data.innerHTML.includes('kind=partner&amp;category='+cat));
  if(cat==='car')assert(data.innerHTML.includes('&amp;service=airport'));
- assert(data.innerHTML.includes(escape(pack['Apply as a partner'])));
+ assert(data.innerHTML.includes(escape(pack['Apply as a partner'])));assert(data.innerHTML.includes(escape(pack['Register products (approved partners)'])));assert(data.innerHTML.includes('/partner-studio?category='+cat));
  assert(data.innerHTML.includes(escape(pack['Provider details will appear here after HANPORT approval.'])));
  assert(!data.innerHTML.includes('data-kw-offer-id='));
  assert(/0/.test(count.textContent));

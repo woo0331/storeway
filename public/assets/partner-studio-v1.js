@@ -3,6 +3,12 @@
 const $=s=>document.querySelector(s),root=$('#ps-root'),msg=$('#ps-status'),review=document.body.dataset.review==='true',demo=!review&&new URLSearchParams(location.search).get('demo')==='1';
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const cat={internet:'인터넷 · TV',mobile:'휴대폰 · 유심',rental:'가전 렌탈',moving:'이사 · 청소',home:'주거 · 부동산',car:'자동차 · 이동',jobs:'일자리',visa:'비자 · 행정',shopping:'쇼핑 · 식품',used:'중고거래',community:'커뮤니티',benefits:'혜택 · 이벤트',health:"병원·약국",transit:"교통·이동 서비스",education:"한국어·교육",banking:"은행·송금 안내",food:"외국 식품·식당",neighborhood:"지역 생활서비스",travel:"여행·숙소·체험"},reg={seoul:'서울',metro:'경기 · 인천',other:'그 외 지역',unknown:'지역 미정'},state={pending:'검수 대기',returned:'보완 요청',published:'승인 완료',withdrawn:'철회'},reason={price:'가격 조건 확인 필요',terms:'서비스·약정 조건 확인 필요',photo:'사진 권한 또는 내용 확인 필요',eligibility:'서비스 제공 자격 확인 필요',other:'운영팀 추가 확인 필요'};
+const requestedCategory=new URLSearchParams(location.search).get('category');
+if(!review&&!demo&&Object.hasOwn(cat,requestedCategory)){
+ const hint=document.createElement('p');hint.className='pp-listing-hint';hint.dataset.hpStudioCategory=requestedCategory;
+ hint.textContent=cat[requestedCategory]+' 상품 등록 안내 · 실제 등록 분야는 승인된 업체 조회키 기준으로 확정됩니다.';
+ document.querySelector('#ps-access')?.prepend(hint);
+}
 let token='',current=null,busy=false,edit=null,jpeg='',dirty=false,nonce='',detail=null;
 const fmt=n=>Number(n||0).toLocaleString('ko-KR'),money=n=>n==null?'미확정':fmt(n)+'원',date=v=>v?new Date(v).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'}):'—';
 const status=(s='',error=false)=>{msg.textContent=s;msg.className='pp-status'+(error?' error':'')};

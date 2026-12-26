@@ -341,3 +341,10 @@ html[lang=ko] :is(.detail-hero,.kw-hub-hero,.community-hero,.travel-hero) h1{wor
  .kw-fit .fit-partner-slot{padding:11px 12px;gap:9px}
  .kw-fit .fit-partner-empty-actions>a{flex:1 1 100%;width:100%}
 }
+
+/* Public category partner entry points remain quiet, secondary actions. */
+.kw-fit .fit-partner-footer{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:10px 0 0;min-width:0}
+.kw-fit .fit-partner-register{border-color:#b7c6d8;color:#174578;background:white;max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.kw-fit .fit-partner-footer>a,.kw-fit .fit-partner-empty-actions>a{max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.kw-fit .fit-partner-register:focus-visible{outline:2px solid #1b5baf;outline-offset:3px}
+@media(max-width:620px){.kw-fit .fit-partner-footer{justify-content:stretch}.kw-fit .fit-partner-footer>a{flex:1 1 100%;width:100%}}
