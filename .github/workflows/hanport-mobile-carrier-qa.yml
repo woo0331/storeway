@@ -1,0 +1,38 @@
+name: HANPORT mobile carrier logos release gate
+on:
+  push:
+    branches: [codex/hanport-mobile-carrier-logos-20261226]
+permissions:
+  contents: read
+jobs:
+  browser:
+    name: "Carrier logos ${{ matrix.engine }} shard ${{ matrix.shard }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+        shard: [0,1]
+    env:
+      HP_QA_ENGINE: "${{ matrix.engine }}"
+      HP_SHARD: "${{ matrix.shard }}"
+      HP_SHARDS: "2"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node validate.mjs && node build-release.mjs
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/hanport-qa" --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/hanport-qa/node_modules/.bin/playwright" install --with-deps "$HP_QA_ENGINE"
+      - run: |
+          export NODE_PATH="$RUNNER_TEMP/hanport-qa/node_modules"
+          node mobile-carrier-logo-browser-test.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always() && matrix.shard == 1
+        with:
+          name: carrier-logo-qa-${{ matrix.engine }}
+          path: carrier-logo-qa/
+          if-no-files-found: warn
+          retention-days: 7

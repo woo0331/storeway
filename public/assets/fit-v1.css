@@ -186,6 +186,19 @@ html[lang=ko] :is(.detail-hero,.kw-hub-hero,.community-hero,.travel-hero) h1{wor
 .hp-simple-chips button{border:1px solid #dadfdc;background:white;border-radius:24px;color:#203a57;padding:7px 12px;min-height:42px;font-size:.79rem;font-weight:650;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
 .hp-simple-chips button[aria-pressed=true]{background:#e9f1ff;color:#164c9c;border-color:#2459a4}
 .hp-simple-shortcuts small{font-size:.7rem;color:#647184;flex-basis:100%;line-height:1.4}
+/* Mobile-network marks are search choices, never partner/approval badges. */
+.hp-mobile-carriers{align-items:stretch;gap:10px}
+.hp-mobile-carriers>strong{flex-basis:100%}
+.hp-mobile-carrier-options{min-width:0;flex:1 1 100%;display:grid;gap:9px}
+.hp-mobile-carrier-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;max-width:100%}
+.hp-mobile-carrier-button{box-sizing:border-box;min-width:0;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:10px 8px;border:1px solid #ccd8e5;border-radius:12px;background:#fff;color:#203a57;font:inherit;font-size:.84rem;font-weight:700;line-height:1.25;cursor:pointer;white-space:normal;overflow-wrap:anywhere;text-align:center;transition:border-color .15s,background .15s}
+.hp-mobile-carrier-button[aria-pressed=true]{border-color:#2459a4;background:#edf4ff;box-shadow:inset 0 0 0 1px #2459a4}
+.hp-mobile-carrier-button:focus-visible{outline:3px solid #2459a4;outline-offset:2px}
+.hp-mobile-carrier-logo{display:flex;align-items:center;justify-content:center;width:100%;height:38px;min-width:0}
+.hp-mobile-carrier-logo img{display:block;width:100%;max-width:112px;height:38px;object-fit:contain}
+.hp-mobile-carrier-other{width:100%}
+@media(max-width:480px){.hp-mobile-carrier-grid{gap:6px}.hp-mobile-carrier-button{padding:9px 5px;min-height:78px;font-size:.75rem;gap:5px}.hp-mobile-carrier-logo,.hp-mobile-carrier-logo img{height:32px}.hp-mobile-carrier-logo img{max-width:84px}}
+@media(prefers-reduced-motion:reduce){.hp-mobile-carrier-button{transition:none}}
 .hp-simple-toolbar{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px;margin-top:12px}
 .hp-simple-more{flex:1 1 120px;padding:0;margin:0;border:0;min-width:0}
 .hp-simple-more summary{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:9px 14px;background:#fff;border:1px solid #d7dee8;border-radius:9px;color:#203d60;font-size:.84rem;list-style:none;box-sizing:border-box}
