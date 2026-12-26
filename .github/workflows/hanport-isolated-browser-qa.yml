@@ -1,0 +1,48 @@
+name: HANPORT isolated mobile and locale QA
+on:
+  push:
+    branches: [codex/hanport-moving-qa-browser-v2-20261226]
+permissions:
+  contents: read
+jobs:
+  browser:
+    name: "${{ matrix.engine }} locales ${{ matrix.shard }}"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        engine: [chromium, webkit]
+        shard: [1, 2, 3, 4]
+    env:
+      HP_QA_ENGINE: "${{ matrix.engine }}"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Build static release and test API boundaries with fixtures
+        run: |
+          node validate.mjs
+          node build-release.mjs
+          node moving-flow-test.cjs
+          node moving-reservation-api-test.cjs
+          node ops-plus-api-test.cjs
+      - name: Install pinned official browser test dependency in temporary directory
+        run: |
+          npm install --prefix "$RUNNER_TEMP/hanport-qa" --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/hanport-qa/node_modules/.bin/playwright" install --with-deps "$HP_QA_ENGINE"
+      - name: Isolated moving flow and responsive locale matrix
+        shell: bash
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/hanport-qa/node_modules"
+          case "${{ matrix.shard }}" in
+            1) export HP_QA_LANGS='en,ko,vi,zh-CN,zh-TW,ne,km,uz' ;;
+            2) export HP_QA_LANGS='fil,lo,id,jv,my,th,mn,si' ;;
+            3) export HP_QA_LANGS='ja,bn,ru,kk,ur,hi,ky,fr' ;;
+            4) export HP_QA_LANGS='ms,es,tr,de,zu,pt,ar' ;;
+          esac
+          if [[ "${{ matrix.shard }}" == 1 ]]; then
+            node moving-flow-browser-test.cjs
+          fi
+          node detail-locale-browser-test.cjs
