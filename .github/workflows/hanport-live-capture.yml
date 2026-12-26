@@ -1,0 +1,27 @@
+name: HANPORT live production screenshots
+on:
+  push:
+    branches: [codex/hanport-live-capture-20261226]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/hanport-capture" --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/hanport-capture/node_modules/.bin/playwright" install --with-deps chromium
+      - run: |
+          export NODE_PATH="$RUNNER_TEMP/hanport-capture/node_modules"
+          node hanport-live-capture.cjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: HANPORT-live-production-PC
+          path: live-capture/
+          if-no-files-found: error
+          retention-days: 7
