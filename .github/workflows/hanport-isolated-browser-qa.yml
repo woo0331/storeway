@@ -1,0 +1,29 @@
+name: HANPORT home responsive verification
+on:
+  push:
+    branches: [codex/hanport-moving-qa-browser-v3-20261226]
+permissions:
+  contents: read
+jobs:
+  browser:
+    name: "Home ${{ matrix.engine }} 31 locales"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    env:
+      HP_QA_ENGINE: "${{ matrix.engine }}"
+      HP_QA_HOME_ONLY: "1"
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node validate.mjs && node build-release.mjs
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/hanport-qa" --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/hanport-qa/node_modules/.bin/playwright" install --with-deps "$HP_QA_ENGINE"
+      - run: |
+          export NODE_PATH="$RUNNER_TEMP/hanport-qa/node_modules"
+          node detail-locale-browser-test.cjs
