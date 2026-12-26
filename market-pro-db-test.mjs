@@ -11,6 +11,9 @@ try{
  await db.exec(await fs.readFile('db/kokoway_growth_repair.sql','utf8'));
  await db.exec(await fs.readFile('db/kokoway_marketplace_categories.sql','utf8'));await db.exec(await fs.readFile('db/kokoway_marketplace_categories.sql','utf8'));
  await db.exec(await fs.readFile('db/kokoway_market_specs.sql','utf8'));await db.exec(await fs.readFile('db/kokoway_market_specs.sql','utf8'));
+ await db.exec(await fs.readFile('db/hanport_directory_carriers.sql','utf8'));
+ await db.exec(await fs.readFile('db/hanport_service_readiness_20261226.sql','utf8'));
+ await db.exec(await fs.readFile('db/hanport_mobility_20261226.sql','utf8'));
  const schema=JSON.parse((await fs.readFile('public/assets/market-schema-v1.js','utf8')).replace(/^window.KWMarketSchema=/,'').replace(/;\s*$/,''));
  await db.exec(await fs.readFile('db/kokoway_market_pro.sql','utf8'));await db.exec(await fs.readFile('db/kokoway_market_pro.sql','utf8'));
  await db.exec("insert into kokoway_private.config(key_hash) values(sha256(convert_to('test-gate','UTF8')))");
@@ -22,7 +25,7 @@ try{
   await assert.rejects(studio('partner_studio_dashboard',{token:key}));
   await admin(true);await dis('admin_status',{id:p.id,status:'approved'});await admin(false);
   const offer={token:key,id:randomUUID(),title:'QA '+category,description:'QA synthetic information only',conditions:'QA conditions',monthly_krw:null,setup_krw:null,contract_months:null,languages:['ko','vi'],confirmed:true,revision:0};
-  offer.copy_lang='ko';offer.translations={en:{title:'QA English title',description:'QA synthetic English description',conditions:'QA synthetic terms'},vi:{title:'QA tiêu đề',description:'QA thông tin',conditions:'QA điều kiện'}};offer.specs=Object.fromEntries(schema[category].map(f=>[f.id,f.id==='province'?'gyeonggi':f.kind==='enum'?Object.keys(f.options)[0]:Math.min(30000,f.max)]));
+  offer.copy_lang='ko';offer.translations={en:{title:'QA English title',description:'QA synthetic English description',conditions:'QA synthetic terms'},vi:{title:'QA tiêu đề',description:'QA thông tin',conditions:'QA điều kiện'}};offer.specs=Object.fromEntries(schema[category].map(f=>[f.id,f.id==='province'?'gyeonggi':f.kind==='enum'?Object.keys(f.options)[0]:f.id==='map_lat_100'?3750:f.id==='map_lng_100'?12700:Math.min(30000,f.max)]));
   await assert.rejects(studio('partner_studio_submit',{...offer,specs:{...offer.specs,unrecognized:'secret'}}));
   await assert.rejects(studio('partner_studio_submit',{...offer,specs:{...offer.specs,province:'seoul'}}));
   const numeric=schema[category].find(f=>f.kind==='number');
