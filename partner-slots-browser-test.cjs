@@ -71,7 +71,7 @@ const route=id=>win.HPDirectory.path(id);
    }
    const target=base+route('moving');
    mode='valid';await p.goto(target);await p.locator('.fit-offer').waitFor();assert.equal(await p.locator('[data-hp-partner-empty]').count(),0);assert.equal(await p.locator('.fit-offer .fit-provider').textContent().then(x=>x.includes('QA ONLY')),true);
-   await p.locator('[data-fit-field=region]').selectOption('busan');await p.locator('.fit-result-content .fit-empty').waitFor();assert.equal(await p.locator('[data-hp-partner-empty]').count(),0);
+   {const native=p.locator('[data-fit-field=region]').first(),trigger=p.locator('.hp-choice-field').filter({has:native}).locator('.hp-choice-trigger').first();if(await trigger.count()){await trigger.click();await p.locator('dialog[open] .hp-choice-option[data-value=busan]').click();assert.equal(await native.inputValue(),'busan')}else await native.selectOption('busan');}await p.locator('.fit-result-content .fit-empty').waitFor();assert.equal(await p.locator('[data-hp-partner-empty]').count(),0);
    await p.locator('[data-fit-action=clear-search]').click();await p.locator('.fit-offer').waitFor();
    mode='expired';await p.reload();await p.locator('[data-hp-partner-empty=moving]').waitFor();assert.equal(await p.locator('.fit-offer').count(),0);
    mode='error';await p.reload();await p.locator('[data-fit-action=retry]').waitFor();assert.equal(await p.locator('[data-hp-partner-empty]').count(),0);
