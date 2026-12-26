@@ -40,3 +40,6 @@ console.log('PASS: 19 directory routes and 31 locale packs (589 category labels 
 assert.equal(spawnSync(process.execPath,['detail-locale-unit.mjs'],{stdio:'inherit'}).status,0,'localization and restaurant QA');
 
 assert.equal(spawnSync(process.execPath,['restaurant-guide-api-test.cjs'],{stdio:'inherit'}).status,0,'restaurant API QA');
+
+// Shared partner slot rendering and locale coverage.
+assert.equal(spawnSync(process.execPath,['partner-slots-unit.cjs'],{stdio:'inherit'}).status,0,'partner slot renderer QA');

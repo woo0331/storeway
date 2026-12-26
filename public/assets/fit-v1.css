@@ -318,3 +318,26 @@ html[lang=ko] :is(.detail-hero,.kw-hub-hero,.community-hero,.travel-hero) h1{wor
 .hp-unit-unavailable{opacity:.65}
 .kw-fit [hidden]{display:none!important}
 @media(max-width:480px){.hp-category-jump a{flex:1 1 125px;padding:9px 11px;font-size:14px;justify-content:center;text-align:center}}
+
+/* Reserved partner catalogue area: a truthful empty state, replaced by real approved offers. */
+.kw-fit .fit-partner-empty,.kw-fit .fit-partner-empty.hp-mobility-empty{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.28fr);align-items:center;gap:24px;padding:16px;background:#f6f8fb;border:1px solid #dbe3ec;border-radius:16px;min-width:0;box-sizing:border-box;text-align:start;overflow-wrap:anywhere}
+.kw-fit .fit-partner-slot{min-width:0;display:grid;gap:12px;padding:14px 16px;background:#fff;border:1px dashed #aebfd1;border-radius:12px;box-sizing:border-box}
+.kw-fit .fit-partner-slot-top{display:flex;align-items:center;gap:12px;min-width:0}
+.kw-fit .fit-partner-slot-label{font-weight:750;font-size:.88rem;color:#23405d;min-width:0}
+.kw-fit .fit-partner-mark{flex:0 0 40px;height:40px;border-radius:10px;background:#eaf0f7;display:grid;place-items:center}
+.kw-fit .fit-partner-mark span{width:18px;height:15px;border:1.7px solid #5c7694;border-radius:3px;display:block;position:relative;box-sizing:border-box}
+.kw-fit .fit-partner-mark span::before{content:"";position:absolute;inset:3px 3px auto;height:2px;background:#5c7694;border-radius:2px;box-shadow:0 4px #5c7694}
+.kw-fit .fit-partner-fields{list-style:none;padding:0;margin:0;display:grid;gap:7px;color:#536a82;font-size:.82rem;line-height:1.45}
+.kw-fit .fit-partner-fields li{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-width:0}
+.kw-fit .fit-partner-fields li::after{content:"—";color:#8496a9;flex:none}
+.kw-fit .fit-partner-empty-copy{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.kw-fit .fit-partner-empty-copy>strong{font-size:1rem;font-weight:800;color:#173452;line-height:1.45}
+.kw-fit .fit-partner-empty-copy p{margin:0;color:#536a82;font-size:.85rem;line-height:1.55}
+.kw-fit .fit-partner-empty-actions{display:flex;flex-wrap:wrap;gap:8px;width:100%;min-width:0;margin-top:4px}
+.kw-fit .fit-partner-apply{max-width:100%;white-space:normal;min-width:0;border-color:#b7c6d8;color:#174578;background:white;overflow-wrap:anywhere}
+.kw-fit .fit-partner-apply:focus-visible{outline:2px solid #1b5baf;outline-offset:3px}
+@media(max-width:620px){
+ .kw-fit .fit-partner-empty,.kw-fit .fit-partner-empty.hp-mobility-empty{grid-template-columns:minmax(0,1fr);gap:12px;padding:12px}
+ .kw-fit .fit-partner-slot{padding:11px 12px;gap:9px}
+ .kw-fit .fit-partner-empty-actions>a{flex:1 1 100%;width:100%}
+}
