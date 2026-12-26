@@ -4,6 +4,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
 const src='public', out='dist', origin='https://storeway.co.kr', languages=['en','ko','vi'];
 const read=p=>fs.readFileSync(path.join(src,p),'utf8');
 const write=(p,body)=>{const f=path.join(out,p);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,body)};
@@ -137,10 +138,28 @@ const withUseGuide=(html,lang='en')=>{
  return html.replace(/<\/footer>/i,'<div class="hp-use-guide"><a style="color:inherit;text-decoration:underline" href="/terms#'+lang+'">'+escape(label)+'</a></div></footer>').replace('</head>','<style>.hp-use-guide{padding:8px 12px;text-align:center;overflow-wrap:anywhere}@media(max-width:768px){.hp-use-guide{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}}</style></head>');
 };
 const qualityFiles=new Set([...engagementFiles,'request.html','my-plans.html','welcome.html']);
+// Bundle only the existing public catalog scripts, preserving order and separating optional analytics/intro.
+// Each source is already separately syntax-checked; the generated groups are validated too.
+const checkedBundles=new Set();
+const bundleTargets=new Set(['index.html','daily.html','explore.html','jobs.html','market.html','community.html','club.html',...Object.keys(dir).map(id=>'services/'+id+'.html')]);
+function jsBundles(html,file){
+ if(!bundleTargets.has(file))return html;
+ const re=/<script defer src="(\/assets\/[^"]+\.js)"><\/script>/g, matches=[...html.matchAll(re)];
+ const edits=[];let pending=[];
+ const flush=()=>{if(!pending.length)return;const group=pending;pending=[];if(group.length<2)return;
+  const names=group.map(m=>m[1].split('/').pop()),body=group.map(m=>read(m[1].slice(1))).join('\n;\n');
+  const hash=createHash('sha256').update(body).digest('hex').slice(0,24),target='assets/bundles/page-'+hash+'.js';write(target,body);if(!checkedBundles.has(target)){const check=spawnSync(process.execPath,['--check',path.join(out,target)],{stdio:'inherit'});assert.equal(check.status,0,target);checkedBundles.add(target)}
+  edits.push([group[0].index,group[0].index+group[0][0].length,'<script defer src="/'+target+'" data-hp-sources="'+names.join(' ')+'"></script>']);
+  for(const m of group.slice(1))edits.push([m.index,m.index+m[0].length,'']);
+ };
+ for(const m of matches){const p=m[1];if(p.includes('/bundles/')||p.endsWith('/hp-engagement-v1.js')||p.endsWith('/hp-intro.js')){flush();continue}pending.push(m);if(pending.length>=9)flush()}
+ flush();for(const [a,b,r] of edits.sort((a,b)=>b[0]-a[0]))html=html.slice(0,a)+r+html.slice(b);return html;
+}
+
 const withQuality=(html,file)=>{
  if(!qualityFiles.has(file))return html;
  const fonts=/href="\/assets\/fonts\/home\.css"/.test(html)?'':'<link rel="stylesheet" href="/assets/fonts/home.css">';
- return html.replace('</head>',fonts+'<link rel="stylesheet" href="/assets/hp-ux-quality-v2.css">'+(file==='index.html'?'<link rel="stylesheet" href="/assets/hp-signature-home-v1.css">':'')+'</head>').replace(/<body(?=[\s>])/,'<body data-hp-quality="v2"');
+ return jsBundles(html.replace('</head>',fonts+'<link rel="stylesheet" href="/assets/hp-ux-quality-v2.css">'+(file==='index.html'?'<link rel="stylesheet" href="/assets/hp-signature-home-v1.css">':'')+'</head>').replace(/<body(?=[\s>])/,'<body data-hp-quality="v2"'),file);
 };
 // One cached static locale bundle reduces added requests and guarantees dictionary order.
 const detailPackFiles=['car-mobility-data-v1.js','hp-restaurants-data.js','hp-detail-category-names.js','hp-detail-options.js','hp-detail-terms.js','hp-detail-guides.js'];

@@ -1,7 +1,7 @@
 "use strict";
 (()=>{
  const {common,maps}=window.KokoWayBilingualData||{};if(!common||!maps)return;
- const sources=[...document.scripts].map(s=>s.src.split("/").pop());
+ const sources=[...document.scripts].flatMap(s=>s.dataset.hpSources?s.dataset.hpSources.split(" "):[s.src.split("/").pop()]);
  // Locale strings remain the source of truth. Page-local wording takes precedence.
  const dictionary=Object.assign(Object.create(null),common,...Object.values(maps),...sources.filter(s=>maps[s]).map(s=>maps[s]));
  const normalize=s=>String(s||"").replace(/\s+/g," ").trim();
