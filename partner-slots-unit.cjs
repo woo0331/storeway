@@ -5,14 +5,14 @@ const css=fs.readFileSync('public/assets/fit-v1.css','utf8');
 const win={};const ctx=vm.createContext({window:win});
 for(const file of ['hp-directory-data.js','hp-detail-terms.js','car-mobility-data-v1.js'])vm.runInContext(fs.readFileSync('public/assets/'+file,'utf8'),ctx);
 const cats=Object.keys(win.HPDirectory.data), packs=win.HPDetailText.packs,langs=Object.keys(packs);assert.equal(cats.length,19);assert.equal(langs.length,31);
-const renderer=js.slice(js.indexOf('function partnerEntry(){'),js.indexOf('async function load(){'));
+const renderer=js.slice(js.indexOf('function providerDirectory(rows){'),js.indexOf('function groupedListings(found){'))+js.slice(js.indexOf('function partnerEntry(){'),js.indexOf('async function load(){'));
 assert(renderer.includes('data-hp-partner-empty'));
 const escape=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let checks=0;
 for(const cat of cats)for(const lang of langs){
  const data={innerHTML:''},count={textContent:''},box={querySelector:s=>s==='.fit-result-content'?data:s==='.fit-result-count'?count:null,querySelectorAll:()=>[]};
  const pack=packs[lang],state={sort:'recent',view:'list',specs:cat==='car'?{use:'airport'}:{},q:'',region:'all'};
- const c=vm.createContext({cat,window:{},document:{dispatchEvent(){}},CustomEvent:function(){},data,box,state,offers:[],status:'ready',shown:6,unitField:null,filterChips(){},comparison(){},regionNavigator(){},syncChoiceControls(){},included:()=>false,priceSortable:()=>false,conditions:()=>({}),matches:()=>true,mainField:()=>null,groupedListings:()=>'<article class="fit-offer">QA fixture only</article>',E:escape,L:(en,ko,vi)=>lang==='ko'?ko:lang==='vi'?vi:pack[en]||en,T:a=>pack[a[0]]||a[0],bi:a=>escape(pack[a[0]]||a[0]),mobility:cat==='car'?win.HPMobilityData:null,M:k=>win.HPMobilityData.t(k,lang),persist(){},Date});
+ const c=vm.createContext({cat,window:{},document:{dispatchEvent(){}},CustomEvent:function(){},data,box,state,activeProvider:'',offers:[],status:'ready',shown:6,unitField:null,filterChips(){},comparison(){},regionNavigator(){},syncChoiceControls(){},included:()=>false,priceSortable:()=>false,conditions:()=>({}),matches:()=>true,mainField:()=>null,groupedListings:()=>'<article class="fit-offer">QA fixture only</article>',E:escape,L:(en,ko,vi)=>lang==='ko'?ko:lang==='vi'?vi:pack[en]||en,T:a=>pack[a[0]]||a[0],bi:a=>escape(pack[a[0]]||a[0]),mobility:cat==='car'?win.HPMobilityData:null,M:k=>win.HPMobilityData.t(k,lang),persist(){},Date});
  vm.runInContext(renderer+'\ndraw(box)',c);
  assert(data.innerHTML.includes('data-hp-partner-empty="'+cat+'"'));
  assert(data.innerHTML.includes('kind=partner&amp;category='+cat));
@@ -23,9 +23,9 @@ for(const cat of cats)for(const lang of langs){
  assert(/0/.test(count.textContent));
  // Do not claim empty market when loading, failure, no filter match, or a verified result exists.
  for(const status of ['idle','loading','failed']){c.status=status;vm.runInContext('draw(box)',c);assert(!data.innerHTML.includes('data-hp-partner-empty'));}
- c.status='ready';c.offers=[{id:'fixture'}];c.matches=()=>false;vm.runInContext('draw(box)',c);assert(!data.innerHTML.includes('data-hp-partner-empty'));assert(/clear-search/.test(data.innerHTML));
+ c.status='ready';c.offers=[{id:'fixture',provider:'QA ONLY'}];c.matches=()=>false;vm.runInContext('draw(box)',c);assert(!data.innerHTML.includes('data-hp-partner-empty'));assert(/clear-search/.test(data.innerHTML));
  c.matches=()=>true;
- if(cat!=='home'){vm.runInContext('draw(box)',c);assert(!data.innerHTML.includes('data-hp-partner-empty'));assert(data.innerHTML.includes('fit-offer'));}
+ if(cat!=='home'){vm.runInContext('draw(box)',c);assert(!data.innerHTML.includes('data-hp-partner-empty'));assert(data.innerHTML.includes('fit-offer'));assert(data.innerHTML.includes('fit-provider-directory'));assert(data.innerHTML.includes(escape(pack['Approved providers'])));assert(data.innerHTML.includes('QA ONLY'));}
  checks++;
 }
 assert(css.includes('grid-template-columns:minmax(0,1fr)'));assert(css.includes('@media(max-width:620px)'));

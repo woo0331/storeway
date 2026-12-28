@@ -34,6 +34,39 @@ pt|Explorar opções|Comparar opções|Escolher este tipo|Selecionado|Preparar u
 ar|استكشف الخيارات|قارن الخيارات|اختر هذا النوع|تم الاختيار|جهّز خطة|أسئلة شائعة|اعثر على الخيارات المناسبة|احفظ الخدمة|قارن الأنواع المختارة|المعايير|الاستخدام الأنسب|ما يجب التحقق منه|السعر / الأهلية|تحقق مباشرة مع مقدم الخدمة أو المنظم|إعادة ضبط|اختر خدمة|الإعلانات المعتمدة|مقدم الخدمة|مدة العقد|الرسوم الشهرية|رسوم التركيب|التأمين|تكاليف إضافية|التكلفة الإجمالية|لا توجد إعلانات مطابقة|عرض التفاصيل|إخفاء التفاصيل|اطلب السعر|مسح عوامل التصفية|طلب استشارة|قبل الذهاب|اختر خياراً|الخيارات المتاحة|نتائج البحث|عرض النص الأصلي|الخصوصية|لا توجد عروض معتمدة بعد|ستظهر معلومات مقدمي الخدمات هنا بعد موافقة HANPORT.|قدّم طلب الانضمام كشريك|منطقة الخدمة / اللغات المدعومة|تسجيل المنتجات (الشركاء المعتمدون)`;
 const packs=Object.fromEntries(rows.split('\n').map(row=>{const [l,...v]=row.split('|');if(v.length!==keys.length)throw Error('Invalid terminology row '+l+' '+v.length);return [l,Object.fromEntries(keys.map((k,i)=>[k,v[i]]))]}));
 const aliases={'Select a service':'Choose a service','Choose service':'Choose a service','Select an option':'Choose an option','Browse approved listings':'Approved listings','Approved local services':'Approved listings','Monthly cost':'Monthly fee','Monthly payment':'Monthly fee','Installation cost':'Installation fee','Extra costs':'Additional costs','Clear search filters':'Clear filters','Available types':'Available options','Search result':'Search results','Privacy policy':'Privacy'};
+// Public provider directory vocabulary, complete for all supported locales.
+const providerRows=`en|Approved providers|All
+ko|승인 입점업체|전체
+vi|Nhà cung cấp đã duyệt|Tất cả
+zh-CN|已审核入驻商家|全部
+zh-TW|已審核入駐商家|全部
+ne|स्वीकृत सेवा प्रदायकहरू|सबै
+km|អ្នកផ្តល់សេវាដែលបានអនុម័ត|ទាំងអស់
+uz|Tasdiqlangan xizmat ko‘rsatuvchilar|Barchasi
+fil|Mga aprubadong provider|Lahat
+lo|ຜູ້ໃຫ້ບໍລິການທີ່ອະນຸມັດແລ້ວ|ທັງໝົດ
+id|Penyedia yang disetujui|Semua
+jv|Panyedhiya sing disetujoni|Kabeh
+my|အတည်ပြုထားသော ဝန်ဆောင်မှုပေးသူများ|အားလုံး
+th|ผู้ให้บริการที่ได้รับอนุมัติ|ทั้งหมด
+mn|Зөвшөөрсөн үйлчилгээ үзүүлэгчид|Бүгд
+si|අනුමත සේවා සපයන්නන්|සියල්ල
+ja|審査済みの加盟事業者|すべて
+bn|অনুমোদিত সেবাদাতা|সব
+ru|Одобренные поставщики|Все
+kk|Мақұлданған қызмет көрсетушілер|Барлығы
+ur|منظور شدہ خدمت فراہم کنندگان|سب
+hi|स्वीकृत सेवा प्रदाता|सभी
+ky|Бекитилген кызмат көрсөтүүчүлөр|Баары
+fr|Prestataires approuvés|Tous
+ms|Penyedia yang diluluskan|Semua
+es|Proveedores aprobados|Todos
+tr|Onaylı hizmet sağlayıcılar|Tümü
+de|Zugelassene Anbieter|Alle
+zu|Abahlinzeki abagunyaziwe|Konke
+pt|Prestadores aprovados|Todos
+ar|مقدمو الخدمات المعتمدون|الكل`;
+for(const row of providerRows.split('\n')){const [l,provider,all]=row.split('|');if(!packs[l]||!provider||!all)throw Error('Invalid provider locale '+l);packs[l]['Approved providers']=provider;if(!packs[l]['All'])packs[l]['All']=all;}
 const current=()=>{const code=window.KokoLocale?.current()?.code; if(code&&packs[code])return code;try{const l=JSON.parse(localStorage.getItem('kokoway.locale.v2'));if(packs[l])return l}catch{}return window.HPGlobal?.lang()||'en'};
 const normalize=s=>String(s??'').replace(/\s+/g,' ').trim();
 const auxiliaryKeys=["Commute check", "Contract / safety checklist", "Calculate my housing budget", "Questions for landlord · Korean", "Useful Korean phrases · copy"];

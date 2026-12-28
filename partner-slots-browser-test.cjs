@@ -30,14 +30,14 @@ const route=id=>win.HPDirectory.path(id);
   const {l,categories}=jobs[cursor++], c=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1,locale:l==='fil'?'fil-PH':l,serviceWorkers:'block'});
   await c.addInitScript(l=>{localStorage.setItem('kokoway.locale.v2',JSON.stringify(l));localStorage.setItem('kokoway.lang.v1',JSON.stringify(['ko','vi'].includes(l)?l:'en'));sessionStorage.setItem('hp-intro-seen','1')},l);
   let mode='empty',active='',pageErrors=[];
-  await c.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin!==base)return r.abort();if(u.pathname!=='/api/kokoway')return r.continue();let q;try{q=r.request().postDataJSON()}catch{return r.continue()}if(q?.op==='catalog_compare'){active=q.data.category;if(mode==='error')return r.fulfill({status:503,contentType:'application/json',body:'{"error":"unavailable"}'});const data=mode==='valid'?[fixture(active)]:mode==='expired'?[{...fixture(active),public_until:'2020-01-01T00:00:00Z'}]:[];return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({data})})}return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({data:[]})})});
+  await c.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin!==base)return r.abort();if(u.pathname!=='/api/kokoway')return r.continue();let q;try{q=r.request().postDataJSON()}catch{return r.continue()}if(q?.op==='catalog_compare'){active=q.data.category;if(mode==='error')return r.fulfill({status:503,contentType:'application/json',body:'{"error":"unavailable"}'});const data=mode==='valid'?[fixture(active)]:mode==='providers'?[fixture(active),{...fixture(active),id:'12345678-0000-4000-8000-000000000002',title:'QA SECOND LISTING'},{...fixture(active),id:'12345678-0000-4000-8000-000000000003',provider:'QA OTHER PROVIDER'},{...fixture(active),id:'12345678-0000-4000-8000-000000000004',category:'not-this-category',provider:'QA WRONG CATEGORY'},{...fixture(active),id:'12345678-0000-4000-8000-000000000005',public_until:'2020-01-01T00:00:00Z',provider:'QA EXPIRED'}]:mode==='expired'?[{...fixture(active),public_until:'2020-01-01T00:00:00Z'}]:[];return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({data})})}return r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({data:[]})})});
   const p=await c.newPage();p.on('pageerror',e=>pageErrors.push(e.message));
   for(const cat of categories){
    try{pageErrors=[];mode='empty';await p.goto(base+(['ko','vi'].includes(l)?'/'+l:'')+route(cat),{waitUntil:'load',timeout:30000});
     const box=p.locator('[data-hp-partner-empty="'+cat+'"]');
     await box.waitFor({timeout:8000});
     await p.waitForFunction(({l,want})=>window.KokoLocale?.current()?.code===l&&document.querySelector('.fit-partner-apply')?.textContent===want,{l,want:packs[l]['Apply as a partner']},{timeout:8000});
-    assert.equal(active,cat);assert.equal(await box.locator('li').count(),3);assert.equal(await p.locator('.fit-offer').count(),0);
+    assert.equal(active,cat);assert.equal(await box.locator('li').count(),3);assert.equal(await p.locator('.fit-offer').count(),0);assert.equal(await p.locator('.fit-provider-directory').count(),0);
     assert.equal(await box.locator('.fit-partner-empty-copy p').textContent(),packs[l]['Provider details will appear here after HANPORT approval.']);
     if(cat!=='car')assert.equal(await box.locator('strong').textContent(),packs[l]['No approved listings yet']);
     const reg=box.locator('.fit-partner-register');assert.equal(await reg.textContent(),packs[l]['Register products (approved partners)']);assert.equal(new URL(await reg.getAttribute('href'),base).searchParams.get('category'),cat);const href=await box.locator('.fit-partner-apply').getAttribute('href');assert.equal(new URL(href,base).searchParams.get('kind'),'partner');assert.equal(new URL(href,base).searchParams.get('category'),cat);
@@ -59,6 +59,16 @@ const route=id=>win.HPDirectory.path(id);
     assert.equal(await p.locator('[data-hp-partner-empty]').count(),0);assert.equal(await p.locator('[data-hp-partner-tools]').count(),1);
     assert.equal(new URL(await p.locator('.fit-partner-register').getAttribute('href'),base).searchParams.get('category'),cat);
     assert.equal(await card.locator('.fit-provider-link').textContent(),'QA ONLY');
+    assert.equal(await p.locator('.fit-provider-directory h4').textContent(),'승인 입점업체');
+    assert.equal(await p.locator('.fit-provider-chip').count(),2);
+    assert.equal(await p.locator('.fit-provider-chip').last().textContent(),'QA ONLY');
+    // Provider grouping filters real approved offer cards, never exposes expired or other-category rows.
+    if(!process.env.HP_SCREENSHOTS){mode='providers';await p.reload();await p.waitForFunction(()=>document.querySelectorAll('.fit-provider-chip').length===3);
+      assert.equal(await p.locator('.fit-offer').count(),3);
+      await p.locator('.fit-provider-chip').filter({hasText:'QA OTHER PROVIDER'}).click();assert.equal(await p.locator('.fit-offer').count(),1);assert.equal(await p.locator('.fit-offer .fit-provider-link').textContent(),'QA OTHER PROVIDER');
+      await p.locator('.fit-provider-chip').first().click();assert.equal(await p.locator('.fit-offer').count(),3);
+      mode='valid';await p.reload();await card.waitFor();}
+
     assert(await p.locator('#kw-fit .fit-condition-panel').evaluate(n=>n.getBoundingClientRect().top<document.querySelector('#kw-fit .fit-result-heading').getBoundingClientRect().top));
     assert(await p.locator('#kw-fit .fit-result-heading').evaluate(n=>n.getBoundingClientRect().top<document.querySelector('#kw-fit .fit-consult').getBoundingClientRect().top));
     if(process.env.HP_SCREENSHOTS==='1'&&engine==='chromium'){
@@ -73,7 +83,7 @@ const route=id=>win.HPDirectory.path(id);
    mode='valid';await p.goto(target);await p.locator('.fit-offer').waitFor();assert.equal(await p.locator('[data-hp-partner-empty]').count(),0);assert.equal(await p.locator('.fit-offer .fit-provider').textContent().then(x=>x.includes('QA ONLY')),true);
    {const native=p.locator('[data-fit-field=region]').first(),trigger=p.locator('.hp-choice-field').filter({has:native}).locator('.hp-choice-trigger').first();if(await trigger.count()){await trigger.click();await p.locator('dialog[open] .hp-choice-option[data-value=busan]').click();assert.equal(await native.inputValue(),'busan')}else await native.selectOption('busan');}await p.locator('.fit-result-content .fit-empty').waitFor();assert.equal(await p.locator('[data-hp-partner-empty]').count(),0);
    await p.locator('[data-fit-action=clear-search]').click();await p.locator('.fit-offer').waitFor();
-   mode='expired';await p.reload();await p.locator('[data-hp-partner-empty=moving]').waitFor();assert.equal(await p.locator('.fit-offer').count(),0);
+   mode='expired';await p.reload();await p.locator('[data-hp-partner-empty=moving]').waitFor();assert.equal(await p.locator('.fit-offer').count(),0);assert.equal(await p.locator('.fit-provider-directory').count(),0);
    mode='error';await p.reload();await p.locator('[data-fit-action=retry]').waitFor();assert.equal(await p.locator('[data-hp-partner-empty]').count(),0);
    mode='valid';await p.locator('[data-fit-action=retry]').click();await p.locator('.fit-offer').waitFor();await p.goto(base+'/explore?tab=stays');await p.locator('#kw-fit').waitFor();assert.equal(await p.locator('#kw-fit').getAttribute('data-hp-partner-placement'),'before-travel-guide');await p.goto(base+'/explore?tab=plan');await p.locator('#kw-fit').waitFor({state:'attached'});assert(await p.locator('#kw-fit').isHidden());console.log('PASS all 19 real result surfaces; empty / real / filtered / expired / failed / retry states and travel placement');
   }catch(e){errors.push({l,cat:'state transitions',error:String(e.message).slice(0,400)})}

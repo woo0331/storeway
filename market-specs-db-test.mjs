@@ -21,7 +21,21 @@ try{
  for(const category of cats){
   const key=token(),p=await apply('partner',key,category,'ko');
   await assert.rejects(studio('partner_studio_dashboard',{token:key}));
-  await admin(true);await dis('admin_status',{id:p.id,status:'approved'});await admin(false);
+  await assert.rejects(dis('admin_offer',{id:p.id,title:'QA direct',description:'QA only',verified:true}));
+  await admin(true);
+  await assert.rejects(dis('admin_offer',{id:p.id,title:'QA direct',description:'QA only',verified:true}));
+  await dis('admin_status',{id:p.id,status:'approved'});
+  await assert.rejects(dis('admin_offer',{id:p.id,title:'QA direct',description:'QA only',verified:false}));
+  await admin(false);
+  assert.deepEqual(await grow('catalog_compare',{category}),[]);
+  await assert.rejects(dis('admin_offer',{id:p.id,title:'QA direct',description:'QA only',verified:true}));
+  await admin(true);
+  await dis('admin_offer',{id:p.id,title:'QA direct',description:'QA synthetic only',verified:true});
+  await admin(false);
+  const direct=await grow('catalog_compare',{category});
+  assert.equal(direct.length,1);assert.equal(direct[0].provider,'QA supplier');assert.equal(direct[0].category,category);assert.equal(direct[0].title,'QA direct');assert(!('partner_case' in direct[0]));
+  await admin(true);await dis('admin_offer_hide',{offer_id:direct[0].id});await admin(false);
+  assert.deepEqual(await grow('catalog_compare',{category}),[]);
   const offer={token:key,id:randomUUID(),title:'QA '+category,description:'QA synthetic information only',conditions:'QA conditions',monthly_krw:null,setup_krw:null,contract_months:null,languages:['ko','vi'],confirmed:true,revision:0};
   offer.specs=Object.fromEntries(schema[category].map(f=>[f.id,f.id==='province'?'gyeonggi':f.kind==='enum'?Object.keys(f.options)[0]:f.id==='map_lat_100'?3750:f.id==='map_lng_100'?12700:Math.min(30000,f.max)]));
   await assert.rejects(studio('partner_studio_submit',{...offer,specs:{...offer.specs,unrecognized:'secret'}}));
@@ -49,5 +63,5 @@ try{
  }
  await assert.rejects(grow('catalog_compare',{category:'invalid'}));
  assert.equal((await q("select count(*) n from kokoway_private.providers"))[0].n,0);
- console.log('PASS 19 category structured fields: submit, approval-only publishing, scoped public listing, expiry, no personal fields, admin category filter, no unapproved automatic provider.');
+ console.log('PASS 19 category direct admin create / hide and structured fields: submit, approval-only publishing, scoped public listing, expiry, no personal fields, admin category filter, no unapproved automatic provider.');
 }finally{await db.close()}
