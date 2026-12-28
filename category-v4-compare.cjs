@@ -32,7 +32,7 @@ let f=path.resolve(root,u.pathname==='/'?'index.html':decodeURIComponent(u.pathn
  if(dir==='after'){
   assert(dims.mode,'category mode absent');assert(dims.fields.length>=3,'key fields absent');const tabs=p.locator('#kw-fit .hp-v4-types .hp-v3-category-tabs');assert.equal(await tabs.count(),1);
   const button=tabs.locator('button').nth(1);const value=await button.getAttribute('data-value'),key=await button.getAttribute('data-key');await button.click();assert.equal(await button.getAttribute('aria-pressed'),'true');assert.equal(await p.locator('#kw-fit [data-market-filter="'+key+'"]').inputValue(),value);
-  const guide=p.locator('.hp-v4-guide-link');if(await guide.count()){const href=await guide.getAttribute('href');assert(await p.locator(href).count(),href+' target missing');await guide.click();assert(await p.locator(href).isVisible(),href+' not visible')}
+  const guide=p.locator('.hp-v4-guide-link');if(await guide.count()){const href=await guide.getAttribute('href');assert(await p.locator(href).count(),href+' target missing');await guide.click();await p.locator(href).waitFor({state:'visible',timeout:5000})}
   if(engine==='webkit'){for(const width of [320,390,430,768]){await p.setViewportSize({width,height:844});const d=await p.evaluate(()=>[document.documentElement.scrollWidth,document.documentElement.clientWidth]);assert(d[0]<=d[1]+3,'overflow at '+width)}await p.setViewportSize(d.viewport)}
  }
  row.ok=true;

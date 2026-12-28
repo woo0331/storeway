@@ -72,7 +72,16 @@ function apply(){
 function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;apply()})}
 document.addEventListener("click",event=>{
  const link=event.target.closest("a[href^='#']"),choose=event.target.closest("[data-choose],#plans [data-usage]");
- if(link){try{openTarget(document.getElementById(decodeURIComponent(link.hash.slice(1))))}catch{}}
+ if(link){try{
+  const id=decodeURIComponent(link.hash.slice(1));const target=document.getElementById(id);openTarget(target);
+  if(link.matches(".hp-v4-guide-link")&&target){
+   // WebKit can apply native hash scrolling before a localized disclosure has
+   // been opened. Open the real target after the next layout pass as well.
+   event.preventDefault();history.replaceState(history.state,"","#"+encodeURIComponent(id));
+   requestAnimationFrame(()=>{const n=document.getElementById(id);openTarget(n);
+    requestAnimationFrame(()=>{const current=document.getElementById(id);openTarget(current);current?.scrollIntoView({block:"start"});});});
+  }
+ }catch{}}
  if(choose)openTarget(document.getElementById("prepare"));
 },true);
 window.addEventListener("hashchange",followHash);document.addEventListener("kw:locale",schedule);
