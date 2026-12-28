@@ -125,3 +125,39 @@
  .home-page .hp-home-priority nav a span{font-size:13px}
 }
 @media(max-width:350px){.home-page .hp-home-priority nav a{padding:7px;gap:5px}.home-page .hp-home-priority nav a span{font-size:12px}.home-page #categories .hp-home-category strong{font-size:12px}}
+
+/* Two-tier HANPORT navigation: compact utility row, separate service rail. */
+.hp-directory-bar{background:#fff;border-block-end:1px solid #dce4ec;box-shadow:0 2px 8px #08244808}
+.hp-directory-inner{width:min(calc(100% - 40px),1340px);min-height:54px;gap:12px}
+.hp-directory-bar .hp-dir-open{min-width:64px;min-height:42px;padding:8px 11px;border-radius:7px;gap:6px;white-space:nowrap;max-width:none;font-size:13px;background:#0c2a4e;border-color:#0c2a4e}
+.hp-directory-bar .hp-dir-open-label{max-width:104px;overflow-wrap:anywhere;white-space:normal;text-align:start}
+.hp-directory-bar .hp-dir-chevron{font-size:13px}
+.hp-dir-mainlinks{flex:1;min-width:0;gap:0;align-self:stretch;scrollbar-width:thin;scrollbar-color:#b5c5d5 transparent;overscroll-behavior-inline:contain;scroll-padding-inline:6px}
+.hp-dir-mainlinks::-webkit-scrollbar{display:block;height:3px}
+.hp-dir-mainlinks::-webkit-scrollbar-thumb{background:#b5c5d5;border-radius:3px}
+.hp-directory-bar .hp-dir-mainlink{min-height:48px;position:relative;padding:10px 9px;border-radius:0;flex:0 0 auto;white-space:nowrap;font-family:var(--hp-ui-font,system-ui)!important;font-size:14px;font-weight:720;line-height:1.35;color:#142c48!important}
+.hp-directory-bar .hp-dir-mainlink:hover{color:#1a5095!important;background:#f1f5fa}
+.hp-directory-bar .hp-dir-mainlink[aria-current=page]{background:#edf3fb;color:#174889!important}
+.hp-dir-mainlink[aria-current=page]::after{content:"";height:3px;position:absolute;inset-inline:9px;bottom:0;background:#1e4e89;border-radius:2px 2px 0 0}
+.hp-dir-scroll-controls{display:flex;gap:3px;align-items:center;flex:none}
+.hp-dir-scroll-controls[data-overflow=false]{visibility:hidden}
+.hp-dir-scroll{width:32px;height:38px;padding:0;display:grid;place-items:center;color:#254b73;border:1px solid #d7e1ec;border-radius:7px;background:white;font-size:24px;line-height:1}
+.hp-dir-scroll:hover:not(:disabled){background:#edf3fb}
+.hp-dir-scroll:disabled{color:#b4c0ce;cursor:default;opacity:.6}
+.hp-directory-bar[dir=rtl] .hp-dir-scroll{transform:scaleX(-1)}
+.home-page .header .hp-utility-links{gap:clamp(13px,2vw,28px);font-size:14px;font-weight:600;min-width:0;align-items:center;margin-inline:auto}
+.home-page .header .hp-utility-links a{max-width:150px;line-height:1.35;text-align:center;overflow-wrap:anywhere;min-height:44px;display:flex;align-items:center;justify-content:center}
+.home-page .header .hp-utility-links a:hover{color:#174889}
+.home-page .header .hp-utility-links [data-hp-top-link=partner]{color:#174889;font-weight:750}
+@media(min-width:1021px){.home-page .header .header-inner{height:66px;min-height:66px}.home-page .header .hp-logo{flex:none}.home-page .header .header-actions{flex:none}}
+@media(max-width:1020px){.home-page .header .hp-utility-links{display:none}}
+@media(max-width:760px){
+ .hp-directory-inner{width:calc(100% - 20px);gap:7px;min-height:51px}
+ .hp-directory-bar .hp-dir-open{min-height:44px;min-width:55px;max-width:35%;padding:6px 8px;font-size:12px;gap:4px}
+ .hp-directory-bar .hp-dir-open-label{max-width:74px}
+ .hp-directory-bar .hp-dir-grid-icon{font-size:17px}
+ .hp-directory-bar .hp-dir-chevron{display:none}
+ .hp-directory-bar .hp-dir-mainlink{min-height:47px;font-size:13px;padding:9px 10px}
+ .hp-dir-scroll-controls{display:none}
+}
+@media(max-width:350px){.hp-directory-inner{width:calc(100% - 14px)}.hp-directory-bar .hp-dir-open-label{max-width:59px}}

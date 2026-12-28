@@ -12,17 +12,55 @@ const groupLabel=g=>g.id?U(g.id):G()?.t("All")||T(g.label);
 const localeDir=()=>["ar","ur"].includes(code())?"rtl":"ltr";
 const make=(tag,cl,txt)=>{let e=document.createElement(tag);if(cl)e.className=cl;if(txt!==undefined)e.textContent=txt;return e};
 const link=(url,cl,text)=>{let a=make("a",cl,text);a.href=url;return a};
-const catNow=()=>document.body.dataset.service||document.body.dataset.hub||((window.HPPagePath||location.pathname)==="/explore"?"travel":(window.HPPagePath||location.pathname)==="/daily"?new URLSearchParams(location.search).get("topic"):(window.HPPagePath||location.pathname)==="/club"?"community":"");
+const catNow=()=>{
+ const route=(window.HPPagePath||location.pathname).replace(/^\/(ko|vi)(?=\/|$)/,"");
+ return document.body.dataset.service||document.body.dataset.hub||({"/explore":"travel","/restaurants":"travel","/community":"community","/club":"community","/market":"used","/jobs":"jobs"}[route])||(route==="/daily"?new URLSearchParams(location.search).get("topic"):"");
+};
 const norm=s=>G()?.normalize(s)||String(s||"").toLowerCase();
-let bar,dialog,opener,query,results,filterGroup="",activeCode="",pending=false;
+let bar,dialog,opener,query,results,filterGroup="",activeCode="",pending=false,barObserver;
 const catLabel=id=>["en","ko","vi"].includes(code())?T(D.data[id].title):G()?.category(id)||D.data[id].title[0];
+// Revenue-driving services first, followed by settling in, daily essentials and discovery.
+// Every category keeps the original destination and complete accessible name.
+const barOrder=["internet","rental","mobile","moving","home","car","jobs","visa","health","transit","banking","education","shopping","food","used","benefits","neighborhood","community","travel"];
+const barShort={
+ ko:["인터넷·TV","가전렌탈","휴대폰","이사·청소","주거·부동산","자동차","일자리","비자·행정","병원·약국","교통","금융·송금","한국어·교육","쇼핑","식품","중고거래","혜택","동네생활","모임","숙소·여행"],
+ en:["Internet & TV","Appliance rental","Mobile & SIM","Moving & cleaning","Housing","Cars & mobility","Jobs","Visa & admin","Health","Transport","Banking","Korean & education","Shopping","Food","Secondhand","Benefits","Local life","Community","Travel"],
+ vi:["Internet","Thuê đồ","Điện thoại","Chuyển nhà","Nhà ở","Xe","Việc làm","Visa","Y tế","Giao thông","Ngân hàng","Giáo dục","Mua sắm","Thực phẩm","Đồ cũ","Ưu đãi","Khu phố","Cộng đồng","Du lịch"]
+};
+const localPath=url=>["ko","vi"].includes(code())?"/"+code()+url:url;
 function buildBar(){
  bar.lang=code();bar.dir=localeDir();bar.setAttribute("aria-label",U("all"));
  const wrap=make("div","hp-directory-inner"),open=make("button","hp-dir-open");
- open.type="button";open.setAttribute("aria-haspopup","dialog");open.setAttribute("aria-expanded",String(!!dialog?.open));open.append(make("span","hp-dir-grid-icon","☷"),make("span","",U("all")),make("span","hp-dir-chevron","⌄"));open.addEventListener("click",()=>show(open));
- const items=make("div","hp-dir-mainlinks");for(const id of ["internet","mobile","rental","moving","home","jobs","shopping","community","travel"]){let a=link(D.path(id),"hp-dir-mainlink",catLabel(id));if(id===catNow())a.setAttribute("aria-current","page");items.append(a)}
- wrap.append(open,items);bar.replaceChildren(wrap);
+ open.type="button";open.setAttribute("aria-haspopup","dialog");open.setAttribute("aria-expanded",String(!!dialog?.open));open.setAttribute("aria-label",U("all"));
+ const grid=make("span","hp-dir-grid-icon","☷"),chevron=make("span","hp-dir-chevron","⌄");grid.setAttribute("aria-hidden","true");chevron.setAttribute("aria-hidden","true");
+ open.append(grid,make("span","hp-dir-open-label",G()?.t("All")||U("all")),chevron);open.addEventListener("click",()=>show(open));
+ const items=make("div","hp-dir-mainlinks");items.id="hp-category-navigation";items.tabIndex=0;items.setAttribute("aria-label",U("all"));
+ for(const [i,id] of barOrder.entries()){
+  const full=catLabel(id),label=barShort[code()]?.[i]||full,a=link(localPath(D.path(id)),"hp-dir-mainlink",label);
+  a.dataset.hpNavId=id;a.setAttribute("aria-label",full);a.title=full;
+  if(id===catNow())a.setAttribute("aria-current","page");items.append(a);
+ }
+ const controls=make("div","hp-dir-scroll-controls"),prev=make("button","hp-dir-scroll","‹"),next=make("button","hp-dir-scroll","›");
+ for(const [b,key,step] of [[prev,"Back",-1],[next,"Next",1]]){
+  b.type="button";b.setAttribute("aria-label",G()?.t(key)||key);b.setAttribute("aria-controls",items.id);
+  b.addEventListener("click",()=>items.scrollBy({left:step*(bar.dir==="rtl"?-1:1)*Math.max(120,items.clientWidth*.68),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"}));
+ }
+ controls.append(prev,next);wrap.append(open,items,controls);bar.replaceChildren(wrap);
+ const sync=()=>{
+  const r=items.getBoundingClientRect(),first=items.firstElementChild?.getBoundingClientRect(),last=items.lastElementChild?.getBoundingClientRect();if(!first||!last)return;
+  const rtl=bar.dir==="rtl",overflow=items.scrollWidth>items.clientWidth+2;
+  controls.dataset.overflow=String(overflow);
+  prev.disabled=!overflow||(rtl?first.right<=r.right+2:first.left>=r.left-2);
+  next.disabled=!overflow||(rtl?last.left>=r.left-2:last.right<=r.right+2);
+ };
+ items.addEventListener("scroll",sync,{passive:true});barObserver?.disconnect();if(window.ResizeObserver){barObserver=new ResizeObserver(sync);barObserver.observe(items)}
+ requestAnimationFrame(()=>{
+  const active=items.querySelector("[aria-current=page]");
+  if(active){const a=active.getBoundingClientRect(),r=items.getBoundingClientRect();if(a.left<r.left)items.scrollBy({left:a.left-r.left-5});else if(a.right>r.right)items.scrollBy({left:a.right-r.right+5})}
+  sync();
+ });
 }
+
 function matches(id,q){const d=D.data[id];let text=[...d.title,catLabel(id),...(id==="travel"?[restaurantLabel(),"restaurant","restaurants","식당","맛집"]:[]),...(S[id]||[]).filter(f=>d.fields.includes(f.id)).flatMap(f=>Object.values(f.options||{}).flat())].join(" ");return !q||norm(text).includes(q)||(G()?.find(q)||[]).includes(id)}
 function content(){
  const q=norm(query.value.trim());results.replaceChildren();
@@ -72,6 +110,12 @@ function buildHome(){
  const grid=document.querySelector("#categories"),form=document.querySelector("#search-form"),input=document.querySelector("#search");
  if(!grid||!form||!input)return;
  const lang=code();
+ const topLabels={today:document.querySelector('[data-discovery="today"] h3')?.textContent||L("Today in Korea","오늘의 한국 생활","Hôm nay ở Hàn Quốc"),compare:G()?.t("Compare")||"Compare",partner:window.HPDetailText?.packs?.[lang]?.["Apply as a partner"]||L("Partner application","업체 입점 신청","Đăng ký đối tác")};
+ for(const a of document.querySelectorAll("[data-hp-top-link]")){
+  const key=a.dataset.hpTopLink,value=topLabels[key];if(value)homeText(a,value);a.lang=lang;a.dir="auto";
+  if(key==="today"){const route=localPath("/today");if(a.getAttribute("href")!==route)a.setAttribute("href",route)}
+ }
+ for(const [id,route] of [["cq-nav-quest","/quest"],["cq-nav-club","/club"]]){const a=document.getElementById(id);if(a&&a.getAttribute("href")!==localPath(route))a.setAttribute("href",localPath(route))}
  if(grid.dataset.hpHomeLocale!==lang||grid.querySelectorAll("a.hp-home-category").length!==Object.keys(D.data).length){
   const nodes=D.groups.map(g=>{
    const group=make("section","hp-catalog-group");group.dataset.group=g.id;group.dataset.count=g.cats.length+(g.id==="enjoy"?1:0);group.lang=lang;group.dir=localeDir();

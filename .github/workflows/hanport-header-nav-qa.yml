@@ -1,0 +1,31 @@
+name: HANPORT header navigation QA
+on:
+  push:
+    branches: [codex/hanport-header-nav-20261229]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node validate.mjs && node build-release.mjs
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/hanport-qa" --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/hanport-qa/node_modules/.bin/playwright" install --with-deps ${{ matrix.engine }}
+      - run: |
+          export NODE_PATH="$RUNNER_TEMP/hanport-qa/node_modules"
+          HP_QA_ENGINE=${{ matrix.engine }} node header-nav-browser-test.cjs
+      - if: matrix.engine == 'chromium' && always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: HANPORT-header-preview
+          path: qa-header/
+          if-no-files-found: ignore
