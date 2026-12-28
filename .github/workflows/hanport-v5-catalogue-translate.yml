@@ -1,0 +1,37 @@
+name: HANPORT one-time static catalogue localization (no API and no production)
+on:
+  push:
+    branches: [codex/hanport-v5-localization-20261228]
+    paths:
+      - scripts/catalogue-locale-source.cjs
+      - scripts/catalogue-translate.py
+      - .github/workflows/hanport-v5-catalogue-translate.yml
+permissions:
+  contents: read
+jobs:
+  translate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6]
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_XET: '1'
+      OMP_NUM_THREADS: '4'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: node scripts/catalogue-locale-source.cjs > /tmp/catalogue-request.json
+      - run: python -m pip install --disable-pip-version-check ctranslate2==4.8.5 sentencepiece==0.2.0 huggingface-hub==0.34.4 opencc-python-reimplemented==0.1.7
+      - run: |
+          mkdir -p localization-results
+          python scripts/catalogue-translate.py --shard ${{ matrix.shard }} --input /tmp/catalogue-request.json --output localization-results/shard-${{ matrix.shard }}.json
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: locale-shard-${{ matrix.shard }}
+          path: localization-results/
+          if-no-files-found: warn
