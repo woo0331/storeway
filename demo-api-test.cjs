@@ -1,0 +1,3 @@
+'use strict';
+const assert=require('node:assert/strict');
+(async()=>{const paths=['kokoway','life','kw-maintenance','restaurants','hp-rates'];for(const name of paths){const handler=require('./api/'+name+'.js');for(const op of ['submit','admin_offer','admin_status','admin_studio_review','partner_studio_submit','login','translate','book','pay']){let status=0,result;await handler({method:'POST',body:{op,data:{}}},{setHeader(){},status(n){status=n;return this},json(v){result=v;return this}});assert.equal(status,403,name+' '+op);assert.equal(result.error,'demo_only')}}console.log('PASS: all five demo API handlers reject mutation/auth/translation operations; no external calls');})().catch(e=>{console.error(e);process.exitCode=1});

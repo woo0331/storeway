@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
+if(process.env.VERCEL_ENV==='production'||process.env.VERCEL_TARGET_ENV==='production')throw Error('DEMO BRANCH: production deployment is prohibited');
 const src='public', out='dist', origin='https://storeway.co.kr', languages=['en','ko','vi'];
 const read=p=>fs.readFileSync(path.join(src,p),'utf8');
 const write=(p,body)=>{const f=path.join(out,p);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,body)};
@@ -209,3 +210,7 @@ const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www
 write('sitemap.xml',sitemap);
 assert.equal((sitemap.match(/<loc>/g)||[]).length,57);
 console.log('Release verified: 19 public pages x 3 languages = 57 canonical pages; CSS links '+sourceCss+' -> '+releaseCss+' across 19 English pages. Private/noindex pages preserved.');
+
+// Demo branch: inject before all page scripts. Never index the preview or promote it.
+function demoPreview(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const f=path.join(dir,e.name);if(e.isDirectory()){demoPreview(f);continue}if(!e.name.endsWith('.html'))continue;let html=fs.readFileSync(f,'utf8');html=html.replace(/<meta\s+name=["']robots["'][^>]*>/gi,'');html=html.replace(/<head>/i,'<head><meta name="robots" content="noindex,nofollow"><script defer src="/assets/hp-provider-demo.js"></script>');fs.writeFileSync(f,html)}}demoPreview(out);
+write('robots.txt','User-agent: *\nDisallow: /\n');write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>');

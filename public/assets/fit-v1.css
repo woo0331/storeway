@@ -370,3 +370,7 @@ html[lang=ko] :is(.detail-hero,.kw-hub-hero,.community-hero,.travel-hero) h1{wor
 .fit-provider-chip[aria-pressed="true"]{background:#153c72;color:#fff;border-color:#153c72}
 .fit-provider-chip:focus-visible{outline:2px solid #1a64ba;outline-offset:2px}
 @media(max-width:600px){.fit-provider-directory{padding:12px;margin-bottom:12px}.fit-provider-chip{padding:9px 12px;font-size:13px}}
+/* Preview-only illustrative images; sample entries are not verified provider photos. */
+.fit-offer[data-hp-demo-offer] .hp-demo-photo{position:relative;overflow:hidden;border-radius:10px}
+.fit-offer[data-hp-demo-offer] .hp-demo-photo figcaption{position:absolute;bottom:7px;right:7px;background:#102b49e8;color:#fff;border-radius:6px;padding:5px 8px;font-size:11px}
+.fit-offer[data-hp-demo-offer] .fit-offer-link:disabled{opacity:.65;cursor:not-allowed}
