@@ -19,19 +19,19 @@ const catNow=()=>{
 const norm=s=>G()?.normalize(s)||String(s||"").toLowerCase();
 let bar,dialog,opener,query,results,filterGroup="",activeCode="",pending=false,barObserver;
 const catLabel=id=>["en","ko","vi"].includes(code())?T(D.data[id].title):G()?.category(id)||D.data[id].title[0];
-// Revenue-driving services first, followed by settling in, daily essentials and discovery.
-// Every category keeps the original destination and complete accessible name.
-const barOrder=["internet","rental","mobile","moving","home","car","jobs","visa","health","transit","banking","education","shopping","food","used","benefits","neighborhood","community","travel"];
+// The header highlights ten primary services. The full directory retains all 19 categories.
+const barOrder=["internet","rental","mobile","moving","home","car","jobs","visa","health","banking"];
 const barShort={
- ko:["인터넷·TV","가전렌탈","휴대폰","이사·청소","주거·부동산","자동차","일자리","비자·행정","병원·약국","교통","금융·송금","한국어·교육","쇼핑","식품","중고거래","혜택","동네생활","모임","숙소·여행"],
- en:["Internet & TV","Appliance rental","Mobile & SIM","Moving & cleaning","Housing","Cars & mobility","Jobs","Visa & admin","Health","Transport","Banking","Korean & education","Shopping","Food","Secondhand","Benefits","Local life","Community","Travel"],
- vi:["Internet","Thuê đồ","Điện thoại","Chuyển nhà","Nhà ở","Xe","Việc làm","Visa","Y tế","Giao thông","Ngân hàng","Giáo dục","Mua sắm","Thực phẩm","Đồ cũ","Ưu đãi","Khu phố","Cộng đồng","Du lịch"]
+ ko:["인터넷·TV","가전렌탈","휴대폰","이사·청소","주거·부동산","자동차","일자리","비자·행정","병원·약국","금융·송금"],
+ en:["Internet & TV","Appliance rental","Mobile & SIM","Moving & cleaning","Housing","Cars & mobility","Jobs","Visa & admin","Health","Banking"],
+ vi:["Internet","Thuê đồ","Điện thoại","Chuyển nhà","Nhà ở","Xe","Việc làm","Visa","Y tế","Ngân hàng"]
 };
+const barLabel=()=>core()?L("Main services","주요 서비스","Dịch vụ chính"):(window.KokoLocale?.current()?.services||U("all"));
 const localPath=url=>["ko","vi"].includes(code())?"/"+code()+url:url;
 function buildBar(){
- bar.lang=code();bar.dir=localeDir();bar.setAttribute("aria-label",U("all"));
+ bar.lang=code();bar.dir=localeDir();bar.setAttribute("aria-label",barLabel());
  const wrap=make("div","hp-directory-inner");
- const items=make("div","hp-dir-mainlinks");items.id="hp-category-navigation";items.tabIndex=0;items.setAttribute("aria-label",U("all"));
+ const items=make("div","hp-dir-mainlinks");items.id="hp-category-navigation";items.tabIndex=0;items.setAttribute("aria-label",barLabel());
  for(const [i,id] of barOrder.entries()){
   const full=catLabel(id),label=barShort[code()]?.[i]||full,a=link(localPath(D.path(id)),"hp-dir-mainlink",label);
   a.dataset.hpNavId=id;a.setAttribute("aria-label",full);a.title=full;

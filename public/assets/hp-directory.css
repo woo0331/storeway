@@ -161,3 +161,13 @@
  .hp-dir-scroll-controls{display:none}
 }
 @media(max-width:350px){.hp-directory-inner{width:calc(100% - 14px)}.hp-directory-bar .hp-dir-open-label{max-width:59px}}
+
+
+/* Primary services: spread ten shortcuts across available desktop space; keep mobile scroll. */
+@media(min-width:761px){
+ .hp-directory-bar .hp-dir-mainlinks .hp-dir-mainlink{flex:1 0 auto;justify-content:center;min-height:50px;font-size:15px;padding:10px 12px;font-weight:720}
+ .hp-dir-scroll-controls[data-overflow=false]{display:none}
+}
+@media(max-width:760px){
+ .hp-directory-bar .hp-dir-mainlinks .hp-dir-mainlink{flex:0 0 auto;font-size:14px;padding-inline:11px}
+}
