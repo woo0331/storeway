@@ -399,7 +399,7 @@ function draw(box){
  const list=box.querySelector(".fit-result-content");if(!list)return;filterChips(box);comparison(box);regionNavigator(box);if(cat==="home"&&status!=="ready")document.dispatchEvent(new CustomEvent("hp:housing-results",{detail:{rows:[],status,loaded:false,conditions:conditions()}}));
  const sort=box.querySelector('[data-fit-sort]');if(sort){for(const opt of sort.options)if(["price_low","price_high"].includes(opt.value)){opt.disabled=!priceSortable();if(mainField())opt.textContent=T(mainField().label)+" · "+(opt.value==="price_low"?L("low to high","낮은 순","tăng dần"):L("high to low","높은 순","giảm dần"))}if(!priceSortable()&&["price_low","price_high"].includes(state.sort)){state.sort="recommended";persist();sort.value=state.sort}}
  syncChoiceControls(box);
- const count=box.querySelector('.fit-result-count');const titleCount=n=>{if(count)count.textContent=L(n+" results",n+"건",n+" kết quả")};
+ const count=box.querySelector('.fit-result-count');const titleCount=n=>{if(count){const formatted=new Intl.NumberFormat(localeDefault()).format(n);count.textContent=L("Published listings","공개 정보","Tin đã công bố")+" "+formatted;}};
  for(const t of box.querySelectorAll('.fit-view-group,.fit-list-tools'))t.hidden=status!=='ready'||!offers.length||included();
  const priceLimit=box.querySelector('[data-market-filter=price_krw]');if(priceLimit&&unitField){priceLimit.disabled=!state.specs[unitField];priceLimit.closest('label')?.classList.toggle('hp-unit-unavailable',priceLimit.disabled);}
  if(count)count.textContent=status==="loading"||status==="idle"?L("Loading","조회 중","Đang tải"):status==="failed"?L("Lookup failed","조회 실패","Tải thất bại"):"";

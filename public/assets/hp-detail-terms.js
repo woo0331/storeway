@@ -99,6 +99,38 @@ pt|Velocidade|Franquia de dados|Ativação|Instalação|Horário de trabalho|Alo
 ar|السرعة|حجم البيانات|التفعيل|التركيب|جدول العمل|السكن|طريقة الاستشارة|سعر المنتج|التوصيل|الاستلام الذاتي|حالة المنتج|صيغة اللقاء|القسم الطبي|ساعات العمل|جدول الخدمة|المستوى|نوع المطبخ|التوافر|متاح|غير متاح`.split('\n');
 const catalogueKeys=catalogueRows.shift().split('|').slice(1);
 for(const row of catalogueRows){const [l,...values]=row.split('|');if(!packs[l]||values.length!==catalogueKeys.length||values.some(v=>!v.trim()))throw Error('Invalid catalogue locale '+l);for(const [i,k] of catalogueKeys.entries())if(!packs[l][k])packs[l][k]=values[i];}
+// Count published listings, not legal entities or approved companies.
+for(const row of `en|Published listings
+ko|공개 정보
+vi|Tin đã công bố
+zh-CN|已发布信息
+zh-TW|已發布資訊
+ne|प्रकाशित विवरणहरू
+km|ព័ត៌មានដែលបានផ្សព្វផ្សាយ
+uz|E’lon qilingan ma’lumotlar
+fil|Mga nailathalang listing
+lo|ລາຍການທີ່ເຜີຍແຜ່
+id|Listing yang dipublikasikan
+jv|Dhaptar sing diterbitake
+my|ထုတ်ပြန်ထားသော အချက်အလက်များ
+th|รายการที่เผยแพร่
+mn|Нийтлэгдсэн мэдээлэл
+si|ප්‍රකාශිත ලැයිස්තු
+ja|公開中の掲載情報
+bn|প্রকাশিত তালিকা
+ru|Опубликованные предложения
+kk|Жарияланған ұсыныстар
+ur|شائع شدہ فہرستیں
+hi|प्रकाशित सूचियाँ
+ky|Жарыяланган маалыматтар
+fr|Annonces publiées
+ms|Senarai diterbitkan
+es|Anuncios publicados
+tr|Yayımlanan ilanlar
+de|Veröffentlichte Angebote
+zu|Uhlu olushicilelwe
+pt|Anúncios publicados
+ar|الإعلانات المنشورة`.split('\n')){const [l,v]=row.split('|');packs[l]['Published listings']=v;}
 const current=()=>{const code=window.KokoLocale?.current()?.code; if(code&&packs[code])return code;try{const l=JSON.parse(localStorage.getItem('kokoway.locale.v2'));if(packs[l])return l}catch{}return window.HPGlobal?.lang()||'en'};
 const normalize=s=>String(s??'').replace(/\s+/g,' ').trim();
 const auxiliaryKeys=["Commute check", "Contract / safety checklist", "Calculate my housing budget", "Questions for landlord · Korean", "Useful Korean phrases · copy"];

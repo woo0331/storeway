@@ -12,7 +12,7 @@ let checks=0;
 for(const cat of cats)for(const lang of langs){
  const data={innerHTML:''},count={textContent:''},box={querySelector:s=>s==='.fit-result-content'?data:s==='.fit-result-count'?count:null,querySelectorAll:()=>[]};
  const pack=packs[lang],state={sort:'recent',view:'list',specs:cat==='car'?{use:'airport'}:{},q:'',region:'all'};
- const c=vm.createContext({cat,window:{},document:{dispatchEvent(){}},CustomEvent:function(){},data,box,state,activeProvider:'',offers:[],status:'ready',shown:6,unitField:null,filterChips(){},comparison(){},regionNavigator(){},syncChoiceControls(){},included:()=>false,priceSortable:()=>false,conditions:()=>({}),matches:()=>true,mainField:()=>null,groupedListings:()=>'<article class="fit-offer">QA fixture only</article>',E:escape,L:(en,ko,vi)=>lang==='ko'?ko:lang==='vi'?vi:pack[en]||en,T:a=>pack[a[0]]||a[0],bi:a=>escape(pack[a[0]]||a[0]),mobility:cat==='car'?win.HPMobilityData:null,M:k=>win.HPMobilityData.t(k,lang),persist(){},Date});
+ const c=vm.createContext({cat,window:{},document:{dispatchEvent(){}},CustomEvent:function(){},data,box,state,localeDefault:()=>lang,activeProvider:'',offers:[],status:'ready',shown:6,unitField:null,filterChips(){},comparison(){},regionNavigator(){},syncChoiceControls(){},included:()=>false,priceSortable:()=>false,conditions:()=>({}),matches:()=>true,mainField:()=>null,groupedListings:()=>'<article class="fit-offer">QA fixture only</article>',E:escape,L:(en,ko,vi)=>lang==='ko'?ko:lang==='vi'?vi:pack[en]||en,T:a=>pack[a[0]]||a[0],bi:a=>escape(pack[a[0]]||a[0]),mobility:cat==='car'?win.HPMobilityData:null,M:k=>win.HPMobilityData.t(k,lang),persist(){},Date});
  vm.runInContext(renderer+'\ndraw(box)',c);
  assert(data.innerHTML.includes('data-hp-partner-empty="'+cat+'"'));
  assert(data.innerHTML.includes('kind=partner&amp;category='+cat));
@@ -20,7 +20,7 @@ for(const cat of cats)for(const lang of langs){
  assert(data.innerHTML.includes(escape(pack['Apply as a partner'])));assert(data.innerHTML.includes(escape(pack['Register products (approved partners)'])));assert(data.innerHTML.includes('/partner-studio?category='+cat));
  assert(data.innerHTML.includes(escape(pack['Provider details will appear here after HANPORT approval.'])));
  assert(!data.innerHTML.includes('data-kw-offer-id='));
- assert(/0/.test(count.textContent));
+ assert(count.textContent.includes(new Intl.NumberFormat(lang).format(0)));assert(count.textContent.includes(pack['Published listings']));
  // Do not claim empty market when loading, failure, no filter match, or a verified result exists.
  for(const status of ['idle','loading','failed']){c.status=status;vm.runInContext('draw(box)',c);assert(!data.innerHTML.includes('data-hp-partner-empty'));}
  c.status='ready';c.offers=[{id:'fixture',provider:'QA ONLY'}];c.matches=()=>false;vm.runInContext('draw(box)',c);assert(!data.innerHTML.includes('data-hp-partner-empty'));assert(/clear-search/.test(data.innerHTML));

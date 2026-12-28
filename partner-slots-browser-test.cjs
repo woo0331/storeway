@@ -65,6 +65,8 @@ const route=id=>win.HPDirectory.path(id);
     // Provider grouping filters real approved offer cards, never exposes expired or other-category rows.
     if(!process.env.HP_SCREENSHOTS){mode='providers';await p.reload();await p.waitForFunction(()=>document.querySelectorAll('.fit-provider-chip').length===3);
       assert.equal(await p.locator('.fit-offer').count(),3);
+      assert.equal(await p.locator('.fit-result-count').textContent(),'공개 정보 3');
+      for(const w of [320,390,430,768,1440]){await p.setViewportSize({width:w,height:900});const sized=await p.locator('.fit-provider-directory').evaluate(n=>({self:n.scrollWidth,client:n.clientWidth,view:document.documentElement.clientWidth,doc:document.documentElement.scrollWidth,min:Math.min(...[...n.querySelectorAll('button')].map(b=>b.getBoundingClientRect().height))}));assert(sized.self<=sized.client+2&&sized.doc<=sized.view+3&&sized.min>=44,JSON.stringify(sized));}
       if(process.env.HP_PROVIDER_CAPTURE==='1'&&engine==='chromium'){
        fs.mkdirSync('qa-providers',{recursive:true});
        // These are isolated scenarios only — conspicuous label, no live vendor data.
