@@ -30,10 +30,7 @@ const barShort={
 const localPath=url=>["ko","vi"].includes(code())?"/"+code()+url:url;
 function buildBar(){
  bar.lang=code();bar.dir=localeDir();bar.setAttribute("aria-label",U("all"));
- const wrap=make("div","hp-directory-inner"),open=make("button","hp-dir-open");
- open.type="button";open.setAttribute("aria-haspopup","dialog");open.setAttribute("aria-expanded",String(!!dialog?.open));open.setAttribute("aria-label",U("all"));
- const grid=make("span","hp-dir-grid-icon","☷"),chevron=make("span","hp-dir-chevron","⌄");grid.setAttribute("aria-hidden","true");chevron.setAttribute("aria-hidden","true");
- open.append(grid,make("span","hp-dir-open-label",G()?.t("All")||U("all")),chevron);open.addEventListener("click",()=>show(open));
+ const wrap=make("div","hp-directory-inner");
  const items=make("div","hp-dir-mainlinks");items.id="hp-category-navigation";items.tabIndex=0;items.setAttribute("aria-label",U("all"));
  for(const [i,id] of barOrder.entries()){
   const full=catLabel(id),label=barShort[code()]?.[i]||full,a=link(localPath(D.path(id)),"hp-dir-mainlink",label);
@@ -45,7 +42,7 @@ function buildBar(){
   b.type="button";b.setAttribute("aria-label",G()?.t(key)||key);b.setAttribute("aria-controls",items.id);
   b.addEventListener("click",()=>items.scrollBy({left:step*(bar.dir==="rtl"?-1:1)*Math.max(120,items.clientWidth*.68),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"}));
  }
- controls.append(prev,next);wrap.append(open,items,controls);bar.replaceChildren(wrap);
+ controls.append(prev,next);wrap.append(items,controls);bar.replaceChildren(wrap);
  const sync=()=>{
   const r=items.getBoundingClientRect(),first=items.firstElementChild?.getBoundingClientRect(),last=items.lastElementChild?.getBoundingClientRect();if(!first||!last)return;
   const rtl=bar.dir==="rtl",overflow=items.scrollWidth>items.clientWidth+2;
@@ -96,7 +93,7 @@ function rebuildDialog(){
  const filters=make("nav","hp-dir-groups");filters.setAttribute("aria-label",U("title"));filterGroup="";
  for(const g of [{id:"",label:["All","전체","Tất cả"]},...D.groups]){const b=make("button","hp-dir-group-btn",groupLabel(g));b.type="button";b.dataset.group=g.id;b.setAttribute("aria-pressed",String(g.id===filterGroup));b.addEventListener("click",()=>{filterGroup=g.id;for(const x of filters.children)x.setAttribute("aria-pressed",String(x.dataset.group===filterGroup));content()});filters.append(b)}
  results=make("div","hp-dir-results");dialog.append(top,search,filters,results);document.body.append(dialog);content();
- dialog.addEventListener("close",()=>{bar?.querySelector(".hp-dir-open")?.setAttribute("aria-expanded","false");opener?.setAttribute("aria-expanded","false");opener?.focus()});
+ dialog.addEventListener("close",()=>{opener?.setAttribute("aria-expanded","false");opener?.focus()});
  dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
  if(was)dialog.showModal();
 }

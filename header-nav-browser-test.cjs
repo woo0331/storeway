@@ -21,12 +21,12 @@ async function verify(p,w,lang,active){
  await p.waitForTimeout(40);
  const result=await p.evaluate(()=>{const bar=document.querySelector('.hp-directory-bar'),items=bar.querySelector('.hp-dir-mainlinks'),open=bar.querySelector('.hp-dir-open'),head=document.querySelector('header'),rect=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height}},v=document.documentElement.clientWidth;
  const links=[...items.querySelectorAll('a')].map(a=>({id:a.dataset.hpNavId,href:a.getAttribute('href'),label:a.textContent,full:a.getAttribute('aria-label'),current:a.getAttribute('aria-current'),w:a.clientWidth,scroll:a.scrollWidth,height:rect(a).height}));
- return {lang:bar.lang,dir:bar.dir,links,bar:rect(bar),items:rect(items),open:rect(open),head:rect(head),viewport:v,openLabel:open.getAttribute('aria-label'),overflow:items.scrollWidth>items.clientWidth+2,controls:getComputedStyle(bar.querySelector('.hp-dir-scroll-controls')).display,top:[...document.querySelectorAll('.hp-utility-links a')].filter(a=>a.getClientRects().length).map(a=>({rect:rect(a),width:a.clientWidth,scroll:a.scrollWidth,text:a.textContent}))}
+ return {lang:bar.lang,dir:bar.dir,links,bar:rect(bar),items:rect(items),hasOpen:!!open,head:rect(head),viewport:v,overflow:items.scrollWidth>items.clientWidth+2,controls:getComputedStyle(bar.querySelector('.hp-dir-scroll-controls')).display,top:[...document.querySelectorAll('.hp-utility-links a')].filter(a=>a.getClientRects().length).map(a=>({rect:rect(a),width:a.clientWidth,scroll:a.scrollWidth,text:a.textContent}))}
  });
  assert.equal(result.lang,lang);assert.equal(result.dir,['ar','ur'].includes(lang)?'rtl':'ltr');
  assert.deepEqual(result.links.map(a=>a.id).sort(),[...ids].sort());
  for(const a of result.links){assert.equal(a.href,localized(D.path(a.id),lang));assert(a.label.trim()&&a.full.trim()&&a.height>=44&&a.scroll<=a.w+2,JSON.stringify(a));assert.equal(a.current,active===a.id?'page':null)}
- assert(result.bar.left>=-1&&result.bar.right<=result.viewport+1&&result.items.width>=55&&result.open.height>=42&&result.openLabel,JSON.stringify(result));
+ assert(result.bar.left>=-1&&result.bar.right<=result.viewport+1&&result.items.width>=55&&!result.hasOpen,JSON.stringify(result));
  for(const a of result.top)assert(a.rect.left>=-1&&a.rect.right<=result.viewport+1&&a.rect.top>=result.head.top-1&&a.rect.bottom<=result.head.bottom+1&&a.scroll<=a.width+3,JSON.stringify(a));
 }
 (async()=>{
@@ -42,7 +42,7 @@ async function verify(p,w,lang,active){
    await p.evaluate(()=>document.fonts.ready);
    for(const w of [320,390,768,1024,1440]){await verify(p,w,l,null);widths++}
    await p.setViewportSize({width:390,height:850});
-   await p.locator('.hp-dir-open').click();await p.locator('.hp-dir-dialog[open]').waitFor();assert.equal(await p.locator('.hp-dir-category').count(),19);assert.equal(await p.locator('.hp-dir-open').getAttribute('aria-expanded'),'true');
+   const browse=p.locator('.hp-primary-browse[data-hp-home-browse]');await browse.click();await p.locator('.hp-dir-dialog[open]').waitFor();assert.equal(await p.locator('.hp-dir-category').count(),19);assert.equal(await browse.getAttribute('aria-expanded'),'true');
    await p.locator('.hp-dir-close').click();assert.equal(await p.locator('.hp-dir-dialog[open]').count(),0);
    // Last category must be reachable via the independent horizontal rail.
    await p.locator('.hp-dir-mainlink[data-hp-nav-id=travel]').scrollIntoViewIfNeeded();
