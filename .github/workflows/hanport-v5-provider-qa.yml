@@ -41,4 +41,11 @@ jobs:
           "$RUNNER_TEMP/hanport-qa/node_modules/.bin/playwright" install --with-deps ${{ matrix.engine }}
       - run: |
           export NODE_PATH="$RUNNER_TEMP/hanport-qa/node_modules"
-          HP_SHARD=1 HP_SHARDS=31 HP_QA_ENGINE=${{ matrix.engine }} node partner-slots-browser-test.cjs
+          HP_PROVIDER_CAPTURE=1 HP_SHARD=1 HP_SHARDS=31 HP_QA_ENGINE=${{ matrix.engine }} node partner-slots-browser-test.cjs
+
+      - if: matrix.engine == 'chromium'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: HANPORT-V5-provider-preview
+          path: qa-providers/
+          if-no-files-found: error

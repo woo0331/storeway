@@ -28,5 +28,8 @@ for(const cat of cats)for(const lang of langs){
  if(cat!=='home'){vm.runInContext('draw(box)',c);assert(!data.innerHTML.includes('data-hp-partner-empty'));assert(data.innerHTML.includes('fit-offer'));assert(data.innerHTML.includes('fit-provider-directory'));assert(data.innerHTML.includes(escape(pack['Approved providers'])));assert(data.innerHTML.includes('QA ONLY'));}
  checks++;
 }
+const newTerms=['Speed','Data allowance','Activation','Installation','Work schedule','Accommodation','Consultation mode','Item price','Delivery','Pickup','Condition','Meeting format','Department','Opening hours','Service schedule','Level','Cuisine','Availability','Available','Not available'];
+for(const l of langs.filter(x=>!['en','ko','vi'].includes(x)))for(const k of newTerms)assert(typeof packs[l][k]==='string'&&packs[l][k].trim(),l+' '+k);
+console.log('PASS 28 x 20 explicit catalogue label mappings; all 31 provider-directory names.');
 assert(css.includes('grid-template-columns:minmax(0,1fr)'));assert(css.includes('@media(max-width:620px)'));
 console.log('PASS',checks,'category × locale combinations; truthful zero, loading, failure, filtered and available states; correct category intake links.');

@@ -65,6 +65,13 @@ const route=id=>win.HPDirectory.path(id);
     // Provider grouping filters real approved offer cards, never exposes expired or other-category rows.
     if(!process.env.HP_SCREENSHOTS){mode='providers';await p.reload();await p.waitForFunction(()=>document.querySelectorAll('.fit-provider-chip').length===3);
       assert.equal(await p.locator('.fit-offer').count(),3);
+      if(process.env.HP_PROVIDER_CAPTURE==='1'&&engine==='chromium'){
+       fs.mkdirSync('qa-providers',{recursive:true});
+       // These are isolated scenarios only — conspicuous label, no live vendor data.
+       await p.evaluate(()=>{const label=document.createElement('div');label.id='hp-qa-banner';label.textContent='HANPORT 검수용 · 가상 업체 데이터 (실제 입점업체 아님)';Object.assign(label.style,{padding:'12px',background:'#102b49',color:'white',textAlign:'center',fontWeight:'700',fontSize:'14px'});document.body.prepend(label)});
+       for(const [device,width] of [['PC',1440],['MOBILE',390]]){await p.setViewportSize({width,height:900});await p.screenshot({path:'qa-providers/'+cat+'-'+device+'.png',fullPage:true,animations:'disabled'});}
+       await p.evaluate(()=>document.querySelector('#hp-qa-banner')?.remove());
+      }
       await p.locator('.fit-provider-chip').filter({hasText:'QA OTHER PROVIDER'}).click();assert.equal(await p.locator('.fit-offer').count(),1);assert.equal(await p.locator('.fit-offer .fit-provider-link').textContent(),'QA OTHER PROVIDER');
       await p.locator('.fit-provider-chip').first().click();assert.equal(await p.locator('.fit-offer').count(),3);
       mode='valid';await p.reload();await card.waitFor();}
