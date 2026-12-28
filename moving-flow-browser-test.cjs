@@ -17,7 +17,7 @@ const server=http.createServer((req,res)=>{const u=new URL(req.url,'http://local
  await Promise.all([p.waitForURL('**/request?category=moving'),p.locator('#kw-fit [data-fit-action=consult]').click()]);let text=await p.locator('textarea[name=detail]').inputValue();for(const value of [date,'오전','경기','원룸','계단','엘리베이터'])assert(text.includes(value),'prefill missing '+value);assert.equal(submissions,0);
  // Cleaning-only hides destination controls including the custom trigger.
  await p.goto(base+'/ko/services/moving');await p.locator('#kw-fit .hp-moving-flow').waitFor();
- const svc=p.locator('select[data-market-filter=move]').first();const opt=await svc.locator('option[value=clean]').textContent();await choose('move','clean',opt.trim(),'data-market-filter');
+ const svc=p.locator('select[data-market-filter=move]').first();const type=p.locator('.hp-v3-category-tabs [data-key=move][data-value=clean]');await type.click();assert.equal(await type.getAttribute('aria-pressed'),'true');assert.equal(await svc.inputValue(),'clean');
  assert.equal(await p.locator('.hp-choice-field').filter({has:p.locator('select[data-hp-moving=destination]')}).isVisible(),false);
  assert.equal(await p.locator('.hp-choice-field').filter({has:p.locator('select[data-hp-moving=arrival]')}).isVisible(),false);
  assert.equal(errs.length,0,errs.join('; '));console.log('PASS',engine,'moving flow: responsive widths, immediate choice display, session persistence, review prefill, cleaned fields, zero real requests');

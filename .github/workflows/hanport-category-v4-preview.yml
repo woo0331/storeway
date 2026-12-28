@@ -1,0 +1,43 @@
+name: HANPORT category V4 before-after preview (no production)
+on:
+  push:
+    branches: [codex/hanport-category-v4-final-20261228]
+permissions:
+  contents: read
+jobs:
+  comparisons:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        if: matrix.engine == 'chromium'
+        with:
+          ref: 272891c1182304cecb4dfbeeabd30271aeb76217
+          path: qa-base
+          persist-credentials: false
+      - run: node validate.mjs && node build-release.mjs
+      - if: matrix.engine == 'chromium'
+        run: cd qa-base && node build-release.mjs
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/hanport-qa" --ignore-scripts --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/hanport-qa/node_modules/.bin/playwright" install --with-deps ${{ matrix.engine }}
+      - run: |
+          export NODE_PATH="$RUNNER_TEMP/hanport-qa/node_modules"
+          HP_COMPARE_MODE=${{ matrix.engine }} node category-v4-compare.cjs
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: HANPORT-v4-${{ matrix.engine }}
+          path: qa-v4/
+          if-no-files-found: warn
+      - if: matrix.engine == 'webkit'
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/hanport-qa/node_modules"
+          HP_QA_ENGINE=webkit node moving-flow-browser-test.cjs
