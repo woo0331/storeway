@@ -8,7 +8,17 @@ const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'t
 const seed=JSON.parse(fs.readFileSync('docs/qa-fixtures/restaurant-source-seed.json','utf8'));
 const dirs=process.env.HP_COMPARE_MODE==='webkit'?['after']:['before','after'];const engine=process.env.HP_COMPARE_MODE==='webkit'?'webkit':'chromium';
 const servers={};let result=[];
-function serverFor(dir){const root=roots[dir];return http.createServer((req,res)=>{const u=new URL(req.url,'http://localhost');if(u.pathname.startsWith('/api/')){res.writeHead(200,{'Content-Type':'application/json'});return res.end(JSON.stringify(u.pathname==='/api/restaurants'?{data:{items:seed,today:'2026-12-28'}}:{data:[]}))}
+function serverFor(dir){const root=roots[dir];return http.createServer(async(req,res)=>{const u=new URL(req.url,'http://localhost');if(u.pathname.startsWith('/api/')){
+ let q={};try{const chunks=[];for await(const chunk of req)chunks.push(chunk);q=JSON.parse(Buffer.concat(chunks))}catch{}
+ if(u.pathname==='/api/life'){
+  // Public browse is empty; membership operations must behave unauthenticated.
+  // Never mock an authenticated member or fabricate a post.
+  const allowed=['browse','facilities','public_reviews','daily_bulletins'].includes(q.op);
+  res.writeHead(allowed?200:401,{'Content-Type':'application/json'});
+  return res.end(JSON.stringify(allowed?{data:{items:[]}}:{error:'auth_required'}));
+ }
+ res.writeHead(200,{'Content-Type':'application/json'});return res.end(JSON.stringify(u.pathname==='/api/restaurants'?{data:{items:seed,today:'2026-12-28'}}:{data:[]}));
+ }
 let f=path.resolve(root,u.pathname==='/'?'index.html':decodeURIComponent(u.pathname.slice(1)));if(!path.extname(f))f=fs.existsSync(f+'/index.html')?f+'/index.html':f+'.html';if(!f.startsWith(root+path.sep)){res.writeHead(403);return res.end()}fs.readFile(f,(e,b)=>{res.writeHead(e?404:200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream'});res.end(e?'Missing':b)})})}
 (async()=>{
  for(const dir of dirs){const s=servers[dir]=serverFor(dir);await new Promise(r=>s.listen(0,'127.0.0.1',r))}
