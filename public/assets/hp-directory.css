@@ -229,3 +229,10 @@
  .hp-dir-dialog .hp-dir-detail-card .hp-dir-photo{width:67px}
 }
 @media(max-height:540px){.hp-dir-dialog[open]{display:block;overflow:auto}.hp-dir-dialog .hp-dir-results{overflow:visible}}
+
+/* Preserve intrinsic card and group heights; the results viewport scrolls instead
+   of shrinking grid rows and clipping labels on short and narrow screens. */
+.hp-dir-dialog .hp-dir-results{grid-auto-rows:max-content}
+.hp-dir-dialog .hp-dir-overview-card{min-height:max-content}
+.hp-dir-dialog .hp-dir-overview-card .hp-dir-category-head{flex:1 0 auto}
+.hp-dir-dialog .hp-dir-results[data-mode="detail"] .hp-dir-group{min-height:max-content}
