@@ -106,6 +106,7 @@ const renewCopy={
  benefit:["Benefits","혜택·이벤트","Ưu đãi"],
  support:["Customer care","고객센터","Hỗ trợ"],
  eyebrow:["HANPORT","HANPORT","HANPORT"],
+ browse:["Browse all services","서비스 전체보기","Xem tất cả dịch vụ"],
  subtitle:["The everyday platform for international residents","외국인을 위한 한국 생활 플랫폼","Nền tảng cuộc sống dành cho người nước ngoài"],
  journey:["Settle into Korea with HANPORT","한포트와 함께 쉽고 빠르게 한국에 정착하세요!","Định cư dễ dàng tại Hàn Quốc cùng HANPORT"],
  arrive:["Arrival & prep","입국 & 준비","Đến & chuẩn bị"],
@@ -126,7 +127,7 @@ const renewCopy={
 };
 const renewFallback=(key,fallback)=>{
  const cats={jobs:"jobs",learn:"education",community:"community",connect:"mobile",home:"home",findjob:"jobs",language:"education",friends:"community",food:"food",foodCTA:"food",travel:"travel",travelCTA:"travel",benefit:"benefits"};
- return cats[key]?catLabel(cats[key]):key==="services"?U("all"):key==="support"?(G()?.t("Contact")||fallback):fallback;
+ return cats[key]?catLabel(cats[key]):(key==="services"||key==="browse")?U("all"):key==="support"?(G()?.t("Contact")||fallback):fallback;
 };
 let homeBound=false, homeGroup="";
 function applyHomeGroup(grid,bar){const g=D.groups.find(x=>x.id===homeGroup);let n=0;for(const group of grid.querySelectorAll(".hp-catalog-group")){const hidden=!!g&&group.dataset.group!==g.id;if(group.hidden!==hidden)group.hidden=hidden}for(const a of grid.querySelectorAll("a.hp-home-category")){const show=!g||g.cats.includes(a.dataset.hpHomeId);if(a.hidden===show)a.hidden=!show;if(show)n++}for(const b of bar.querySelectorAll("button[data-hp-home-group]")){const on=b.dataset.hpHomeGroup===homeGroup;if(b.getAttribute("aria-pressed")!==String(on))b.setAttribute("aria-pressed",String(on))}grid.dataset.visibleCount=String(n);grid.dataset.restaurantVisible=String(!g||g.id==="enjoy");grid.classList.toggle("hp-single-group",!!g);const count=bar.querySelector(".hp-home-count");if(count)homeText(count,new Intl.NumberFormat(code()).format(n)+" / "+D.activeIds.length)}
@@ -150,7 +151,7 @@ function buildHome(){
  if(grid.dataset.hpHomeLocale!==lang||grid.querySelectorAll("a.hp-home-category").length!==D.activeIds.length){
   const nodes=D.activeIds.map(id=>{
    const d=D.data[id], a=link(localPath(D.path(id)),"category hp-home-category");a.lang=lang;a.dir=localeDir();a.dataset.hpHomeId=id;
-   const im=make("img","hp-home-category-image");im.src="/assets/"+d.icon;im.alt="";im.width=192;im.height=192;im.loading="lazy";im.decoding="async";
+   const im=make("img","hp-home-category-image");im.src="/assets/hp-v3-"+id+".webp";im.alt="";im.width=192;im.height=192;im.loading="lazy";im.decoding="async";
    const copy=make("div","hp-card-copy");copy.append(make("strong","",catLabel(id)));
    const secondary=make("small","hp-card-secondary",lang==="en"?d.title[1]:d.title[0]);secondary.lang=lang==="en"?"ko":"en";secondary.dir="ltr";copy.append(secondary,make("span","hp-card-arrow","›"));a.append(im,copy);return a;
   });grid.dataset.hpHomeLocale=lang;grid.dir=localeDir();grid.replaceChildren(...nodes);
