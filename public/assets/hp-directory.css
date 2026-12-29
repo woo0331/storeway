@@ -161,3 +161,71 @@
  .hp-dir-scroll-controls{display:none}
 }
 @media(max-width:350px){.hp-directory-inner{width:calc(100% - 14px)}.hp-directory-bar .hp-dir-open-label{max-width:59px}}
+
+/* HANPORT service browser – clean overview first; filters reveal orderly category options. */
+.hp-dir-dialog{width:min(1190px,calc(100vw - 32px));max-height:min(90dvh,880px);border:1px solid #daceb8;border-radius:19px;background:#f9f6ee;box-shadow:0 20px 75px #091a344c}
+.hp-dir-dialog .hp-dir-top{padding:21px 25px 17px;background:linear-gradient(110deg,#0a2038,#163952);align-items:center}
+.hp-dir-dialog .hp-dir-heading h2{font-size:clamp(22px,2.5vw,30px);font-weight:850;letter-spacing:-.035em}
+.hp-dir-dialog .hp-dir-heading p{font-size:13px;line-height:1.45;margin-top:5px}
+.hp-dir-dialog .hp-dir-close{width:44px;height:44px;min-width:44px;border-radius:50%;font-size:25px}
+.hp-dir-dialog .hp-dir-search-row{padding:16px 23px 10px;gap:12px}
+.hp-dir-dialog .hp-dir-search{min-height:46px;background:#fffefa;border:1px solid #d1c7b7;border-radius:11px;font-size:15px;outline-offset:1px}
+.hp-dir-dialog .hp-dir-result-count{color:#40566a;font-size:13px;font-weight:700;min-width:max-content}
+.hp-dir-dialog .hp-dir-groups{display:flex;flex-wrap:wrap;padding:0 23px 16px;gap:7px;overflow:visible}
+.hp-dir-dialog .hp-dir-group-btn{display:flex;align-items:center;justify-content:center;min-height:39px;border:1px solid #e2d8c7;background:#fffdfa;border-radius:9px;padding:8px 15px;font-size:13px;font-weight:750;color:#24394c;white-space:normal;text-align:center}
+.hp-dir-dialog .hp-dir-group-btn[aria-pressed=true]{color:#112c45;border-color:#cba75d;background:linear-gradient(180deg,#f9e4ae,#e8c474);box-shadow:0 1px 3px #614b1916}
+.hp-dir-dialog .hp-dir-results{padding:0 23px 23px;gap:10px;align-items:stretch;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:#c8c1b1 transparent}
+.hp-dir-dialog .hp-dir-results[data-mode="overview"]{grid-template-columns:repeat(7,minmax(0,1fr));align-content:start}
+.hp-dir-dialog .hp-dir-overview-card{min-width:0;display:flex;flex-direction:column;gap:0;background:#fffefa;padding:0;border:1px solid #e4dccf;border-radius:12px;overflow:hidden;box-shadow:0 2px 7px #1536540a;transition:border-color .15s,box-shadow .15s}
+.hp-dir-dialog .hp-dir-overview-card:hover{border-color:#c2ae83;box-shadow:0 4px 13px #15365416}
+.hp-dir-dialog .hp-dir-overview-card .hp-dir-category-head{display:grid;grid-template-columns:minmax(0,1fr) 18px;align-items:center;gap:0;min-width:0;min-height:0;flex:1}
+.hp-dir-dialog .hp-dir-photo{position:relative;display:block;overflow:hidden;min-width:0;background:#eee8db}
+.hp-dir-dialog .hp-dir-overview-card .hp-dir-photo{grid-column:1/-1;width:100%;aspect-ratio:1.426;border-radius:0}
+.hp-dir-dialog .hp-dir-photo .hp-dir-icon{display:block;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:0}
+.hp-dir-dialog .hp-dir-overview-card .hp-dir-category-name{font-size:15px;line-height:1.35;font-weight:800;color:#102a42;padding:10px 3px 9px 10px;overflow-wrap:anywhere;min-height:40px;display:flex;flex-direction:column;justify-content:center}
+.hp-dir-dialog .hp-dir-overview-card .hp-dir-arrow{font-size:22px;padding:0 8px 0 0;line-height:1;color:#153b56}
+.hp-dir-dialog .hp-dir-show-options{display:flex;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;width:100%;min-height:42px;padding:7px 4px;color:#344e63!important;background:#f5f1e8;border:0;border-top:1px solid #eee6d8;border-radius:0;cursor:pointer;text-decoration:none;font:650 12px/1.35 var(--hp-ui-font,system-ui);overflow-wrap:anywhere}
+.hp-dir-dialog .hp-dir-show-options:hover{color:#122a43!important;background:#f2e4bd}
+.hp-dir-dialog .hp-dir-photo .hp-screen-text{position:absolute;top:37%;left:58%;transform:translate(-50%,-50%) rotate(1deg);font-family:var(--hp-ui-font,system-ui);font-size:clamp(10px,1.05vw,17px);font-weight:800;color:white;letter-spacing:.12em;line-height:1.1;white-space:nowrap;pointer-events:none}
+.hp-dir-dialog .hp-dir-results[data-mode="detail"]{grid-template-columns:minmax(0,1fr);gap:13px}
+.hp-dir-dialog .hp-dir-results[data-mode="detail"] .hp-dir-group{border:1px solid #e1d9c9;border-radius:12px;overflow:hidden;background:#fffefa}
+.hp-dir-dialog .hp-dir-results[data-mode="detail"] .hp-dir-group-title{padding:11px 15px;font-size:15px;font-weight:850;color:#17334b;background:#ede5d5}
+.hp-dir-dialog .hp-dir-detail-card{display:grid;grid-template-columns:minmax(155px,210px) minmax(0,1fr);align-items:start;gap:15px;padding:13px 15px;background:#fffefa;border-bottom:1px solid #e8e1d6;border-radius:0}
+.hp-dir-dialog .hp-dir-detail-card:last-child{border-bottom:0}
+.hp-dir-dialog .hp-dir-detail-card .hp-dir-category-head{display:flex;align-items:center;gap:11px;min-height:52px;align-self:start;padding:2px 0}
+.hp-dir-dialog .hp-dir-detail-card .hp-dir-photo{width:70px;aspect-ratio:1.42;flex:none;border-radius:7px}
+.hp-dir-dialog .hp-dir-detail-card .hp-dir-photo .hp-screen-text{font-size:7px}
+.hp-dir-dialog .hp-dir-detail-card .hp-dir-category-name{font-size:15px;font-weight:800;line-height:1.35}
+.hp-dir-dialog .hp-dir-detail-card .hp-dir-sub-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(44px,auto);gap:7px;align-items:stretch;margin:0}
+.hp-dir-dialog .hp-dir-detail-card .hp-dir-sub{display:flex;justify-content:center;align-items:center;text-align:center;min-width:0;min-height:44px;max-width:100%;padding:8px 7px;background:#fdfbf6;color:#273e55!important;border:1px solid #e0d9cc;border-radius:8px;font-size:13px;font-weight:650;line-height:1.4;overflow-wrap:anywhere;word-break:normal}
+.hp-dir-dialog .hp-dir-detail-card .hp-dir-sub:hover{color:#12314e!important;border-color:#c2a765;background:#fbf0d2}
+.hp-dir-dialog .hp-dir-detail-card .hp-dir-extra{background:#f1f5f8;border:1px solid #c9d9e4;color:#244b70!important}
+.hp-dir-dialog .hp-dir-detail-card .hp-dir-sub small{font-size:11px}
+.hp-dir-dialog .hp-dir-empty{margin:0;padding:32px;border:1px solid #e1dacd;border-radius:12px;background:#fffefa}
+@media(min-width:761px) and (max-width:1020px){
+ .hp-dir-dialog .hp-dir-results[data-mode="overview"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .hp-dir-dialog .hp-dir-results[data-mode="detail"] .hp-dir-detail-card{grid-template-columns:minmax(150px,190px) minmax(0,1fr)}
+ .hp-dir-dialog .hp-dir-detail-card .hp-dir-sub-links{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .hp-dir-dialog{width:calc(100vw - 12px);max-height:94dvh;border-radius:16px}
+ .hp-dir-dialog .hp-dir-top{padding:15px 14px 13px}
+ .hp-dir-dialog .hp-dir-heading h2{font-size:22px}
+ .hp-dir-dialog .hp-dir-heading p{font-size:12px;line-height:1.4}
+ .hp-dir-dialog .hp-dir-close{width:42px;height:42px;min-width:42px}
+ .hp-dir-dialog .hp-dir-search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:11px 12px 9px;gap:8px}
+ .hp-dir-dialog .hp-dir-search{font-size:16px;min-height:44px;padding:9px 10px}
+ .hp-dir-dialog .hp-dir-result-count{font-size:12px;min-width:0;max-width:75px;text-align:center}
+ .hp-dir-dialog .hp-dir-groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 12px 12px;gap:5px}
+ .hp-dir-dialog .hp-dir-group-btn{min-width:0;min-height:41px;font-size:12px;padding:5px 3px;overflow-wrap:anywhere}
+ .hp-dir-dialog .hp-dir-results{padding:0 12px 13px;gap:9px}
+ .hp-dir-dialog .hp-dir-results[data-mode="overview"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hp-dir-dialog .hp-dir-overview-card .hp-dir-category-name{font-size:14px;padding:9px 0 8px 10px;min-height:41px}
+ .hp-dir-dialog .hp-dir-show-options{min-height:41px;font-size:12px}
+ .hp-dir-dialog .hp-dir-results[data-mode="detail"]{grid-template-columns:minmax(0,1fr)}
+ .hp-dir-dialog .hp-dir-detail-card{grid-template-columns:minmax(0,1fr);padding:12px;gap:9px}
+ .hp-dir-dialog .hp-dir-detail-card .hp-dir-sub-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .hp-dir-dialog .hp-dir-detail-card .hp-dir-sub{font-size:13px;min-height:44px}
+ .hp-dir-dialog .hp-dir-detail-card .hp-dir-photo{width:67px}
+}
+@media(max-height:540px){.hp-dir-dialog[open]{display:block;overflow:auto}.hp-dir-dialog .hp-dir-results{overflow:visible}}

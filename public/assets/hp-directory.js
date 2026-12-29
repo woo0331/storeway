@@ -55,28 +55,61 @@ function buildBar(){
 }
 
 function matches(id,q){const d=D.data[id];let text=[...d.title,catLabel(id),...(id==="food"?[restaurantLabel(),"restaurant","restaurants","식당","맛집","한식"]:[]),...(S[id]||[]).filter(f=>d.fields.includes(f.id)).flatMap(f=>Object.values(f.options||{}).flat())].join(" ");return !q||norm(text).includes(q)||(G()?.find(q)||[]).includes(id)}
+function setDirectoryGroup(id,focusId){
+ filterGroup=id;
+ for(const x of dialog.querySelectorAll(".hp-dir-group-btn"))x.setAttribute("aria-pressed",String(x.dataset.group===filterGroup));
+ content();
+ if(focusId){const target=results.querySelector('[data-service-id="'+focusId+'"] .hp-dir-category-head');target?.focus()}
+}
+const detailLabels={en:"Options",ko:"세부 항목",vi:"Tùy chọn","zh-CN":"细分服务","zh-TW":"細分服務",ne:"विकल्प",km:"ជម្រើស",uz:"Variantlar",fil:"Mga opsyon",lo:"ທາງເລືອກ",id:"Pilihan",jv:"Pilihan",my:"ရွေးချယ်စရာများ",th:"ตัวเลือก",mn:"Сонголтууд",si:"විකල්ප",ja:"詳細項目",bn:"বিকল্প",ru:"Варианты",kk:"Опциялар",ur:"اختیارات",hi:"विकल्प",ky:"Параметрлер",fr:"Options",ms:"Pilihan",es:"Opciones",tr:"Seçenekler",de:"Optionen",zu:"Izinketho",pt:"Opções",ar:"الخيارات"};
+function directoryPhoto(id,cl){
+ const frame=make("span",cl),img=make("img","hp-dir-icon");
+ img.src="/assets/hp-hd-"+id+".webp";img.alt="";img.width=736;img.height=516;img.loading="lazy";img.decoding="async";frame.append(img);
+ if(id==="education"){const screen=make("span","hp-screen-text","가 나 다");screen.lang="ko";screen.setAttribute("aria-hidden","true");frame.append(screen)}
+ return frame;
+}
+function directoryOptions(id){
+ const d=D.data[id],items=make("div","hp-dir-sub-links");
+ const first=(S[id]||[]).find(f=>f.id===d.fields[0]);
+ const subLink=(url,cl,label)=>{const txt=window.HPDetailText?.from(label,T(label))??T(label),a=link(localPath(url),cl,txt);if(!core()){a.lang=txt!==label[0]?code():"en";a.dir=txt!==label[0]?localeDir():"ltr";if(label[1]&&label[1]!==label[0]){const k=make("small","",label[1]);k.lang="ko";a.append(k)}}return a};
+ if(id!=="food"&&first)for(const [value,label] of Object.entries(first.options))items.append(subLink(D.href(id,first.id,value),"hp-dir-sub",label));
+ if(d.extra)for(const x of d.extra)items.append(subLink(x[3],"hp-dir-sub hp-dir-extra",x.slice(0,3)));
+ return items;
+}
+function directoryHead(id){
+ const head=link(localPath(D.href(id)),"hp-dir-category-head"),text=make("span","hp-dir-category-name",catLabel(id));
+ if(code()!=="ko"&&code()!=="en"){const sub=make("small","",D.data[id].title[1]);sub.lang="ko";sub.dir="ltr";text.append(sub)}
+ head.append(directoryPhoto(id,"hp-dir-photo"),text,make("span","hp-dir-arrow","›"));
+ return head;
+}
 function content(){
- const q=norm(query.value.trim());results.replaceChildren();
+ const q=norm(query.value.trim()),overview=!q&&!filterGroup;
+ results.replaceChildren();results.dataset.mode=overview?"overview":"detail";
  const visible=D.groups.filter(g=>!filterGroup||g.id===filterGroup);
  let total=0;
- for(const g of visible){
-  const ids=g.cats.filter(id=>matches(id,q));if(!ids.length)continue;
-  const sec=make("section","hp-dir-group");sec.append(make("h3","hp-dir-group-title",groupLabel(g)));
-  for(const id of ids){
-   total++;const d=D.data[id],card=make("div","hp-dir-category"),head=link(localPath(D.href(id)),"hp-dir-category-head");
-   const img=make("img","hp-dir-icon");img.src="/assets/"+d.icon;img.alt="";img.loading="lazy";
-   const text=make("span","hp-dir-category-name",catLabel(id));if(code()!=="ko"){const sub=make("small","",d.title[1]);sub.lang="ko";sub.dir="ltr";text.append(sub)}
-   head.append(img,text,make("span","hp-dir-arrow","›"));card.append(head);
-   const items=make("div","hp-dir-sub-links");
-   const first=(S[id]||[]).find(f=>f.id===d.fields[0]);
-   const subLink=(url,cl,label)=>{const txt=window.HPDetailText?.from(label,T(label))??T(label),a=link(localPath(url),cl,txt);if(!core()){a.lang=txt!==label[0]?code():"en";a.dir=txt!==label[0]?localeDir():"ltr";if(label[1]&&label[1]!==label[0]){const k=make("small","",label[1]);k.lang="ko";a.append(k)}}return a};
-   if(id!=="food"&&first)for(const [value,label] of Object.entries(first.options)){items.append(subLink(D.href(id,first.id,value),"hp-dir-sub",label))}
-   if(d.extra)for(const x of d.extra)items.append(subLink(x[3],"hp-dir-sub hp-dir-extra",x.slice(0,3)));
-
-   card.append(items);sec.append(card)
-  }results.append(sec)
+ if(overview){
+  for(const id of D.activeIds){
+   const group=D.groups.find(g=>g.cats.includes(id));if(!group)continue;
+   const card=make("div","hp-dir-category hp-dir-overview-card");card.dataset.serviceId=id;
+   const options=directoryOptions(id),head=directoryHead(id);card.append(head);
+   if(options.childElementCount){
+    const b=make("button","hp-dir-show-options",(detailLabels[code()]||detailLabels.en)+" · "+new Intl.NumberFormat(code()).format(options.childElementCount));b.type="button";b.setAttribute("aria-label",catLabel(id)+" · "+b.textContent);b.addEventListener("click",()=>setDirectoryGroup(group.id,id));card.append(b)
+   }else{const b=link(localPath(D.href(id)),"hp-dir-show-options",core()?L("View restaurants","추천 식당 보기","Xem nhà hàng"):catLabel(id));card.append(b)}
+   results.append(card);total++;
+  }
+ }else{
+  for(const g of visible){
+   const ids=g.cats.filter(id=>matches(id,q));if(!ids.length)continue;
+   const sec=make("section","hp-dir-group");sec.append(make("h3","hp-dir-group-title",groupLabel(g)));
+   for(const id of ids){
+    const card=make("div","hp-dir-category hp-dir-detail-card");card.dataset.serviceId=id;const items=directoryOptions(id);card.append(directoryHead(id));
+    if(items.childElementCount)card.append(items);
+    else{const only=make("div","hp-dir-sub-links");only.append(link(localPath(D.href(id)),"hp-dir-sub",core()?L("View restaurants","추천 식당 보기","Xem nhà hàng"):catLabel(id)));card.append(only)}
+    sec.append(card);total++;
+   }results.append(sec)
+  }
  }
- if(!total){results.append(make("p","hp-dir-empty",U("empty")))}
+ if(!total)results.append(make("p","hp-dir-empty",U("empty")));
  const count=dialog.querySelector(".hp-dir-result-count");count.textContent=core()?L(total+" services",total+"개 서비스",total+" dịch vụ"):new Intl.NumberFormat(code()).format(total)+" / "+D.activeIds.length;
  count.setAttribute("aria-label",U("all")+" "+count.textContent);results.scrollTop=0;
 }
@@ -85,9 +118,9 @@ function rebuildDialog(){
  dialog=make("dialog","hp-dir-dialog");dialog.dataset.noBilingual="";dialog.lang=code();dialog.dir=localeDir();dialog.setAttribute("aria-labelledby","hp-dir-title");
  const top=make("div","hp-dir-top"),title=make("div","hp-dir-heading");title.append(make("h2","",U("title")));title.firstChild.id="hp-dir-title";const intro=make("p","",core()?L("Find a category, then compare reviewed products and providers.","필요한 서비스를 선택하고 검수된 상품·업체를 비교하세요.","Chọn dịch vụ rồi so sánh sản phẩm và nhà cung cấp đã duyệt."):U("notice"));if(!core()){const help=link("/global","hp-dir-language-help",G()?.t("Language help")||"Language help");intro.append(make("span",""," "),help)}title.append(intro);
  const close=make("button","hp-dir-close","×");close.type="button";close.setAttribute("aria-label",U("close"));close.addEventListener("click",()=>dialog.close());top.append(title,close);
- const search=make("div","hp-dir-search-row");query=make("input","hp-dir-search");query.type="search";query.maxLength=80;query.placeholder=core()?L("Search services, e.g. KT, studio, SIM","서비스 검색: KT, 원룸, 유심","Tìm dịch vụ: KT, studio, SIM"):(window.KokoLocale?.current()?.search||G()?.t("Search")||"Search");query.setAttribute("aria-label",G()?.t("Search")||"Search");query.dir="auto";query.addEventListener("input",content);const count=make("span","hp-dir-result-count");count.setAttribute("role","status");search.append(query,count);
+ const search=make("div","hp-dir-search-row");query=make("input","hp-dir-search");query.type="search";query.maxLength=80;query.placeholder=core()?L("Search services, e.g. KT, studio, SIM","서비스 검색: KT, 원룸, 유심","Tìm dịch vụ: KT, studio, SIM"):(window.KokoLocale?.current()?.search||G()?.t("Search")||"Search");query.setAttribute("aria-label",G()?.t("Search")||"Search");query.dir="auto";query.addEventListener("input",content);const count=make("span","hp-dir-result-count");count.setAttribute("role","status");count.setAttribute("aria-live","polite");search.append(query,count);
  const filters=make("nav","hp-dir-groups");filters.setAttribute("aria-label",U("title"));filterGroup="";
- for(const g of [{id:"",label:["All","전체","Tất cả"]},...D.groups]){const b=make("button","hp-dir-group-btn",groupLabel(g));b.type="button";b.dataset.group=g.id;b.setAttribute("aria-pressed",String(g.id===filterGroup));b.addEventListener("click",()=>{filterGroup=g.id;for(const x of filters.children)x.setAttribute("aria-pressed",String(x.dataset.group===filterGroup));content()});filters.append(b)}
+ for(const g of [{id:"",label:["All","전체","Tất cả"]},...D.groups]){const b=make("button","hp-dir-group-btn",groupLabel(g));b.type="button";b.dataset.group=g.id;b.setAttribute("aria-pressed",String(g.id===filterGroup));b.addEventListener("click",()=>{setDirectoryGroup(g.id)});filters.append(b)}
  results=make("div","hp-dir-results");dialog.append(top,search,filters,results);document.body.append(dialog);content();
  dialog.addEventListener("close",()=>{opener?.setAttribute("aria-expanded","false");opener?.focus()});
  dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()}});
@@ -151,9 +184,11 @@ function buildHome(){
  if(grid.dataset.hpHomeLocale!==lang||grid.querySelectorAll("a.hp-home-category").length!==D.activeIds.length){
   const nodes=D.activeIds.map(id=>{
    const d=D.data[id], a=link(localPath(D.path(id)),"category hp-home-category");a.lang=lang;a.dir=localeDir();a.dataset.hpHomeId=id;
-   const im=make("img","hp-home-category-image");im.src="/assets/hp-v3-"+id+".webp";im.alt="";im.width=192;im.height=192;im.loading="lazy";im.decoding="async";
+   const im=make("img","hp-home-category-image");im.src="/assets/hp-hd-"+id+".webp";im.alt="";im.width=736;im.height=516;im.loading="lazy";im.decoding="async";
    const copy=make("div","hp-card-copy");copy.append(make("strong","",catLabel(id)));
-   const secondary=make("small","hp-card-secondary",lang==="en"?d.title[1]:d.title[0]);secondary.lang=lang==="en"?"ko":"en";secondary.dir="ltr";copy.append(secondary,make("span","hp-card-arrow","›"));a.append(im,copy);return a;
+   const secondary=make("small","hp-card-secondary",lang==="en"?d.title[1]:d.title[0]);secondary.lang=lang==="en"?"ko":"en";secondary.dir="ltr";copy.append(secondary,make("span","hp-card-arrow","›"));const photo=id==="education"?make("span","hp-home-category-visual"):im;
+   if(id==="education"){const screen=make("span","hp-screen-text","가 나 다");screen.lang="ko";screen.setAttribute("aria-hidden","true");photo.append(im,screen)}
+   a.append(photo,copy);return a;
   });grid.dataset.hpHomeLocale=lang;grid.dir=localeDir();grid.replaceChildren(...nodes);
  }
  const select=document.querySelector("#hp-search-category");

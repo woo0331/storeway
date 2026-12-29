@@ -453,3 +453,9 @@ body[data-hp-quality].hp-renew-home #hp-discovery-more [data-discovery="deals"] 
 body[data-hp-quality].hp-renew-home #hp-discovery-more [data-discovery="compare"] img{object-position:center 59%}
 body[data-hp-quality].hp-renew-home #hp-discovery-more [data-discovery="advisor"] img{object-position:center 22%}
 @media(max-width:700px){body[data-hp-quality].hp-renew-home #home h1 span{margin-inline-start:.13em}}
+
+/* Retina-ready category photographs, true text labels and a live Hangul study-screen overlay. */
+body[data-hp-quality].hp-renew-home #categories .hp-home-category strong{font-family:var(--hp-ui-font,"Pretendard Variable",system-ui)!important;text-rendering:optimizeLegibility}
+body[data-hp-quality].hp-renew-home #categories .hp-home-category .hp-home-category-image{image-rendering:auto}
+.hp-renew-home .hp-home-category-visual{display:block;position:relative;width:100%;min-width:0}
+.hp-renew-home .hp-home-category-visual .hp-screen-text{position:absolute;top:37%;left:58%;transform:translate(-50%,-50%) rotate(1deg);font:800 clamp(13px,1.5vw,22px)/1.1 var(--hp-ui-font,"Pretendard Variable",system-ui);color:white;letter-spacing:.12em;white-space:nowrap;pointer-events:none}
