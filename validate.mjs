@@ -29,7 +29,8 @@ const dirContext={window:{KokoLocale:{locales:localePacks,current:()=>localePack
 for(const file of ['hp-global-data.js','hp-directory-data.js','market-schema-v1.js'])vm.runInContext(fs.readFileSync('public/assets/'+file,'utf8'),dirContext);
 const {HPGlobal:G,HPDirectory:D,KWMarketSchema:S}=dirContext.window;
 const directoryIds=Object.keys(D.data);assert.equal(directoryIds.length,19);
-assert.equal(new Set(D.groups.flatMap(g=>g.cats)).size,19);
+assert.equal(new Set(D.groups.flatMap(g=>g.cats)).size,14);
+assert.equal(D.activeIds.length,14);assert.deepEqual([...D.activeIds].sort(),[...D.groups.flatMap(g=>g.cats)].sort());
 for(const id of directoryIds){const page=D.path(id).split('?')[0];assert(fs.existsSync('public'+page+'.html'),page);assert(fs.existsSync('public/assets/'+D.data[id].icon),id);assert(S[id]?.length,id);for(const l of localePacks){const label=G.category(id,l.code);assert(typeof label==='string'&&label.trim()&&label!==id,l.code+' '+id)}}
 for(const l of localePacks)for(const k of ['all','title','connect','settle','daily','shop','enjoy','empty','close','notice'])assert(G.directory(k,l.code)!==k,l.code+' '+k);
 const sitemap=fs.readFileSync('public/sitemap.xml','utf8'),publicUrls=[...sitemap.matchAll(/<loc>(https:\/\/storeway\.co\.kr[^<]*)<\/loc>/g)].map(m=>m[1]);assert.equal(new Set(publicUrls).size,publicUrls.length);

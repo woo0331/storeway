@@ -11,7 +11,7 @@
   loadServiceArt('.hp-pop i:not([data-icon="sim"]), #categories, #life-home, #life-summary, #journeys','/assets/kw-3d-icons-v1.webp');
   const copy={
     intro:['A local guide for international residents','외국인을 위한 한국 생활 가이드','Cẩm nang cho người nước ngoài tại Hàn Quốc'],
-    title:['Life in Korea,|made easier.','한국 생활을|더 쉽게.','Sống ở Hàn Quốc|dễ dàng hơn.'],
+    title:['Every moment of|life in Korea','한국 생활의|모든 순간','Mọi khoảnh khắc|cuộc sống tại Hàn Quốc'],
     desc:['From your first SIM to finding a home and a job, explore everyday services in your language.','여행부터 유학, 일자리와 집 구하기까지 필요한 정보를 내 언어로 찾아보세요.','Từ du lịch, du học đến tìm việc và nhà ở, khám phá các dịch vụ cho cuộc sống tại Hàn Quốc bằng tiếng Việt.'],
     search:['Search for SIM, housing, jobs…','유심, 집, 일자리 등을 검색하세요','Tìm SIM, nhà ở, việc làm…'],
     trip:['Short stays','단기 여행','Du lịch ngắn ngày'],short:['Travel & activities','여행과 즐길 거리','Du lịch và trải nghiệm'],

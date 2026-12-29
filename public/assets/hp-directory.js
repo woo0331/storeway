@@ -8,32 +8,28 @@ const T=a=>a[code()==="ko"?1:code()==="vi"?2:0]||a[0];
 const L=(a,b,c)=>T([a,b,c]);
 const core=()=>["en","ko","vi"].includes(code());
 const U=k=>G()?.directory(k)||k;
-const groupLabel=g=>g.id?U(g.id):G()?.t("All")||T(g.label);
+const groupLabel=g=>g.id==="shop"?(core()?T(g.label):G()?.category("food")+" · "+G()?.category("used")):g.id?U(g.id):G()?.t("All")||T(g.label);
 const localeDir=()=>["ar","ur"].includes(code())?"rtl":"ltr";
 const make=(tag,cl,txt)=>{let e=document.createElement(tag);if(cl)e.className=cl;if(txt!==undefined)e.textContent=txt;return e};
 const link=(url,cl,text)=>{let a=make("a",cl,text);a.href=url;return a};
 const catNow=()=>{
  const route=(window.HPPagePath||location.pathname).replace(/^\/(ko|vi)(?=\/|$)/,"");
- return document.body.dataset.service||document.body.dataset.hub||({"/explore":"travel","/restaurants":"travel","/community":"community","/club":"community","/market":"used","/jobs":"jobs"}[route])||(route==="/daily"?new URLSearchParams(location.search).get("topic"):"");
+ return document.body.dataset.service||document.body.dataset.hub||({"/explore":"travel","/restaurants":"food","/community":"community","/club":"community","/market":"used","/jobs":"jobs"}[route])||(route==="/daily"?new URLSearchParams(location.search).get("topic"):"");
 };
 const norm=s=>G()?.normalize(s)||String(s||"").toLowerCase();
 let bar,dialog,opener,query,results,filterGroup="",activeCode="",pending=false,barObserver;
-const catLabel=id=>["en","ko","vi"].includes(code())?T(D.data[id].title):G()?.category(id)||D.data[id].title[0];
+const catLabel=id=>["en","ko","vi"].includes(code())?T(D.data[id].title):id==="food"?restaurantLabel():G()?.category(id)||D.data[id].title[0];
 // Revenue-driving services first, followed by settling in, daily essentials and discovery.
 // Every category keeps the original destination and complete accessible name.
-const barOrder=["internet","rental","mobile","moving","home","car","jobs","visa","health","transit","banking","education","shopping","food","used","benefits","neighborhood","community","travel"];
-const barShort={
- ko:["인터넷·TV","가전렌탈","휴대폰","이사·청소","주거·부동산","자동차","일자리","비자·행정","병원·약국","교통","금융·송금","한국어·교육","쇼핑","식품","중고거래","혜택","동네생활","모임","숙소·여행"],
- en:["Internet & TV","Appliance rental","Mobile & SIM","Moving & cleaning","Housing","Cars & mobility","Jobs","Visa & admin","Health","Transport","Banking","Korean & education","Shopping","Food","Secondhand","Benefits","Local life","Community","Travel"],
- vi:["Internet","Thuê đồ","Điện thoại","Chuyển nhà","Nhà ở","Xe","Việc làm","Visa","Y tế","Giao thông","Ngân hàng","Giáo dục","Mua sắm","Thực phẩm","Đồ cũ","Ưu đãi","Khu phố","Cộng đồng","Du lịch"]
-};
-const localPath=url=>["ko","vi"].includes(code())?"/"+code()+url:url;
+const barOrder=D.activeIds;
+const localizedPaths=new Set(["/daily","/explore","/life-plan","/quest","/today","/global","/jobs","/market","/club",...["benefits","car","community","home","internet","jobs","mobile","moving","rental","used","visa"].map(id=>"/services/"+id)]);
+const localPath=url=>["ko","vi"].includes(code())&&localizedPaths.has(url.split(/[?#]/)[0])?"/"+code()+url:url;
 function buildBar(){
  bar.lang=code();bar.dir=localeDir();bar.setAttribute("aria-label",U("all"));
  const wrap=make("div","hp-directory-inner");
  const items=make("div","hp-dir-mainlinks");items.id="hp-category-navigation";items.tabIndex=0;items.setAttribute("aria-label",U("all"));
  for(const [i,id] of barOrder.entries()){
-  const full=catLabel(id),label=barShort[code()]?.[i]||full,a=link(localPath(D.path(id)),"hp-dir-mainlink",label);
+  const full=catLabel(id),label=full,a=link(localPath(D.path(id)),"hp-dir-mainlink",label);
   a.dataset.hpNavId=id;a.setAttribute("aria-label",full);a.title=full;
   if(id===catNow())a.setAttribute("aria-current","page");items.append(a);
  }
@@ -58,7 +54,7 @@ function buildBar(){
  });
 }
 
-function matches(id,q){const d=D.data[id];let text=[...d.title,catLabel(id),...(id==="travel"?[restaurantLabel(),"restaurant","restaurants","식당","맛집"]:[]),...(S[id]||[]).filter(f=>d.fields.includes(f.id)).flatMap(f=>Object.values(f.options||{}).flat())].join(" ");return !q||norm(text).includes(q)||(G()?.find(q)||[]).includes(id)}
+function matches(id,q){const d=D.data[id];let text=[...d.title,catLabel(id),...(id==="food"?[restaurantLabel(),"restaurant","restaurants","식당","맛집","한식"]:[]),...(S[id]||[]).filter(f=>d.fields.includes(f.id)).flatMap(f=>Object.values(f.options||{}).flat())].join(" ");return !q||norm(text).includes(q)||(G()?.find(q)||[]).includes(id)}
 function content(){
  const q=norm(query.value.trim());results.replaceChildren();
  const visible=D.groups.filter(g=>!filterGroup||g.id===filterGroup);
@@ -67,21 +63,21 @@ function content(){
   const ids=g.cats.filter(id=>matches(id,q));if(!ids.length)continue;
   const sec=make("section","hp-dir-group");sec.append(make("h3","hp-dir-group-title",groupLabel(g)));
   for(const id of ids){
-   total++;const d=D.data[id],card=make("div","hp-dir-category"),head=link(D.href(id),"hp-dir-category-head");
+   total++;const d=D.data[id],card=make("div","hp-dir-category"),head=link(localPath(D.href(id)),"hp-dir-category-head");
    const img=make("img","hp-dir-icon");img.src="/assets/"+d.icon;img.alt="";img.loading="lazy";
    const text=make("span","hp-dir-category-name",catLabel(id));if(code()!=="ko"){const sub=make("small","",d.title[1]);sub.lang="ko";sub.dir="ltr";text.append(sub)}
    head.append(img,text,make("span","hp-dir-arrow","›"));card.append(head);
    const items=make("div","hp-dir-sub-links");
    const first=(S[id]||[]).find(f=>f.id===d.fields[0]);
-   const subLink=(url,cl,label)=>{const txt=window.HPDetailText?.from(label,T(label))??T(label),a=link(url,cl,txt);if(!core()){a.lang=txt!==label[0]?code():"en";a.dir=txt!==label[0]?localeDir():"ltr";if(label[1]&&label[1]!==label[0]){const k=make("small","",label[1]);k.lang="ko";a.append(k)}}return a};
-   if(first)for(const [value,label] of Object.entries(first.options)){items.append(subLink(D.href(id,first.id,value),"hp-dir-sub",label))}
+   const subLink=(url,cl,label)=>{const txt=window.HPDetailText?.from(label,T(label))??T(label),a=link(localPath(url),cl,txt);if(!core()){a.lang=txt!==label[0]?code():"en";a.dir=txt!==label[0]?localeDir():"ltr";if(label[1]&&label[1]!==label[0]){const k=make("small","",label[1]);k.lang="ko";a.append(k)}}return a};
+   if(id!=="food"&&first)for(const [value,label] of Object.entries(first.options)){items.append(subLink(D.href(id,first.id,value),"hp-dir-sub",label))}
    if(d.extra)for(const x of d.extra)items.append(subLink(x[3],"hp-dir-sub hp-dir-extra",x.slice(0,3)));
-   if(id==="travel"){const r=link("/restaurants","hp-dir-sub hp-dir-extra",restaurantLabel());r.lang=code();r.dir=localeDir();items.append(r)}
+
    card.append(items);sec.append(card)
   }results.append(sec)
  }
  if(!total){results.append(make("p","hp-dir-empty",U("empty")))}
- const count=dialog.querySelector(".hp-dir-result-count");count.textContent=core()?L(total+" services",total+"개 서비스",total+" dịch vụ"):new Intl.NumberFormat(code()).format(total)+" / "+Object.keys(D.data).length;
+ const count=dialog.querySelector(".hp-dir-result-count");count.textContent=core()?L(total+" services",total+"개 서비스",total+" dịch vụ"):new Intl.NumberFormat(code()).format(total)+" / "+D.activeIds.length;
  count.setAttribute("aria-label",U("all")+" "+count.textContent);results.scrollTop=0;
 }
 function rebuildDialog(){
@@ -99,30 +95,64 @@ function rebuildDialog(){
 }
 function show(b,initialQuery="",initialGroup=""){opener=b;if(!dialog)rebuildDialog();query.value=String(initialQuery).slice(0,80);filterGroup=D.groups.some(g=>g.id===initialGroup)?initialGroup:"";for(const x of dialog.querySelectorAll(".hp-dir-group-btn"))x.setAttribute("aria-pressed",String(x.dataset.group===filterGroup));content();if(!dialog.open)dialog.showModal();b.setAttribute("aria-expanded","true");query.focus()}
 
+const renewCopy={
+ brand:["Foreigners’ life in Korea","외국인을 위한 한국 생활","Cuộc sống tại Hàn Quốc"],
+ settle:["Settlement guide","한국 정착 지원","Hỗ trợ định cư"],
+ jobs:["Find a job","일자리 찾기","Tìm việc"],
+ learn:["Learn Korean","한국어 학습","Học tiếng Hàn"],
+ services:["Life services","생활 서비스","Dịch vụ đời sống"],
+ community:["Community","커뮤니티·모임","Cộng đồng"],
+ today:["Recommended","추천정보","Gợi ý"],
+ benefit:["Benefits","혜택·이벤트","Ưu đãi"],
+ support:["Customer care","고객센터","Hỗ trợ"],
+ eyebrow:["HANPORT","HANPORT","HANPORT"],
+ subtitle:["The everyday platform for international residents","외국인을 위한 한국 생활 플랫폼","Nền tảng cuộc sống dành cho người nước ngoài"],
+ journey:["Settle into Korea with HANPORT","한포트와 함께 쉽고 빠르게 한국에 정착하세요!","Định cư dễ dàng tại Hàn Quốc cùng HANPORT"],
+ arrive:["Arrival & prep","입국 & 준비","Đến & chuẩn bị"],
+ connect:["Get connected","통신 개통","Kết nối"],
+ home:["Find a home","숙소 찾기","Tìm nhà"],
+ findjob:["Find a job","일자리 구하기","Tìm việc"],
+ language:["Learn Korean","한국어 배우기","Học tiếng Hàn"],
+ friends:["Make friends","친구 만들기","Kết bạn"],
+ first:["New to Korea?","처음 한국에 오셨나요?","Mới đến Hàn Quốc?"],
+ firstDesc:["Prepare for your new life, step by step.","입국부터 정착까지 한포트가 도와드립니다.","Chuẩn bị cuộc sống mới từng bước."],
+ firstCTA:["Settlement guide","정착 가이드 보기","Hướng dẫn định cư"],
+ food:["Taste Korea","한국의 맛을 경험하세요!","Thưởng thức ẩm thực Hàn Quốc"],
+ foodDesc:["Discover Korean restaurants and dishes.","외국인도 좋아하는 한국 맛집 추천","Khám phá nhà hàng và món ăn Hàn Quốc."],
+ foodCTA:["Find restaurants","맛집 리스트 보기","Tìm nhà hàng"],
+ travel:["Discover more of Korea","서울과 한국을 더 많이 즐기세요!","Khám phá thêm về Hàn Quốc"],
+ travelDesc:["Find places to stay and things to do.","인기 관광지, 체험, 숙소까지 한 번에","Tìm điểm tham quan, trải nghiệm và chỗ ở."],
+ travelCTA:["Explore Korea","여행·체험 보기","Khám phá Hàn Quốc"]
+};
+const renewFallback=(key,fallback)=>{
+ const cats={jobs:"jobs",learn:"education",community:"community",connect:"mobile",home:"home",findjob:"jobs",language:"education",friends:"community",food:"food",foodCTA:"food",travel:"travel",travelCTA:"travel",benefit:"benefits"};
+ return cats[key]?catLabel(cats[key]):key==="services"?U("all"):key==="support"?(G()?.t("Contact")||fallback):fallback;
+};
 let homeBound=false, homeGroup="";
-function applyHomeGroup(grid,bar){const g=D.groups.find(x=>x.id===homeGroup);let n=0;for(const group of grid.querySelectorAll(".hp-catalog-group")){const hidden=!!g&&group.dataset.group!==g.id;if(group.hidden!==hidden)group.hidden=hidden}for(const a of grid.querySelectorAll("a.hp-home-category")){const show=!g||g.cats.includes(a.dataset.hpHomeId);if(a.hidden===show)a.hidden=!show;if(show)n++}for(const b of bar.querySelectorAll("button[data-hp-home-group]")){const on=b.dataset.hpHomeGroup===homeGroup;if(b.getAttribute("aria-pressed")!==String(on))b.setAttribute("aria-pressed",String(on))}grid.dataset.visibleCount=String(n);grid.dataset.restaurantVisible=String(!g||g.id==="enjoy");grid.classList.toggle("hp-single-group",!!g);const count=bar.querySelector(".hp-home-count");if(count)homeText(count,new Intl.NumberFormat(code()).format(n)+" / "+Object.keys(D.data).length)}
+function applyHomeGroup(grid,bar){const g=D.groups.find(x=>x.id===homeGroup);let n=0;for(const group of grid.querySelectorAll(".hp-catalog-group")){const hidden=!!g&&group.dataset.group!==g.id;if(group.hidden!==hidden)group.hidden=hidden}for(const a of grid.querySelectorAll("a.hp-home-category")){const show=!g||g.cats.includes(a.dataset.hpHomeId);if(a.hidden===show)a.hidden=!show;if(show)n++}for(const b of bar.querySelectorAll("button[data-hp-home-group]")){const on=b.dataset.hpHomeGroup===homeGroup;if(b.getAttribute("aria-pressed")!==String(on))b.setAttribute("aria-pressed",String(on))}grid.dataset.visibleCount=String(n);grid.dataset.restaurantVisible=String(!g||g.id==="enjoy");grid.classList.toggle("hp-single-group",!!g);const count=bar.querySelector(".hp-home-count");if(count)homeText(count,new Intl.NumberFormat(code()).format(n)+" / "+D.activeIds.length)}
 function homeText(el,value){if(el&&el.textContent!==value)el.textContent=value}
 function buildHome(){
  if(!document.body.classList.contains("home-page"))return;
  const grid=document.querySelector("#categories"),form=document.querySelector("#search-form"),input=document.querySelector("#search");
  if(!grid||!form||!input)return;
  const lang=code();
+ for(const el of document.querySelectorAll("[data-hp-renew-copy]")){
+  const key=el.dataset.hpRenewCopy, translations=renewCopy[key];if(translations)homeText(el,core()?T(translations):renewFallback(key,translations[0]));
+ }
+ for(const el of document.querySelectorAll("[data-hp-renew-cat]"))homeText(el,catLabel(el.dataset.hpRenewCat));
+ for(const el of document.querySelectorAll("[data-hp-renew-route]")){const href=localPath(el.dataset.hpRenewRoute);if(el.getAttribute("href")!==href)el.setAttribute("href",href)}
  const topLabels={today:document.querySelector('[data-discovery="today"] h3')?.textContent||L("Today in Korea","오늘의 한국 생활","Hôm nay ở Hàn Quốc"),compare:G()?.t("Compare")||"Compare",partner:window.HPDetailText?.packs?.[lang]?.["Apply as a partner"]||L("Partner application","업체 입점 신청","Đăng ký đối tác")};
  for(const a of document.querySelectorAll("[data-hp-top-link]")){
   const key=a.dataset.hpTopLink,value=topLabels[key];if(value)homeText(a,value);a.lang=lang;a.dir="auto";
   if(key==="today"){const route=localPath("/today");if(a.getAttribute("href")!==route)a.setAttribute("href",route)}
  }
  for(const [id,route] of [["cq-nav-quest","/quest"],["cq-nav-club","/club"]]){const a=document.getElementById(id);if(a&&a.getAttribute("href")!==localPath(route))a.setAttribute("href",localPath(route))}
- if(grid.dataset.hpHomeLocale!==lang||grid.querySelectorAll("a.hp-home-category").length!==Object.keys(D.data).length){
-  const nodes=D.groups.map(g=>{
-   const group=make("section","hp-catalog-group");group.dataset.group=g.id;group.dataset.count=g.cats.length+(g.id==="enjoy"?1:0);group.lang=lang;group.dir=localeDir();
-   const heading=make("h3","hp-catalog-title"),photo=make("img");photo.src="/assets/"+D.data[g.cats[0]].icon;photo.alt="";photo.width=48;photo.height=48;photo.loading="lazy";heading.append(photo,make("span","",groupLabel(g)));
-   const items=make("div","hp-catalog-items");
-   for(const id of g.cats){const d=D.data[id],a=link(D.path(id),"category hp-home-category");a.lang=lang;a.dir=localeDir();a.dataset.hpHomeId=id;
-    const im=make("img","hp-home-category-image");im.src="/assets/"+d.icon;im.alt="";im.width=56;im.height=56;im.loading="lazy";im.decoding="async";
-    a.append(im,make("strong","",catLabel(id)));items.append(a)}
-   if(g.id==="enjoy"){const a=link("/restaurants","category hp-restaurant-home");a.lang=lang;a.dir=localeDir();const im=make("img","hp-home-category-image");im.src="/assets/editorial-food.webp";im.alt="";im.width=56;im.height=56;im.loading="lazy";im.decoding="async";a.append(im,make("strong","",restaurantLabel()));items.append(a)}
-   group.append(heading,items);return group;
+ if(grid.dataset.hpHomeLocale!==lang||grid.querySelectorAll("a.hp-home-category").length!==D.activeIds.length){
+  const nodes=D.activeIds.map(id=>{
+   const d=D.data[id], a=link(localPath(D.path(id)),"category hp-home-category");a.lang=lang;a.dir=localeDir();a.dataset.hpHomeId=id;
+   const im=make("img","hp-home-category-image");im.src="/assets/"+d.icon;im.alt="";im.width=192;im.height=192;im.loading="lazy";im.decoding="async";
+   const copy=make("div","hp-card-copy");copy.append(make("strong","",catLabel(id)));
+   const secondary=make("small","hp-card-secondary",lang==="en"?d.title[1]:d.title[0]);secondary.lang=lang==="en"?"ko":"en";secondary.dir="ltr";copy.append(secondary,make("span","hp-card-arrow","›"));a.append(im,copy);return a;
   });grid.dataset.hpHomeLocale=lang;grid.dir=localeDir();grid.replaceChildren(...nodes);
  }
  const select=document.querySelector("#hp-search-category");
@@ -141,13 +171,12 @@ function buildHome(){
  }
  for(const label of document.querySelectorAll("[data-hp-home-category]")){label.lang=lang;label.dir=localeDir();homeText(label,catLabel(label.dataset.hpHomeCategory))}
  homeText(document.querySelector("[data-hp-home-title]"),core()?L("Start here","여기서 시작하세요","Bắt đầu tại đây"):U("title"));
- homeText(document.querySelector("[data-hp-home-all]"),U("all")+" · "+new Intl.NumberFormat(lang).format(Object.keys(D.data).length));
- homeText(document.querySelector("#services .section-heading h2"),U("all"));const sub=document.querySelector("#services .section-heading p");if(sub&&sub.hidden===core())sub.hidden=!core();homeText(document.querySelector(".hp-primary-browse"),U("all"));homeText(document.querySelector(".hp-search-submit [data-t=searchButton]"),G()?.t("Search")||"Search");
- input.setAttribute("aria-label",G()?.t("Search")||"Search");input.placeholder=core()?L("Search services","서비스 검색","Tìm dịch vụ"):(G()?.t("Search")||"Search");input.dir="auto";
+ homeText(document.querySelector("[data-hp-home-all]"),U("all")+" · "+new Intl.NumberFormat(lang).format(D.activeIds.length));
+ homeText(document.querySelector("#services .section-heading h2"),core()?L("Essential services","한포트 주요 서비스","Dịch vụ thiết yếu"):U("all"));const sub=document.querySelector("#services .section-heading p");if(sub&&sub.hidden===core())sub.hidden=!core();homeText(document.querySelector(".hp-primary-browse"),U("all"));homeText(document.querySelector(".hp-search-submit [data-t=searchButton]"),G()?.t("Search")||"Search");
+ input.setAttribute("aria-label",G()?.t("Search")||"Search");input.placeholder=core()?L("Find everything you need in Korea","한국 생활에 필요한 서비스를 찾아보세요","Tìm dịch vụ cần thiết tại Hàn Quốc"):(G()?.t("Search")||"Search");input.dir="auto";
  if(!homeBound){
   homeBound=true;
-  const browse=document.querySelector("[data-hp-home-browse]");
-  if(browse){browse.setAttribute("aria-haspopup","dialog");browse.addEventListener("click",e=>{e.preventDefault();show(browse)})}
+  for(const browse of document.querySelectorAll("[data-hp-home-browse]")){browse.setAttribute("aria-haspopup","dialog");browse.addEventListener("click",e=>{e.preventDefault();show(browse)})}
   const submit=form.querySelector('button[type="submit"]');
   if(submit)submit.setAttribute("aria-haspopup","dialog");
   form.addEventListener("submit",e=>{e.preventDefault();e.stopImmediatePropagation();show(submit||input,input.value.trim(),select?.value||"")},true);

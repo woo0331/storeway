@@ -45,5 +45,82 @@
       "path": "/api/kw-maintenance",
       "schedule": "15 0 * * *"
     }
+  ],
+  "redirects": [
+    {
+      "source": "/services/shopping",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/services/health",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/services/transit",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/services/neighborhood",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/services/food",
+      "destination": "/restaurants",
+      "permanent": false
+    },
+    {
+      "source": "/ko/services/shopping",
+      "destination": "/ko",
+      "permanent": false
+    },
+    {
+      "source": "/ko/services/health",
+      "destination": "/ko",
+      "permanent": false
+    },
+    {
+      "source": "/ko/services/transit",
+      "destination": "/ko",
+      "permanent": false
+    },
+    {
+      "source": "/ko/services/neighborhood",
+      "destination": "/ko",
+      "permanent": false
+    },
+    {
+      "source": "/ko/services/food",
+      "destination": "/restaurants",
+      "permanent": false
+    },
+    {
+      "source": "/vi/services/shopping",
+      "destination": "/vi",
+      "permanent": false
+    },
+    {
+      "source": "/vi/services/health",
+      "destination": "/vi",
+      "permanent": false
+    },
+    {
+      "source": "/vi/services/transit",
+      "destination": "/vi",
+      "permanent": false
+    },
+    {
+      "source": "/vi/services/neighborhood",
+      "destination": "/vi",
+      "permanent": false
+    },
+    {
+      "source": "/vi/services/food",
+      "destination": "/restaurants",
+      "permanent": false
+    }
   ]
 }

@@ -38,7 +38,6 @@ function render(){
   {id:'today',href:'/today',img:'discovery-travel.webp',title:['Today in Korea','오늘의 한국 생활','Hôm nay ở Hàn Quốc'],desc:['Reviewed news & daily activities','검수 생활 소식·오늘의 활동','Tin đã duyệt · hoạt động hôm nay']},
   {id:'quest',href:'/quest',img:'discovery-education.webp',title:['30-minute Korean','하루 30분 한국어','Tiếng Hàn 30 phút'],desc:done?['Review today','오늘 학습 복습','Ôn tập hôm nay']:[mins+' / 30 min',mins+' / 30분',mins+' / 30 phút'],progress:true,cat:'education'},
   {id:'used',href:'/market',img:'discovery-used.webp',title:['Secondhand market','외국인 중고마켓','Chợ đồ cũ'],desc:['Find reviewed local listings','검수 지역 매물 찾기','Tìm tin địa phương đã duyệt'],cat:'used'},
-  {id:'nearby',href:'/daily?tab=map',img:'discovery-neighborhood.webp',title:['Nearby essentials','내 주변 생활 정보','Tiện ích gần bạn'],desc:['Verified facilities & directions','검수 생활시설·길찾기','Cơ sở đã duyệt · chỉ đường'],cat:'neighborhood'},
   {id:'club',href:'/club',img:'discovery-community.webp',title:['Clubs & activities','모임과 활동','Nhóm & hoạt động'],desc:['Language exchange · sports · travel','언어교환·운동·여행','Trao đổi · thể thao · du lịch'],cat:'community'},
   {id:'deals',href:'/services/benefits',img:'discovery-benefits.webp',title:['Deals & benefits','할인과 생활 혜택','Ưu đãi & quyền lợi'],desc:['See approved offers','승인된 혜택 확인','Xem ưu đãi đã duyệt'],cat:'benefits'},
   {id:'compare',href:'/compare',img:'discovery-internet.webp',title:['Compare services','생활 서비스 비교','So sánh dịch vụ'],desc:['Check prices & conditions','가격·약정·조건 확인','Kiểm tra giá và điều kiện']},

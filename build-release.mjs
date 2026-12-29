@@ -21,8 +21,8 @@ const cat=fromConst('category-data-v1.js','CAT'), home=fromConst('kokoway-v2.js'
 const ctx={window:{}};vm.runInNewContext(read('assets/hp-directory-data.js'),ctx);const dir=ctx.window.HPDirectory.data, dirGroups=ctx.window.HPDirectory.groups;
 vm.runInNewContext(read("assets/car-mobility-data-v1.js"),ctx);const mobility=ctx.window.HPMobilityData;
 const routes=[...read('sitemap.xml').matchAll(/<loc>https:\/\/storeway\.co\.kr([^<]+)<\/loc>/g)].map(x=>x[1]);
-assert.equal(routes.length,19);
-assert.equal(new Set(routes).size,19);
+assert.equal(routes.length,18);
+assert.equal(new Set(routes).size,18);
 const fallback={
 "/quest":[["매일 30분, 한국어 퀘스트","직장·병원·쇼핑과 한국 생활에 필요한 한국어를 연습하세요. 단어, 듣기, 말하기, 퀴즈를 무료로 연습하고 이 브라우저에 학습 진도와 연습 포인트를 저장할 수 있습니다."],["Tiếng Hàn 30 phút mỗi ngày","Luyện tiếng Hàn thực tế cho công việc, bệnh viện, mua sắm và đời sống. Học từ vựng, nghe, nói và làm câu đố miễn phí; tiến độ và điểm luyện tập lưu trên trình duyệt."]],
 "/today":[["오늘의 한국 생활","검수된 지역 소식과 공식 정보, 한국어 연습 및 매일의 생활 활동을 살펴보세요. 출처·날짜·지역을 확인하고 승인되어 유효한 소식을 찾아보세요."],["Hôm nay ở Hàn Quốc","Xem tin địa phương đã duyệt, nguồn chính thức, luyện tiếng Hàn và hoạt động hằng ngày. Kiểm tra nguồn, ngày và khu vực; chỉ hiển thị tin đã duyệt còn hiệu lực."]],
@@ -46,8 +46,8 @@ const fallback={
  ['Internet & TV','Tìm gói internet phù hợp với nhà bạn tại Hàn Quốc. So sánh tốc độ và chuẩn bị lắp đặt.']]
 };
 const common=[
- {home:'한포트 홈',options:'서비스 선택',consult:'상담 신청',help:'언어 지원',browse:'서비스 둘러보기',start:'먼저 살펴보세요',all:'전체 19개 서비스',places:'여행지',activities:'체험·즐길 거리',stays:'숙소 안내',partner:'제휴 안내',market:'중고거래',community:'커뮤니티',jobs:'일자리'},
- {home:'Trang chủ HANPORT',options:'Lựa chọn dịch vụ',consult:'Yêu cầu tư vấn',help:'Hỗ trợ ngôn ngữ',browse:'Xem dịch vụ',start:'Bắt đầu tại đây',all:'Tất cả 19 dịch vụ',places:'Địa điểm tham quan',activities:'Hoạt động và trải nghiệm',stays:'Hướng dẫn chỗ ở',partner:'Đối tác',market:'Đồ cũ',community:'Cộng đồng',jobs:'Việc làm'}
+ {home:'한포트 홈',options:'서비스 선택',consult:'상담 신청',help:'언어 지원',browse:'서비스 둘러보기',start:'먼저 살펴보세요',all:'전체 14개 서비스',places:'여행지',activities:'체험·즐길 거리',stays:'숙소 안내',partner:'제휴 안내',market:'중고거래',community:'커뮤니티',jobs:'일자리'},
+ {home:'Trang chủ HANPORT',options:'Lựa chọn dịch vụ',consult:'Yêu cầu tư vấn',help:'Hỗ trợ ngôn ngữ',browse:'Xem dịch vụ',start:'Bắt đầu tại đây',all:'Tất cả 14 dịch vụ',places:'Địa điểm tham quan',activities:'Hoạt động và trải nghiệm',stays:'Hướng dẫn chỗ ở',partner:'Đối tác',market:'Đồ cũ',community:'Cộng đồng',jobs:'Việc làm'}
 ];
 const meta=(html,key,value)=>html.replace(new RegExp('(<meta\\s+(?:name|property)="'+key.replace(/[-]/g,'\\-')+'"\\s+content=")[^"]*(")','g'),(_,a,b)=>a+escape(value)+b);
 const textLeaf=(html,attr,lookup)=>{
@@ -73,11 +73,11 @@ function localized(html,route,lang){
     html=textLeaf(html,'data-hp-home-category',k=>dir[k]?.title[i]);html=textLeaf(html,'data-hp-home-group-label',k=>dirGroups.find(g=>g.id===k)?.label[i]);
     html=html.replace(/(<h1[^>]*data-t="headline"[^>]*>)[\s\S]*?<\/h1>/,(_,a)=>{const parts=homeCopy.title[i].split('|');return a+escape(parts[0])+' <span>'+escape(parts[1])+'</span></h1>'});
     html=html.replace(/(<[^>]*data-hp-home-title[^>]*>)[^<]*(<\/[^>]+>)/,(_,a,b)=>a+escape(dict.start)+b).replace(/(<[^>]*data-hp-home-all[^>]*>)[^<]*(<\/[^>]+>)/,(_,a,b)=>a+escape(dict.all)+b);
-    // Include all 19 categories as accessible static content where dynamic cards need JS.
+    // Include all 14 active categories as accessible static content where dynamic cards need JS.
     // Daily topics and travel use their real canonical public pages.
-    const nav=Object.entries(dir).map(([k,d])=>{
+    const nav=ctx.window.HPDirectory.activeIds.map(k=>{const d=dir[k];
       const daily=['health','transit','education','banking','food','neighborhood'].includes(k);
-      const r=daily?localePath('/daily',lang)+'?tab=life&topic='+k:k==='travel'?localePath('/explore',lang):localePath('/services/'+k,lang);
+      const target=ctx.window.HPDirectory.path(k), [base,query]=target.split('?');const r=routes.includes(base)?localePath(base,lang)+(query?'?'+query:''):target;
       return listLink(r,d.title[i]);
     }).join('');
     html=html.replace('</main>','<noscript><section class="wrap"><h2>'+escape(dict.browse)+'</h2><ul>'+nav+'</ul></section></noscript></main>');
@@ -207,5 +207,5 @@ for(const [route,titles] of Object.entries(localizedHubs)){
 }
 const sitemap='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'+routes.flatMap(route=>languages.map(lang=>'  <url><loc>'+url(route,lang)+'</loc>'+[...languages,'x-default'].map(l=>'<xhtml:link rel="alternate" hreflang="'+l+'" href="'+url(route,l==='x-default'?'en':l)+'"/>').join('')+'</url>')).join('\n')+'\n</urlset>\n';
 write('sitemap.xml',sitemap);
-assert.equal((sitemap.match(/<loc>/g)||[]).length,57);
-console.log('Release verified: 19 public pages x 3 languages = 57 canonical pages; CSS links '+sourceCss+' -> '+releaseCss+' across 19 English pages. Private/noindex pages preserved.');
+assert.equal((sitemap.match(/<loc>/g)||[]).length,54);
+console.log('Release verified: 18 public pages x 3 languages = 54 canonical pages; CSS links '+sourceCss+' -> '+releaseCss+' across 18 English pages. Private/noindex pages preserved.');
