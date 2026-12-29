@@ -446,3 +446,10 @@ body[data-hp-quality].hp-renew-home #partners{margin-bottom:18px}
  body[data-hp-quality].hp-renew-home #live-intake-banner{padding:12px 14px}
  body[data-hp-quality].hp-renew-home #partners .partner-card{padding:15px 14px}
 }
+/* Remove the obsolete directory chevron: the homepage card has its own real text chevron. */
+body[data-hp-quality].hp-renew-home #categories .hp-home-category::after{content:none!important;display:none!important}
+body[data-hp-quality].hp-renew-home #categories .hp-card-secondary{display:none!important}
+body[data-hp-quality].hp-renew-home #hp-discovery-more [data-discovery="deals"] img{object-position:center 19%}
+body[data-hp-quality].hp-renew-home #hp-discovery-more [data-discovery="compare"] img{object-position:center 59%}
+body[data-hp-quality].hp-renew-home #hp-discovery-more [data-discovery="advisor"] img{object-position:center 22%}
+@media(max-width:700px){body[data-hp-quality].hp-renew-home #home h1 span{margin-inline-start:.13em}}
