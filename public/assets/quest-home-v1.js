@@ -35,13 +35,13 @@ function render(){
  let mins=0,done=false;
  try{const s=JSON.parse(localStorage.getItem('hanport.quest.v1')||'{}'),day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());mins=Math.max(0,Math.min(30,Math.floor(Number(s.days?.[day]?.sec||0)/60)||0));done=!!s.days?.[day]?.complete}catch{}
  const items=[
-  {id:'today',href:'/today',img:'discovery-travel.webp',title:['Today in Korea','오늘의 한국 생활','Hôm nay ở Hàn Quốc'],desc:['Reviewed news & daily activities','검수 생활 소식·오늘의 활동','Tin đã duyệt · hoạt động hôm nay']},
+  {id:'today',href:'/today',img:'hanport-seoul.webp',title:['Today in Korea','오늘의 한국 생활','Hôm nay ở Hàn Quốc'],desc:['Reviewed news & daily activities','한국의 일상·소식·문화 활동','Tin đã duyệt · hoạt động hôm nay']},
   {id:'quest',href:'/quest',img:'discovery-education.webp',title:['30-minute Korean','하루 30분 한국어','Tiếng Hàn 30 phút'],desc:done?['Review today','오늘 학습 복습','Ôn tập hôm nay']:[mins+' / 30 min',mins+' / 30분',mins+' / 30 phút'],progress:true,cat:'education'},
-  {id:'used',href:'/market',img:'discovery-used.webp',title:['Secondhand market','외국인 중고마켓','Chợ đồ cũ'],desc:['Find reviewed local listings','검수 지역 매물 찾기','Tìm tin địa phương đã duyệt'],cat:'used'},
+  {id:'used',href:'/market',img:'editorial-used.webp',title:['Secondhand market','외국인 중고마켓','Chợ đồ cũ'],desc:['Find reviewed local listings','검수된 지역 매물 찾기','Tìm tin địa phương đã duyệt'],cat:'used'},
   {id:'club',href:'/club',img:'discovery-community.webp',title:['Clubs & activities','모임과 활동','Nhóm & hoạt động'],desc:['Language exchange · sports · travel','언어교환·운동·여행','Trao đổi · thể thao · du lịch'],cat:'community'},
   {id:'deals',href:'/services/benefits',img:'discovery-benefits.webp',title:['Deals & benefits','할인과 생활 혜택','Ưu đãi & quyền lợi'],desc:['See approved offers','승인된 혜택 확인','Xem ưu đãi đã duyệt'],cat:'benefits'},
-  {id:'compare',href:'/compare',img:'discovery-internet.webp',title:['Compare services','생활 서비스 비교','So sánh dịch vụ'],desc:['Check prices & conditions','가격·약정·조건 확인','Kiểm tra giá và điều kiện']},
-  {id:'advisor',href:'/advisor',img:'discovery-home.webp',title:['Korea life assistant','한국 생활 비서','Trợ lý sống ở Hàn Quốc'],desc:['Ask questions & plan your next step','생활 질문·정착 안내','Hỏi đáp · hướng dẫn định cư']}
+  {id:'compare',href:'/compare',img:'editorial-home.webp',title:['Compare services','생활 서비스 비교','So sánh dịch vụ'],desc:['Check prices & conditions','가격·약정·조건 확인','Kiểm tra giá và điều kiện']},
+  {id:'advisor',href:'/advisor',img:'editorial-banking.webp',title:['Korea life assistant','한국 생활 비서','Trợ lý sống ở Hàn Quốc'],desc:['Ask questions & plan your next step','생활 질문·정착 안내','Hỏi đáp · hướng dẫn định cư']}
  ];
  // Discovery navigation supports every selectable locale; detailed destination pages retain their existing language coverage notice.
  const at=(n,fallback)=>D?E(D[n]):L(fallback); const titleIndex={today:3,quest:5,used:8,nearby:10,club:12,deals:14,compare:16,advisor:18}; const label=x=>at(titleIndex[x.id],x.title); const detail=x=>x.id==='quest'&&D?(done?E(D[6]):E(mins+' / 30 '+D[7])):at(titleIndex[x.id]+1,x.desc);
@@ -51,8 +51,10 @@ function render(){
    ('<img src="/assets/'+E(x.id==='quest'?'editorial-education.webp':x.id==='club'?'editorial-community.webp':x.img)+'" width="128" height="128" loading="lazy" decoding="async" alt="">')+
    '<div class="hp-discovery-copy"><h3>'+label(x)+'</h3><p>'+detail(x)+'</p>'+(x.progress?'<div class="hp-discovery-progress" role="progressbar" aria-label="'+at(20,['Daily study minutes','오늘 학습 시간','Thời gian học hôm nay'])+'" aria-valuemin="0" aria-valuemax="30" aria-valuenow="'+mins+'"><i style="width:'+mins/30*100+'%"></i></div>':'')+'</div><span class="hp-discovery-arrow" aria-hidden="true">›</span></a>';
  const head='<div class="hp-discovery-head"><div><h2>'+at(0,['Make life in Korea easier, every day','매일 편리해지는 한국 생활','Sống ở Hàn Quốc dễ dàng hơn mỗi ngày'])+'</h2><p>'+at(1,['Discover what you need today.','오늘 필요한 정보를 먼저 발견하세요.','Khám phá điều bạn cần hôm nay.'])+'</p></div></div>';
+ const dailyTitles={"en":"Today on HANPORT","ko":"오늘의 한포트","vi":"HANPORT hôm nay","zh-CN":"今日 HANPORT","zh-TW":"今日 HANPORT","ne":"आजको HANPORT","km":"HANPORT ថ្ងៃនេះ","uz":"Bugun HANPORT","fil":"HANPORT ngayong araw","lo":"HANPORT ມື້ນີ້","id":"HANPORT hari ini","jv":"HANPORT dina iki","my":"ယနေ့ HANPORT","th":"HANPORT วันนี้","mn":"Өнөөдрийн HANPORT","si":"අද HANPORT","ja":"今日の HANPORT","bn":"আজকের HANPORT","ru":"Сегодня на HANPORT","kk":"Бүгінгі HANPORT","ur":"آج کا HANPORT","hi":"आज का HANPORT","ky":"Бүгүнкү HANPORT","fr":"Aujourd’hui sur HANPORT","ms":"HANPORT hari ini","es":"Hoy en HANPORT","tr":"Bugün HANPORT","de":"Heute auf HANPORT","zu":"I-HANPORT namuhla","pt":"Hoje no HANPORT","ar":"HANPORT اليوم"};
+ const dailyHead='<div class="hp-discovery-head hp-daily-head"><h2>'+E(dailyTitles[locale]||dailyTitles.en)+'</h2></div>';
  const lead=['today','quest','used','club'];
- if(more){root.innerHTML='<div class="hp-discovery-grid hp-discovery-lead">'+lead.map(id=>card(items.find(x=>x.id===id))).join('')+'</div>';more.innerHTML=head+'<div class="hp-discovery-grid">'+items.filter(x=>!lead.includes(x.id)).map(card).join('')+'</div>'}
+ if(more){root.innerHTML=dailyHead+'<div class="hp-discovery-grid hp-discovery-lead">'+lead.map(id=>card(items.find(x=>x.id===id))).join('')+'</div>';more.innerHTML=head+'<div class="hp-discovery-grid">'+items.filter(x=>!lead.includes(x.id)).map(card).join('')+'</div>'}
  else{root.innerHTML=head+'<div class="hp-discovery-grid">'+items.map(card).join('')+'</div>'}
  // Reuse the existing translated daily headline for non-core hero locales.
  const intro=document.querySelector('.hp-intro>span'),desc=document.querySelector('.hp-intro p');

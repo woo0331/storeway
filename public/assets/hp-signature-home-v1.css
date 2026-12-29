@@ -282,3 +282,86 @@ body.hp-renew-home .hg-quick{display:none}
 }
 @media(max-width:360px){.hp-renew-logo small,.hp-renew-logo em{display:none}.hp-renew-logo b{font-size:17px}body.hp-renew-home .header-actions{gap:4px}.hp-renew-quick strong{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.hp-renew-home *{transition:none!important;animation:none!important}}
+
+/* Approved compact homepage: four daily features, three discovery services, two consultation actions. */
+body[data-hp-quality].hp-renew-home #services{padding-bottom:0}
+body[data-hp-quality].hp-renew-home .hp-renew-promos{margin:22px auto 26px}
+body[data-hp-quality].hp-renew-home #cq-home.hp-discovery{margin:0 auto 25px}
+body[data-hp-quality].hp-renew-home .hp-discovery-head{margin:0 0 12px;gap:10px}
+body[data-hp-quality].hp-renew-home .hp-discovery-head>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 14px}
+body[data-hp-quality].hp-renew-home .hp-discovery-head h2{font-size:clamp(21px,2.3vw,28px);font-weight:850;color:#10283d;letter-spacing:-.035em;line-height:1.25}
+body[data-hp-quality].hp-renew-home .hp-discovery-head p{margin:0;color:#546173;font-size:13px}
+body[data-hp-quality].hp-renew-home #hp-discovery-more{margin:0 auto 22px}
+body[data-hp-quality].hp-renew-home #hp-discovery-more .hp-discovery-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+body[data-hp-quality].hp-renew-home :is(#cq-home,#hp-discovery-more) .hp-discovery-card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;min-height:192px;height:auto;isolation:isolate;position:relative;gap:0;padding:0;border:1px solid #ded9cc;border-radius:14px;overflow:hidden;background:#0c2b45;color:#fff;box-shadow:0 4px 9px #15294012;transition:transform .2s,border-color .2s,box-shadow .2s}
+body[data-hp-quality].hp-renew-home #hp-discovery-more .hp-discovery-card{min-height:168px}
+body[data-hp-quality].hp-renew-home :is(#cq-home,#hp-discovery-more) .hp-discovery-card:hover{transform:translateY(-3px);border-color:#d6b66e;box-shadow:0 6px 18px #122c5425}
+body[data-hp-quality].hp-renew-home :is(#cq-home,#hp-discovery-more) .hp-discovery-card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;border-radius:0;z-index:-2}
+body[data-hp-quality].hp-renew-home :is(#cq-home,#hp-discovery-more) .hp-discovery-card:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#071e35 0%,#0c2748e6 27%,#0a233b68 61%,#071b2d04 100%);z-index:-1}
+body[data-hp-quality].hp-renew-home :is(#cq-home,#hp-discovery-more) .hp-discovery-copy{padding:20px 42px 15px 16px;position:relative;z-index:1;flex:0 0 auto;margin-top:auto;min-width:0;width:100%;text-align:start}
+body[data-hp-quality].hp-renew-home :is(#cq-home,#hp-discovery-more) .hp-discovery-copy h3{font-size:clamp(16px,1.72vw,21px);color:#fff;line-height:1.3;font-weight:800;margin:0 0 5px;overflow-wrap:anywhere;letter-spacing:normal}
+body[data-hp-quality].hp-renew-home :is(#cq-home,#hp-discovery-more) .hp-discovery-copy p{font-size:12px;color:#f8f4ea;line-height:1.4;margin:0;overflow-wrap:anywhere}
+body[data-hp-quality].hp-renew-home :is(#cq-home,#hp-discovery-more) .hp-discovery-arrow{display:grid;place-items:center;position:absolute;bottom:15px;inset-inline-end:12px;width:29px;height:29px;border-radius:50%;font-weight:800;font-size:21px;color:#10283d;background:linear-gradient(180deg,#f9e4ab,#dfb35a);box-shadow:0 2px 6px #07162b55;z-index:2}
+body[data-hp-quality].hp-renew-home #cq-home .hp-discovery-progress{background:#fff5;margin-top:8px;border-radius:8px;height:6px}
+body[data-hp-quality].hp-renew-home #cq-home .hp-discovery-progress i{background:#efca73}
+body[data-hp-quality].hp-renew-home #live-intake-banner{margin:0 auto 17px;padding:15px 20px;min-height:76px;border:1px solid #ddcfb5;background:#fffaf0;border-radius:14px;box-shadow:0 3px 9px #122c5410;display:flex;flex-wrap:wrap;align-items:center;gap:12px;justify-content:space-between}
+body[data-hp-quality].hp-renew-home #live-intake-banner>div:first-child{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap;min-width:0}
+body[data-hp-quality].hp-renew-home #live-intake-banner strong{font-size:clamp(18px,2vw,23px);color:#10283d;font-weight:850}
+body[data-hp-quality].hp-renew-home #live-intake-banner p{font-size:13px;color:#536274;margin:0}
+body[data-hp-quality].hp-renew-home #live-intake-banner .live-shell-links{display:flex;gap:8px;flex-wrap:nowrap}
+body[data-hp-quality].hp-renew-home #live-intake-banner a{min-height:43px;min-width:116px;padding:10px 17px;justify-content:center;align-items:center;font-weight:750;border-radius:25px;text-align:center;overflow-wrap:anywhere}
+body[data-hp-quality].hp-renew-home #live-intake-banner a:not(.alt){color:#10283d;background:linear-gradient(180deg,#fbe7ac,#deb14d);border:1px solid #dbbb75}
+body[data-hp-quality].hp-renew-home #live-intake-banner a.alt{color:#173653;background:#fff;border:1px solid #d6d9da}
+body[data-hp-quality].hp-renew-home #partners{margin:0 auto 26px;padding:0}
+body[data-hp-quality].hp-renew-home #partners .partner-card{display:flex;flex-direction:row;align-items:center;gap:22px;min-height:126px;padding:20px 24px;color:#fff;background:linear-gradient(90deg,#071e36 0%,#0b2d4de8 47%,#0a203e82 100%),url('/assets/hanport-renew-hero.webp') center 56%/cover no-repeat;border:1px solid #183b58;border-radius:16px;box-shadow:0 3px 9px #10274620}
+body[data-hp-quality].hp-renew-home #partners .partner-copy{flex:1;min-width:0}
+body[data-hp-quality].hp-renew-home #partners .partner-copy h2{color:#fff9ec;font-size:clamp(20px,2.2vw,27px);line-height:1.25;font-weight:800;margin:4px 0 6px;overflow-wrap:anywhere}
+body[data-hp-quality].hp-renew-home #partners .partner-copy p{color:#e1e9f0;font-size:13px;line-height:1.45;margin:0;overflow-wrap:anywhere}
+body[data-hp-quality].hp-renew-home #partners .partner-copy .eyebrow{color:#eacb89;font-size:11px}
+body[data-hp-quality].hp-renew-home #partners .partner-visual{flex:none}
+body[data-hp-quality].hp-renew-home #partners .partner-visual span{background:#f6e2ae16;border:1px solid #f6e2ae66}
+body[data-hp-quality].hp-renew-home #partners .outline-button{color:#10283d;background:linear-gradient(180deg,#fbe7ac,#deb14d);border:1px solid #d9b76c;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 16px;border-radius:25px;font-weight:800;white-space:normal;max-width:36%;text-align:center;overflow-wrap:anywhere}
+body[data-hp-quality].hp-renew-home .footer{background:#fffdfa;border-top:1px solid #e4ded3;padding:19px 0 8px}
+body[data-hp-quality].hp-renew-home .footer-inner{padding:0 0 10px;gap:9px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between}
+body[data-hp-quality].hp-renew-home .footer-inner>div:first-child .hp-logo{font-size:26px;color:#0b2949}
+body[data-hp-quality].hp-renew-home .footer-inner .footer-links{margin:0;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+body[data-hp-quality].hp-renew-home .footer-inner .footer-links :is(a,button){font-size:12px;line-height:1.4}
+body[data-hp-quality].hp-renew-home .footer-note{width:100%;font-size:11px;color:#67717c;margin:0}
+body[data-hp-quality].hp-renew-home .hp-use-guide{font-size:12px;padding:0 12px 8px;text-align:center}
+body[data-hp-quality].hp-renew-home #hp-engagement-settings{width:min(calc(100% - 40px),1180px);padding:8px 0;margin:0 auto 9px;border-top:1px solid #e5dfd4}
+body[data-hp-quality].hp-renew-home #hp-engagement-settings summary{cursor:pointer;color:#344b60;padding:5px 0}
+body[data-hp-quality].hp-renew-home #hp-engagement-settings summary h2{font-size:12px;font-weight:600;display:inline;margin:0}
+body[data-hp-quality].hp-renew-home #hp-engagement-settings details[open] summary{margin-bottom:7px}
+@media(min-width:701px) and (max-width:1020px){
+ body[data-hp-quality].hp-renew-home #categories[data-visible-count="14"] .hp-home-category:nth-last-child(-n+2){grid-column:span 2}
+}
+@media(max-width:700px){
+ body[data-hp-quality].hp-renew-home .hp-renew-promos{margin:15px auto 20px}
+ body[data-hp-quality].hp-renew-home #cq-home.hp-discovery{margin-bottom:20px}
+ body[data-hp-quality].hp-renew-home #hp-discovery-more{margin-bottom:16px}
+ body[data-hp-quality].hp-renew-home :is(#cq-home,#hp-discovery-more) .hp-discovery-card{min-height:160px;border-radius:12px}
+ body[data-hp-quality].hp-renew-home #cq-home .hp-discovery-lead{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ body[data-hp-quality].hp-renew-home #hp-discovery-more .hp-discovery-grid{grid-template-columns:1fr;gap:9px}
+ body[data-hp-quality].hp-renew-home #hp-discovery-more .hp-discovery-card{min-height:125px}
+ body[data-hp-quality].hp-renew-home :is(#cq-home,#hp-discovery-more) .hp-discovery-copy{padding:18px 29px 12px 11px}
+ body[data-hp-quality].hp-renew-home :is(#cq-home,#hp-discovery-more) .hp-discovery-copy h3{font-size:15px}
+ body[data-hp-quality].hp-renew-home :is(#cq-home,#hp-discovery-more) .hp-discovery-copy p{font-size:11px}
+ body[data-hp-quality].hp-renew-home :is(#cq-home,#hp-discovery-more) .hp-discovery-arrow{width:22px;height:22px;bottom:12px;inset-inline-end:7px;font-size:18px}
+ body[data-hp-quality].hp-renew-home .hp-discovery-head>div{display:block}
+ body[data-hp-quality].hp-renew-home .hp-discovery-head p{font-size:12px;margin:4px 0 0}
+ body[data-hp-quality].hp-renew-home #live-intake-banner{padding:13px 14px;gap:11px}
+ body[data-hp-quality].hp-renew-home #live-intake-banner>div:first-child{display:block}
+ body[data-hp-quality].hp-renew-home #live-intake-banner p{font-size:12px;margin-top:4px}
+ body[data-hp-quality].hp-renew-home #live-intake-banner .live-shell-links{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ body[data-hp-quality].hp-renew-home #live-intake-banner a{min-width:0;padding:10px;min-height:44px;font-size:13px}
+ body[data-hp-quality].hp-renew-home #partners{margin-bottom:20px}
+ body[data-hp-quality].hp-renew-home #partners .partner-card{flex-wrap:wrap;flex-direction:column;align-items:flex-start;gap:11px;min-height:0;padding:17px 14px;background-position:center 45%}
+ body[data-hp-quality].hp-renew-home #partners .partner-visual{display:none}
+ body[data-hp-quality].hp-renew-home #partners .partner-copy h2{font-size:19px}
+ body[data-hp-quality].hp-renew-home #partners .partner-copy p{font-size:12px}
+ body[data-hp-quality].hp-renew-home #partners .outline-button{max-width:100%;font-size:13px}
+ body[data-hp-quality].hp-renew-home .footer-inner .footer-links{justify-content:flex-start}
+ body[data-hp-quality].hp-renew-home .footer{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+ body[data-hp-quality].hp-renew-home #hp-engagement-settings{width:calc(100% - 24px);margin-bottom:0}
+}
+@media(prefers-reduced-motion:reduce){body.hp-renew-home .hp-discovery-card{transition:none}}
