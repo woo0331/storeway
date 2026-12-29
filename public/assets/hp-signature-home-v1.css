@@ -151,7 +151,7 @@ body[data-hp-quality].hp-renew-home .wrap{width:min(calc(100% - 40px),1180px);ma
 body[data-hp-quality].hp-renew-home .header{position:relative;background:#061d30!important;border-bottom:1px solid #f2d39555;box-shadow:none;height:auto}
 body[data-hp-quality].hp-renew-home .header-inner{min-height:72px;height:auto;padding:8px 0;gap:20px}
 body[data-hp-quality].hp-renew-home .hp-renew-logo{color:#fff;text-decoration:none;font-family:var(--hp-ui-font,Pretendard,system-ui);font-style:normal;gap:9px;flex:none}
-.hp-renew-logo>img{width:43px!important;height:43px;object-fit:contain;filter:brightness(0) invert(1)}
+.hp-renew-logo>img{width:43px!important;height:43px;object-fit:contain;filter:none}
 .hp-renew-logo>span{display:flex;flex-direction:column;gap:2px}
 .hp-renew-logo b{font-weight:850;font-size:23px;letter-spacing:-.035em;line-height:1.05}
 .hp-renew-logo small{font-size:17px;font-weight:800}
