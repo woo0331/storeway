@@ -165,3 +165,11 @@ body[data-hp-signature-detail][data-hp-signature-detail] header :is(.account,.kw
  body[data-hp-signature-detail][data-hp-signature-detail] .daily-hero .hp-v3-daily-photo{grid-row:3!important}
  body[data-hp-signature-detail][data-hp-signature-detail] .hp-v3-daily-photo img{height:100%!important;min-height:100%!important}
 }
+
+/* Used-car finder: preserve the signature palette; clear region and purchase CTA. */
+body[data-hp-signature-detail=car] .hp-mobility-region-label{color:#e5eaf0!important}
+body[data-hp-signature-detail=car] .hp-mobility-primary{background:linear-gradient(180deg,#f9e2ab,#e4bf6c)!important;border-color:#c6a15a!important;color:#10283e!important}
+body[data-hp-signature-detail=car] #kw-fit .hp-simple-main{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+body[data-hp-signature-detail=car] #kw-fit .fit-keyword{max-width:100%}
+@media(max-width:760px){body[data-hp-signature-detail=car] #kw-fit .hp-simple-main{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:400px){body[data-hp-signature-detail=car] #kw-fit .hp-simple-main{grid-template-columns:1fr}}

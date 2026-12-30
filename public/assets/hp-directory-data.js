@@ -13,7 +13,7 @@ const data={
  rental:{title:["Furniture & appliances","가구·가전","Nội thất & thiết bị"],fields:["appliance","brand","install"],icon:"category-thumb-rental.webp"},
  moving:{title:["Moving & cleaning","이사·청소","Chuyển nhà & vệ sinh"],fields:["move","packing"],icon:"category-thumb-moving.webp"},
  home:{title:["Housing","주거·부동산","Nhà ở & bất động sản"],fields:["housing","lease","furniture"],icon:"category-thumb-home.webp"},
- car:{title:["Cars & mobility","자동차·이동","Xe & di chuyển"],fields:["vehicle","use"],icon:"category-thumb-car.webp"},
+ car:{title:["Used cars","중고차 구매","Mua xe cũ"],fields:["vehicle"],icon:"category-thumb-car.webp"},
  jobs:{title:["Jobs","일자리","Việc làm"],fields:["job","work"],icon:"category-thumb-jobs.webp",path:"/jobs"},
  visa:{title:["Visa & admin","비자·행정","Visa & hành chính"],fields:["task"],icon:"category-thumb-visa.webp"},
  shopping:{title:["Shopping","쇼핑","Mua sắm"],fields:["product","delivery","payment"],icon:"category-thumb-shopping.webp"},

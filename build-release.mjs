@@ -86,7 +86,7 @@ function localized(html,route,lang){
     html=html.replace(/(<h1[^>]*data-t="headline"[^>]*>)[\s\S]*?<\/h1>/,(_,a)=>a+escape(internet.headline[i]).replace(/\n/g,'<br>')+'</h1>');
   }else if(route==='/services/car'){
     const t=k=>escape(mobility.t(k,lang));
-    const body=mainBody+'<h2>'+t('services')+'</h2><ul>'+mobility.types.map(k=>'<li>'+t(k)+'</li>').join('')+'</ul><h2>'+t('official')+'</h2><p>'+t('external')+'</p><ul>'+mobility.official.map(([n,u])=>listLink(u,n)).join('')+'</ul><p><a href="/request?category=car">'+t('consult')+'</a> · <a href="/request?kind=partner&amp;category=car">'+t('join')+'</a> · '+link('/global',dict.help)+'</p>';
+    const body=mainBody+'<p><a href="/request?category=car">'+t('consult')+'</a> · <a href="/request?kind=partner&amp;category=car">'+t('join')+'</a> · '+link('/global',dict.help)+'</p>';
     html=html.replace(/(<main class="wrap">)[\s\S]*?<\/main>/,(_,a)=>a+body+'</main>');
   }else if(route.startsWith('/services/')){
     const opts=cat[id].options.map(opt=>'<li>'+escape(opt[0][i])+'</li>').join('');

@@ -36,10 +36,17 @@ pt:"Veículos e mobilidade|Encontre serviços de transporte e veículos na Corei
 ar:"السيارات والتنقل|ابحث عن خدمات التنقل والسيارات في كوريا بلغتك.|المنطقة|ابحث عن مزودين|ما الخدمة التي تحتاجها؟|تاكسي / تطبيقات الركوب|استقبال من المطار|تأجير سيارات قصير الأجل|تأجير سيارات طويل الأجل|سيارات مستعملة / شراء|مدارس القيادة|إصلاح وصيانة السيارات|دراجات نارية وسكوتر|خدمات النقل الرسمية|مواقع رسمية خارجية. احجز وادفع مباشرة لدى المزود؛ ليست هذه شراكات مع HANPORT.|ابحث عن مزودين معتمدين|قدّم طلب شراكة|لا توجد إعلانات معتمدة حتى الآن.|اطلب استشارة شخصية|دليل السيارات والقيادة|اللغة المدعومة|اسم المزود أو كلمة البحث|الكل|نوع الخدمة|صور توضيحية|لا يوجد مزود يطابق الفلاتر.|إزالة الفلاتر|تُعرض الإعلانات المعتمدة فقط.|قارن الأسعار ذات وحدة السعر المتحقق منها نفسها."
 };
 const locale=()=>window.KokoLocale?.current()?.code||document.documentElement.lang||"en";
-const packs=Object.fromEntries(Object.entries(raw).map(([c,v])=>[c,Object.freeze(Object.fromEntries(keys.map((k,i)=>[k,v.split("|")[i]])))]));
+const usedNames={"en":"Used cars","ko":"중고차 구매","vi":"Mua xe cũ","zh-CN":"二手车","zh-TW":"中古車","ne":"पुराना कार","km":"ឡានមួយទឹក","uz":"Ishlatilgan avtomobillar","fil":"Used cars","lo":"ລົດມືສອງ","id":"Mobil bekas","jv":"Mobil bekas","my":"တစ်ပတ်ရစ်ကား","th":"รถมือสอง","mn":"Хуучин автомашин","si":"පාවිච්චි කළ මෝටර් රථ","ja":"中古車購入","bn":"পুরোনো গাড়ি","ru":"Авто с пробегом","kk":"Қолданылған көліктер","ur":"استعمال شدہ گاڑیاں","hi":"पुरानी कारें","ky":"Колдонулган унаалар","fr":"Voitures d’occasion","ms":"Kereta terpakai","es":"Coches de segunda mano","tr":"İkinci el otomobil","de":"Gebrauchtwagen","zu":"Izimoto ezisetshenzisiwe","pt":"Carros usados","ar":"سيارات مستعملة"};
+const special={
+ en:{subtitle:"Find a used car in Korea by vehicle type, budget, mileage and region. Compare approved listings and request purchase help.",find:"Find used cars",partners:"Approved used-car listings",empty:"No approved used-car listings yet.",nomatch:"No used cars match your filters.",consult:"Request purchase consultation",checkprice:"Prices refer to the vehicle purchase price in KRW. Confirm the full cost with the seller.",keyword:"Make, model or dealer",guide:"Used-car buying guide",approved:"Only approved used-car sale listings are shown."},
+ ko:{subtitle:"차종·예산·주행거리·지역에 맞는 중고차를 찾아보세요. 검수된 차량을 비교하고 구매 상담을 신청할 수 있습니다.",find:"중고차 찾기",partners:"검수된 중고차 매물",empty:"현재 공개 승인된 중고차 매물이 없습니다.",nomatch:"검색 조건에 맞는 중고차가 없습니다.",consult:"중고차 구매 상담",checkprice:"차량 구매가(원) 기준입니다. 이전비·보험 등 최종 비용은 판매업체에 확인하세요.",keyword:"제조사·모델명·판매업체",guide:"중고차 구매 가이드",approved:"승인된 중고차 판매 매물만 표시됩니다."},
+ vi:{subtitle:"Tìm xe cũ tại Hàn Quốc theo loại xe, ngân sách, số km và khu vực. So sánh tin đã duyệt và yêu cầu tư vấn mua xe.",find:"Tìm xe cũ",partners:"Tin bán xe cũ đã duyệt",empty:"Chưa có tin bán xe cũ đã duyệt.",nomatch:"Không có xe cũ phù hợp bộ lọc.",consult:"Tư vấn mua xe cũ",checkprice:"Giá mua xe tính bằng KRW. Xác nhận tổng chi phí với bên bán.",keyword:"Hãng xe, mẫu xe hoặc đại lý",guide:"Hướng dẫn mua xe cũ",approved:"Chỉ hiển thị tin bán xe cũ đã duyệt."}
+};
+const packs=Object.fromEntries(Object.entries(raw).map(([c,v])=>{const p=Object.fromEntries(keys.map((k,i)=>[k,v.split("|")[i]]));return [c,Object.freeze({...p,title:usedNames[c],subtitle:p.buy+". "+p.approved,find:p.buy,partners:p.buy,guide:p.buy,...special[c]})]}));
 const t=(k,c=locale())=>packs[c]?.[k]||packs.en[k]||"";
 const triplet=k=>["en","ko","vi"].map(c=>t(k,c));
-const types=["taxi","airport","rental","long","buy","academy","repair","moto"];
+const types=["buy"];
 const official=[["Kakao T","https://www.kakaomobility.com/service-kakaot/taxi","taxi"],["Uber Taxi","https://www.uber.com/kr/en/ride/","taxi"],["KORAIL","https://www.korail.com/main.html","rail"],["TmoneyGO","https://www.tmoney.co.kr/aeb/biz/platformService/tmoneyGo.dev","transit"]];
 window.HPMobilityData=Object.freeze({keys,packs,t,triplet,types,official,locale});
 })();
+

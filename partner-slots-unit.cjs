@@ -11,12 +11,12 @@ const escape=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 let checks=0;
 for(const cat of cats)for(const lang of langs){
  const data={innerHTML:''},count={textContent:''},box={querySelector:s=>s==='.fit-result-content'?data:s==='.fit-result-count'?count:null,querySelectorAll:()=>[]};
- const pack=packs[lang],state={sort:'recent',view:'list',specs:cat==='car'?{use:'airport'}:{},q:'',region:'all'};
- const c=vm.createContext({cat,window:{},document:{dispatchEvent(){}},CustomEvent:function(){},data,box,state,localeDefault:()=>lang,activeProvider:'',offers:[],status:'ready',shown:6,unitField:null,filterChips(){},comparison(){},regionNavigator(){},syncChoiceControls(){},included:()=>false,priceSortable:()=>false,conditions:()=>({}),matches:()=>true,mainField:()=>null,groupedListings:()=>'<article class="fit-offer">QA fixture only</article>',E:escape,L:(en,ko,vi)=>lang==='ko'?ko:lang==='vi'?vi:pack[en]||en,T:a=>pack[a[0]]||a[0],bi:a=>escape(pack[a[0]]||a[0]),mobility:cat==='car'?win.HPMobilityData:null,M:k=>win.HPMobilityData.t(k,lang),persist(){},Date});
+ const pack=packs[lang],state={sort:'recent',view:'list',specs:cat==='car'?{use:'buy',condition:'used',price_unit:'sale'}:{},q:'',region:'all'};
+ const c=vm.createContext({cat,window:{},document:{dispatchEvent(){}},CustomEvent:function(){},data,box,state,localeDefault:()=>lang,activeProvider:'',offers:[],status:'ready',shown:6,unitField:null,enforceCarPurchase(){},filterChips(){},comparison(){},regionNavigator(){},syncChoiceControls(){},included:()=>false,priceSortable:()=>false,conditions:()=>({}),matches:()=>true,mainField:()=>null,groupedListings:()=>'<article class="fit-offer">QA fixture only</article>',E:escape,L:(en,ko,vi)=>lang==='ko'?ko:lang==='vi'?vi:pack[en]||en,T:a=>pack[a[0]]||a[0],bi:a=>escape(pack[a[0]]||a[0]),mobility:cat==='car'?win.HPMobilityData:null,M:k=>win.HPMobilityData.t(k,lang),persist(){},Date});
  vm.runInContext(renderer+'\ndraw(box)',c);
  assert(data.innerHTML.includes('data-hp-partner-empty="'+cat+'"'));
  assert(data.innerHTML.includes('kind=partner&amp;category='+cat));
- if(cat==='car')assert(data.innerHTML.includes('&amp;service=airport'));
+ if(cat==='car')assert(data.innerHTML.includes('&amp;service=buy'));
  assert(data.innerHTML.includes(escape(pack['Apply as a partner'])));assert(data.innerHTML.includes(escape(pack['Register products (approved partners)'])));assert(data.innerHTML.includes('/partner-studio?category='+cat));
  assert(data.innerHTML.includes(escape(pack['Provider details will appear here after HANPORT approval.'])));
  assert(!data.innerHTML.includes('data-kw-offer-id='));
@@ -33,3 +33,14 @@ for(const l of langs.filter(x=>!['en','ko','vi'].includes(x)))for(const k of new
 console.log('PASS 28 x 20 explicit catalogue label mappings; all 31 provider-directory names.');
 assert(css.includes('grid-template-columns:minmax(0,1fr)'));assert(css.includes('@media(max-width:620px)'));
 console.log('PASS',checks,'category × locale combinations; truthful zero, loading, failure, filtered and available states; correct category intake links.');
+
+
+// The storefront must reject non-sale or unverified vehicles even after a reset.
+const purchase=vm.createContext({cat:'car',Date});
+vm.runInContext(js.slice(js.indexOf('const verified=o=>'),js.indexOf('function prefill(o){'))+';globalThis.accept=verified',purchase);
+const vehicle={id:'fixture',category:'car',title:'QA only',provider:'QA dealer',terms_verified_at:'2026-01-01',specs:{use:'buy',condition:'used',price_unit:'sale',vehicle:'sedan'}};
+assert(purchase.accept(vehicle));
+for(const specs of [{...vehicle.specs,use:'rental'},{...vehicle.specs,condition:'new'},{...vehicle.specs,price_unit:'month'},{...vehicle.specs,vehicle:'scooter'},{}])assert(!purchase.accept({...vehicle,specs}));
+assert(!purchase.accept({...vehicle,terms_verified_at:null}));
+assert(!purchase.accept({...vehicle,public_until:'2000-01-01'}));
+console.log('PASS used-car storefront accepts only approved used-vehicle sales, excluding rentals, new cars, expired and unverified offers.');
