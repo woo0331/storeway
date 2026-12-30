@@ -150,3 +150,18 @@ body[data-hp-signature-detail] :is(.hp-choice-dialog,.hp-dir-dialog){color:var(-
 }
 @media(max-width:359px){body[data-hp-signature-detail] :is(.detail-main,.daily-main,.kw-hub-main,.travel-main,.hp-rest-main){width:calc(100% - 18px)}body[data-hp-signature-detail] :is(header.header,.kw-hub-header,.daily-header,.travel-header) :is(.brand,.kw-hub-brand,a:has(>.hp-mark)){font-size:18px!important}}
 @media(prefers-reduced-motion:reduce){body[data-hp-signature-detail] *{scroll-behavior:auto!important}}
+
+/* Keep the logo and desktop navigation legible after legacy header overrides. */
+body[data-hp-signature-detail][data-hp-signature-detail] header :is(a.brand,a.kw-hub-brand,a:has(>.hp-mark),.brand-name,.brand-wordmark),
+body[data-hp-signature-detail][data-hp-signature-detail] header nav a{color:#fff!important}
+body[data-hp-signature-detail][data-hp-signature-detail] main .breadcrumb{background:transparent!important;color:#526671!important;border:0!important}
+body[data-hp-signature-detail][data-hp-signature-detail] main .breadcrumb :is(a,span,strong){color:#526671!important}
+body[data-hp-signature-detail][data-hp-signature-detail] header :is(.account,.kw-language-trigger){color:#10283e!important}
+@media(max-width:640px){
+ body[data-hp-signature-detail][data-hp-signature-detail] :is(.detail-hero,.kw-hub-hero,.travel-hero,.hp-rest-hero){grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important}
+ body[data-hp-signature-detail][data-hp-signature-detail] :is(.detail-hero-copy,.kw-editorial-copy,.hp-rest-hero>div){grid-row:1!important;grid-column:1!important;width:100%!important;min-width:0!important}
+ body[data-hp-signature-detail][data-hp-signature-detail] :is(.detail-hero-photo,.kw-editorial-image,.hp-v3-daily-photo,.hp-rest-hero>img){grid-column:1!important;grid-row:2!important;display:block!important;position:relative!important;justify-self:stretch!important;align-self:stretch!important;width:100%!important;min-width:0!important;min-height:136px!important;height:clamp(136px,40vw,176px)!important;max-height:176px!important;aspect-ratio:auto!important;object-fit:cover!important}
+ body[data-hp-signature-detail][data-hp-signature-detail] .daily-hero{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto auto!important}
+ body[data-hp-signature-detail][data-hp-signature-detail] .daily-hero .hp-v3-daily-photo{grid-row:3!important}
+ body[data-hp-signature-detail][data-hp-signature-detail] .hp-v3-daily-photo img{height:100%!important;min-height:100%!important}
+}
