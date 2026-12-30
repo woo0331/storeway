@@ -156,11 +156,14 @@ function jsBundles(html,file){
  flush();for(const [a,b,r] of edits.sort((a,b)=>b[0]-a[0]))html=html.slice(0,a)+r+html.slice(b);return html;
 }
 
+// Signature design is intentionally isolated from the approved main page and private routes.
+const signatureDetailFiles=new Set(['services/mobile.html','jobs.html','services/home.html','daily.html','services/internet.html','services/rental.html','services/moving.html','services/visa.html','services/car.html','restaurants.html','market.html','services/community.html','explore.html']);
+const withSignatureDetail=(html,file)=>signatureDetailFiles.has(file)?html.replace('</head>','<link rel="stylesheet" href="/assets/hp-signature-detail.css"><script defer src="/assets/hp-signature-detail.js"></script></head>'):html;
 const withQuality=(html,file)=>{
  if(!qualityFiles.has(file))return html;
  const fonts=/href="\/assets\/fonts\/home\.css"/.test(html)?'':'<link rel="stylesheet" href="/assets/fonts/home.css">';
  const categoryV3=file.startsWith('services/')||['daily.html','explore.html','jobs.html','market.html','community.html'].includes(file)?'<link rel="stylesheet" href="/assets/hp-category-v3.css"><script defer src="/assets/hp-category-v3.js"></script>':'';
- return jsBundles(html.replace('</head>',fonts+'<link rel="stylesheet" href="/assets/hp-ux-quality-v2.css">'+(file==='index.html'?'<link rel="stylesheet" href="/assets/hp-signature-home-v1.css">':'')+categoryV3+'</head>').replace(/<body(?=[\s>])/,'<body data-hp-quality="v2"'),file);
+ return withSignatureDetail(jsBundles(html.replace('</head>',fonts+'<link rel="stylesheet" href="/assets/hp-ux-quality-v2.css">'+(file==='index.html'?'<link rel="stylesheet" href="/assets/hp-signature-home-v1.css">':'')+categoryV3+'</head>').replace(/<body(?=[\s>])/,'<body data-hp-quality="v2"'),file),file);
 };
 // One cached static locale bundle reduces added requests and guarantees dictionary order.
 const detailPackFiles=['car-mobility-data-v1.js','hp-restaurants-data.js','hp-detail-category-names.js','hp-detail-options.js','hp-detail-actions.js','hp-detail-headlines.js','hp-detail-terms.js','hp-detail-guides.js','hp-detail-guide-ui.js'];
@@ -169,7 +172,7 @@ const detailPackPath='assets/bundles/detail-locale-'+createHash('sha256').update
 write(detailPackPath,detailPackBody);
 const withRestaurantData=html=>html.includes('/assets/hp-directory.js')||html.includes('/assets/travel-v1.js')?html.replace(/<script defer src="\/assets\/car-mobility-data-v1\.js"><\/script>/g,'').replace(/(<meta charset="utf-8">)/,'$1<script defer src="/'+detailPackPath+'"></script>').replace('</head>','<link rel="stylesheet" href="/assets/hp-detail-guide.css"></head>'):html;
 // The new dining guide is public content and remains noindex until final content QA. Bundle its static scripts and fonts/style assets as well.
-write('restaurants.html',cssBundle(jsBundles(read('restaurants.html'),'restaurants.html'),'/restaurants'));
+write('restaurants.html',cssBundle(withSignatureDetail(jsBundles(read('restaurants.html'),'restaurants.html'),'restaurants.html'),'/restaurants'));
 const withEngagement=(html,file)=>engagementFiles.has(file)?withRestaurantData(html).replace('</head>','<link rel="stylesheet" href="/assets/hp-engagement-v1.css"><script defer src="/assets/hp-engagement-v1.js"></script></head>'):html;
 for(const f of qualityFiles)if(fs.existsSync(path.join(src,f))&&!routes.map(fileFor).includes(f))write(f,withUseGuide(withQuality(withEngagement(read(f),f),f)));
 let sourceCss=0,releaseCss=0;
