@@ -255,3 +255,97 @@ body[data-hp-signature-detail=car] .hp-auto-filter-toggle{display:none}
  body[data-hp-signature-detail=car] #kw-fit .fit-list-tools .fit-check{flex:1 1 100%}
 }
 @media(max-width:360px){body[data-hp-signature-detail=car] #kw-fit .hp-simple-main{grid-template-columns:minmax(0,1fr)!important}}
+
+/* Independent professional service workspaces; scoped to the twelve catalogue pages. */
+body[data-hp-signature-detail] #kw-fit[data-hp-professional]{display:grid;grid-template-columns:minmax(240px,298px) minmax(0,1fr);gap:16px 20px;align-items:start;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional]>.fit-head,body[data-hp-signature-detail] #kw-fit[data-hp-professional]>:is(.fit-category-note,.hp-v4-guide-link,.fit-share-links,.hp-pro-nav,.hp-pro-toggle){grid-column:1/-1;margin:0;min-width:0}
+body[data-hp-signature-detail] .hp-pro-nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:7px;background:var(--hp-sd-paper);border:1px solid #dfd5c2;border-radius:13px}
+body[data-hp-signature-detail] .hp-pro-nav :is(button,a){border:0;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:0;background:transparent;color:#14334a;border-radius:8px;font:750 14px/1.4 var(--hp-ui-font);padding:10px 13px;text-decoration:none;cursor:pointer;text-align:center;overflow-wrap:anywhere}
+body[data-hp-signature-detail] .hp-pro-nav button[aria-pressed=true]{background:#102d43;color:white}
+body[data-hp-signature-detail] .hp-pro-nav :is(button,a):hover{background:#efe4cd;color:#102d43}
+body[data-hp-signature-detail] .hp-pro-nav .hp-pro-join{margin-inline-start:auto;background:#eed8a3;border:1px solid #d9bb70}
+body[data-hp-signature-detail] .hp-pro-toggle{display:none}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional]>.fit-condition-panel{grid-column:1;min-width:0;margin:0!important;padding:17px!important}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .fit-find-label{padding-bottom:10px;margin-bottom:12px}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .fit-find-label small{font-size:12px;line-height:1.5;width:100%}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .fit-keyword{width:100%;max-width:none;margin:0 0 12px}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .fit-keyword input{width:100%;max-width:none}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .hp-v3-category-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .hp-v3-category-tabs button{min-width:0;white-space:normal;overflow-wrap:anywhere;font-size:13px;padding:8px}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .hp-simple-main{grid-template-columns:minmax(0,1fr)!important;gap:10px}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] :is(.hp-simple-toolbar,.hp-simple-save){display:flex;gap:7px;flex-wrap:wrap;align-items:stretch}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .hp-simple-toolbar{flex-direction:column}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .hp-simple-more{width:100%;max-width:none}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .fit-market-quick{grid-template-columns:minmax(0,1fr)}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .hp-simple-save>button{flex:1 1 auto}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .hp-filter-submit .hp-simple-search{width:100%;max-width:none}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .hp-mobile-carrier-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .hp-mobile-carrier-button{min-width:0;padding:5px;font-size:11px}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .hp-mobile-carrier-logo{max-width:100%}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .hp-mobile-carrier-logo img{width:100%;height:auto;max-width:100%}
+body[data-hp-signature-detail] .hp-pro-main{grid-column:2;display:flex;flex-direction:column;min-width:0;gap:14px;width:100%}
+body[data-hp-signature-detail] .hp-pro-main>*{min-width:0;margin:0}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .fit-market-section{padding:19px;margin:0;background:var(--hp-sd-paper);border:1px solid var(--hp-sd-line);border-radius:17px;width:100%;align-self:stretch;min-width:0}
+body[data-hp-signature-detail] .hp-pro-quick{border-bottom:1px solid var(--hp-sd-line);padding-bottom:13px;margin-bottom:14px;min-width:0}
+body[data-hp-signature-detail] .hp-pro-quick>strong{display:block;font-size:13px;color:#2c4456;margin-bottom:8px}
+body[data-hp-signature-detail] .hp-pro-quick>div{display:flex;flex-wrap:wrap;gap:7px}
+body[data-hp-signature-detail] .hp-pro-quick button{background:#fffdf7;border:1px solid #ddcfb3;border-radius:8px;color:#17334a;font:650 13px/1.4 var(--hp-ui-font);padding:9px 12px;min-height:41px;max-width:100%;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+body[data-hp-signature-detail] .hp-pro-quick button[aria-pressed=true]{background:#efdba7;border-color:#b69147;color:#102b43;font-weight:800}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .fit-result-heading{min-width:0;gap:8px}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .fit-result-heading h3{font-size:clamp(18px,1.9vw,24px);overflow-wrap:anywhere}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .fit-list-tools{display:flex;align-items:center;flex-wrap:wrap;padding:12px 0;gap:8px;border-top:1px solid #ebe5d8;border-bottom:1px solid #ebe5d8}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] :is(.fit-list-tools,.fit-view-group,.fit-active)[hidden]{display:none!important}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .fit-list-tools .fit-sort{margin:0;min-width:0}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .fit-results{border:0;margin-top:12px;padding-top:0;min-width:0}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .fit-offer-grid[data-view=cards]{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .fit-offer{min-width:0;overflow:hidden}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .fit-offer-grid[data-view=cards] .fit-offer{padding:13px;gap:8px}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .fit-offer-grid[data-view=cards] .fit-offer .kw-offer-photo img{aspect-ratio:16/10;width:100%;max-height:none;object-fit:cover}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .fit-market-price strong{font-size:clamp(20px,2vw,27px);color:#102b43}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .hp-pro-empty{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;min-height:265px;padding:22px 15px;background:#f8f4eb!important;border:1px dashed #d9c9a7!important}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .hp-pro-empty>img{display:block;width:104px;height:72px;object-fit:cover;border-radius:10px;opacity:.85}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .hp-pro-empty .fit-partner-empty-copy{max-width:580px;text-align:center}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .hp-pro-empty strong{font-size:18px;line-height:1.5}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .hp-pro-empty .fit-partner-empty-actions{justify-content:center;flex-wrap:wrap}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .fit-active{margin:8px 0 12px}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .fit-consult,body[data-hp-signature-detail] #kw-fit[data-hp-professional] .fit-phrase{margin:0}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional] .fit-saved-status:empty{display:none}
+@media(max-width:940px){
+ body[data-hp-signature-detail] #kw-fit[data-hp-professional]{grid-template-columns:minmax(220px,260px) minmax(0,1fr);gap:13px}
+ body[data-hp-signature-detail] #kw-fit[data-hp-professional] .fit-market-section{padding:14px}
+ body[data-hp-signature-detail] #kw-fit[data-hp-professional] .fit-offer-grid[data-view=cards]{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:700px){
+ body[data-hp-signature-detail] #kw-fit[data-hp-professional]{display:flex;flex-direction:column;align-items:stretch;gap:12px}
+ body[data-hp-signature-detail] #kw-fit[data-hp-professional]>*,body[data-hp-signature-detail] .hp-pro-main>*{width:100%;max-width:100%;min-width:0}
+ body[data-hp-signature-detail] .hp-pro-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ body[data-hp-signature-detail] .hp-pro-nav :is(button,a){font-size:12px;padding:9px}
+ body[data-hp-signature-detail] .hp-pro-nav .hp-pro-join{grid-column:1/-1;margin:0}
+ body[data-hp-signature-detail] .hp-pro-toggle{display:flex;justify-content:space-between;align-items:center;min-height:48px;background:#fffefa;border:1px solid #d7c7a9;border-radius:10px;color:#102d43;padding:10px 14px;font-weight:800;cursor:pointer}
+ body[data-hp-signature-detail] #kw-fit[data-hp-professional]:not([data-pro-filter-open="1"])>.fit-condition-panel{display:none}
+ body[data-hp-signature-detail] #kw-fit[data-hp-professional] .hp-simple-main{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ body[data-hp-signature-detail] #kw-fit[data-hp-professional] .fit-market-section{padding:13px}
+ body[data-hp-signature-detail] .hp-pro-quick>div{gap:5px}
+ body[data-hp-signature-detail] .hp-pro-quick button{font-size:12px;padding:8px}
+ body[data-hp-signature-detail] #kw-fit[data-hp-professional] .hp-pro-empty .fit-partner-empty-actions a{flex:1 1 100%}
+}
+@media(max-width:360px){body[data-hp-signature-detail] #kw-fit[data-hp-professional] .hp-simple-main{grid-template-columns:minmax(0,1fr)!important}}
+
+/* Official restaurant discovery: real source-backed cards, dish/area search and local saved list. */
+body[data-hp-signature-detail=food] .hp-food-nav{display:flex;gap:7px;flex-wrap:wrap;padding:7px;background:var(--hp-sd-paper);border:1px solid var(--hp-sd-line);border-radius:12px}
+body[data-hp-signature-detail=food] .hp-food-nav button{font:750 14px/1.4 var(--hp-ui-font);border:0;background:transparent;border-radius:8px;padding:12px 18px;min-height:44px;color:#14334a;cursor:pointer}
+body[data-hp-signature-detail=food] .hp-food-nav button[aria-pressed=true]{background:#102d43;color:#fff}
+body[data-hp-signature-detail=food] .hp-rest-filters{margin:12px 0 0}
+body[data-hp-signature-detail=food] .hp-food-quick{background:var(--hp-sd-paper);border:1px solid var(--hp-sd-line);border-radius:12px;margin:10px 0 0;padding:12px}
+body[data-hp-signature-detail=food] .hp-food-dishes{display:flex;flex-wrap:wrap;gap:7px}
+body[data-hp-signature-detail=food] .hp-food-dishes button,body[data-hp-signature-detail=food] .hp-food-save{background:#fffefa;border:1px solid #ddcfb3;border-radius:8px;color:#17334a;font:700 13px/1.4 var(--hp-ui-font);min-height:42px;padding:9px 12px;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
+body[data-hp-signature-detail=food] :is(.hp-food-dishes button,.hp-food-save)[aria-pressed=true]{background:#efdba7;border-color:#b69147}
+body[data-hp-signature-detail=food] .hp-food-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:19px 0 3px;flex-wrap:wrap}
+body[data-hp-signature-detail=food] .hp-food-toolbar strong{font-size:21px}
+body[data-hp-signature-detail=food] .hp-food-toolbar label{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700}
+body[data-hp-signature-detail=food] .hp-food-toolbar select{min-height:42px;max-width:100%;border:1px solid var(--hp-sd-line);border-radius:8px;background:var(--hp-sd-paper);color:var(--hp-sd-ink);padding:8px}
+body[data-hp-signature-detail=food] .hp-food-card-actions{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch}
+body[data-hp-signature-detail=food] .hp-rest-card{min-height:240px;display:flex;flex-direction:column}
+body[data-hp-signature-detail=food] .hp-rest-card .hp-rest-source{margin-top:auto}
+@media(max-width:520px){body[data-hp-signature-detail=food] .hp-food-nav>button{flex:1 1 0;padding:10px;font-size:13px}body[data-hp-signature-detail=food] .hp-food-dishes button{font-size:12px;padding:8px}body[data-hp-signature-detail=food] .hp-food-card-actions{grid-template-columns:minmax(0,1fr) minmax(90px,auto)}}
+body[data-hp-signature-detail] #kw-fit[data-hp-professional][hidden]{display:none!important}

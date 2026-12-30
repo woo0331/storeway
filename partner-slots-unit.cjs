@@ -5,6 +5,7 @@ const css=fs.readFileSync('public/assets/fit-v1.css','utf8');
 const win={};const ctx=vm.createContext({window:win});
 for(const file of ['hp-directory-data.js','hp-detail-terms.js','car-mobility-data-v1.js'])vm.runInContext(fs.readFileSync('public/assets/'+file,'utf8'),ctx);
 const cats=Object.keys(win.HPDirectory.data), packs=win.HPDetailText.packs,langs=Object.keys(packs);assert.equal(cats.length,19);assert.equal(langs.length,31);
+const configCtx=vm.createContext({});vm.runInContext(js.slice(js.indexOf('const professionalCategories='),js.indexOf('const professional=professionalCategories'))+';globalThis.professionalCategories=professionalCategories',configCtx);const professionalCategories=configCtx.professionalCategories;assert.equal(Object.keys(professionalCategories).length,12);
 const renderer=js.slice(js.indexOf('function providerDirectory(rows){'),js.indexOf('function groupedListings(found){'))+js.slice(js.indexOf('function partnerEntry(){'),js.indexOf('async function load(){'));
 assert(renderer.includes('data-hp-partner-empty'));
 const escape=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -12,7 +13,7 @@ let checks=0;
 for(const cat of cats)for(const lang of langs){
  const data={innerHTML:''},count={textContent:''},box={querySelector:s=>s==='.fit-result-content'?data:s==='.fit-result-count'?count:null,querySelectorAll:()=>[]};
  const pack=packs[lang],state={sort:'recent',view:'list',specs:cat==='car'?{use:'buy',condition:'used',price_unit:'sale'}:{},q:'',region:'all'};
- const c=vm.createContext({cat,window:{},document:{dispatchEvent(){}},CustomEvent:function(){},data,box,state,localeDefault:()=>lang,activeProvider:'',offers:[],status:'ready',shown:6,unitField:null,enforceCarPurchase(){},filterChips(){},comparison(){},regionNavigator(){},syncChoiceControls(){},included:()=>false,priceSortable:()=>false,conditions:()=>({}),matches:()=>true,mainField:()=>null,groupedListings:()=>'<article class="fit-offer">QA fixture only</article>',E:escape,L:(en,ko,vi)=>lang==='ko'?ko:lang==='vi'?vi:pack[en]||en,T:a=>pack[a[0]]||a[0],bi:a=>escape(pack[a[0]]||a[0]),mobility:cat==='car'?win.HPMobilityData:null,M:k=>win.HPMobilityData.t(k,lang),persist(){},Date});
+ const c=vm.createContext({cat,window:{},document:{dispatchEvent(){}},CustomEvent:function(){},data,box,state,localeDefault:()=>lang,activeProvider:'',offers:[],status:'ready',shown:6,unitField:null,professional:professionalCategories[cat]||null,proLabel:k=>professionalCategories[cat]?.[k]?.[0]||"",normalizeJobPay(){},enforceCarPurchase(){},filterChips(){},comparison(){},regionNavigator(){},syncChoiceControls(){},included:()=>false,priceSortable:()=>false,conditions:()=>({}),matches:()=>true,mainField:()=>null,groupedListings:()=>'<article class="fit-offer">QA fixture only</article>',E:escape,L:(en,ko,vi)=>lang==='ko'?ko:lang==='vi'?vi:pack[en]||en,T:a=>pack[a[0]]||a[0],bi:a=>escape(pack[a[0]]||a[0]),mobility:cat==='car'?win.HPMobilityData:null,M:k=>win.HPMobilityData.t(k,lang),persist(){},Date});
  vm.runInContext(renderer+'\ndraw(box)',c);
  assert(data.innerHTML.includes('data-hp-partner-empty="'+cat+'"'));
  assert(data.innerHTML.includes('kind=partner&amp;category='+cat));
@@ -48,6 +49,8 @@ for(const type of ['compact','sedan','suv','van','motorcycle','scooter']){
  assert(!purchase.accept({...listing,specs:{...listing.specs,price_unit:'month'}}));
 }
 vm.runInContext(fs.readFileSync('public/assets/market-schema-v1.js','utf8'),ctx);
+for(const [category,config] of Object.entries(professionalCategories)){assert(win.KWMarketSchema[category]);for(const [id,value] of config.quick){const field=win.KWMarketSchema[category].find(f=>f.id===id);assert(field&&Object.hasOwn(field.options,value),category+' '+id+' '+value);}assert.equal(config.results.length,3);assert(fs.existsSync('public/assets/hp-hd-'+category+'.webp'));}
+console.log('PASS twelve professional catalogue workspaces: every shortcut is a real verified schema option, category images and language triplets present.');
 assert.deepEqual(Object.keys(win.KWMarketSchema.car.find(f=>f.id==='vehicle').options),['compact','sedan','suv','van','motorcycle','scooter']);
 assert(!js.includes('includes(state.specs.vehicle))delete state.specs.vehicle'));
 assert(!js.includes('!["motorcycle","scooter"].includes(v)'));
