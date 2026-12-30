@@ -72,7 +72,7 @@ function directoryOptions(id){
  const d=D.data[id],items=make("div","hp-dir-sub-links");
  const first=(S[id]||[]).find(f=>f.id===d.fields[0]);
  const subLink=(url,cl,label)=>{const txt=window.HPDetailText?.from(label,T(label))??T(label),a=link(localPath(url),cl,txt);if(!core()){a.lang=txt!==label[0]?code():"en";a.dir=txt!==label[0]?localeDir():"ltr";if(label[1]&&label[1]!==label[0]){const k=make("small","",label[1]);k.lang="ko";a.append(k)}}return a};
- if(id!=="food"&&first)for(const [value,label] of Object.entries(first.options).filter(([value])=>id!=="car"||!["motorcycle","scooter"].includes(value)))items.append(subLink(D.href(id,first.id,value),"hp-dir-sub",label));
+ if(id!=="food"&&first)for(const [value,label] of Object.entries(first.options))items.append(subLink(D.href(id,first.id,value),"hp-dir-sub",label));
  if(d.extra)for(const x of d.extra)items.append(subLink(x[3],"hp-dir-sub hp-dir-extra",x.slice(0,3)));
  return items;
 }

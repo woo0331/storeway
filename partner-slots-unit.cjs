@@ -40,7 +40,19 @@ const purchase=vm.createContext({cat:'car',Date});
 vm.runInContext(js.slice(js.indexOf('const verified=o=>'),js.indexOf('function prefill(o){'))+';globalThis.accept=verified',purchase);
 const vehicle={id:'fixture',category:'car',title:'QA only',provider:'QA dealer',terms_verified_at:'2026-01-01',specs:{use:'buy',condition:'used',price_unit:'sale',vehicle:'sedan'}};
 assert(purchase.accept(vehicle));
-for(const specs of [{...vehicle.specs,use:'rental'},{...vehicle.specs,condition:'new'},{...vehicle.specs,price_unit:'month'},{...vehicle.specs,vehicle:'scooter'},{}])assert(!purchase.accept({...vehicle,specs}));
+for(const type of ['compact','sedan','suv','van','motorcycle','scooter']){
+ const listing={...vehicle,specs:{...vehicle.specs,vehicle:type}};
+ assert(purchase.accept(listing),type+' approved used sale');
+ assert(!purchase.accept({...listing,specs:{...listing.specs,use:'rental'}}));
+ assert(!purchase.accept({...listing,specs:{...listing.specs,condition:'new'}}));
+ assert(!purchase.accept({...listing,specs:{...listing.specs,price_unit:'month'}}));
+}
+vm.runInContext(fs.readFileSync('public/assets/market-schema-v1.js','utf8'),ctx);
+assert.deepEqual(Object.keys(win.KWMarketSchema.car.find(f=>f.id==='vehicle').options),['compact','sedan','suv','van','motorcycle','scooter']);
+assert(!js.includes('includes(state.specs.vehicle))delete state.specs.vehicle'));
+assert(!js.includes('!["motorcycle","scooter"].includes(v)'));
+assert(js.includes('[500000,1000000,2000000,3000000'));
+for(const specs of [{...vehicle.specs,use:'rental'},{...vehicle.specs,condition:'new'},{...vehicle.specs,price_unit:'month'},{}])assert(!purchase.accept({...vehicle,specs}));
 assert(!purchase.accept({...vehicle,terms_verified_at:null}));
 assert(!purchase.accept({...vehicle,public_until:'2000-01-01'}));
-console.log('PASS used-car storefront accepts only approved used-vehicle sales, excluding rentals, new cars, expired and unverified offers.');
+console.log('PASS car, motorcycle and scooter storefront accepts approved used sales only, excluding rentals, new vehicles, expired and unverified offers.');

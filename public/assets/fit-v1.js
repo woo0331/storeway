@@ -54,7 +54,7 @@ if(directoryParams.get("browse")==="1"||directoryField){
  if(directoryField){state.specs[directoryField.id]=directoryMatch[2];state.marketExpanded=false;}
 }
 
-const enforceCarPurchase=()=>{if(cat!=="car")return;state.specs=Object.fromEntries(Object.entries(state.specs).filter(([id])=>carFilters.has(id)));if(["motorcycle","scooter"].includes(state.specs.vehicle))delete state.specs.vehicle;Object.assign(state.specs,carLock);state.fields.purpose="buy";delete state.fields.period;};
+const enforceCarPurchase=()=>{if(cat!=="car")return;state.specs=Object.fromEntries(Object.entries(state.specs).filter(([id])=>carFilters.has(id)));Object.assign(state.specs,carLock);state.fields.purpose="buy";delete state.fields.period;};
 enforceCarPurchase();
 const compareKey='hanport.compare.session.v2.'+cat;
 const initialCompare=read(compareKey,[]);
@@ -152,7 +152,7 @@ const simpleOptions={
  information:{account:["Open or use a bank account","계좌 개설·이용 안내","Mở / dùng tài khoản"],remittance:["Send money abroad","해외로 돈 보내기 안내","Chuyển tiền ra nước ngoài"]}
 };
 const simpleLabel=(f)=>simple?.labels?.[f.id]|| (f.id==="monthly_krw"?cat==="home"?["Monthly rent budget","한 달 월세 예산","Ngân sách thuê tháng"]:["Monthly budget","한 달 예산","Ngân sách mỗi tháng"]:f.id==="price_krw"?(cat==="moving"?["Maximum base quote","기본 견적 예산","Báo giá cơ bản tối đa"]:cat==="car"?["Maximum listed price","표시 가격 예산","Giá niêm yết tối đa"]:cat==="transit"?["Maximum fare","이용 요금 예산","Giá cước tối đa"]:["Maximum price","최대 상품 가격","Giá tối đa"]):f.label);
-const presetValues=f=>cat==="car"&&f.id==="price_krw"?[3000000,5000000,7000000,10000000,15000000,20000000,30000000,50000000]:cat==="car"&&f.id==="mileage_km"?[30000,50000,80000,100000,150000,200000]:f.id==="deposit_krw"?[0,500000,1000000,3000000,5000000,10000000,30000000]:f.id==="contract_months"?[1,3,6,12,24,36]:f.id==="monthly_krw"?(cat==="home"?[300000,500000,700000,1000000,1500000]:[10000,20000,30000,50000,100000]):[10000,30000,50000,100000,300000,500000,1000000,3000000,10000000];
+const presetValues=f=>cat==="car"&&f.id==="price_krw"?[500000,1000000,2000000,3000000,5000000,7000000,10000000,15000000,20000000,30000000,50000000]:cat==="car"&&f.id==="mileage_km"?[5000,10000,20000,30000,50000,80000,100000,150000,200000]:f.id==="deposit_krw"?[0,500000,1000000,3000000,5000000,10000000,30000000]:f.id==="contract_months"?[1,3,6,12,24,36]:f.id==="monthly_krw"?(cat==="home"?[300000,500000,700000,1000000,1500000]:[10000,20000,30000,50000,100000]):[10000,30000,50000,100000,300000,500000,1000000,3000000,10000000];
 const presetText=(f,v)=>f.id==="mileage_km"?new Intl.NumberFormat(localeDefault()).format(Number(v))+" km "+L("or less","이하","trở xuống"):f.id==="contract_months"?v+" "+L(Number(v)===1?"month or less":"months or less","개월 이하","tháng trở xuống"):money(Number(v))+" "+L("or less","이하","trở xuống");
 function syncSimple(box){
  for(const e of box.querySelectorAll("[data-simple-preset]")){const f=searchFields.find(x=>x.id===e.dataset.simplePreset);if(!f)continue;const v=state.specs[f.id]||"";if(v&&![...e.options].some(x=>x.value===v))e.add(new Option(presetText(f,v),v));e.value=v}
@@ -293,7 +293,7 @@ const facts=(o,limit=Infinity)=>{
 const homeSpec=(o,id)=>{const f=schema.find(f=>f.id===id);return f?specValue(o,f):null};
 const homeCash=o=>{if(cat!=="home"||!o.terms_verified_at)return null;const lease=homeSpec(o,"lease");if(lease!=="monthly")return null;const rent=specValue(o,mainField()),values=[rent,...["deposit_krw","maintenance_krw","broker_krw","other_krw"].map(k=>homeSpec(o,k))];return values.every(Number.isInteger)?values.reduce((a,b)=>a+b,0):null};
 const homeMonthly=o=>{const a=homeSpec(o,"maintenance_krw"),b=specValue(o,mainField());return homeSpec(o,"lease")==="monthly"&&Number.isInteger(a)&&Number.isInteger(b)?a+b:null};
-const verified=o=>o&&o.category===cat&&typeof o.id==="string"&&typeof o.title==="string"&&o.title.trim()&&typeof o.provider==="string"&&(!o.public_until||Date.parse(o.public_until)>Date.now())&&(cat!=='car'||(!!o.terms_verified_at&&o.specs?.use==='buy'&&o.specs?.condition==='used'&&o.specs?.price_unit==='sale'&&!['motorcycle','scooter'].includes(o.specs?.vehicle)));
+const verified=o=>o&&o.category===cat&&typeof o.id==="string"&&typeof o.title==="string"&&o.title.trim()&&typeof o.provider==="string"&&(!o.public_until||Date.parse(o.public_until)>Date.now())&&(cat!=='car'||(!!o.terms_verified_at&&o.specs?.use==='buy'&&o.specs?.condition==='used'&&o.specs?.price_unit==='sale'));
 function prefill(o){
  const moving=cat==="moving"?window.HPMovingFlow:null;
  if(moving&&!moving.capture(document.querySelector("#kw-fit")))return false;
@@ -458,7 +458,7 @@ function render(box){
  }).join("");
  const typeKey=cat==="home"?"housing":cat==="internet"?"service":simple.fields[0];
  const typeField=enumFields.find(f=>f.id===typeKey);
- const categoryTabs=typeField?'<nav class="hp-v3-category-tabs" aria-label="'+E(T(typeField.label))+'">'+[["",L("Any / not sure","전체","Tất cả")],...Object.entries(typeField.options).filter(([v])=>cat!=="car"||!["motorcycle","scooter"].includes(v)).map(([v,a])=>[v,T(simpleOptions[typeKey]?.[v]||a)])].map(([v,label])=>'<button type="button" data-fit-action="directory-quick" data-key="'+E(typeKey)+'" data-value="'+E(v)+'" aria-pressed="'+((state.specs[typeKey]||"")===v)+'">'+E(label)+'</button>').join("")+'</nav>':"";
+ const categoryTabs=typeField?'<nav class="hp-v3-category-tabs" aria-label="'+E(T(typeField.label))+'">'+[["",L("Any / not sure","전체","Tất cả")],...Object.entries(typeField.options).map(([v,a])=>[v,T(simpleOptions[typeKey]?.[v]||a)])].map(([v,label])=>'<button type="button" data-fit-action="directory-quick" data-key="'+E(typeKey)+'" data-value="'+E(v)+'" aria-pressed="'+((state.specs[typeKey]||"")===v)+'">'+E(label)+'</button>').join("")+'</nav>':"";
  const quickField=enumFields.find(f=>f.id===simple.quick&&f.id!==typeKey);
  const carrierLogos={sk:"/assets/carrier-skt.png",kt:"/assets/carrier-kt.png",lg:"/assets/carrier-lguplus.png"};
  const mobileCarriers=cat==="mobile"&&quickField?.id==="carrier";
