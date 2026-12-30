@@ -21,11 +21,15 @@ function mount(){
   hero.classList.add("hp-mobility-hero");hero.dataset.mobilityLocale=code;hero.dataset.noBilingual="";
   const heading=copy.querySelector("h1");if(heading)heading.textContent=t("title");
   const p=copy.querySelector("p");if(p)p.textContent=t("subtitle");
+  let market=copy.querySelector(".hp-auto-wordmark");if(!market){market=node("span","hp-auto-wordmark","HANPORT AUTO");copy.prepend(market)}
+  
   copy.querySelector(".hp-mobility-search")?.remove();
   const search=node("div","hp-mobility-search"),label=node("label","hp-mobility-region-label",t("region"));
   const region=node("select","hp-mobility-region");region.setAttribute("aria-label",t("region"));
   const actual=fit.querySelector('[data-fit-field="region"]');if(actual){for(const o of actual.options)region.add(new Option(o.textContent,o.value));region.value=actual.value}else{region.add(new Option(t("any"),"all"))}
   region.addEventListener("change",()=>{region.dataset.pending="1"});label.append(region);const submit=button("hp-mobility-primary",t("find"));submit.addEventListener("click",()=>{const value=region.value;delete region.dataset.pending;filter("buy",value)});search.append(label,submit);copy.append(search);
+  copy.querySelector(".hp-auto-hero-note")?.remove();
+  const note=node("p","hp-auto-hero-note",code==="ko"?"자동차 · 오토바이 · 스쿠터":code==="vi"?"Ô tô · Xe máy · Xe tay ga":"Cars · Motorcycles · Scooters");copy.append(note);
  }
  // The car category is a used-vehicle purchase storefront. Do not show transport directories.
  q("#hp-mobility-directory")?.remove();

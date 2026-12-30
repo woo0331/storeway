@@ -56,3 +56,16 @@ for(const specs of [{...vehicle.specs,use:'rental'},{...vehicle.specs,condition:
 assert(!purchase.accept({...vehicle,terms_verified_at:null}));
 assert(!purchase.accept({...vehicle,public_until:'2000-01-01'}));
 console.log('PASS car, motorcycle and scooter storefront accepts approved used sales only, excluding rentals, new vehicles, expired and unverified offers.');
+
+// HANPORT AUTO bilingual manufacturer keyword aliases are evaluated only against public listing copy.
+const brandCtx=vm.createContext({});
+vm.runInContext(js.slice(js.indexOf('const carBrands='),js.indexOf('const carFixed='))+';globalThis.brandMatch=carBrandMatch',brandCtx);
+const norm=s=>String(s).normalize('NFKC').toLowerCase();
+assert(brandCtx.brandMatch('hyundai','현대 아반떼',norm));
+assert(brandCtx.brandMatch('기아','KIA K5',norm));
+assert(brandCtx.brandMatch('yamaha','야마하 NMAX',norm));
+assert(brandCtx.brandMatch('벤츠','Mercedes-Benz E-Class',norm));
+assert(!brandCtx.brandMatch('hyundai','혼다 스쿠터',norm));
+assert(!brandCtx.brandMatch('K5','BMW 320i',norm));
+assert(js.includes('data-fit-action="car-sell"')&&js.includes('mileage_low'));
+console.log('PASS vehicle manufacturer aliases, motorcycle manufacturer search and dedicated marketplace entry points.');

@@ -173,3 +173,82 @@ body[data-hp-signature-detail=car] #kw-fit .hp-simple-main{grid-template-columns
 body[data-hp-signature-detail=car] #kw-fit .fit-keyword{max-width:100%}
 @media(max-width:760px){body[data-hp-signature-detail=car] #kw-fit .hp-simple-main{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:400px){body[data-hp-signature-detail=car] #kw-fit .hp-simple-main{grid-template-columns:1fr}}
+
+/* HANPORT AUTO — original vehicle marketplace, scoped to the car route. */
+body[data-hp-signature-detail=car] .hp-mobility-hero{min-height:230px!important;padding:30px 30px!important;border-radius:18px!important}
+body[data-hp-signature-detail=car] .hp-auto-wordmark{display:block;color:#ebc778;font-size:15px;font-weight:850;letter-spacing:.11em;margin-bottom:9px}
+body[data-hp-signature-detail=car] .hp-mobility-hero .hp-auto-hero-note{font-size:12px!important;color:#d9e0e8!important;margin:12px 0 0!important}
+body[data-hp-signature-detail=car] #kw-fit{display:grid;grid-template-columns:minmax(248px,305px) minmax(0,1fr);gap:16px 20px;align-items:start;padding:0!important;background:transparent!important;border:none!important;box-shadow:none!important}
+body[data-hp-signature-detail=car] #kw-fit>.fit-head{grid-column:1/-1;margin:0;align-items:end}
+body[data-hp-signature-detail=car] .hp-auto-market-nav{grid-column:1/-1;display:flex;align-items:center;gap:6px;padding:7px;background:#fffefa;border:1px solid #dfd5c2;border-radius:13px;flex-wrap:wrap}
+body[data-hp-signature-detail=car] .hp-auto-market-nav :is(button,a){border:0;background:transparent;border-radius:8px;padding:12px 15px;color:#14334a;font:750 14px/1.4 var(--hp-ui-font);text-decoration:none;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:0}
+body[data-hp-signature-detail=car] .hp-auto-market-nav button[aria-pressed=true]{background:#102d43;color:white}
+body[data-hp-signature-detail=car] .hp-auto-market-nav :is(button,a):hover{background:#efe4cd;color:#102d43}
+body[data-hp-signature-detail=car] .hp-auto-market-nav .hp-auto-join{margin-inline-start:auto;background:#eed8a3;border:1px solid #d9bb70}
+body[data-hp-signature-detail=car] #kw-fit>.fit-condition-panel{grid-column:1;padding:17px!important;min-width:0;margin:0!important;position:relative}
+body[data-hp-signature-detail=car] #kw-fit .fit-find-label{padding-bottom:12px;margin-bottom:12px}
+body[data-hp-signature-detail=car] #kw-fit .fit-find-label small{margin:0;width:100%;font-size:12px}
+body[data-hp-signature-detail=car] #kw-fit .hp-v3-category-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+body[data-hp-signature-detail=car] #kw-fit .hp-v3-category-tabs button{min-width:0;font-size:13px;white-space:normal;overflow-wrap:anywhere;padding:8px}
+body[data-hp-signature-detail=car] #kw-fit .hp-simple-main{grid-template-columns:minmax(0,1fr)!important;gap:12px;margin-top:13px}
+body[data-hp-signature-detail=car] #kw-fit .hp-auto-brands{margin-top:14px}
+body[data-hp-signature-detail=car] .hp-auto-brands>strong{display:block;font-size:13px;margin-bottom:7px}
+body[data-hp-signature-detail=car] .hp-auto-brand-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+body[data-hp-signature-detail=car] .hp-auto-brand-grid button{border:1px solid #e2daca;background:#fffefa;color:#1c3649;border-radius:7px;min-height:34px;padding:6px 4px;min-width:0;font:650 12px/1.3 var(--hp-ui-font);overflow-wrap:anywhere;cursor:pointer}
+body[data-hp-signature-detail=car] .hp-auto-brand-grid button[aria-pressed=true]{background:#f2dfb3;border-color:#bd974d;font-weight:800}
+body[data-hp-signature-detail=car] #kw-fit .hp-simple-toolbar{display:flex;flex-direction:column;align-items:stretch;gap:7px}
+body[data-hp-signature-detail=car] #kw-fit .hp-simple-more{width:100%;max-width:none}
+body[data-hp-signature-detail=car] #kw-fit .hp-simple-save{display:flex;flex-wrap:wrap}
+body[data-hp-signature-detail=car] #kw-fit .hp-simple-save>button{flex:1 1 auto}
+body[data-hp-signature-detail=car] #kw-fit .hp-simple-hint{font-size:12px;line-height:1.5}
+body[data-hp-signature-detail=car] #kw-fit .hp-filter-submit .hp-simple-search{width:100%;max-width:none}
+body[data-hp-signature-detail=car] #kw-fit>.fit-market-section{grid-column:2;margin:0;padding:20px;min-width:0;background:#fffefa;border:1px solid #e4dccb;border-radius:17px;align-self:stretch}
+body[data-hp-signature-detail=car] #kw-fit .fit-result-heading{gap:8px;min-width:0}
+body[data-hp-signature-detail=car] #kw-fit .fit-result-heading h3{font-size:clamp(18px,1.7vw,24px)}
+body[data-hp-signature-detail=car] #kw-fit .fit-result-count{color:#75808a;font-weight:650}
+body[data-hp-signature-detail=car] #kw-fit .fit-list-tools{padding:12px 0;gap:8px;display:flex;align-items:center;flex-wrap:wrap;border-top:1px solid #ebe5d8;border-bottom:1px solid #ebe5d8}
+body[data-hp-signature-detail=car] #kw-fit .fit-list-tools[hidden]{display:none!important}
+body[data-hp-signature-detail=car] #kw-fit .fit-list-tools .fit-sort{margin:0;min-width:0}
+body[data-hp-signature-detail=car] #kw-fit .fit-results{border:0;margin-top:12px;padding-top:0;min-width:0}
+body[data-hp-signature-detail=car] #kw-fit .fit-offer-grid[data-view=cards]{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+body[data-hp-signature-detail=car] #kw-fit .fit-offer-grid[data-view=cards] .fit-offer{padding:13px;gap:8px;overflow:hidden}
+body[data-hp-signature-detail=car] #kw-fit .fit-offer-grid[data-view=cards] .fit-offer .kw-offer-photo img{aspect-ratio:16/10;max-height:none;width:100%;object-fit:cover}
+body[data-hp-signature-detail=car] #kw-fit .fit-offer .fit-market-price strong{font-size:clamp(22px,2vw,29px);color:#102b43}
+body[data-hp-signature-detail=car] #kw-fit .fit-offer .fit-description{font-size:13px}
+body[data-hp-signature-detail=car] #kw-fit .hp-auto-empty{min-height:335px;padding:28px 15px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:13px;text-align:center;background:#f8f4eb!important;border:1px dashed #d9c9a7!important}
+body[data-hp-signature-detail=car] .hp-auto-empty-art{width:76px;height:52px;border:2px solid #bd9c5c;border-radius:17px 21px 7px 7px;position:relative;opacity:.85;margin:12px 0}
+body[data-hp-signature-detail=car] .hp-auto-empty-art:before,.hp-auto-empty-art:after{content:"";position:absolute;width:12px;height:12px;background:#bd9c5c;border-radius:50%;bottom:-7px}
+body[data-hp-signature-detail=car] .hp-auto-empty-art:before{left:9px}body[data-hp-signature-detail=car] .hp-auto-empty-art:after{right:9px}
+body[data-hp-signature-detail=car] .hp-auto-empty-art span{position:absolute;left:9px;right:9px;top:9px;height:23px;border:1px solid #bd9c5c;border-radius:8px 12px 3px 3px}
+body[data-hp-signature-detail=car] #kw-fit .hp-auto-empty .fit-partner-empty-copy{max-width:570px;text-align:center}
+body[data-hp-signature-detail=car] #kw-fit .hp-auto-empty strong{font-size:19px;line-height:1.45}
+body[data-hp-signature-detail=car] #kw-fit .hp-auto-empty p{font-size:13px;line-height:1.65;margin:8px 0}
+body[data-hp-signature-detail=car] #kw-fit .hp-auto-empty .fit-partner-empty-actions{justify-content:center;flex-wrap:wrap}
+body[data-hp-signature-detail=car] #kw-fit>.fit-consult,body[data-hp-signature-detail=car] #kw-fit>.fit-phrase{grid-column:1/-1;margin:0}
+body[data-hp-signature-detail=car] .hp-auto-filter-toggle{display:none}
+@media(min-width:1100px){
+ body[data-hp-signature-detail=car] #kw-fit>.fit-condition-panel{max-width:305px}
+}
+@media(max-width:900px){
+ body[data-hp-signature-detail=car] #kw-fit{grid-template-columns:minmax(223px,265px) minmax(0,1fr);gap:13px}
+ body[data-hp-signature-detail=car] #kw-fit .fit-offer-grid[data-view=cards]{grid-template-columns:minmax(0,1fr)}
+ body[data-hp-signature-detail=car] #kw-fit>.fit-market-section{padding:13px}
+ body[data-hp-signature-detail=car] .hp-auto-market-nav :is(button,a){padding:10px 9px;font-size:12px}
+}
+@media(max-width:700px){
+ body[data-hp-signature-detail=car] .hp-mobility-hero{min-height:0!important;padding:19px!important}
+ body[data-hp-signature-detail=car] #kw-fit{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+ body[data-hp-signature-detail=car] #kw-fit>*{min-width:0;width:100%;max-width:100%}
+ body[data-hp-signature-detail=car] .hp-auto-market-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ body[data-hp-signature-detail=car] .hp-auto-market-nav .hp-auto-join{grid-column:1/-1;margin:0}
+ body[data-hp-signature-detail=car] .hp-auto-filter-toggle{display:flex;justify-content:space-between;align-items:center;min-height:48px;background:#fffefa;border:1px solid #d7c7a9;border-radius:10px;color:#102d43;padding:10px 14px;font-weight:800;cursor:pointer}
+ body[data-hp-signature-detail=car] #kw-fit:not([data-car-filter-open="1"])>.fit-condition-panel{display:none}
+ body[data-hp-signature-detail=car] #kw-fit .hp-v3-category-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body[data-hp-signature-detail=car] #kw-fit .hp-simple-main{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px}
+ body[data-hp-signature-detail=car] .hp-auto-brand-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body[data-hp-signature-detail=car] #kw-fit>.fit-market-section{padding:14px;min-height:0}
+ body[data-hp-signature-detail=car] #kw-fit .hp-auto-empty{min-height:300px;padding:20px 12px}
+ body[data-hp-signature-detail=car] #kw-fit .hp-auto-empty .fit-partner-empty-actions a{flex:1 1 100%}
+ body[data-hp-signature-detail=car] #kw-fit .fit-list-tools .fit-check{flex:1 1 100%}
+}
+@media(max-width:360px){body[data-hp-signature-detail=car] #kw-fit .hp-simple-main{grid-template-columns:minmax(0,1fr)!important}}
