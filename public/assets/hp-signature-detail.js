@@ -20,6 +20,7 @@
   for(const id of Object.keys(paths)){const a=document.createElement('a');a.className='hp-sd-rail-link';a.href=langPath(paths[id]);a.textContent=label(id);if(id===category)a.setAttribute('aria-current','page');row.append(a)}rail.replaceChildren(row)
  }
  function apply(){
+  for(const link of body.querySelectorAll('header a.brand,header a.kw-hub-brand,header a:has(>.hp-mark),header nav a'))link.style.setProperty('color','#fff','important');
   if(category==='food'){const image=body.querySelector('.hp-rest-hero>img');if(image&&image.getAttribute('src')!=='/assets/hp-hd-food.webp'){image.src='/assets/hp-hd-food.webp';image.width=736;image.height=516}restaurantRail()}
   if(['education','banking'].includes(category)){
    const figure=body.querySelector('.hp-v3-daily-photo'),image=figure?.querySelector('img'),src='/assets/hp-hd-'+category+'.webp';
